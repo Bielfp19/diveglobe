@@ -1,7 +1,7 @@
 import { useStore } from './store'
 import type { Lang } from './i18n'
 import type { Dive, Media } from './types'
-import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, keepErrand, linkIn, linkOut, maybeIn, rpc, signIn, signOut, type Errand } from './lib/cloud'
+import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, hold, keepErrand, linkIn, linkOut, maybeIn, release, rpc, signIn, signOut, type Errand } from './lib/cloud'
 import { enter, getKv, leave, ownerOf, putKv, whenWritten, wipe } from './lib/db'
 import { photos, syncAll, type Profile } from './lib/sync'
 
@@ -11,10 +11,14 @@ interface Won { giver: string; from: string; dives: string[] }
 export interface Hello { name: string; color: string; dives: number; self: boolean; friend: boolean }
 const st = () => useStore.getState(), set = (p: Parameters<ReturnType<typeof st>['set']>[0]) => st().set(p)
 
-let busy: Promise<void> | null = null, again = false, timer = 0
+let busy: Promise<void> | null = null, starting: Promise<void> | null = null, again = false, shut = false, timer = 0
+/** Para del todo antes de salir: una vuelta que acabase tarde escribiría el diario de esta cuenta donde ya no toca. */
+async function still<T>(f: () => Promise<T>): Promise<T> {
+  shut = true; again = false; clearTimeout(timer); hold(); await Promise.allSettled([busy, starting]); release(); try { return await f() } finally { shut = false }
+}
 /** Sincroniza ahora. Si ya está en ello, da otra vuelta al acabar. */
 export function sync(): Promise<void> {
-  if (!st().acct) return Promise.resolve(); if (busy) { again = true; return busy }
+  if (!st().acct || shut) return Promise.resolve(); if (busy) { again = true; return busy }
   return busy = (async () => {
     set({ net: 'busy' })
     try {
@@ -25,7 +29,7 @@ export function sync(): Promise<void> {
       } while (again)
       void gifts()
     } catch (e) {
-      console.warn('sync', e)
+      if (shut) return; console.warn('sync', e)
       // la cuenta se borró desde otro aparato: aquí se sale, sin tocar lo que hay guardado
       if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload(); return }
       set({ net: navigator.onLine && (e as { code?: string }).code !== 'offline' ? 'fail' : 'offline' }) } finally { busy = null }
@@ -59,7 +63,7 @@ export function boot() {
   whenWritten(() => soon())
   const wake = () => { if (document.visibilityState === 'visible') soon(300) }, every = window.setInterval(() => { if (document.visibilityState === 'visible') void sync() }, 180000)
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake)
-  void (async () => {
+  starting = (async () => {
     if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy' })
     try { await settleIn() } catch (e) { console.warn('boot', e); set({ net: st().acct ? 'offline' : 'out', ...(st().errand?.wait && { errand: job }) }) }
   })()
@@ -68,8 +72,8 @@ export function boot() {
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
-export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }
-export async function forget() { const id = st().acct!.id; await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }
+export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }) }
+export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
 }

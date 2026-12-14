@@ -4,9 +4,12 @@ const URL_ = import.meta.env?.VITE_SUPABASE_URL as string | undefined, KEY = imp
 export const cloudOn = !!URL_ && !!KEY
 const SLOT = 'dg-auth'
 
-let c: Promise<SupabaseClient> | undefined
+let c: Promise<SupabaseClient> | undefined, cord = new AbortController()
+/** Corta lo que esté bajando o subiendo, y lo que se pida después, hasta `release`. La sesión va aparte: perder su respuesta la rompería. */
+export const hold = () => cord.abort(), release = () => { cord = new AbortController() }
+const wire: typeof fetch = (u, o) => String(u instanceof Request ? u.url : u).includes('/auth/v1/') ? fetch(u, o) : fetch(u, { ...o, signal: o?.signal ? AbortSignal.any([o.signal, cord.signal]) : cord.signal })
 /** La librería solo se baja cuando hace falta: quien no tiene cuenta no la carga. */
-export const client = () => c ??= import('@supabase/supabase-js').then(m => m.createClient(URL_!, KEY!, { auth: { flowType: 'pkce', storageKey: SLOT, detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }))
+export const client = () => c ??= import('@supabase/supabase-js').then(m => m.createClient(URL_!, KEY!, { global: { fetch: wire }, auth: { flowType: 'pkce', storageKey: SLOT, detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }))
 
 export class CloudError extends Error { constructor(public code: string, message: string) { super(message) } }
 /** Llama a una función de la base. `offline` si no hay red; si no, el código de Postgres. */
