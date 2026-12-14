@@ -15,7 +15,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      # sin estas dos variables se publica la web de siempre, sin cuentas
       - run: npm run build
+        env: { VITE_SUPABASE_URL: '${{ vars.SUPABASE_URL }}', VITE_SUPABASE_KEY: '${{ vars.SUPABASE_KEY }}' }
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
       - id: d

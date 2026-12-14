@@ -20,11 +20,18 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - **Amigos**: te pasáis un enlace y veis dónde habéis coincidido, qué días y qué ha visto cada uno.
 - **Revivir una inmersión**: el perfil hecho viaje de un minuto, con tus fotos saltando en su momento.
 - **Modo barco**: letra enorme para el sol, puntos cercanos con rumbo y distancia, previsión de olas y viento, y la zona guardada para cuando no haya cobertura.
-- El diario, las fotos y los vídeos se guardan solo en el navegador. No hay servidor ni cuentas.
+- **La película**: con las fotos y los vídeos de una inmersión o de un viaje se monta sola una película con música, la cota y el perfil. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
+- **Cuenta opcional** con Google: el diario en todos tus aparatos y los amigos en directo.
+- **Regalar DiveGlobe**: un paquete con carta, e inmersiones compartidas si quieres, que se abre desatando el lazo y sigue con una guía.
+- Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos.
+
+La parte de cuentas está en la rama de desarrollo hasta completar la [puesta en marcha](docs/puesta-en-marcha.md).
 
 ### Cómo funcionan los amigos
 
-La invitación es un enlace que lleva el diario dentro, comprimido: fecha, lugar, profundidad, duración y animales. No lleva notas, compañero, fotos ni perfiles. Va detrás de la `#`, así que el navegador no lo manda a ningún servidor, pero quien tenga el enlace puede leerlo. Es una foto del momento: para poner al día a tu amigo, se lo vuelves a enviar. Si el diario es muy largo, sale como archivo.
+Con cuenta, la invitación es un enlace corto y cada cual ve el diario del otro al día: fecha, lugar, profundidad, duración y animales.
+
+Sin cuenta, la invitación es un enlace que lleva el diario dentro, comprimido: fecha, lugar, profundidad, duración y animales. No lleva notas, compañero, fotos ni perfiles. Va detrás de la `#`, así que el navegador no lo manda a ningún servidor, pero quien tenga el enlace puede leerlo. Es una foto del momento: para poner al día a tu amigo, se lo vuelves a enviar. Si el diario es muy largo, sale como archivo.
 
 ### De dónde sale la rareza
 
@@ -66,6 +73,20 @@ npm run build
 ```
 
 Con `npx vite preview --port 4179` en marcha, `SHOT=carpeta node tests/browser/social.mjs` recorre cromos, amigos, revivir y barco (`MOBILE=1` para el móvil), y `offline.mjs` comprueba la zona guardada sin red.
+
+### Cuentas en local
+
+La base son los tres archivos de `supabase/migrations/`: tablas, permisos por fila y funciones. Para probar sin Supabase hay un servidor que carga ese mismo SQL en memoria y finge la entrada con Google:
+
+```sh
+node tests/backend/server.ts 54321
+VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_KEY=x npm run build
+npx vite preview --port 4179
+SHOT=carpeta node tests/browser/cloud.mjs   # alta, regalo, guía, amigos y borrado
+SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
+```
+
+### Datos
 
 Para rehacer los datos hace falta Python 3.12, sin dependencias:
 

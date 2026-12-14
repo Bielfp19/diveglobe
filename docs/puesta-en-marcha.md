@@ -1,0 +1,44 @@
+# Poner en marcha las cuentas
+
+Unos diez minutos, una sola vez. Mientras no se haga, la web publicada funciona como siempre y no enseña nada de cuentas.
+
+## 1. Base de datos (Supabase)
+
+1. En [supabase.com](https://supabase.com), crear una organización y un proyecto. Plan **Free**, región de la Unión Europea.
+2. En **SQL Editor**, ejecutar los tres archivos de `supabase/migrations/`, por orden de nombre.
+3. En **Authentication → URL Configuration**:
+   - Site URL: `https://bielfp19.github.io/diveglobe/`
+   - Redirect URLs: esa misma y `http://localhost:5173/diveglobe/`
+4. Apuntar la **Project URL** y la clave **publishable** (o `anon`). La clave `service_role` no se usa ni se copia a ningún sitio.
+
+## 2. Entrar con Google
+
+1. En [console.cloud.google.com](https://console.cloud.google.com), crear un proyecto y abrir **Google Auth Platform**.
+2. Tipo de usuarios: **External**. Página principal: la web. Política de privacidad: `https://bielfp19.github.io/diveglobe/privacitat.html`.
+3. Permisos: solo `openid`, `email` y `profile`.
+4. Crear un cliente de tipo **Web application**, con `https://<proyecto>.supabase.co/auth/v1/callback` como Authorized redirect URI.
+5. Copiar el Client ID y el Client Secret en Supabase, en **Authentication → Providers → Google**. El secreto va solo ahí.
+6. Pasar la aplicación a **In production**. En pruebas solo entran las personas apuntadas en una lista. Con estos permisos no hace falta la revisión larga; para que la pantalla de Google enseñe nombre y logo hay que pedir la de marca, que tarda unos días.
+
+## 3. La web
+
+En GitHub, **Settings → Secrets and variables → Actions → Variables**:
+
+| Variable | Valor |
+|---|---|
+| `SUPABASE_URL` | la Project URL |
+| `SUPABASE_KEY` | la clave publishable |
+
+No son secretas: van dentro de la web y lo que protege los datos son los permisos de cada fila. Después, lanzar **Publicar** a mano o hacer push a `main`.
+
+## 4. Comprobar
+
+1. Entrar con Google y ver el nombre en el diario.
+2. Añadir una inmersión con foto y entrar en otro aparato: tiene que aparecer.
+3. Crear un regalo, abrirlo con otra cuenta y seguir la guía.
+4. Borrar la cuenta de prueba.
+
+## Mantenimiento
+
+- Supabase pausa los proyectos gratuitos tras una semana sin uso. `.github/workflows/despierta.yml` hace una consulta cada dos días. GitHub apaga las tareas programadas de los repositorios públicos tras 60 días sin cambios y avisa por correo: basta con volver a activarla.
+- El plan gratuito da 0,5 GB de base y 1 GB de archivos. Aquí solo se guardan copias ligeras, así que el archivo original nunca ocupa ese espacio.

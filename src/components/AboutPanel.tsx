@@ -35,6 +35,7 @@ const MAPS: Credit[] = [
   ['OpenFreeMap, OpenMapTiles', 'https://openfreemap.org', 'ODbL'],
   ['Open-Meteo', 'https://open-meteo.com', 'CC BY 4.0'],
   ['MapLibre', 'https://maplibre.org', 'BSD-3'],
+  ['Mediabunny', 'https://mediabunny.dev', 'MPL-2.0'],
 ]
 const List = ({ of }: { of: Credit[] }) => <ul className="credits">{of.map(([n, u, l]) => <li key={n}><a href={u} target="_blank" rel="noreferrer">{n}</a><small>{l}</small></li>)}</ul>
 

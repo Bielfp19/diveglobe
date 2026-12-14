@@ -77,7 +77,8 @@ export async function enter(uid: string): Promise<boolean> {
 }
 /** Al salir, este navegador vuelve a un diario en blanco. El de la persona se queda guardado aparte por si vuelve. */
 export function leave() { use(`diveglobe-${Date.now().toString(36)}`) }
-/** Borra de este navegador el diario abierto. */
+/** Borra de este navegador el diario abierto. Se vacía ya; quitar la base en sí puede tener que esperar a que otra pestaña la suelte. */
 export async function wipe(uid: string) {
-  const n = name; (await open.get(n))?.close(); open.delete(n); const { [uid]: _, ...rest } = book(); setLs('dbs', JSON.stringify(rest)); leave(); await deleteDB(n).catch(() => {})
+  const n = name, d = await db(), t = d.transaction(d.objectStoreNames, 'readwrite'); for (const s of d.objectStoreNames) void t.objectStore(s).clear(); await t.done
+  d.close(); open.delete(n); const { [uid]: _, ...rest } = book(); setLs('dbs', JSON.stringify(rest)); leave(); void deleteDB(n).catch(() => {})
 }

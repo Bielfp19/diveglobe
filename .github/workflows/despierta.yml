@@ -1,0 +1,13 @@
+# Supabase pausa los proyectos gratuitos tras una semana sin uso: una consulta cada dos días lo evita.
+name: Despierta
+on:
+  schedule: [{ cron: '17 6 */2 * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  consulta:
+    if: vars.SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 -o /dev/null -X POST "$URL/rest/v1/rpc/gift_peek" -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"code":"00000000000000000000000000000000"}'
+        env: { URL: '${{ vars.SUPABASE_URL }}', KEY: '${{ vars.SUPABASE_KEY }}' }

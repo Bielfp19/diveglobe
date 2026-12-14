@@ -60,3 +60,9 @@ it('amigos en directo: llegan, cambian y se van', async () => {
   await d.rpc(biel, 'sync', { changes: { dives: [{ ...dive('x'), edited: new Date().toISOString() }] }, since: 0 }); f = (await a.sync()).friends; expect(f[0].dives).toHaveLength(1); f = (await a.sync()).friends; expect(f[0].dives).toHaveLength(1)
   await d.rpc(biel, 'friend_remove', { friend: ona }); expect((await a.sync()).friends).toHaveLength(0); expect((await a.all()).friends).toHaveLength(0); void b
 })
+it('borrar la cuenta vacía el diario aunque otra pestaña lo tenga abierto', async () => {
+  const a = await device(); await a.put(dive('1')); await a.enter(); await a.sync()
+  const other = await new Promise<IDBDatabase>(r => { const q = indexedDB.open(localStorage.getItem('db') ?? 'diveglobe'); q.onsuccess = () => r(q.result) })
+  await a.db.wipe(me.uid); expect((await a.all()).dives).toHaveLength(0); expect(localStorage.getItem('dbs')).toBe('{}')
+  expect(await new Promise(r => { const q = other.transaction('dives').objectStore('dives').count(); q.onsuccess = () => r(q.result) })).toBe(0); other.close()
+})
