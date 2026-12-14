@@ -61,6 +61,7 @@ python scripts/data/build_fauna.py
 | Datos | Licencia |
 |---|---|
 | [OpenStreetMap](https://www.openstreetmap.org/copyright), también a través de [Thermocline](https://github.com/616fun/thermocline-site-data) | ODbL 1.0 |
+| [dive-sites-open](https://github.com/AndreiC79/dive-sites-open) | ODbL 1.0 |
 | [OpenDiving Commons](https://github.com/opendiving/opendiving-commons) | ODbL 1.0 / CC0 |
 | [Wikidata](https://www.wikidata.org) | CC0 |
 | [Wikivoyage](https://en.wikivoyage.org) | CC BY-SA 4.0 |

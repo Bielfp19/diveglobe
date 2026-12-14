@@ -16,6 +16,8 @@ BIZ_MORE = re.compile(r"^(?!.*\bsites?\s+de\s+plong).*\w\s+plong[ée]e$|^plong[�
 # Revisados uno a uno: negocios, objetos en tierra o notas sueltas de OpenStreetMap.
 DENY = {"l embarrancat", "lady g'diver", "immersion56", "abyss garden", "barbados blue", "asd posidonia", "la bulle", "escuba", "flock camera", "anden", "aqua tenero", "zur anne", "two oceans aquarium"}
 
+BIZ_WORLD = re.compile(r"(дайв|водолаз)\S*[\s-]*(центр|клуб|школ)|潜水(中心|中心|センター|ショップ|用品)|ダイビング(サービス|ショップ|センター|スクール|クラブ)|다이빙\s*(샵|센터|스쿨)|ศูนย์ดำน้ำ|مركز|καταδυτικό\s+κέντρο|dalış\s+(merkezi|okulu|kulübü)|(centrum|szkoła|klub|baza)\s+nurk\w+|potápěčsk\w+\s+(centrum|klub)|(ronilački|ronjenje)\s+(centar|klub)|potapljašk\w+\s+(center|klub)", re.I)
+
 def is_business(t):
     if t.get("scuba_diving:divespot") == "yes" and not t.get("shop"): return False
     if any(k in t for k in ("shop", "office", "club", "phone", "contact:phone", "opening_hours")): return True
@@ -23,7 +25,7 @@ def is_business(t):
     if t.get("leisure") in ("sports_centre", "swimming_pool", "marina") or t.get("tourism") in ("hotel", "hostel", "museum"): return True
     if "building" in t: return True
     n = t.get("name", "")
-    return bool(BIZ.search(n) or BIZ_END.search(n.strip()) or BIZ_MORE.search(n.strip()) or n.strip().lower() in DENY)
+    return bool(BIZ_WORLD.search(n) or BIZ.search(n) or BIZ_END.search(n.strip()) or BIZ_MORE.search(n.strip()) or n.strip().lower() in DENY)
 
 def words(n):
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower().replace("'", "")
@@ -143,6 +145,11 @@ def load():
         if is_business({"name": p["name"]}): rej["negocio " + src] += 1; continue
         q = [i["identifier"] for i in p.get("external_ids", []) if i["registry"] == "wikidata"]
         add("w" + q[0] if q else "c" + p["uuid"][:8], p["name"], lat, lon, "dive", src, type={"fwc": "artificial", "noaa-thunder-bay": "wreck"}.get(src), depth=parse_depth(p.get("depth_to")), alt=p.get("other_names"))
+    for r in csv.DictReader(open(RAW / "dive-sites-open.csv", encoding="utf8")):  # otra lectura de OpenStreetMap con más etiquetas de buceo
+        id = r["id"].removeprefix("osm:")
+        if not r["id"].startswith("osm:") or id in seen or id in biz_ids: continue
+        if is_business({"name": r["name"]}) or re.search(r"snorkel+ing( spot)?$|\b(divers|scuba|safari|pirates|alphasub|plong[ée]e|buceo)\b|\?", r["name"], re.I): rej["negocio dive-sites-open"] += 1; continue
+        seen.add(id); add("o" + id, r["name"], r["lat"], r["lon"], "dive", "openstreetmap", type=r["site_type"] if r["site_type"] in TYPES else None, depth=parse_depth(r["max_depth_m"]), alt=[x for x in r["alt_names"].split(";") if x.strip()][:3])
     for w in wiki_sites(): add("w" + w["q"], w["name"], w["lat"], w["lon"], "dive", "wikidata", type=w["type"], wiki=w["wiki"], alt=w["alt"])
     late = []
     for f in ("sites-osm.csv", "sites-osm-world.csv"):
