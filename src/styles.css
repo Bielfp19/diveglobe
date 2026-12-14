@@ -18,13 +18,18 @@ ul, ol { list-style: none; padding: 0 }
 .sr { position: absolute; opacity: 0; width: 1px; height: 1px }
 
 .app { position: relative; background: radial-gradient(ellipse at 50% 45%, #0a2c42 0, #061a29 45%, var(--abyss) 80%) }
-.stars { position: absolute; inset: 0; opacity: .7; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 90px, #cfe8f0, transparent), radial-gradient(1.4px 1.4px at 230px 190px, #fff9, transparent), radial-gradient(1px 1px at 70px 210px, #fff8, transparent), radial-gradient(1px 1px at 300px 40px, #fff7, transparent); background-size: 340px 260px }
-.globe { position: absolute !important; inset: 0 }
+.stars { position: absolute; inset: 0; opacity: .8; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 90px, #cfe8f0, transparent), radial-gradient(1.5px 1.5px at 230px 190px, #fffb, transparent), radial-gradient(1px 1px at 70px 210px, #fff8, transparent), radial-gradient(1px 1px at 300px 40px, #fff7, transparent), radial-gradient(1.2px 1.2px at 410px 330px, #bfeaf5, transparent), radial-gradient(.8px .8px at 360px 250px, #fff9, transparent); background-size: 460px 380px }
+.planet, .globe { position: absolute !important; inset: 0 } .globe { z-index: 1 }
+.halo, .shade { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: var(--d, 0); height: var(--d, 0); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: var(--o, 0) }
+.halo { box-shadow: 0 0 28px 5px rgba(120, 222, 245, .55), 0 0 110px 26px rgba(38, 140, 190, .42), 0 0 260px 60px rgba(16, 84, 128, .35) }
+.shade { z-index: 2; background: radial-gradient(circle at 36% 30%, rgba(190, 245, 255, .13) 0, transparent 34%), radial-gradient(circle at 40% 36%, transparent 48%, rgba(2, 14, 26, .5) 84%, rgba(2, 10, 20, .74) 100%) }
+.flat .halo, .flat .shade { opacity: calc(var(--o, 0) * .45) }
 .maplibregl-ctrl-attrib { font-size: 11px }
 .maplibregl-ctrl-bottom-left { bottom: env(safe-area-inset-bottom) !important; z-index: 1 }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(6, 26, 40, .8) !important; color: #b9cdd6 } .maplibregl-ctrl-attrib a { color: #d5e6ec !important } .maplibregl-ctrl-attrib-button { filter: invert(1) }
 
 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; flex: none; background: #7f9dad; border: 1.5px solid var(--ink) }
-.dot.dive { background: var(--buoy) } .dot.diveboard { background: #ff8b4a } .dot.survey { background: #62d9c7 } .dot.custom { background: #ff6fb5 } .dot.feature { background: #9db9c9 }
+.dot.dive { background: #8ff5ea } .dot.diveboard { background: #6cc4ff } .dot.survey { background: #63dba8 } .dot.custom { background: var(--buoy) } .dot.feature { background: #86a5b8 }
 
 /* barra */
 .top { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: var(--pad); right: var(--pad); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; pointer-events: none }
@@ -35,6 +40,7 @@ ul, ol { list-style: none; padding: 0 }
 .search { position: relative; flex: 0 1 400px; display: flex; align-items: center; background: var(--paper); border-radius: 4px; box-shadow: 0 4px 18px rgba(0, 0, 0, .35) }
 .search > svg { margin-left: 12px; color: var(--ink2) }
 .search input { flex: 1; min-width: 0; height: 46px; padding: 0 12px 0 10px; border: 0; background: none; border-radius: 4px; text-overflow: ellipsis }
+.search:focus-within { outline: 3px solid var(--buoy); outline-offset: 2px } .search input[type=search]:focus-visible { outline: none; box-shadow: none }
 .search input::placeholder { color: var(--ink2); opacity: 1 }
 .results { position: absolute; top: 52px; left: 0; right: 0; max-height: min(66vh, 560px); overflow: auto; background: var(--paper); border-radius: 4px; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); padding: 6px }
 .results h3 { font-size: 15px; color: var(--magenta); padding: 10px 8px 4px }
@@ -42,6 +48,7 @@ ul, ol { list-style: none; padding: 0 }
 .results button:hover, .results button:focus-visible { background: var(--shoal) }
 .results b { font-weight: 500; overflow-wrap: anywhere } .results small { margin-left: auto; color: var(--ink2); text-align: right; flex: none; max-width: 45% }
 .results img, .results .noimg { width: 34px; height: 34px; object-fit: cover; border-radius: 3px; flex: none }
+.results button > span { min-width: 0 } .results button > span small { margin: 0; text-align: left; display: block; max-width: none } .results svg { color: var(--magenta) }
 .results > p { padding: 12px 8px; color: var(--ink2) }
 .noimg { background: var(--shoal); display: block }
 .acts { margin-left: auto; display: flex; gap: 2px; background: var(--night); border-radius: 4px; padding: 3px }
@@ -72,7 +79,7 @@ ul, ol { list-style: none; padding: 0 }
 .facts dt { font-size: 14px; color: var(--ink2) } .facts dd { margin: 0; font: italic 500 25px/1.1 var(--cond); white-space: nowrap }
 .panel footer { border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; color: var(--ink2); display: grid; gap: 6px; overflow-wrap: anywhere }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 4px; font-weight: 600; background: transparent; cursor: pointer; align-self: flex-start; text-align: center }
+.btn { gap: 8px; display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 4px; font-weight: 600; background: transparent; cursor: pointer; align-self: flex-start; text-align: center }
 .btn:hover { background: var(--shoal) } .btn.primary { background: var(--ink); color: #fff } .btn.primary:hover { background: #1f4a5c } .btn.danger { border-color: var(--flag); color: #b3211a; margin-left: auto }
 .btn:focus-within { outline: 3px solid var(--buoy); outline-offset: 2px }
 .row { display: flex; flex-wrap: wrap; gap: 8px } .row .field { flex: 1; width: auto; min-width: 0 }
@@ -84,12 +91,57 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 32px }
 .fauna a { display: flex; align-items: center; gap: 12px; padding: 6px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--paper2) } .fauna a:hover b { text-decoration: underline } .fauna img, .fauna .noimg { width: 54px; height: 54px; object-fit: cover; border-radius: 3px; flex: none } .fauna span { flex: 1; min-width: 0 } .fauna b { display: block; font-weight: 500; line-height: 1.25 } .fauna em { color: var(--ink2); font-size: 14px } .fauna small { font: italic 500 18px var(--cond); color: var(--ink2) }
 .credits li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--paper2) } .credits small { color: var(--ink2); text-align: right } .credits .dot { margin-right: 8px }
 
+/* lo tuyo: medallones cálidos */
+.medal { position: absolute; display: grid; justify-items: center; padding: 0; width: 54px; cursor: pointer; transition: opacity .25s } .medal:hover { z-index: 5 }
+.medal .face { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(#ffd45a, #f7a81b); color: #3a2400; font: 600 22px var(--cond); border: 3px solid #fff3d1; box-shadow: 0 0 0 1.5px rgba(60, 34, 0, .55), 0 0 22px 5px rgba(255, 176, 46, .55); transition: transform .2s }
+.medal:hover .face { transform: scale(1.09) } .medal.on .face { border-color: #fff; box-shadow: 0 0 0 3px #f7a81b, 0 0 30px 9px rgba(255, 190, 70, .8) }
+.medal .face img { width: 100%; height: 100%; object-fit: cover } .medal .face small { font-size: 14px; margin-left: 1px }
+.medal > i { position: absolute; top: -5px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--ink); color: #fff; font: 600 15px/22px var(--cond); text-align: center }
+.medal > b { position: absolute; top: 55px; width: max-content; max-width: 150px; font: 600 15px/1.1 Barlow, sans-serif; color: #fff; text-align: center; text-shadow: 0 0 3px #04121d, 0 0 6px #04121d, 0 1px 2px #04121d }
+.medal > b.hid { opacity: 0 } .medal:hover > b.hid, .medal:focus-visible > b.hid { opacity: 1 } .chart .medal > b { color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 5px #fff }
+.medal.far { width: 38px } .medal.far .face { width: 36px; height: 36px; border-width: 2px; font-size: 17px } .medal.far .face small { display: none }
+
 /* diario */
-.stats { display: flex; flex-wrap: wrap; gap: 4px 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line) } .stats p { color: var(--ink2); line-height: 1.2 } .stats b { display: block; font: 600 30px/1.05 var(--cond); color: var(--ink) }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px } .stats p { color: var(--ink2); line-height: 1.2 } .stats b { display: block; font: 600 30px/1.05 var(--cond); color: var(--ink) }
+.hello { font-size: 18px; text-wrap: pretty }
+.trip { display: grid; gap: 2px } .trip h3 { border-bottom: 1.5px solid #39687c; padding-bottom: 5px } .trip h3 button { font: inherit; text-align: left } .trip h3 button:hover { text-decoration: underline; text-underline-offset: 4px }
+.dives .go { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 4px; border-radius: 3px; min-height: 60px } .dives li + li { border-top: 1px solid var(--paper2) } .dives .go:hover, .mine button:hover { background: var(--shoal) }
+.dives img, .dives .snd { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none } .dives .snd { display: flex; align-items: center; justify-content: center; background: linear-gradient(#ffd45a, #f7a81b); color: #3a2400; font: 600 20px var(--cond) } .dives .snd small { font-size: 13px; color: inherit }
+.dives b { display: block; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere } .dives small { color: var(--ink2) }
+details { border-top: 1px solid var(--line); padding-top: 6px } details > * + * { margin-top: 14px } summary { cursor: pointer; font: 600 20px var(--cond); padding: 8px 0 }
 .drop { border: 2px dashed #7fa3b0; border-radius: 4px; padding: 14px; display: grid; gap: 10px } .drop h3 { margin: 0 } .drop.over { background: var(--shoal); border-color: var(--ink) }
 .msg { background: var(--paper2); padding: 10px 14px; border-radius: 4px; font-weight: 500; overflow-wrap: anywhere }
 .review { display: grid; gap: 12px } .review label { display: grid; gap: 4px }
-.dives li { display: flex; align-items: center; border-bottom: 1px solid var(--line) } .dives .go { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; text-align: left; padding: 9px 4px; border-radius: 3px } .dives .go:hover { background: var(--shoal) } .dives time { font-size: 14px; color: var(--ink2) } .dives b { grid-column: 1; font-weight: 600; overflow-wrap: anywhere } .dives small { grid-column: 1; color: var(--ink2) } .dives .snd { grid-area: 1 / 2 / 4 / 3; align-self: center; font: italic 500 27px var(--cond); color: var(--magenta) }
+
+/* ficha */
+.panel .row .btn { padding-inline: 13px } .facts dt::first-letter { text-transform: uppercase }
+.cover { position: relative; height: 190px; padding: 0; width: calc(100% + 40px); flex: none; margin: -16px -20px 0; overflow: hidden; display: block } .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .3, 1) } .cover:hover img { transform: scale(1.04) }
+.cover .deep { display: block; height: 100%; background: linear-gradient(#7cc9dc, #1d6d8f 45%, #07293e) } .cover::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(3, 18, 30, .82)) }
+.cover span { position: absolute; z-index: 1; left: 20px; bottom: 14px; display: flex; gap: 9px; align-items: center; color: #fff; font: 600 23px var(--cond) } .cover small { position: absolute; z-index: 1; right: 12px; bottom: 9px; max-width: 42%; color: #d5e6ec; font-size: 12px; text-align: right } .cover:focus-visible { outline-offset: -4px }
+.story { display: grid; gap: 12px; background: #fff3cf; margin: 0 -20px; padding: 14px 20px 10px; border-block: 1.5px solid #e2b649 } .story h3 { margin: 0 } h4 { font: 600 18px var(--cond) }
+.mine button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 44px; padding: 6px 4px; border-top: 1px solid #ecd597 } .story .fauna a { border-color: #ecd597 }
+.fauna li { display: flex; align-items: center; gap: 8px } .fauna li a { flex: 1; min-width: 0 }
+.mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ink); flex: none } .mark:hover { background: var(--shoal) } .mark[aria-pressed=true] { background: var(--buoy); border-color: #a87400 }
+.markin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px } .markin select { min-height: 36px; border: 1.5px solid #8fa3a6; border-radius: 4px; background: #fffdf6; padding: 0 6px }
+.link { display: inline-flex; align-items: center; gap: 5px; color: var(--magenta); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 36px; padding: 0 } .lead2 { color: var(--ink2) } .notes { white-space: pre-line; color: var(--ink); font-size: 16px }
+.btn:disabled { opacity: .45; cursor: default }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .shots li { position: relative } .shot { width: 100%; aspect-ratio: 1; display: block; border-radius: 3px; overflow: hidden; background: #0b3a52 } .shot img, .shot .noimg { width: 100%; height: 100%; object-fit: cover } .shot .noimg { display: block; background: linear-gradient(#1d6d8f, #07293e) } .shot .pl { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; translate: -50% -50%; fill: #fff; color: #fff; filter: drop-shadow(0 1px 4px #0009) }
+.kill { position: absolute; right: 3px; top: 3px; min-width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 3px; background: rgba(4, 18, 29, .62); color: #fff; font-size: 13px; padding: 0 8px; opacity: 0 } li:hover > .kill, .kill:focus-visible, .kill.sure { opacity: 1 } .kill.sure { background: #b3211a } @media (hover: none) { .kill { opacity: 1 } }
+.profile { margin: 0 } .profile figcaption { font: 600 20px var(--cond); margin-bottom: 4px } .profile svg { width: 100%; height: auto; touch-action: pan-y; display: block; overflow: visible } .profile text { font: 500 12px Barlow, sans-serif; fill: var(--ink2) } .profile .grid { stroke: #d6d0b8; stroke-width: 1 } .profile .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round } .profile .cur { stroke: var(--magenta); stroke-width: 1 } .profile .pt { fill: var(--magenta); stroke: var(--paper); stroke-width: 2 } .profile .val { font: 600 15px Barlow, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px }
+.picker2 { border: 0; padding: 0; display: grid; gap: 10px; min-width: 0 } .picker2 legend { font-weight: 500; padding: 0; margin-bottom: 4px } .picker2 .animals { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 300px; overflow: auto; padding: 2px }
+.pic { position: relative; display: block } .pic u { position: absolute; right: 5px; bottom: 5px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fffdf6; color: var(--ink); box-shadow: 0 1px 4px #0006 } .pic u svg { width: 17px } [aria-pressed=true] .pic u { background: var(--buoy) }
+.tags { display: flex; flex-wrap: wrap; gap: 6px } .tags button { display: inline-flex; align-items: center; gap: 6px; background: var(--buoy); border-radius: 4px; padding: 5px 10px; min-height: 36px; font-weight: 500 }
+
+/* subir fotos */
+.review2 { display: grid; gap: 14px } .mh { display: flex; justify-content: space-between; align-items: center } .review2 section { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px } .review2 section.off > :not(.row) { opacity: .4 } .review2 p b { font-size: 18px; font-weight: 600 } .review2 p span { color: var(--ink2) } .strip { display: flex; gap: 5px; align-items: center } .strip img, .strip .vid { width: 64px; height: 64px; object-fit: cover; border-radius: 3px; background: #0b3a52; color: #fff; display: grid; place-items: center } .review2 .row { align-items: center; gap: 4px 16px } .review2 .check { display: flex; align-items: center; gap: 9px; min-height: 36px } .review2 progress { display: block; width: 100%; margin-top: 10px } progress { accent-color: var(--magenta) } .sitepick { display: grid; gap: 4px }
+
+/* inmersión a pantalla completa */
+.dip { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #03101a; color: #fff; padding: 0; overflow: hidden } .dip[open] { animation: sink .7s cubic-bezier(.2, .8, .3, 1) } @keyframes sink { from { opacity: 0; transform: translateY(-5%) scale(1.06) } }
+.stage { position: absolute; inset: 0; display: grid; place-items: center } .stage > img, .stage > video { grid-area: 1 / 1; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; position: relative } .stage .blur { object-fit: cover; filter: blur(38px) brightness(.5) saturate(1.3); transform: scale(1.15) } .drift { animation: drift 1.1s cubic-bezier(.2, .8, .3, 1) } @keyframes drift { from { opacity: 0; transform: translateY(22px) } }
+.dip header, .dip footer { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: max(16px, env(safe-area-inset-top)) 20px 40px; background: linear-gradient(rgba(3, 16, 26, .82), transparent); pointer-events: none } .dip header > *, .dip footer > * { pointer-events: auto } .dip h2 { font-size: clamp(30px, 6vw, 54px) } .dip header p { color: #cfe3ea; max-width: 46ch } .dip footer { top: auto; bottom: 0; align-items: flex-end; padding: 60px 20px max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(3, 16, 26, .88)) } .dip footer p { font-weight: 500; overflow-wrap: anywhere } .dip footer small { color: #b9cdd6 } .dip a { color: #d5eef6 } .dip nav { display: flex; align-items: center; gap: 4px; flex: none } .dip .btn { border-color: #d5eef6; color: #fff; text-decoration: none; background: rgba(4, 18, 29, .55); align-self: center } .dip .icon { color: #fff; background: rgba(4, 18, 29, .55) } .dip .icon:hover, .dip .btn:hover { background: #1f4a5c } .dip:has(video) footer { bottom: 62px; background: none } .msg2 { z-index: 1 } .warnline { z-index: 1; background: var(--paper); color: var(--ink); padding: 12px 16px; border-radius: 4px; max-width: min(420px, 88vw) }
+
+/* revivir */
+.journey { position: absolute; z-index: 6; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(600px, calc(100vw - 24px)); color: #fff; display: grid; gap: 10px } .journey .card { display: flex; gap: 20px; align-items: center; background: rgba(6, 26, 40, .9); border-radius: 6px; padding: 16px 20px; animation: rise .6s 1.1s both cubic-bezier(.2, .8, .3, 1) } .journey h2 { font-size: 34px; color: var(--buoy); overflow-wrap: anywhere } .journey .card p { color: #d5e6ec } .journey nav { display: flex; align-items: center; gap: 4px; background: rgba(6, 26, 40, .9); border-radius: 6px; padding: 4px 8px } .journey .icon:hover { background: #1f4a5c } .journey .icon:disabled { opacity: .35 } .journey progress { flex: 1; min-width: 40px; height: 6px; accent-color: var(--buoy) } @media (max-width: 719px) { .journey { bottom: 44px } } .fan { display: flex; flex: none } .fan img { width: 84px; height: 84px; object-fit: cover; border-radius: 4px; border: 3px solid #fff3d1 } .fan img + img { margin-left: -54px } .playing .mapctl { display: none }
 
 dialog { border: 0; color: var(--ink); margin: auto } dialog::backdrop { background: rgba(2, 12, 20, .62) }
 .modal { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--paper); border-radius: 4px; padding: 22px } .modal form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px } .modal h2, .wide { grid-column: 1 / -1 } .modal h2 { font-size: 28px } .modal label { display: grid; gap: 4px; font-weight: 500; min-width: 0 } .modal .field { font-weight: 400 }

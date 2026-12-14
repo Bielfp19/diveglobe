@@ -29,4 +29,7 @@ class T(unittest.TestCase):
     def test_country(self):
         c = Countries()
         self.assertEqual(c.at(42.047, 3.224), "ES"); self.assertEqual(c.at(27.814, 33.92), "EG"); self.assertEqual(c.at(50.6, -2.45), "GB"); self.assertEqual(c.at(48.5, -5.1), "FR"); self.assertEqual(c.at(-40, -120), "")
+    def test_tidy(self):
+        from extract_diveboard import tidy
+        self.assertEqual(tidy("Tracey’S Bommie"), "Tracey’s Bommie"); self.assertEqual(tidy("Bajo De Piles Ii"), "Bajo De Piles II"); self.assertEqual(tidy("L'Aquarium"), "L'Aquarium"); self.assertEqual(tidy("Phuket   Shark Point"), "Phuket Shark Point")
 unittest.main()

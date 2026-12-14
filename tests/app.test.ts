@@ -2,7 +2,7 @@ import type { Site } from '../src/types'
 import { describe, expect, it } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { attachDiveboard, buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -32,5 +32,13 @@ describe('búsqueda', () => {
     const site = (id: string, name: string) => ({ id, name, alt: [], tier: 'dive' }) as unknown as Site
     const f = buildSearch([site('a', 'Dolfi Nord'), site('b', 'Yongala'), site('c', 'Salt Pier')])
     expect(f('dofí nord').map(s => s.id)).toEqual(['a']); expect(f('yongalla')[0].id).toBe('b'); expect(f('salt').map(s => s.id)).toEqual(['c']); expect(f('zzzzzz')).toEqual([])
+  })
+})
+
+describe('Diveboard', () => {
+  it('completa el punto que ya existe y añade los nuevos sin duplicar', () => {
+    const base = [{ id: 'o1', name: 'SS Thistlegorm', lat: 27.814, lon: 33.92, tier: 'dive', alt: ['Thistlegorm'], also: [], src: 'openstreetmap' }] as unknown as Site[]
+    attachDiveboard(base, [['d1', 'Thistlegorm', 27.8145, 33.921, 'EG', 9, [['Chelonia mydas', 2]]], ['d2', 'Thistlegorm', 10, 10, 'XX', 1, []]])
+    expect(base).toHaveLength(2); expect(base[0]).toMatchObject({ days: 9, tier: 'dive', also: ['diveboard'] }); expect(base[1].id).toBe('d2')
   })
 })

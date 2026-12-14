@@ -1,4 +1,4 @@
-"""Une las fuentes abiertas en public/data/sites.json y diveboard.json. Solo biblioteca estándar."""
+"""Une las fuentes abiertas en public/data/sites.json. Solo biblioteca estándar."""
 import collections, csv, json, math, pathlib, re, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "data/raw"; OUT = ROOT / "public/data"
 SOURCES = ["openstreetmap", "thermocline", "wikidata", "noaa-florida-keys", "noaa-thunder-bay", "fwc", "commons", "reef-life-survey", "seasearch", "manual"]
@@ -103,6 +103,19 @@ class Countries:
                     if d < best[0]: best = (d, cc)
         return best[1]
 
+# De las categorías de buceo de Wikipedia: fuera lo que no es un punto (pueblos, islas enteras, comarcas, mares) y los pecios inalcanzables.
+PLACE_KINDS = set("Q66661665 Q515 Q532 Q3957 Q486972 Q317548 Q165 Q23442 Q1402592 Q33837 Q39594 Q852031 Q1549591 Q2264924 Q34038 Q558116 Q204894 Q1322134 Q82794 Q24764 Q491713 Q45776 Q1172599 Q8072 Q393259 Q207524 Q555937 Q1377943 Q503481 Q503269 Q473972 Q46169 Q60773370 Q37989229 Q34918903 Q2006279 Q18618819 Q56809587 Q2616170 Q5162993 Q1761072 Q3191695 Q728904 Q27686 Q200023 Q1501 Q570116 Q2555896 Q3055118 Q188509 Q2630741 Q4853860 Q891854 Q3839081 Q35509 Q39804 Q697196 Q177380 Q150784 Q56061 Q42523 Q8502 Q216851 Q1851368 Q191992 Q491713 Q1785071 Q27686 Q124987021 Q170483".split()) - set("Q35509 Q39804 Q697196 Q170483 Q124987021 Q191992 Q4853860".split())
+WRECK_KINDS = set("Q852190 Q428661 Q174736 Q11446 Q2811 Q12859788 Q778129 Q839954 Q697196 Q4818021 Q105999 Q204577 Q182531 Q1229765 Q1051067 Q898771 Q17205 Q178193 Q847478 Q2055880 Q214190 Q161705 Q15888 Q1165999 Q39804 Q1569963 Q14928 Q1121471 Q202527 Q25653 Q4748200 Q473932 Q191826 Q170483 Q4853860".split())
+TOO_DEEP = {"wreck of the RMS Titanic", "SS Andrea Doria", "HMS Hermes", "HMS Prince of Wales", "HMS Repulse", "USS Oriskany (planned)", "SS United States", "HMHS Britannic", "USS Atlanta", "Karersee", "Drachenhauchloch", "Uamh an Claonaite", "Nettlebed Cave", "Tianya Haijiao", "SS Carl D. Bradley", "IMO 5289340", "Great Barrier Reef", "Great Southern Reef", "MS Jan Heweliusz disaster", "HMS Hood", "Gunilda", "SS Isaac M. Scott", "SS D.R. Hanna"}
+def wiki_sites():
+    p = RAW / "wiki-sites.json"
+    for i in json.load(open(p, encoding="utf8")) if p.exists() else []:
+        cats = [c for c in i["cats"] if c.startswith("en:") or c in ("fr:Site de plongée", "es:Sitios de buceo", "fr:Épave des îles d'Hyères", "fr:Épave de la Côte Vermeille")]
+        if not cats or i["name"] in TOO_DEEP or (i["prec"] or 0) > .02 or set(i["kinds"]) & PLACE_KINDS: continue
+        if re.search(r"\b(National Park|Marine Reserve|State Park|Conservation Park|Archipelago|Islands?|governorate|Peninsula|Centre|Hotel)\b|^sinking of|^Sistema", i["name"]): continue
+        name = re.sub(r"\s*\((ship|barge|shipwreck|\d{4}|ship, \d{4}|Guam)\)$", "", i["name"]); name = re.sub(r"^wreck of the ", "", name)
+        yield {**i, "name": name, "type": "wreck" if set(i["kinds"]) & WRECK_KINDS or re.match(r"(SS|HM\w{1,3}|US[SA]\w*|USCGC|MV|USAFS) |Japanese seaplane|Herzogin|L\.R\. Doty|Slava|W\. P\. Thew", name) else {"Q11292": "reef", "Q184358": "reef", "Q35509": "cave", "Q7180402": "cave", "Q23397": "lake", "Q188040": "lake", "Q863454": "shore", "Q124714": "lake"}.get(next(iter(i["kinds"]), "")), "alt": [v for k in ("ca", "es", "fr", "de", "it") if (v := i["labels"].get(k)) and v != name][:3]}
+
 def load():
     """Genera candidatos en orden de fiabilidad."""
     rej = collections.Counter(); S = []
@@ -130,6 +143,7 @@ def load():
         if is_business({"name": p["name"]}): rej["negocio " + src] += 1; continue
         q = [i["identifier"] for i in p.get("external_ids", []) if i["registry"] == "wikidata"]
         add("w" + q[0] if q else "c" + p["uuid"][:8], p["name"], lat, lon, "dive", src, type={"fwc": "artificial", "noaa-thunder-bay": "wreck"}.get(src), depth=parse_depth(p.get("depth_to")), alt=p.get("other_names"))
+    for w in wiki_sites(): add("w" + w["q"], w["name"], w["lat"], w["lon"], "dive", "wikidata", type=w["type"], wiki=w["wiki"], alt=w["alt"])
     late = []
     for f in ("sites-osm.csv", "sites-osm-world.csv"):
         for r in csv.DictReader(open(RAW / "thermocline" / f, encoding="utf8")):
@@ -179,14 +193,6 @@ def main():
         rows.append([s["id"], s["name"], s["lat"], s["lon"], TIERS.index(s["tier"]), TYPES.index(s["type"]) if s["type"] in TYPES else -1, s["cc"], s["depth"] or 0, DIFF.get(str(s["diff"]).lower(), 0), SOURCES.index(s["src"])] + ([x] if x else []))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "sites.json").write_text(json.dumps({"v": "2026-12-14", "sources": SOURCES, "tiers": TIERS, "types": TYPES, "sites": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-    db = 0
-    if (RAW / "diveboard-sites.json").exists():
-        D = []
-        for i, d in enumerate(json.load(open(RAW / "diveboard-sites.json", encoding="utf8"))):
-            nm = clean_name(d["name"])
-            if not nm or (d["lat"] == 0 and d["lon"] == 0): continue
-            D.append([f"d{i}", nm, d["lat"], d["lon"], d["cc"] or "", d["days"], d["sp"]])
-        db = len(D); (OUT / "diveboard.json").write_text(json.dumps({"sites": D}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-    rep = {"candidatos": n, "fusionados": merged, "total": len(rows), "por_nivel": collections.Counter(s["tier"] for s in sites), "por_fuente": collections.Counter(s["src"] for s in sites), "descartados": rej, "diveboard_aparte": db, "con_profundidad": sum(1 for r in rows if r[7]), "con_tipo": sum(1 for r in rows if r[5] >= 0), "paises": len({s["cc"] for s in sites}), "top_paises": collections.Counter(s["cc"] for s in sites if s["tier"] != "feature").most_common(25)}
+    rep = {"candidatos": n, "fusionados": merged, "total": len(rows), "por_nivel": collections.Counter(s["tier"] for s in sites), "por_fuente": collections.Counter(s["src"] for s in sites), "descartados": rej, "con_profundidad": sum(1 for r in rows if r[7]), "con_tipo": sum(1 for r in rows if r[5] >= 0), "paises": len({s["cc"] for s in sites}), "top_paises": collections.Counter(s["cc"] for s in sites if s["tier"] != "feature").most_common(25)}
     (ROOT / "data/report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf8"); print(json.dumps(rep, ensure_ascii=False, indent=1))
 if __name__ == "__main__": main()

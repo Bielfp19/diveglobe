@@ -34,13 +34,3 @@ for (name, country), s in sites.items():
     (lat, lon), _ = s["pts"].most_common(1)[0]
     rls.append({"name": name, "country": country, "lat": lat, "lon": lon, "surveys": len(s["dates"]), "species": len(s["sp"])})
 dump("rls-sites.json", rls)
-
-# Diveboard (CC BY-NC): lugar + especies avistadas
-occ = json.load(open(SRC / "dl/diveboard/occ.json"))
-places = {}
-for o in occ:
-    if not o["locality"] or o["decimalLatitude"] is None: continue
-    p = places.setdefault((o["locality"].strip(), round(o["decimalLatitude"], 3), round(o["decimalLongitude"], 3)), {"cc": o["countryCode"], "sp": collections.Counter(), "dives": set()})
-    if o["species"]: p["sp"][o["species"]] += 1
-    p["dives"].add((o["eventDate"] or "")[:10])
-dump("diveboard-sites.json", [{"name": k[0], "lat": k[1], "lon": k[2], "cc": v["cc"], "days": len(v["dives"]), "sp": v["sp"].most_common(60)} for k, v in places.items()])

@@ -1,0 +1,2816 @@
+[
+{
+"name": "SS Cariboo wreck",
+"lat": -33.4334,
+"lon": 27.3,
+"page": "en:Diving in South Africa",
+"head": "SS Cariboo wreck"
+},
+{
+"name": "East London",
+"lat": -33.0,
+"lon": 27.9,
+"page": "en:Diving in South Africa",
+"head": "East London"
+},
+{
+"name": "The Wild Coast",
+"lat": -31.6167,
+"lon": 29.5333,
+"page": "en:Diving in South Africa",
+"head": "Wild Coast"
+},
+{
+"name": "Badgat",
+"lat": -25.9311,
+"lon": 30.7105,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Bass Lake",
+"lat": -26.5089,
+"lon": 28.0656,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Boesmansgat",
+"lat": -27.921667,
+"lon": 23.641667,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Marico Oog",
+"lat": -25.788,
+"lon": 26.367,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Miracle Waters",
+"lat": -25.677206,
+"lon": 27.757711,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Wondergat",
+"lat": -26.86925,
+"lon": 26.86925,
+"page": "en:Diving in South Africa",
+"head": "Inland dive sites"
+},
+{
+"name": "Bakoven Rock",
+"lat": -33.95925,
+"lon": 18.370067,
+"page": "en:Diving the Cape Peninsula and False Bay/Bakoven Rock",
+"own": 1
+},
+{
+"name": "Bantry Bay",
+"lat": -33.926,
+"lon": 18.3775,
+"page": "en:Diving the Cape Peninsula and False Bay/Bantry Bay",
+"own": 1
+},
+{
+"name": "Die Perd",
+"lat": -34.03809,
+"lon": 18.30537,
+"page": "en:Diving the Cape Peninsula and False Bay/Die Perd",
+"own": 1
+},
+{
+"name": "East Shoal",
+"lat": -34.148333,
+"lon": 18.646389,
+"page": "en:Diving the Cape Peninsula and False Bay/East Shoal",
+"own": 1
+},
+{
+"name": "Gordon's Bay Old Harbour",
+"lat": -34.1623,
+"lon": 18.8699,
+"page": "en:Diving the Cape Peninsula and False Bay/Gordon's Bay Old Harbour",
+"own": 1
+},
+{
+"name": "Hakka Reef",
+"lat": -34.029117,
+"lon": 18.305467,
+"page": "en:Diving the Cape Peninsula and False Bay/Hakka Reef",
+"own": 1
+},
+{
+"name": "Hout Bay harbour",
+"lat": -34.04887,
+"lon": 18.34584,
+"page": "en:Diving the Cape Peninsula and False Bay/Hout Bay harbour",
+"own": 1
+},
+{
+"name": "Kanobi's Wall",
+"lat": -34.039417,
+"lon": 18.3023,
+"page": "en:Diving the Cape Peninsula and False Bay/Kanobi's Wall",
+"own": 1
+},
+{
+"name": "Klein Pannekoek",
+"lat": -33.981833,
+"lon": 18.3515,
+"page": "en:Diving the Cape Peninsula and False Bay/Klein Pannekoek",
+"own": 1
+},
+{
+"name": "MV Ker Yar Vor and the Jo May",
+"lat": -34.034217,
+"lon": 18.310517,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Ker Yar Vor and the Jo May",
+"own": 1
+},
+{
+"name": "Noah's Ark",
+"lat": -34.192217,
+"lon": 18.453867,
+"page": "en:Diving the Cape Peninsula and False Bay/Noah's Ark",
+"own": 1
+},
+{
+"name": "Partridge Point",
+"lat": -34.25775,
+"lon": 18.4798,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"own": 1
+},
+{
+"name": "Dave's Caves",
+"lat": -34.2563,
+"lon": 18.4784,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"head": "Inshore and Central reefs"
+},
+{
+"name": "Partridge Central",
+"lat": -34.25667,
+"lon": 18.48083,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"head": "Inshore and Central reefs"
+},
+{
+"name": "Big Rock",
+"lat": -34.25775,
+"lon": 18.4798,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"head": "Southern lobe"
+},
+{
+"name": "Big swim-through",
+"lat": -34.258,
+"lon": 18.48075,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"head": "Southern lobe"
+},
+{
+"name": "Peter's Pinnacles",
+"lat": -34.258583,
+"lon": 18.478117,
+"page": "en:Diving the Cape Peninsula and False Bay/Partridge Point",
+"head": "Peter's Pinnacles lobe"
+},
+{
+"name": "Percy's Hole",
+"lat": -34.289167,
+"lon": 18.82295,
+"page": "en:Diving the Cape Peninsula and False Bay/Percy's Hole",
+"own": 1
+},
+{
+"name": "Pie Rock and Outer Castle reefs",
+"lat": -34.23975,
+"lon": 18.484417,
+"page": "en:Diving the Cape Peninsula and False Bay/Pie Rock and Outer Castle reefs",
+"own": 1
+},
+{
+"name": "Pinnacle",
+"lat": -34.174467,
+"lon": 18.833017,
+"page": "en:Diving the Cape Peninsula and False Bay/Pinnacle",
+"own": 1
+},
+{
+"name": "Pyramid Rock reef and Shark Alley",
+"lat": -34.237083,
+"lon": 18.4783,
+"page": "en:Diving the Cape Peninsula and False Bay/Pyramid Rock reef and Shark Alley",
+"own": 1
+},
+{
+"name": "Rocky Bank",
+"lat": -34.4155,
+"lon": 18.591667,
+"page": "en:Diving the Cape Peninsula and False Bay/Rocky Bank",
+"own": 1
+},
+{
+"name": "Sandy Cove",
+"lat": -33.981667,
+"lon": 18.360833,
+"page": "en:Diving the Cape Peninsula and False Bay/Sandy Cove",
+"own": 1
+},
+{
+"name": "SAS Bloemfontein",
+"lat": -34.2443,
+"lon": 18.6659,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Bloemfontein",
+"own": 1
+},
+{
+"name": "SAS Fleur",
+"lat": -34.180533,
+"lon": 18.564917,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Fleur",
+"own": 1
+},
+{
+"name": "SAS Gelderland",
+"lat": -34.0345,
+"lon": 18.303,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Gelderland",
+"own": 1
+},
+{
+"name": "SATS General Botha",
+"lat": -34.227983,
+"lon": 18.638167,
+"page": "en:Diving the Cape Peninsula and False Bay/SATS General Botha",
+"own": 1
+},
+{
+"name": "Seal Island",
+"lat": -34.1375,
+"lon": 18.5825,
+"page": "en:Diving the Cape Peninsula and False Bay/Seal Island",
+"own": 1
+},
+{
+"name": "Sea Point Ridge Pinnacles",
+"lat": -33.915083,
+"lon": 18.357017,
+"page": "en:Diving the Cape Peninsula and False Bay/Sea Point Ridge Pinnacles",
+"own": 1
+},
+{
+"name": "SS Lusitania",
+"lat": -34.39,
+"lon": 18.494167,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Lusitania",
+"own": 1
+},
+{
+"name": "SS Oakburn and BOS 400",
+"lat": -34.036933,
+"lon": 18.30955,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Oakburn and BOS 400",
+"own": 1
+},
+{
+"name": "Star Wall",
+"lat": -34.0411,
+"lon": 18.30145,
+"page": "en:Diving the Cape Peninsula and False Bay/Star Wall",
+"own": 1
+},
+{
+"name": "Steenbras Ridge",
+"lat": -34.210667,
+"lon": 18.758333,
+"page": "en:Diving the Cape Peninsula and False Bay/Steenbras Ridge",
+"own": 1
+},
+{
+"name": "Strawberry Rocks",
+"lat": -33.97865,
+"lon": 18.360967,
+"page": "en:Diving the Cape Peninsula and False Bay/Strawberry Rocks",
+"own": 1
+},
+{
+"name": "Three Anchor Bay",
+"lat": -33.906,
+"lon": 18.3975,
+"page": "en:Diving the Cape Peninsula and False Bay/Three Anchor Bay",
+"own": 1
+},
+{
+"name": "York Shoal",
+"lat": -34.156111,
+"lon": 18.593056,
+"page": "en:Diving the Cape Peninsula and False Bay/York Shoal",
+"own": 1
+},
+{
+"name": "Moddergat",
+"lat": -34.1525,
+"lon": 18.8275,
+"page": "en:Diving the Cape Peninsula and False Bay/Moddergat",
+"own": 1
+},
+{
+"name": "Simon's Town Jetty",
+"lat": -34.187317,
+"lon": 18.426233,
+"page": "en:Diving the Cape Peninsula and False Bay/Simon's Town Jetty",
+"own": 1
+},
+{
+"name": "Off-Whittle Ridge",
+"lat": -34.2394,
+"lon": 18.580783,
+"page": "en:Diving the Cape Peninsula and False Bay/Off-Whittle Ridge",
+"own": 1
+},
+{
+"name": "Dive sites",
+"lat": -34.09247,
+"lon": 18.81134,
+"page": "en:Diving the Cape Peninsula and False Bay/Dive sites",
+"own": 1
+},
+{
+"name": "Alvaro Diving",
+"lat": 10.0653,
+"lon": 99.8237,
+"page": "en:Diving in Thailand",
+"head": "Diver training"
+},
+{
+"name": "New Way Diving",
+"lat": 10.099504566255122,
+"lon": 99.83054816722871,
+"page": "en:Diving in Thailand",
+"head": "Diver training"
+},
+{
+"name": "New Wave Diving",
+"lat": 10.092570151531248,
+"lon": 99.82779622077943,
+"page": "en:Diving in Thailand",
+"head": "Diver training"
+},
+{
+"name": "13th Apostle",
+"lat": -33.991433,
+"lon": 18.332033,
+"page": "en:Diving the Cape Peninsula and False Bay/13th Apostle",
+"own": 1
+},
+{
+"name": "Andre se Gat",
+"lat": -34.304167,
+"lon": 18.812667,
+"page": "en:Diving the Cape Peninsula and False Bay/Andre se Gat",
+"own": 1
+},
+{
+"name": "Castle Rocks",
+"lat": -34.239217,
+"lon": 18.476517,
+"page": "en:Diving the Cape Peninsula and False Bay/Castle Rocks",
+"own": 1
+},
+{
+"name": "Container Bay",
+"lat": -34.3125,
+"lon": 18.8175,
+"page": "en:Diving the Cape Peninsula and False Bay/Container Bay",
+"own": 1
+},
+{
+"name": "Coral Gardens (Oudekraal)",
+"lat": -33.987833,
+"lon": 18.346367,
+"page": "en:Diving the Cape Peninsula and False Bay/Coral Gardens (Oudekraal)",
+"own": 1
+},
+{
+"name": "Dreadlocks Reef",
+"lat": -33.972792,
+"lon": 18.361831,
+"page": "en:Diving the Cape Peninsula and False Bay/Dreadlocks Reef",
+"own": 1
+},
+{
+"name": "Fan Reef",
+"lat": -34.236083,
+"lon": 18.487667,
+"page": "en:Diving the Cape Peninsula and False Bay/Fan Reef",
+"own": 1
+},
+{
+"name": "Geldkis",
+"lat": -33.978833,
+"lon": 18.360217,
+"page": "en:Diving the Cape Peninsula and False Bay/Geldkis",
+"own": 1
+},
+{
+"name": "Groot Pannekoek",
+"lat": -33.9855,
+"lon": 18.345833,
+"page": "en:Diving the Cape Peninsula and False Bay/Groot Pannekoek",
+"own": 1
+},
+{
+"name": "Harbour Island",
+"lat": -34.1623,
+"lon": 18.8699,
+"page": "en:Diving the Cape Peninsula and False Bay/Harbour Island",
+"own": 1
+},
+{
+"name": "Het Huis te Kraaiestein",
+"lat": -33.980833,
+"lon": 18.360833,
+"page": "en:Diving the Cape Peninsula and False Bay/Het Huis te Kraaiestein",
+"own": 1
+},
+{
+"name": "Justins Caves",
+"lat": -33.9808,
+"lon": 18.358333,
+"page": "en:Diving the Cape Peninsula and False Bay/Justins Caves",
+"own": 1
+},
+{
+"name": "Logies Bay",
+"lat": -34.004167,
+"lon": 18.342167,
+"page": "en:Diving the Cape Peninsula and False Bay/Logies Bay",
+"own": 1
+},
+{
+"name": "Mike's Point",
+"lat": -34.3125,
+"lon": 18.812,
+"page": "en:Diving the Cape Peninsula and False Bay/Mike's Point",
+"own": 1
+},
+{
+"name": "Miller's Point",
+"lat": -34.23037,
+"lon": 18.473517,
+"page": "en:Diving the Cape Peninsula and False Bay/Miller's Point",
+"own": 1
+},
+{
+"name": "Mushroom Pinnacle",
+"lat": -33.979683,
+"lon": 18.358683,
+"page": "en:Diving the Cape Peninsula and False Bay/Mushroom Pinnacle",
+"own": 1
+},
+{
+"name": "MV Antipolis",
+"lat": -33.984333,
+"lon": 18.356167,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Antipolis",
+"own": 1
+},
+{
+"name": "MV Aster",
+"lat": -34.06485,
+"lon": 18.34925,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Aster",
+"own": 1
+},
+{
+"name": "North Paw",
+"lat": -33.930783,
+"lon": 18.36415,
+"page": "en:Diving the Cape Peninsula and False Bay/North Paw",
+"own": 1
+},
+{
+"name": "P87",
+"lat": -34.165,
+"lon": 18.440333,
+"page": "en:Diving the Cape Peninsula and False Bay/P87",
+"own": 1
+},
+{
+"name": "Phil's Bay",
+"lat": -34.18665,
+"lon": 18.818883,
+"page": "en:Diving the Cape Peninsula and False Bay/Phil's Bay",
+"own": 1
+},
+{
+"name": "Photographer's Reef",
+"lat": -34.19745,
+"lon": 18.457283,
+"page": "en:Diving the Cape Peninsula and False Bay/Photographer's Reef",
+"own": 1
+},
+{
+"name": "Roman Rock",
+"lat": -34.18122,
+"lon": 18.46007,
+"page": "en:Diving the Cape Peninsula and False Bay/Roman Rock",
+"own": 1
+},
+{
+"name": "Smits Cliff",
+"lat": -34.27467,
+"lon": 18.4735,
+"page": "en:Diving the Cape Peninsula and False Bay/Smits Cliff",
+"own": 1
+},
+{
+"name": "Smits Reef",
+"lat": -34.27528,
+"lon": 18.48376,
+"page": "en:Diving the Cape Peninsula and False Bay/Smits Reef",
+"own": 1
+},
+{
+"name": "SS Clan Stuart",
+"lat": -34.171717,
+"lon": 18.4307,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Clan Stuart",
+"own": 1
+},
+{
+"name": "SS Maori",
+"lat": -34.034367,
+"lon": 18.313217,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Maori",
+"own": 1
+},
+{
+"name": "SS SA Seafarer",
+"lat": -33.896667,
+"lon": 18.396667,
+"page": "en:Diving the Cape Peninsula and False Bay/SS SA Seafarer",
+"own": 1
+},
+{
+"name": "Stonehenge",
+"lat": -34.0473,
+"lon": 18.305267,
+"page": "en:Diving the Cape Peninsula and False Bay/Stonehenge",
+"own": 1
+},
+{
+"name": "Sunfish Pinnacle",
+"lat": -34.04125,
+"lon": 18.30483,
+"page": "en:Diving the Cape Peninsula and False Bay/Sunfish Pinnacle",
+"own": 1
+},
+{
+"name": "Tony's Reef",
+"lat": -34.176083,
+"lon": 18.829083,
+"page": "en:Diving the Cape Peninsula and False Bay/Tony's Reef",
+"own": 1
+},
+{
+"name": "Whittle Rock",
+"lat": -34.24743,
+"lon": 18.5619,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"own": 1
+},
+{
+"name": "Whittle Rock West Pinnacle",
+"lat": -34.2474,
+"lon": 18.561367,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Far Northwest Pinnacles",
+"lat": -34.245833,
+"lon": 18.558033,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Cathedral Pinnacle",
+"lat": -34.245383,
+"lon": 18.560583,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Northwest Pinnacle",
+"lat": -34.246083,
+"lon": 18.560367,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Northeastern Pinnacle and Euphrates Gully area",
+"lat": -34.24645,
+"lon": 18.563167,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Shards Cluster",
+"lat": -34.245067,
+"lon": 18.562717,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Southeastern Pinnacle",
+"lat": -34.248117,
+"lon": 18.562917,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Main reef"
+},
+{
+"name": "Whaleback Pinnacles",
+"lat": -34.2475,
+"lon": 18.558467,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Whaleback Rock",
+"lat": -34.248333,
+"lon": 18.560583,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Wreckless Rock and the Little Labyrinth",
+"lat": -34.24915,
+"lon": 18.561783,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Flash Pinnacle",
+"lat": -34.24885,
+"lon": 18.561966,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Gullies",
+"lat": -34.247867,
+"lon": 18.557567,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Caves Complex reef",
+"lat": -34.24905,
+"lon": 18.560267,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Table Top pinnacle",
+"lat": -34.249467,
+"lon": 18.561133,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "M&M Tower (the Spark plug)",
+"lat": -34.24905,
+"lon": 18.55915,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Bus-stop overhang",
+"lat": -34.24908,
+"lon": 18.55955,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Aoife's Reef",
+"lat": -34.24856,
+"lon": 18.55745,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southern reef"
+},
+{
+"name": "Grant's Spike",
+"lat": -34.24985,
+"lon": 18.5575,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southwestern Pinnacles"
+},
+{
+"name": "Grant's Wall",
+"lat": -34.25005,
+"lon": 18.557417,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southwestern Pinnacles"
+},
+{
+"name": "Mossie's Cave and pinnacle",
+"lat": -34.249533,
+"lon": 18.557,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Southwestern Pinnacles"
+},
+{
+"name": "Labyrinth",
+"lat": -34.250067,
+"lon": 18.559667,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Labyrinth lobe"
+},
+{
+"name": "Labyrinth South Pinnacle, or Sponge Gardens Pinnacle",
+"lat": -34.2508,
+"lon": 18.5601,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Labyrinth lobe"
+},
+{
+"name": "Deep South Pinnacles",
+"lat": -34.251717,
+"lon": 18.56005,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Labyrinth lobe"
+},
+{
+"name": "Northwest Passage",
+"lat": -34.244167,
+"lon": 18.552083,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Fractal Zones",
+"lat": -34.245833,
+"lon": 18.553333,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Western Reef Pinnacle",
+"lat": -34.2476,
+"lon": 18.554983,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Peter's Ridge",
+"lat": -34.24667,
+"lon": 18.55267,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Butt Rocks",
+"lat": -34.2475,
+"lon": 18.5533,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Bruce's Reef",
+"lat": -34.2472,
+"lon": 18.5554,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "Far Southwest Pinnacle",
+"lat": -34.247183,
+"lon": 18.554017,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Western reef"
+},
+{
+"name": "East Ridge North Pinnacle",
+"lat": -34.2457,
+"lon": 18.56405,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "East Ridge"
+},
+{
+"name": "Criss-cross Cracks",
+"lat": -34.247167,
+"lon": 18.56465,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "East Ridge"
+},
+{
+"name": "Ultima Thule",
+"lat": -34.244083,
+"lon": 18.5504,
+"page": "en:Diving the Cape Peninsula and False Bay/Whittle Rock",
+"head": "Outliers"
+},
+{
+"name": "SURG Pinnacles",
+"lat": -34.039583,
+"lon": 18.30025,
+"page": "en:Diving the Cape Peninsula and False Bay/SURG Pinnacles",
+"own": 1
+},
+{
+"name": "Twin Towers",
+"lat": -34.032,
+"lon": 18.3055,
+"page": "en:Diving the Cape Peninsula and False Bay/Twin Towers",
+"own": 1
+},
+{
+"name": "Deep South Whittle Reef",
+"lat": -34.273567,
+"lon": 18.566817,
+"page": "en:Diving the Cape Peninsula and False Bay/Deep South Whittle Reef",
+"own": 1
+},
+{
+"name": "Bruce's Mark",
+"lat": -34.248,
+"lon": 18.581333,
+"page": "en:Diving the Cape Peninsula and False Bay/Bruce's Mark",
+"own": 1
+},
+{
+"name": "Ammunition Barges",
+"lat": -34.190139,
+"lon": 18.44975,
+"page": "en:Diving the Cape Peninsula and False Bay/Ammunition Barges",
+"own": 1
+},
+{
+"name": "Ankers",
+"lat": -34.308767,
+"lon": 18.813583,
+"page": "en:Diving the Cape Peninsula and False Bay/Ankers",
+"own": 1
+},
+{
+"name": "Atlantis Reef",
+"lat": -34.25125,
+"lon": 18.483783,
+"page": "en:Diving the Cape Peninsula and False Bay/Atlantis Reef",
+"own": 1
+},
+{
+"name": "Balcony",
+"lat": -34.307567,
+"lon": 18.815183,
+"page": "en:Diving the Cape Peninsula and False Bay/Balcony",
+"own": 1
+},
+{
+"name": "Batsata Rock",
+"lat": -34.27589,
+"lon": 18.48067,
+"page": "en:Diving the Cape Peninsula and False Bay/Batsata Rock",
+"own": 1
+},
+{
+"name": "Bikini Beach",
+"lat": -34.165383,
+"lon": 18.8582,
+"page": "en:Diving the Cape Peninsula and False Bay/Bikini Beach",
+"own": 1
+},
+{
+"name": "Blouklip",
+"lat": -34.273983,
+"lon": 18.83605,
+"page": "en:Diving the Cape Peninsula and False Bay/Blouklip",
+"own": 1
+},
+{
+"name": "Blousteen Ridge",
+"lat": -34.27495,
+"lon": 18.832067,
+"page": "en:Diving the Cape Peninsula and False Bay/Blousteen Ridge",
+"own": 1
+},
+{
+"name": "Boat Rock",
+"lat": -34.234166,
+"lon": 18.484167,
+"page": "en:Diving the Cape Peninsula and False Bay/Boat Rock",
+"own": 1
+},
+{
+"name": "Brunswick",
+"lat": -34.181333,
+"lon": 18.426783,
+"page": "en:Diving the Cape Peninsula and False Bay/Brunswick",
+"own": 1
+},
+{
+"name": "Duiker Island",
+"lat": -34.057633,
+"lon": 18.326033,
+"page": "en:Diving the Cape Peninsula and False Bay/Duiker Island",
+"own": 1
+},
+{
+"name": "Friskies Pinnacle",
+"lat": -34.17963,
+"lon": 18.4637,
+"page": "en:Diving the Cape Peninsula and False Bay/Friskies Pinnacle",
+"own": 1
+},
+{
+"name": "Geldkis Blinder",
+"lat": -33.977833,
+"lon": 18.360333,
+"page": "en:Diving the Cape Peninsula and False Bay/Geldkis Blinder",
+"own": 1
+},
+{
+"name": "HNMS Bato",
+"lat": -34.1833,
+"lon": 18.426,
+"page": "en:Diving the Cape Peninsula and False Bay/HNMS Bato",
+"own": 1
+},
+{
+"name": "Kruis",
+"lat": -34.290517,
+"lon": 18.821733,
+"page": "en:Diving the Cape Peninsula and False Bay/Kruis",
+"own": 1
+},
+{
+"name": "Long Beach Simon's Town",
+"lat": -34.187317,
+"lon": 18.426233,
+"page": "en:Diving the Cape Peninsula and False Bay/Long Beach Simon's Town",
+"own": 1
+},
+{
+"name": "Lorry Bay",
+"lat": -34.182583,
+"lon": 18.821867,
+"page": "en:Diving the Cape Peninsula and False Bay/Lorry Bay",
+"own": 1
+},
+{
+"name": "Maidstone Rock",
+"lat": -34.193017,
+"lon": 18.457767,
+"page": "en:Diving the Cape Peninsula and False Bay/Maidstone Rock",
+"own": 1
+},
+{
+"name": "MFV Orotava",
+"lat": -34.266633,
+"lon": 18.479567,
+"page": "en:Diving the Cape Peninsula and False Bay/MFV Orotava",
+"own": 1
+},
+{
+"name": "MV Romelia",
+"lat": -34.011667,
+"lon": 18.331,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Romelia",
+"own": 1
+},
+{
+"name": "Penguin Point",
+"lat": -34.19815,
+"lon": 18.454233,
+"page": "en:Diving the Cape Peninsula and False Bay/Penguin Point",
+"own": 1
+},
+{
+"name": "Phoenix Shoal",
+"lat": -34.1898,
+"lon": 18.4483,
+"page": "en:Diving the Cape Peninsula and False Bay/Phoenix Shoal",
+"own": 1
+},
+{
+"name": "RMS Athens",
+"lat": -33.8975,
+"lon": 18.4095,
+"page": "en:Diving the Cape Peninsula and False Bay/RMS Athens",
+"own": 1
+},
+{
+"name": "Rocklands blinder",
+"lat": -34.215,
+"lon": 18.466667,
+"page": "en:Diving the Cape Peninsula and False Bay/Rocklands blinder",
+"own": 1
+},
+{
+"name": "Rooi-els Point",
+"lat": -34.296667,
+"lon": 18.813333,
+"page": "en:Diving the Cape Peninsula and False Bay/Rooi-els Point",
+"own": 1
+},
+{
+"name": "SAS Good Hope",
+"lat": -34.267567,
+"lon": 18.480833,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Good Hope",
+"own": 1
+},
+{
+"name": "SAS Transvaal",
+"lat": -34.26675,
+"lon": 18.47935,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Transvaal",
+"own": 1
+},
+{
+"name": "South Paw",
+"lat": -33.938467,
+"lon": 18.364833,
+"page": "en:Diving the Cape Peninsula and False Bay/South Paw",
+"own": 1
+},
+{
+"name": "Spaniard Rock",
+"lat": -34.217167,
+"lon": 18.467167,
+"page": "en:Diving the Cape Peninsula and False Bay/Spaniard Rock",
+"own": 1
+},
+{
+"name": "SS Cape Matapan",
+"lat": -33.887217,
+"lon": 18.408883,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Cape Matapan",
+"own": 1
+},
+{
+"name": "Star of Africa",
+"lat": -34.271583,
+"lon": 18.36425,
+"page": "en:Diving the Cape Peninsula and False Bay/Star of Africa",
+"own": 1
+},
+{
+"name": "Target Reef",
+"lat": -34.1769833,
+"lon": 18.4537666,
+"page": "en:Diving the Cape Peninsula and False Bay/Target Reef",
+"own": 1
+},
+{
+"name": "Tivoli Pinnacles",
+"lat": -34.1815333,
+"lon": 18.46275,
+"page": "en:Diving the Cape Peninsula and False Bay/Tivoli Pinnacles",
+"own": 1
+},
+{
+"name": "Whirlpool cove",
+"lat": -34.282833,
+"lon": 18.825833,
+"page": "en:Diving the Cape Peninsula and False Bay/Whirlpool cove",
+"own": 1
+},
+{
+"name": "Canyon",
+"lat": -34.04325,
+"lon": 18.301937,
+"page": "en:Diving the Cape Peninsula and False Bay/Canyon",
+"own": 1
+},
+{
+"name": "Anvil Rock",
+"lat": -34.370367,
+"lon": 18.51835,
+"page": "en:Diving the Cape Peninsula and False Bay/Anvil Rock",
+"own": 1
+},
+{
+"name": "Offshore Barges",
+"lat": -34.208055,
+"lon": 18.515611,
+"page": "en:Diving the Cape Peninsula and False Bay/Offshore Barges",
+"own": 1
+},
+{
+"name": "Alpha Reef",
+"lat": -34.21645,
+"lon": 18.4864,
+"page": "en:Diving the Cape Peninsula and False Bay/Alpha Reef",
+"own": 1
+},
+{
+"name": "Castor Rock",
+"lat": -34.179,
+"lon": 18.460167,
+"page": "en:Diving the Cape Peninsula and False Bay/Castor Rock",
+"own": 1
+},
+{
+"name": "Clifton Rocks",
+"lat": -33.9391,
+"lon": 18.370367,
+"page": "en:Diving the Cape Peninsula and False Bay/Clifton Rocks",
+"own": 1
+},
+{
+"name": "Coral Gardens (Rooi-els)",
+"lat": -34.3024,
+"lon": 18.81325,
+"page": "en:Diving the Cape Peninsula and False Bay/Coral Gardens (Rooi-els)",
+"own": 1
+},
+{
+"name": "Di's Cracks",
+"lat": -34.064583,
+"lon": 18.3069,
+"page": "en:Diving the Cape Peninsula and False Bay/Di's Cracks",
+"own": 1
+},
+{
+"name": "Die Josie",
+"lat": -34.07495,
+"lon": 18.354267,
+"page": "en:Diving the Cape Peninsula and False Bay/Die Josie",
+"own": 1
+},
+{
+"name": "Fish Hoek Reef",
+"lat": -34.1382,
+"lon": 18.4446,
+"page": "en:Diving the Cape Peninsula and False Bay/Fish Hoek Reef",
+"own": 1
+},
+{
+"name": "Glencairn Barge",
+"lat": -34.156416,
+"lon": 18.441283,
+"page": "en:Diving the Cape Peninsula and False Bay/Glencairn Barge",
+"own": 1
+},
+{
+"name": "Good Hope Reef",
+"lat": -34.267483,
+"lon": 18.48155,
+"page": "en:Diving the Cape Peninsula and False Bay/Good Hope Reef",
+"own": 1
+},
+{
+"name": "Highfields",
+"lat": -33.885917,
+"lon": 18.430167,
+"page": "en:Diving the Cape Peninsula and False Bay/Highfields",
+"own": 1
+},
+{
+"name": "Ledges",
+"lat": -34.169883,
+"lon": 18.845433,
+"page": "en:Diving the Cape Peninsula and False Bay/Ledges",
+"own": 1
+},
+{
+"name": "Livingstone Reef",
+"lat": -34.17675,
+"lon": 18.45952,
+"page": "en:Diving the Cape Peninsula and False Bay/Livingstone Reef",
+"own": 1
+},
+{
+"name": "MFV Princess Elizabeth",
+"lat": -34.2678,
+"lon": 18.48065,
+"page": "en:Diving the Cape Peninsula and False Bay/MFV Princess Elizabeth",
+"own": 1
+},
+{
+"name": "MV Katsu Maru",
+"lat": -34.06505,
+"lon": 18.349033,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Katsu Maru",
+"own": 1
+},
+{
+"name": "MV Rockeater",
+"lat": -34.268783,
+"lon": 18.4815,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Rockeater",
+"own": 1
+},
+{
+"name": "Quarry",
+"lat": -34.1565,
+"lon": 18.43595,
+"page": "en:Diving the Cape Peninsula and False Bay/Quarry",
+"own": 1
+},
+{
+"name": "Rambler Rock",
+"lat": -34.182067,
+"lon": 18.464983,
+"page": "en:Diving the Cape Peninsula and False Bay/Rambler Rock",
+"own": 1
+},
+{
+"name": "Rocky Bay",
+"lat": -34.193083,
+"lon": 18.81855,
+"page": "en:Diving the Cape Peninsula and False Bay/Rocky Bay",
+"own": 1
+},
+{
+"name": "SS Bia",
+"lat": -34.270194,
+"lon": 18.377306,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Bia",
+"own": 1
+},
+{
+"name": "SS Hypatia",
+"lat": -33.835167,
+"lon": 18.379167,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Hypatia",
+"own": 1
+},
+{
+"name": "SS Umhlali",
+"lat": -34.273917,
+"lon": 18.374783,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Umhlali",
+"own": 1
+},
+{
+"name": "Steps",
+"lat": -34.022167,
+"lon": 18.31,
+"page": "en:Diving the Cape Peninsula and False Bay/Steps",
+"own": 1
+},
+{
+"name": "Stern Reef",
+"lat": -34.2194,
+"lon": 18.4672,
+"page": "en:Diving the Cape Peninsula and False Bay/Stern Reef",
+"own": 1
+},
+{
+"name": "Tafelberg Deep",
+"lat": -34.07746,
+"lon": 18.31618,
+"page": "en:Diving the Cape Peninsula and False Bay/Tafelberg Deep",
+"own": 1
+},
+{
+"name": "Tafelberg Reef",
+"lat": -34.070333,
+"lon": 18.3155,
+"page": "en:Diving the Cape Peninsula and False Bay/Tafelberg Reef",
+"own": 1
+},
+{
+"name": "Troglodyte's Cove",
+"lat": -34.180467,
+"lon": 18.82515,
+"page": "en:Diving the Cape Peninsula and False Bay/Troglodyte's Cove",
+"own": 1
+},
+{
+"name": "Vogelsteen",
+"lat": -34.1717,
+"lon": 18.83925,
+"page": "en:Diving the Cape Peninsula and False Bay/Vogelsteen",
+"own": 1
+},
+{
+"name": "Whale Rock",
+"lat": -33.8352,
+"lon": 18.380967,
+"page": "en:Diving the Cape Peninsula and False Bay/Whale Rock",
+"own": 1
+},
+{
+"name": "Windmill Beach",
+"lat": -34.201,
+"lon": 18.456667,
+"page": "en:Diving the Cape Peninsula and False Bay/Windmill Beach",
+"own": 1
+},
+{
+"name": "Dome Rock",
+"lat": -34.185317,
+"lon": 18.462933,
+"page": "en:Diving the Cape Peninsula and False Bay/Dome Rock",
+"own": 1
+},
+{
+"name": "Murphy's",
+"lat": -34.2326,
+"lon": 18.4831,
+"page": "en:Diving the Cape Peninsula and False Bay/Murphy's",
+"own": 1
+},
+{
+"name": "Finlay's Point offshore pinnacles",
+"lat": -34.248417,
+"lon": 18.48195,
+"page": "en:Diving the Cape Peninsula and False Bay/Finlay's Point offshore pinnacles",
+"own": 1
+},
+{
+"name": "Harvest Capella",
+"lat": -34.026667,
+"lon": 18.3125,
+"page": "en:Diving the Cape Peninsula and False Bay/Harvest Capella",
+"own": 1
+},
+{
+"name": "Wilhelm's Wall",
+"lat": -34.025033,
+"lon": 18.29885,
+"page": "en:Diving the Cape Peninsula and False Bay/Wilhelm's Wall",
+"own": 1
+},
+{
+"name": "Windmill Offshore Reefs",
+"lat": -34.19913,
+"lon": 18.46083,
+"page": "en:Diving the Cape Peninsula and False Bay/Windmill Offshore Reefs",
+"own": 1
+},
+{
+"name": "Phone Reef",
+"lat": -34.2371,
+"lon": 18.4867,
+"page": "en:Diving the Cape Peninsula and False Bay/Phone Reef",
+"own": 1
+},
+{
+"name": "Rachel's Reef",
+"lat": -34.023852,
+"lon": 18.302517,
+"page": "en:Diving the Cape Peninsula and False Bay/Rachel's Reef",
+"own": 1
+},
+{
+"name": "Blue Flame Reef",
+"lat": -34.210617,
+"lon": 18.555933,
+"page": "en:Diving the Cape Peninsula and False Bay/Blue Flame Reef",
+"own": 1
+},
+{
+"name": "Northern Pinnacles",
+"lat": -30.26163,
+"lon": 30.82798,
+"page": "en:Diving Aliwal Shoal",
+"head": "Crown area"
+},
+{
+"name": "North Sands",
+"lat": -30.22697,
+"lon": 30.82742,
+"page": "en:Diving Aliwal Shoal",
+"head": "Crown area"
+},
+{
+"name": "Cathedral",
+"lat": -30.2644,
+"lon": 30.82768,
+"page": "en:Diving Aliwal Shoal",
+"head": "Crown area"
+},
+{
+"name": "Eelskin ridge",
+"lat": -30.2634,
+"lon": 30.82358,
+"page": "en:Diving Aliwal Shoal",
+"head": "Crown area"
+},
+{
+"name": "MV Produce wreck",
+"lat": -30.18867,
+"lon": 30.82905,
+"page": "en:Diving Aliwal Shoal",
+"head": "Wrecks"
+},
+{
+"name": "Cooper's Light wreck",
+"lat": -29.9579,
+"lon": 31.0137,
+"page": "en:Diving in Durban",
+"head": "Understand:"
+},
+{
+"name": "Fontao wreck",
+"lat": -29.7429,
+"lon": 31.0958,
+"page": "en:Diving in Durban",
+"head": "Understand:"
+},
+{
+"name": "Ovington Court wreck",
+"lat": -29.8583,
+"lon": 31.045,
+"page": "en:Diving in Durban",
+"head": "Understand:"
+},
+{
+"name": "T-Barge wreck",
+"lat": -29.7871,
+"lon": 31.076,
+"page": "en:Diving in Durban",
+"head": "Understand:"
+},
+{
+"name": "Blue Rock Quarry",
+"lat": -34.127433,
+"lon": 18.903661,
+"page": "en:Diving inland in South Africa",
+"head": "Dive sites"
+},
+{
+"name": "A-Frame",
+"lat": -34.208067,
+"lon": 18.461033,
+"page": "en:Diving the Cape Peninsula and False Bay/A-Frame",
+"own": 1
+},
+{
+"name": "Albatross Rock",
+"lat": -34.27545,
+"lon": 18.370167,
+"page": "en:Diving the Cape Peninsula and False Bay/Albatross Rock",
+"own": 1
+},
+{
+"name": "Caravan Reef",
+"lat": -34.223883,
+"lon": 18.475783,
+"page": "en:Diving the Cape Peninsula and False Bay/Caravan Reef",
+"own": 1
+},
+{
+"name": "Cleeve's Tunnel",
+"lat": -33.94233,
+"lon": 18.3649,
+"page": "en:Diving the Cape Peninsula and False Bay/Cleeve's Tunnel",
+"own": 1
+},
+{
+"name": "Cow and Calf",
+"lat": -34.171833,
+"lon": 18.837717,
+"page": "en:Diving the Cape Peninsula and False Bay/Cow and Calf",
+"own": 1
+},
+{
+"name": "Dale Brook",
+"lat": -34.124583,
+"lon": 18.453133,
+"page": "en:Diving the Cape Peninsula and False Bay/Dale Brook",
+"own": 1
+},
+{
+"name": "D-Frame",
+"lat": -34.2063,
+"lon": 18.4666,
+"page": "en:Diving the Cape Peninsula and False Bay/D-Frame",
+"own": 1
+},
+{
+"name": "Finlay's Deep",
+"lat": -34.250083,
+"lon": 18.486567,
+"page": "en:Diving the Cape Peninsula and False Bay/Finlay's Deep",
+"own": 1
+},
+{
+"name": "Finlay's Point",
+"lat": -34.249322,
+"lon": 18.476856,
+"page": "en:Diving the Cape Peninsula and False Bay/Finlay's Point",
+"own": 1
+},
+{
+"name": "Fisherman's Beach",
+"lat": -34.20595,
+"lon": 18.458283,
+"page": "en:Diving the Cape Peninsula and False Bay/Fisherman's Beach",
+"own": 1
+},
+{
+"name": "Froggy Pond",
+"lat": -34.203667,
+"lon": 18.456667,
+"page": "en:Diving the Cape Peninsula and False Bay/Froggy Pond",
+"own": 1
+},
+{
+"name": "Insanity Reef",
+"lat": -34.213617,
+"lon": 18.4674,
+"page": "en:Diving the Cape Peninsula and False Bay/Insanity Reef",
+"own": 1
+},
+{
+"name": "Kalk Bay Harbour Wall",
+"lat": -34.129783,
+"lon": 18.44945,
+"page": "en:Diving the Cape Peninsula and False Bay/Kalk Bay Harbour Wall",
+"own": 1
+},
+{
+"name": "Klein Tafelberg",
+"lat": -34.074033,
+"lon": 18.31985,
+"page": "en:Diving the Cape Peninsula and False Bay/Klein Tafelberg",
+"own": 1
+},
+{
+"name": "MV Daeyang Family",
+"lat": -33.83986,
+"lon": 18.38556,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Daeyang Family",
+"own": 1
+},
+{
+"name": "Outer Photographer's Reef",
+"lat": -34.196306,
+"lon": 18.464972,
+"page": "en:Diving the Cape Peninsula and False Bay/Outer Photographer's Reef",
+"own": 1
+},
+{
+"name": "SAS Pietermaritzburg",
+"lat": -34.221716,
+"lon": 18.474417,
+"page": "en:Diving the Cape Peninsula and False Bay/SAS Pietermaritzburg",
+"own": 1
+},
+{
+"name": "Sentinel",
+"lat": -34.059,
+"lon": 18.347,
+"page": "en:Diving the Cape Peninsula and False Bay/Sentinel",
+"own": 1
+},
+{
+"name": "Sherwood Forest",
+"lat": -34.25317,
+"lon": 18.4835,
+"page": "en:Diving the Cape Peninsula and False Bay/Sherwood Forest",
+"own": 1
+},
+{
+"name": "SS Clan Monroe",
+"lat": -34.14695,
+"lon": 18.315817,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Clan Monroe",
+"own": 1
+},
+{
+"name": "SS Thomas T Tucker",
+"lat": -34.273239,
+"lon": 18.380092,
+"page": "en:Diving the Cape Peninsula and False Bay/SS Thomas T Tucker",
+"own": 1
+},
+{
+"name": "Sunny Cove",
+"lat": -34.144667,
+"lon": 18.438333,
+"page": "en:Diving the Cape Peninsula and False Bay/Sunny Cove",
+"own": 1
+},
+{
+"name": "Torch Reef",
+"lat": -34.195,
+"lon": 18.466,
+"page": "en:Diving the Cape Peninsula and False Bay/Torch Reef",
+"own": 1
+},
+{
+"name": "Vulcan Rock",
+"lat": -34.066117,
+"lon": 18.3097,
+"page": "en:Diving the Cape Peninsula and False Bay/Vulcan Rock",
+"own": 1
+},
+{
+"name": "Storm's River Mouth",
+"lat": -34.022583,
+"lon": 23.8988,
+"page": "en:Diving the Tsitsikamma",
+"head": "Dive sites"
+},
+{
+"name": "Rheeder's Reef",
+"lat": -34.02901,
+"lon": 23.92825,
+"page": "en:Diving the Tsitsikamma",
+"head": "Dive sites"
+},
+{
+"name": "Middle Bank",
+"lat": -34.025,
+"lon": 23.884,
+"page": "en:Diving the Tsitsikamma",
+"head": "Dive sites"
+},
+{
+"name": "South terminus",
+"lat": 13.0235,
+"lon": -59.5198,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "High Hill",
+"lat": 13.08,
+"lon": -59.45,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "Foul Bay Channel",
+"lat": 13.08,
+"lon": -59.4384,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "Wreckage",
+"lat": 13.11,
+"lon": -59.44,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "Sam Lord’s Castle",
+"lat": 13.1144,
+"lon": -59.4194,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "Junction",
+"lat": 13.141,
+"lon": -59.401,
+"page": "en:Diving in Barbados/Cobblers Reef",
+"head": "Dive sites"
+},
+{
+"name": "Glencairn Fan Garden",
+"lat": -34.15697,
+"lon": 18.4402,
+"page": "en:Diving the Cape Peninsula and False Bay/Glencairn Fan Garden",
+"own": 1
+},
+{
+"name": "Muizenberg trawler wrecks",
+"lat": -34.1168,
+"lon": 18.5202,
+"page": "en:Diving the Cape Peninsula and False Bay/Muizenberg trawler wrecks",
+"own": 1
+},
+{
+"name": "Giant's Castle",
+"lat": -34.2393,
+"lon": 18.4871,
+"page": "en:Diving the Cape Peninsula and False Bay/Giant's Castle",
+"own": 1
+},
+{
+"name": "Humpback Ridge",
+"lat": -34.0258,
+"lon": 18.302367,
+"page": "en:Diving the Cape Peninsula and False Bay/Humpback Ridge",
+"own": 1
+},
+{
+"name": "Boardroom pinnacle",
+"lat": -33.9808,
+"lon": 18.358333,
+"page": "en:Diving the Cape Peninsula and False Bay/Boardroom pinnacle",
+"own": 1
+},
+{
+"name": "Southwood's Corner",
+"lat": -34.26828,
+"lon": 18.580617,
+"page": "en:Diving the Cape Peninsula and False Bay/Southwood's Corner",
+"own": 1
+},
+{
+"name": "Sandy-top Ridge",
+"lat": -34.25255,
+"lon": 18.578483,
+"page": "en:Diving the Cape Peninsula and False Bay/Sandy-top Ridge",
+"own": 1
+},
+{
+"name": "Devil's Reef",
+"lat": -33.983,
+"lon": 25.67,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "SS Itzehoe wreck",
+"lat": -34.022,
+"lon": 25.703,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Orange Reef",
+"lat": -33.999017,
+"lon": 25.711167,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "SS Ourimbah wreck",
+"lat": -34.048,
+"lon": 25.627,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Padi Reef",
+"lat": -33.976283,
+"lon": 25.6682,
+"page": "en:Diving in Port Elizabeth",
+"head": "Padi Reef"
+},
+{
+"name": "Parish Wreck",
+"lat": -33.921533,
+"lon": 25.662066,
+"page": "en:Diving in Port Elizabeth",
+"head": "''Parish'' wreck"
+},
+{
+"name": "Phillip's Reef",
+"lat": -33.9721,
+"lon": 25.679133,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Pinnacles",
+"lat": -34.04,
+"lon": 25.702,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "SS Queenmoor wreck",
+"lat": -34.048,
+"lon": 25.627,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Sabina wreck",
+"lat": -34.032,
+"lon": 25.703,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "SS Strathblane wreck",
+"lat": -34.048,
+"lon": 25.629,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Thunderbolt Reef",
+"lat": -34.04,
+"lon": 25.702,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "SS Western Knight Wreck",
+"lat": -34.053,
+"lon": 25.583,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "HMS Zeepard Wreck",
+"lat": -34.037,
+"lon": 25.497,
+"page": "en:Diving in Port Elizabeth",
+"head": "Understand"
+},
+{
+"name": "Sardine run",
+"lat": -30.2,
+"lon": 31.0,
+"page": "en:Diving in South Africa/Sardine run",
+"own": 1
+},
+{
+"name": "Blue Rock Quarry",
+"lat": -34.1256,
+"lon": 18.9011,
+"page": "en:Diving the Cape Peninsula and False Bay/Blue Rock Quarry",
+"own": 1
+},
+{
+"name": "Bordjiesrif",
+"lat": -34.3165,
+"lon": 18.46383,
+"page": "en:Diving the Cape Peninsula and False Bay/Bordjiesrif",
+"own": 1
+},
+{
+"name": "Buffels Bay",
+"lat": -34.32028,
+"lon": 18.46217,
+"page": "en:Diving the Cape Peninsula and False Bay/Buffels Bay",
+"own": 1
+},
+{
+"name": "MV Treasure",
+"lat": -33.669767,
+"lon": 18.330267,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Treasure",
+"own": 1
+},
+{
+"name": "Smits Swim",
+"lat": -34.2644,
+"lon": 18.4664,
+"page": "en:Diving the Cape Peninsula and False Bay/Smits Swim",
+"own": 1
+},
+{
+"name": "Richelieu Rock",
+"lat": 9.362778,
+"lon": 98.021944,
+"page": "en:Diving in Thailand/Richelieu Rock",
+"own": 1
+},
+{
+"name": "RMS Rhone",
+"lat": 18.368694,
+"lon": -64.535611,
+"page": "en:Diving in the British Virgin Islands/RMS Rhone",
+"own": 1
+},
+{
+"name": "Middle Bank",
+"lat": -34.024,
+"lon": 23.884,
+"page": "en:Diving the Tsitsikamma/Middle Bank",
+"own": 1
+},
+{
+"name": "Shark cage diving at the Neptune Islands",
+"lat": -35.26,
+"lon": 136.07,
+"page": "en:Diving in South Australia/Shark cage diving at the Neptune Islands",
+"own": 1
+},
+{
+"name": "Robben Island steamer wreck",
+"lat": -33.831433,
+"lon": 18.358733,
+"page": "en:Diving the Cape Peninsula and False Bay/Robben Island steamer wreck",
+"own": 1
+},
+{
+"name": "Random Rocks Reefs",
+"lat": -34.188817,
+"lon": 18.467283,
+"page": "en:Diving the Cape Peninsula and False Bay/Random Rocks Reefs",
+"own": 1
+},
+{
+"name": "ST Godetia",
+"lat": -34.1,
+"lon": 18.73,
+"page": "en:Diving the Cape Peninsula and False Bay/ST Godetia",
+"own": 1
+},
+{
+"name": "MV Winton",
+"lat": -33.869167,
+"lon": 18.486944,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Winton",
+"own": 1
+},
+{
+"name": "Gonubie Point",
+"lat": -32.944,
+"lon": 28.036,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "Gun Rock",
+"lat": -33.021,
+"lon": 27.921,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "SS King Cadwallon wreck",
+"lat": -33.018,
+"lon": 27.925,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "Lady Kennaway wreck",
+"lat": -33.03,
+"lon": 27.914,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "Nahoon Reef",
+"lat": -33.0,
+"lon": 27.955,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "SA Oranjeland wreck",
+"lat": -33.021,
+"lon": 27.925,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "Three Sisters",
+"lat": -32.972,
+"lon": 27.986,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "SS Valdivia wreck",
+"lat": -33.018,
+"lon": 27.924,
+"page": "en:Diving the south coast of South Africa",
+"head": "East London"
+},
+{
+"name": "Harrison's Gulley",
+"lat": -31.95,
+"lon": 29.225,
+"page": "en:Diving the south coast of South Africa",
+"head": "Wild Coast"
+},
+{
+"name": "Haven Wreck",
+"lat": -32.25,
+"lon": 28.933,
+"page": "en:Diving the south coast of South Africa",
+"head": "Wild Coast"
+},
+{
+"name": "Hluleka",
+"lat": -31.817,
+"lon": 29.323,
+"page": "en:Diving the south coast of South Africa",
+"head": "Wild Coast"
+},
+{
+"name": "Presleys Bay",
+"lat": -31.883,
+"lon": 29.272,
+"page": "en:Diving the south coast of South Africa",
+"head": "Wild Coast"
+},
+{
+"name": "MV Afrikaner",
+"lat": -33.833533,
+"lon": 18.344767,
+"page": "en:Diving the Cape Peninsula and False Bay/MV Afrikaner",
+"own": 1
+},
+{
+"name": "Zigzag Reef",
+"lat": -34.2393,
+"lon": 18.4879,
+"page": "en:Diving the Cape Peninsula and False Bay/Zigzag Reef",
+"own": 1
+},
+{
+"name": "Super Fan Reef",
+"lat": -34.2371,
+"lon": 18.4867,
+"page": "en:Diving the Cape Peninsula and False Bay/Super Fan Reef",
+"own": 1
+},
+{
+"name": "Josh's Reef",
+"lat": -34.272233,
+"lon": 18.53725,
+"page": "en:Diving the Cape Peninsula and False Bay/Josh's Reef",
+"own": 1
+},
+{
+"name": "Wreckless Ridge",
+"lat": -34.272233,
+"lon": 18.53725,
+"page": "en:Diving the Cape Peninsula and False Bay/Wreckless Ridge",
+"own": 1
+},
+{
+"name": "Midway Ridge",
+"lat": -34.25193,
+"lon": 18.5715,
+"page": "en:Diving the Cape Peninsula and False Bay/Midway Ridge",
+"own": 1
+},
+{
+"name": "Lonehill Reef",
+"lat": -34.273567,
+"lon": 18.566817,
+"page": "en:Diving the Cape Peninsula and False Bay/Lonehill Reef",
+"own": 1
+},
+{
+"name": "Devils Peak",
+"lat": -24.07162,
+"lon": 35.50602,
+"page": "en:Diving in Mozambique/Devils Peak",
+"own": 1
+},
+{
+"name": "Hard Rock",
+"lat": -24.0716,
+"lon": 35.506,
+"page": "en:Diving in Mozambique/Hard Rock",
+"own": 1
+},
+{
+"name": "Manta Reef",
+"lat": -23.85,
+"lon": 35.54,
+"page": "en:Diving in Mozambique/Manta Reef",
+"own": 1
+},
+{
+"name": "Paindane Coral Garden",
+"lat": -24.08333,
+"lon": 35.50538,
+"page": "en:Diving in Mozambique/Paindane Coral Garden",
+"own": 1
+},
+{
+"name": "HMS Birkenhead wreck",
+"lat": -34.64423,
+"lon": 19.28592,
+"page": "en:Diving in South Africa/HMS Birkenhead wreck",
+"own": 1
+},
+{
+"name": "Storm's River Mouth",
+"lat": -34.022,
+"lon": 23.886,
+"page": "en:Diving the Tsitsikamma/Storm's River Mouth",
+"own": 1
+},
+{
+"name": "Rapid Bay Jetty",
+"lat": -35.5213,
+"lon": 138.18535,
+"page": "en:Diving in South Australia/Rapid Bay Jetty",
+"own": 1
+},
+{
+"name": "Wreck of the Brianna H",
+"lat": 13.107,
+"lon": -59.634,
+"page": "en:Diving in Barbados/Wreck of the Brianna H",
+"own": 1
+},
+{
+"name": "Kreefbaai",
+"lat": -32.211,
+"lon": 18.325,
+"page": "en:Diving the west coast of South Africa",
+"head": "Lambert's Bay"
+},
+{
+"name": "Muisbosskerm",
+"lat": -32.128,
+"lon": 18.307,
+"page": "en:Diving the west coast of South Africa",
+"head": "Lambert's Bay"
+},
+{
+"name": "HMS Sybille wreck",
+"lat": -32.168,
+"lon": 18.31,
+"page": "en:Diving the west coast of South Africa",
+"head": "Lambert's Bay"
+},
+{
+"name": "Baboon Point",
+"lat": -32.316,
+"lon": 18.32,
+"page": "en:Diving the west coast of South Africa",
+"head": "Elands Bay"
+},
+{
+"name": "Gran Marie's Sea Garden",
+"lat": 16.3730333,
+"lon": -86.4828167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Key Hole",
+"lat": 16.36845,
+"lon": -86.50275,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Spencer's Rose Garden",
+"lat": 16.3574167,
+"lon": -86.5316167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Odyssey Wreck",
+"lat": 16.3509333,
+"lon": -86.5446833,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Moyra Channel",
+"lat": 16.3489833,
+"lon": -86.5514833,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Barry's Reef",
+"lat": 16.3427667,
+"lon": -86.5589333,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Déjà vu",
+"lat": 16.3421833,
+"lon": -86.56025,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Four Sponges",
+"lat": 16.3415333,
+"lon": -86.5616167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Wrasse Hole",
+"lat": 16.3405167,
+"lon": -86.5617167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Spooky Channel",
+"lat": 16.3394333,
+"lon": -86.5644833,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "White Hole",
+"lat": 16.3376333,
+"lon": -86.5664,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Bears Den",
+"lat": 16.3367667,
+"lon": -86.5687333,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Captain Bob's",
+"lat": 16.33645,
+"lon": -86.56975,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Mack's Wall",
+"lat": 16.3324167,
+"lon": -86.5721333,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Peter's Place",
+"lat": 16.3354167,
+"lon": -86.57105,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Front Porch",
+"lat": 16.3343333,
+"lon": -86.5712,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "El Aguila",
+"lat": 16.3274167,
+"lon": -86.5782167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Pillar Coral",
+"lat": 16.3263167,
+"lon": -86.5808333,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Schaeftown",
+"lat": 16.3243667,
+"lon": -86.5823667,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Green Outhouse",
+"lat": 16.3244833,
+"lon": -86.5820833,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Over Heat",
+"lat": 16.3233833,
+"lon": -86.5829333,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Hole in the Wallet",
+"lat": 16.32285,
+"lon": -86.5836167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Melissa's",
+"lat": 16.32145,
+"lon": -86.58435,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Robin's Nest",
+"lat": 16.3213333,
+"lon": -86.58485,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Gibson Bite",
+"lat": 16.3204167,
+"lon": -86.5858833,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Dennis's Dropoff",
+"lat": 16.3189167,
+"lon": -86.5866167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Happily Ever After",
+"lat": 16.3184,
+"lon": -86.587767,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Fish Den",
+"lat": 16.31735,
+"lon": -86.588733,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Canyon Reef",
+"lat": 16.315133,
+"lon": -86.59045,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Hole in the Wall",
+"lat": 16.3138,
+"lon": -86.591783,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "The Wife",
+"lat": 16.31235,
+"lon": -86.593933,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Grape Escape",
+"lat": 16.311667,
+"lon": -86.594433,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Vern's Drop Off",
+"lat": 16.3094,
+"lon": -86.596133,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Dixies",
+"lat": 16.305983,
+"lon": -86.59745,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Moonlight",
+"lat": 16.305517,
+"lon": -86.597383,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Lighthouse Reef",
+"lat": 16.304883,
+"lon": -86.597567,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "El Aquario",
+"lat": 16.30245,
+"lon": -86.5982,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Ocean Groove",
+"lat": 16.302317,
+"lon": -86.599117,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jolly Roger 1",
+"lat": 16.301083,
+"lon": -86.5996,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jolly Roger 2",
+"lat": 16.30055,
+"lon": -86.599867,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Haller Deep",
+"lat": 16.30065,
+"lon": -86.600517,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Blue Channel",
+"lat": 16.299517,
+"lon": -86.6009,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "The Bight",
+"lat": 16.298367,
+"lon": -86.600517,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Bikini Bottom",
+"lat": 16.297833,
+"lon": -86.600917,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Octopus Acre",
+"lat": 16.29525,
+"lon": -86.602417,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Barman's Choice",
+"lat": 16.293433,
+"lon": -86.602317,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Shallow Turtle Crossing",
+"lat": 16.2928,
+"lon": -86.602583,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Deep Turtle Crossing",
+"lat": 16.293517,
+"lon": -86.603733,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jolly Roger 3",
+"lat": 16.292183,
+"lon": -86.602533,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Shallow Seaquest",
+"lat": 16.290683,
+"lon": -86.602567,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Blue Moonshine",
+"lat": 16.291317,
+"lon": -86.6037,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Three Brothers",
+"lat": 16.290817,
+"lon": -86.60425,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Slippery Nick",
+"lat": 16.289967,
+"lon": -86.602683,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jolly Roger 4",
+"lat": 16.289017,
+"lon": -86.60265,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Tabyana's 2",
+"lat": 16.287433,
+"lon": -86.60375,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Punchers Paradise",
+"lat": 16.28565,
+"lon": -86.603817,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Tabyana's 1",
+"lat": 16.28425,
+"lon": -86.604533,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jumpin Jack",
+"lat": 16.281317,
+"lon": -86.604433,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Jack's Place",
+"lat": 16.2795,
+"lon": -86.604433,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Buchos",
+"lat": 16.278633,
+"lon": -86.60415,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Shallow Buchos",
+"lat": 16.277983,
+"lon": -86.6031,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Chloe's Coral",
+"lat": 16.277083,
+"lon": -86.6035,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Kaylee's Day Dream",
+"lat": 16.274467,
+"lon": -86.602583,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Mandy's Eel Garden",
+"lat": 16.27285,
+"lon": -86.60205,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Willie's Wonder",
+"lat": 16.271333,
+"lon": -86.602167,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Black Rock",
+"lat": 16.269433,
+"lon": -86.603017,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Texas",
+"lat": 16.265617,
+"lon": -86.603267,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Pablo's Place",
+"lat": 16.442633,
+"lon": -87.0019,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "R & R's Easel",
+"lat": 16.267683,
+"lon": -86.597017,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Key Hole East",
+"lat": 16.453867,
+"lon": -86.986233,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Angies",
+"lat": 16.293117,
+"lon": -86.567717,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Rons",
+"lat": 16.291317,
+"lon": -86.56965,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "South Side 1 Sand Patch",
+"lat": 16.305017,
+"lon": -86.593383,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "South Side 2 Canyon Drop",
+"lat": 16.288133,
+"lon": -86.573867,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Pirates Cove",
+"lat": 16.283733,
+"lon": -86.579183,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "South Side Cave",
+"lat": 16.279833,
+"lon": -86.583683,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Staghorn Alley",
+"lat": 16.277017,
+"lon": -86.586483,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Swing City",
+"lat": 16.2751,
+"lon": -86.58915,
+"page": "en:Diving in Honduras",
+"head": "Dive Sites"
+},
+{
+"name": "Chunnel",
+"lat": -30.4,
+"lon": 30.9,
+"page": "en:Diving Aliwal Shoal/Chunnel",
+"own": 1
+},
+{
+"name": "MV Produce",
+"lat": -30.18867,
+"lon": 30.82905,
+"page": "en:Diving Aliwal Shoal/MV Produce",
+"own": 1
+},
+{
+"name": "Alphard Banks",
+"lat": -35.05,
+"lon": 20.883333,
+"page": "en:Diving the south coast of South Africa/Alphard Banks",
+"own": 1
+},
+{
+"name": "Twelve Mile Bank",
+"lat": -35.016667,
+"lon": 19.916667,
+"page": "en:Diving the south coast of South Africa/Twelve Mile Bank",
+"own": 1
+},
+{
+"name": "Dalgleish Bank",
+"lat": -34.193,
+"lon": 22.957,
+"page": "en:Diving the south coast of South Africa/Dalgleish Bank",
+"own": 1
+},
+{
+"name": "Billy's Reef",
+"lat": -34.25395,
+"lon": 18.56877,
+"page": "en:Diving the Cape Peninsula and False Bay/Billy's Reef",
+"own": 1
+},
+{
+"name": "T.S. McEwan",
+"lat": -33.833533,
+"lon": 18.344767,
+"page": "en:Diving the Cape Peninsula and False Bay/T.S. McEwan",
+"own": 1
+},
+{
+"name": "King Emperor",
+"lat": -33.887783,
+"lon": 18.365817,
+"page": "en:Diving the Cape Peninsula and False Bay/King Emperor",
+"own": 1
+},
+{
+"name": "Tristania",
+"lat": -33.83986,
+"lon": 18.38556,
+"page": "en:Diving the Cape Peninsula and False Bay/Tristania",
+"own": 1
+},
+{
+"name": "Rooikrans Cave",
+"lat": -34.32028,
+"lon": 18.46217,
+"page": "en:Diving the Cape Peninsula and False Bay/Rooikrans Cave",
+"own": 1
+},
+{
+"name": "Deep End",
+"lat": -34.127433,
+"lon": 18.903661,
+"page": "en:Dive sites of False Bay east coast",
+"head": "Fresh water dive sites"
+},
+{
+"name": "Floating Jetty",
+"lat": -34.127169,
+"lon": 18.902131,
+"page": "en:Dive sites of False Bay east coast",
+"head": "Fresh water dive sites"
+},
+{
+"name": "West End",
+"lat": -34.126097,
+"lon": 18.900747,
+"page": "en:Dive sites of False Bay east coast",
+"head": "Fresh water dive sites"
+},
+{
+"name": "Dive and Adventure Corner",
+"lat": -34.125672,
+"lon": 18.902281,
+"page": "en:Dive sites of False Bay east coast",
+"head": "Fresh water dive sites"
+},
+{
+"name": "GB Reef",
+"lat": -34.227015,
+"lon": 18.60988,
+"page": "en:Diving the Cape Peninsula and False Bay/GB Reef",
+"own": 1
+},
+{
+"name": "South Island Reef",
+"lat": 34.252955,
+"lon": 18.60827,
+"page": "en:Diving the Cape Peninsula and False Bay/South Island Reef",
+"own": 1
+},
+{
+"name": "Bill Liltved's Reef",
+"lat": -34.23373,
+"lon": 18.58772,
+"page": "en:Diving the Cape Peninsula and False Bay/Bill Liltved's Reef",
+"own": 1
+},
+{
+"name": "Stef's Reef",
+"lat": -34.248,
+"lon": 18.581333,
+"page": "en:Diving the Cape Peninsula and False Bay/Stef's Reef",
+"own": 1
+},
+{
+"name": "North Island Reef",
+"lat": 34.245963,
+"lon": 18.60531,
+"page": "en:Diving the Cape Peninsula and False Bay/North Island Reef",
+"own": 1
+}
+]

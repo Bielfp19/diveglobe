@@ -7,7 +7,7 @@ export default defineConfig({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],
     manifest: { name: 'DiveGlobe', short_name: 'DiveGlobe', lang: 'ca', description: 'Els punts de busseig del món en una bola 3D', theme_color: '#04121d', background_color: '#04121d', display: 'standalone', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
-      globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}', 'data/sites.json', 'data/diveboard.json', 'data/species.json', 'data/zones.json'], maximumFileSizeToCacheInBytes: 8e6,
+      globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}', 'data/sites.json', 'data/extra.json', 'data/diveboard.json', 'data/land.json', 'data/species.json', 'data/zones.json'], maximumFileSizeToCacheInBytes: 8e6,
       runtimeCaching: [
         { urlPattern: /\/data\/.*\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'fauna', expiration: { maxEntries: 400 } } },
         { urlPattern: /^https:\/\/(gibs\.earthdata\.nasa\.gov|tiles\.maps\.eox\.at|tiles\.openfreemap\.org)\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'tiles', expiration: { maxEntries: 1500, maxAgeSeconds: 2592000 }, cacheableResponse: { statuses: [200] } } },

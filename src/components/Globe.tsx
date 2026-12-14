@@ -1,83 +1,151 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { AttributionControl, Map as MLMap, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import { AttributionControl, Map as MLMap, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useStore, visible } from '../store'
-import { CHART_LAYERS, SAT_LAYERS, diverFlag, label, mapStyle } from '../lib/mapStyle'
-import { greatCircle, validCoord } from '../lib/geo'
+import { country, useStore, visible } from '../store'
+import { CHART_LAYERS, SAT_LAYERS, label, mapStyle } from '../lib/mapStyle'
+import { greatCircle, km } from '../lib/geo'
+import { spotsOf, type Spot } from '../lib/trips'
+import { thumbUrl } from '../lib/media'
 import type { Site } from '../types'
 
 setWorkerUrl(workerUrl)
-const COLOR: any = ['match', ['get', 't'], 'dive', '#ffc933', 'diveboard', '#ff8b4a', 'survey', '#62d9c7', 'custom', '#ff6fb5', '#9db9c9']
-const size = (a: number, b: number, c: number): any => ['interpolate', ['exponential', 1.4], ['zoom'], 0, ['match', ['get', 't'], 'feature', a * .6, a], 6, ['match', ['get', 't'], 'feature', b * .65, b], 13, c]
+/** El mundo por descubrir va en tonos fríos; lo tuyo es lo único cálido. */
+const COLOR: any = ['match', ['get', 't'], 'dive', '#a5fff4', 'diveboard', '#6cc4ff', 'survey', '#63dba8', 'custom', '#ffc933', '#86a5b8']
+const radius = (a: number, b: number, c: number): any => ['interpolate', ['exponential', 1.4], ['zoom'], 0, ['match', ['get', 't'], 'feature', a * .5, a], 6, ['match', ['get', 't'], 'feature', b * .65, b], 13, c]
 const fc = (features: any[]) => ({ type: 'FeatureCollection' as const, features })
 const feat = (s: Site) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { id: s.id, t: s.tier, n: s.name, r: s.tier === 'dive' || s.tier === 'custom' ? 0 : s.tier === 'feature' ? 2 : 1 } })
-const home = () => Math.log2(Math.min(innerWidth * .9, innerHeight * .86) / 141)
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const home = () => Math.log2(Math.min(innerWidth * .9, innerHeight * .86) / 141)
+
+/** Agrupa lugares propios que se tocarían en pantalla a este zoom. */
+function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[][] {
+  const gap = 56 / (512 * 2 ** zoom / 360), flat = Math.cos(pitch * Math.PI / 180), out: { x: number; y: number; s: Spot[] }[] = []
+  for (const s of [...spots].sort((a, b) => +(b.key === sel) - +(a.key === sel) || b.dives.length - a.dives.length)) {
+    const y = s.lat / Math.cos(s.lat * Math.PI / 180), g = out.find(o => (zoom < 10 || o.s[0].key !== sel) && Math.hypot(o.x - s.lon, (o.y - y) * flat) < gap)
+    if (g) g.s.push(s); else out.push({ x: s.lon, y, s: [s] })
+  }
+  return out.map(o => o.s)
+}
 
 export function Globe() {
-  const box = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), ready = useRef(false), spin = useRef(true)
-  const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel } = useStore()
+  const box = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), ready = useRef(false), spin = useRef(true), medals = useRef<Marker[]>([])
+  const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel, media, play } = useStore()
   const dived = useMemo(() => new Set(dives.map(d => d.siteId).filter(Boolean) as string[]), [dives])
   const shown = useMemo(() => visible([...custom, ...sites], filters, dived), [sites, custom, filters, dived])
-  const pos = useMemo(() => dives.flatMap(d => { const s = d.siteId ? byId.get(d.siteId) : undefined, lat = d.lat ?? s?.lat, lon = d.lon ?? s?.lon; return validCoord(lat, lon) ? [{ d, lat: lat!, lon: lon! }] : [] }).sort((a, b) => a.d.date.localeCompare(b.d.date)), [dives, byId])
+  const spots = useMemo(() => spotsOf(dives, byId), [dives, byId])
+  const focus = panel === 'log' || panel === 'dive' || play !== null
+
+  const drawMedals = useRef(() => {}); drawMedals.current = () => {
+    const m = map.current; if (!m || !ready.current) return
+    medals.current.forEach(x => x.remove()); medals.current = []
+    const z = m.getZoom()
+    for (const g of bunch(spots, Math.round(z * 2) / 2, m.getPitch(), site?.id)) {
+      const all = g.flatMap(s => s.dives), one = g.length === 1 ? g[0] : null, keys = new Set(g.map(s => s.key)), ids = new Set(all.map(d => d.id))
+      const pic = media.find(x => x.thumb && ((x.siteId && keys.has(x.siteId)) || (x.diveId && ids.has(x.diveId)))), deep = Math.max(0, ...all.map(d => d.maxDepth ?? 0))
+      const name = one ? one.site?.name ?? one.dives[0].name : z >= 8 ? `${g[0].site?.name ?? g[0].dives[0].name} +${g.length - 1}` : [...new Set(g.map(s => s.site?.cc).filter(Boolean))].map(c => country(c!, lang)).slice(0, 2).join(', ')
+      const b = document.createElement('button'); b.className = `medal ${z < 4 ? 'far' : ''} ${site && keys.has(site.id) ? 'on' : ''}`; b.setAttribute('aria-label', `${name}: ${all.length}`)
+      const face = document.createElement('span'); face.className = 'face'
+      if (pic?.thumb) { const i = document.createElement('img'); i.src = thumbUrl(pic.thumb); i.alt = ''; face.append(i) } else if (deep) { face.textContent = String(Math.round(deep)); const u = document.createElement('small'); u.textContent = 'm'; face.append(u) }
+      b.append(face); if (all.length > 1) { const n = document.createElement('i'); n.textContent = String(all.length); b.append(n) }
+      if (z >= 4 && name) { const t = document.createElement('b'); t.textContent = name; b.append(t) }
+      b.onclick = e => {
+        e.stopPropagation(); spin.current = false; const st = useStore.getState(); if (st.picking) return
+        if (one) return one.site ? st.select(one.site, z < 10) : st.openDive(one.dives[0].id)
+        const lons = g.map(s => s.lon), lats = g.map(s => s.lat)
+        m.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], { padding: { top: 130, bottom: 110, left: st.panel && innerWidth >= 720 ? 470 : 70, right: 80 }, maxZoom: 13, duration: still() ? 0 : 1800 })
+      }
+      const c = one ?? { lon: g.reduce((a, s) => a + s.lon, 0) / g.length, lat: g.reduce((a, s) => a + s.lat, 0) / g.length }
+      medals.current.push(new Marker({ element: b, anchor: 'center', opacityWhenCovered: '0' }).setLngLat([c.lon, c.lat]).addTo(m))
+    }
+    untangle()
+  }
+  /** Esconde los nombres que pisarían otro medallón; vuelven al pasar por encima. */
+  const untangle = () => {
+    const m = map.current; if (!m) return
+    const all = medals.current.map(x => ({ p: m.project(x.getLngLat()), t: x.getElement().querySelector<HTMLElement>(':scope > b'), on: x.getElement().classList.contains('on') })).sort((a, b) => +b.on - +a.on), used: { x: number; y: number; w: number; h: number }[] = []
+    for (const a of all) used.push({ x: a.p.x, y: a.p.y, w: 27, h: 27 })
+    all.forEach((a, i) => {
+      if (!a.t) return; const r = { x: a.p.x, y: a.p.y + 37, w: a.t.offsetWidth / 2, h: 9 }
+      const hit = used.some((u, k) => k !== i && Math.abs(u.x - r.x) < u.w + r.w && Math.abs(u.y - r.y) < u.h + r.h); a.t.classList.toggle('hid', hit); if (!hit) used.push(r)
+    })
+  }
 
   const draw = useRef(() => {}); draw.current = () => {
     const m = map.current; if (!m || !ready.current) return
     ;(m.getSource('sites') as GeoJSONSource).setData(fc(shown.map(feat)) as any)
-    const at = new Map<string, any>(); for (const p of pos) { const k = p.d.siteId ?? `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`, o = at.get(k); if (o) o.properties.c++; else at.set(k, { type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { c: 1, dive: p.d.id, site: p.d.siteId ?? '' } }) }
-    ;(m.getSource('dives') as GeoJSONSource).setData(fc([...at.values()]) as any)
-    const seg = route ? pos.slice(1).flatMap((p, i) => { const q = pos[i]; return Math.hypot(p.lat - q.lat, p.lon - q.lon) < .02 ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: greatCircle([q.lon, q.lat], [p.lon, p.lat]) } }] }) : []
+    const seg = route || play !== null ? spots.length < 2 ? [] : [...spots].sort((a, b) => a.dives[0].date.localeCompare(b.dives[0].date)).slice(1).flatMap((p, i, all) => { const q = i ? all[i - 1] : [...spots].sort((a, b) => a.dives[0].date.localeCompare(b.dives[0].date))[0]; return km(p.lat, p.lon, q.lat, q.lon) < 3 ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: greatCircle([q.lon, q.lat], [p.lon, p.lat]) } }] }) : []
     ;(m.getSource('route') as GeoJSONSource).setData(fc(seg) as any)
     ;(m.getSource('sel') as GeoJSONSource).setData(fc(site ? [feat(site)] : []) as any)
-    for (const l of CHART_LAYERS) m.setLayoutProperty(l, 'visibility', base === 'chart' ? 'visible' : 'none')
-    for (const l of SAT_LAYERS) m.setLayoutProperty(l, 'visibility', base === 'chart' ? 'none' : 'visible')
-    const dark = base === 'chart'
-    for (const l of ['l-sea', 'l-town', 'l-country']) { m.setLayoutProperty(l, 'text-field', label(lang)); m.setPaintProperty(l, 'text-color', dark ? (l === 'l-sea' ? '#2d6480' : '#2b3336') : l === 'l-sea' ? '#b9dbe6' : '#eaf4f6'); m.setPaintProperty(l, 'text-halo-color', dark ? 'rgba(250,246,228,.8)' : 'rgba(4,18,29,.8)') }
-    m.setPaintProperty('border', 'line-color', dark ? '#b8256e' : '#dfeaec')
-    m.setPaintProperty('site-name', 'text-color', dark ? '#1d2b31' : '#fff'); m.setPaintProperty('site-name', 'text-halo-color', dark ? 'rgba(250,246,228,.9)' : 'rgba(4,18,29,.9)')
-    m.setPaintProperty('site-dot', 'circle-stroke-color', dark ? '#1d2b31' : 'rgba(4,18,29,.75)')
+    const chart = base === 'chart', k = focus ? .22 : 1
+    for (const l of CHART_LAYERS) m.setLayoutProperty(l, 'visibility', chart ? 'visible' : 'none')
+    for (const l of SAT_LAYERS) m.setLayoutProperty(l, 'visibility', chart ? 'none' : 'visible')
+    for (const l of ['l-sea', 'l-town', 'l-country']) { m.setLayoutProperty(l, 'text-field', label(lang)); m.setPaintProperty(l, 'text-color', chart ? (l === 'l-sea' ? '#2d6480' : '#2b3336') : l === 'l-sea' ? '#a9dfec' : '#eaf4f6'); m.setPaintProperty(l, 'text-halo-color', chart ? 'rgba(250,246,228,.8)' : 'rgba(4,18,29,.7)') }
+    m.setPaintProperty('border', 'line-color', chart ? '#b8256e' : '#dfeaec')
+    m.setPaintProperty('site-name', 'text-color', chart ? '#1d2b31' : '#fff'); m.setPaintProperty('site-name', 'text-halo-color', chart ? 'rgba(250,246,228,.9)' : 'rgba(4,18,29,.9)')
+    m.setPaintProperty('site-dot', 'circle-stroke-color', chart ? '#12303d' : 'rgba(4,18,29,.8)')
+    m.setPaintProperty('site-dot', 'circle-opacity', ['interpolate', ['linear'], ['zoom'], 0, ['match', ['get', 't'], 'feature', .3 * k, .75 * k], 5, ['match', ['get', 't'], 'feature', .6 * k, k], 9, focus ? .5 : 1])
+    m.setPaintProperty('plankton', 'heatmap-opacity', ['interpolate', ['linear'], ['zoom'], 0, chart ? .5 * k : .85 * k, 3, .6 * k, 4.6, 0])
+    wrap.current?.classList.toggle('flat', chart)
+    drawMedals.current()
   }
 
   useEffect(() => {
-    const m = new MLMap({ container: box.current!, style: mapStyle(useStore.getState().lang), center: [18, 22], zoom: home(), minZoom: .3, maxZoom: 17, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 150 })
-    map.current = m; if (import.meta.env.DEV) (window as any).__map = m
+    const m = new MLMap({ container: box.current!, style: mapStyle(useStore.getState().lang), center: [40, 12], zoom: home(), minZoom: .3, maxZoom: 18.5, maxPitch: 70, attributionControl: false, fadeDuration: 150 })
+    map.current = m; if (import.meta.env.DEV || location.port === '4179') (window as any).__map = m
     m.addControl(new AttributionControl({ compact: true, customAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }), 'bottom-left')
-    if (innerWidth < 900) m.once('idle', () => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
-    m.touchZoomRotate.disableRotation()
-    const stop = () => { spin.current = false }
-    for (const e of ['mousedown', 'touchstart', 'wheel'] as const) m.getCanvas().addEventListener(e, stop, { passive: true })
+    m.once('idle', () => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
+    let byHand = -1e9; const stop = () => { spin.current = false; byHand = performance.now() }
+    for (const e of ['mousedown', 'touchstart', 'touchmove', 'wheel'] as const) m.getCanvas().addEventListener(e, stop, { passive: true })
     m.on('style.load', () => {
-      m.addImage('flag', diverFlag(), { pixelRatio: 2 })
-      for (const s of ['sites', 'route', 'dives', 'sel']) m.addSource(s, { type: 'geojson', data: fc([]) as any, ...(s === 'sites' ? { attribution: 'DiveGlobe (ODbL)' } : {}) })
-      m.addLayer({ id: 'site-glow', type: 'circle', source: 'sites', maxzoom: 9, filter: ['!=', ['get', 't'], 'feature'], paint: { 'circle-color': COLOR, 'circle-radius': size(3.4, 9, 12), 'circle-blur': 1, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 0, .28, 8, .4, 9, 0] } })
-      m.addLayer({ id: 'site-dot', type: 'circle', source: 'sites', layout: { 'circle-sort-key': ['-', 2, ['get', 'r']] }, paint: { 'circle-color': COLOR, 'circle-radius': size(1.15, 3.4, 8), 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 0, ['match', ['get', 't'], 'feature', .45, .95], 8, 1], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0, 8, 1.2], 'circle-stroke-color': 'rgba(4,18,29,.75)' } })
-      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-opacity': .65, 'line-width': 1.4, 'line-dasharray': [1, 2.5] } })
-      m.addLayer({ id: 'site-name', type: 'symbol', source: 'sites', minzoom: 8.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true, 'symbol-sort-key': ['get', 'r'] }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(4,18,29,.9)', 'text-halo-width': 1.4 } })
-      m.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 8, 12, 17], 'circle-color': 'transparent', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } })
-      m.addLayer({ id: 'dives', type: 'symbol', source: 'dives', layout: { 'icon-image': 'flag', 'icon-anchor': 'bottom-left', 'icon-offset': [-4, 2], 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 0, .7, 8, 1.15], 'text-field': ['case', ['>', ['get', 'c'], 1], ['to-string', ['get', 'c']], ''], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [1.9, -1.4], 'text-optional': true }, paint: { 'text-color': '#fff', 'text-halo-color': '#04121d', 'text-halo-width': 1.4 } })
+      for (const s of ['sites', 'sel']) m.addSource(s, { type: 'geojson', data: fc([]) as any, ...(s === 'sites' ? { attribution: 'DiveGlobe (ODbL)' } : {}) })
+      m.addSource('route', { type: 'geojson', lineMetrics: true, data: fc([]) as any })
+      m.addLayer({ id: 'plankton', type: 'heatmap', source: 'sites', maxzoom: 4.6, paint: { 'heatmap-weight': ['match', ['get', 't'], 'feature', .12, .6], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 5, 4, 18], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, .35, 4, .8], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(60,170,205,0)', .12, 'rgba(70,185,215,.22)', .45, 'rgba(84,208,222,.4)', 1, 'rgba(120,236,232,.58)'] } })
+      m.addLayer({ id: 'site-dot', type: 'circle', source: 'sites', layout: { 'circle-sort-key': ['-', 2, ['get', 'r']] }, paint: { 'circle-color': COLOR, 'circle-radius': radius(.8, 3.2, 8), 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0, 8, 1.4], 'circle-stroke-color': 'rgba(4,18,29,.8)' } })
+      m.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffab2e', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 0, .5, 9, .2], 'line-width': 7, 'line-blur': 7 } })
+      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 1.8, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(255,190,70,.25)', 1, '#ffe2a0'] } })
+      m.addLayer({ id: 'site-name', type: 'symbol', source: 'sites', minzoom: 8.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 12.5, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true, 'symbol-sort-key': ['get', 'r'] }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(4,18,29,.9)', 'text-halo-width': 1.4 } })
+      m.addLayer({ id: 'sel', type: 'circle', source: 'sel', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 9, 12, 18], 'circle-color': 'transparent', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } })
       ready.current = true; draw.current()
     })
-    const pick = (p: { x: number; y: number }) => { const r = 9, f = m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ['dives', 'site-dot', 'site-name'] }); const d = (x: any) => { const q = m.project(x.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y) }; return f.sort((a, b) => (a.layer.id === 'dives' ? -50 : 0) - (b.layer.id === 'dives' ? -50 : 0) || d(a) - d(b)) }
+    const d = (p: { x: number; y: number }, x: any) => { const q = m.project(x.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y) }
+    const pick = (p: { x: number; y: number }) => { const r = 10; return m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ['site-dot', 'site-name'] }).sort((a, b) => d(p, a) - d(p, b)) }
     m.on('click', e => {
       const st = useStore.getState(); if (st.picking) return
       const f = pick(e.point); if (!f.length) return
-      const near = new Set(f.map(x => x.properties.id ?? x.properties.dive))
-      if (near.size > 2 && m.getZoom() < 9) return st.go(e.lngLat.lat, e.lngLat.lng, Math.min(m.getZoom() + 3, 10.5))
-      const p = f[0].properties, s = st.byId.get(p.id ?? p.site); if (s) st.select(s, m.getZoom() < 8); else if (p.dive) st.open('log')
+      if (new Set(f.map(x => x.properties.id)).size > 2 && m.getZoom() < 9) return st.go(e.lngLat.lat, e.lngLat.lng, Math.min(m.getZoom() + 3, 10.5))
+      const s = st.byId.get(f[0].properties.id); if (s) st.select(s, m.getZoom() < 10)
     })
     m.on('mousemove', e => { m.getCanvas().style.cursor = ready.current && pick(e.point).length ? 'pointer' : '' })
     m.on('moveend', () => { const c = m.getCenter(); useStore.getState().set({ center: [c.lat, c.lng] }) })
-    let raf = 0, last = 0; const tick = (t: number) => { if (spin.current && ready.current && last && !still()) { const c = m.getCenter(); m.jumpTo({ center: [c.lng - (t - last) * .0028, c.lat] }) } last = t; if (spin.current) raf = requestAnimationFrame(tick) }; raf = requestAnimationFrame(tick)
-    const zoom = (e: Event) => { stop(); const k = (e as CustomEvent).detail; if (k === 0) m.flyTo({ center: m.getCenter(), zoom: home() }); else m.easeTo({ zoom: m.getZoom() + k }) }
+    let last0 = ''; const redraw = () => { const k = `${Math.round(m.getZoom() * 2)}|${Math.round(m.getPitch() / 15)}`; if (k !== last0) { last0 = k; drawMedals.current() } }
+    m.on('zoom', redraw); m.on('moveend', () => { last0 = ''; redraw() })
+    m.on('zoomend', () => {
+      const z = m.getZoom(), on = z > 10.5 && useStore.getState().base !== 'chart'
+      if (!!m.getTerrain() !== on) m.setTerrain(on ? { source: 'dem', exaggeration: 1.4 } : null)
+      if (z < 7 && m.getPitch() > 0 && !m.isMoving()) m.easeTo({ pitch: 0, bearing: 0, duration: 600 })
+      // acercarse a ras de agua abre la vista de inmersión del punto más cercano
+      const st = useStore.getState(); if (performance.now() - byHand > 1500 || z < 16.6 || st.picking || st.dip) return
+      const c = m.getCenter(), near = visible([...st.custom, ...st.sites], st.filters, new Set()).filter(s => Math.abs(s.lat - c.lat) < .006).map(s => ({ s, k: km(c.lat, c.lng, s.lat, s.lon) })).filter(x => x.k < .4).sort((a, b) => a.k - b.k)[0]
+      if (near) { st.select(near.s, false); st.set({ dip: { site: near.s, start: 0 } }); m.easeTo({ zoom: 15.5, duration: 0 }) }
+    })
+    // halo y volumen de la esfera: silueta calculada con la cámara de MapLibre (fov 36,87°)
+    m.on('render', () => {
+      const w = wrap.current; if (!w) return
+      const z = m.getZoom(), o = Math.max(0, Math.min(1, (5.2 - z) / 1.7)); w.style.setProperty('--o', String(o)); if (!o) return
+      const c = m.getCenter(), R = 512 * 2 ** z / (2 * Math.PI) / Math.cos(c.lat * Math.PI / 180), D = 1.5 * m.getCanvas().clientHeight, p = m.project(c)
+      w.style.setProperty('--d', `${2 * D * Math.tan(Math.asin(R / (R + D)))}px`); w.style.setProperty('--x', `${p.x}px`); w.style.setProperty('--y', `${p.y}px`)
+    })
+    let raf = 0, last = 0; const tick = (t: number) => { if (spin.current && ready.current && last && !still()) { const c = m.getCenter(); m.jumpTo({ center: [c.lng - (t - last) * .0024, c.lat] }) } last = t; if (spin.current) raf = requestAnimationFrame(tick) }; raf = requestAnimationFrame(tick)
+    const zoom = (e: Event) => { stop(); const k = (e as CustomEvent).detail; if (k === 0) m.flyTo({ center: m.getCenter(), zoom: home(), pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } }); else m.easeTo({ zoom: m.getZoom() + k }) }
     addEventListener('globe-zoom', zoom)
-    return () => { cancelAnimationFrame(raf); removeEventListener('globe-zoom', zoom); m.remove(); map.current = null; ready.current = false }
+    return () => { cancelAnimationFrame(raf); removeEventListener('globe-zoom', zoom); medals.current = []; m.remove(); map.current = null; ready.current = false }
   }, [])
-  useEffect(() => draw.current(), [shown, pos, site, base, lang, route])
+  useEffect(() => draw.current(), [shown, spots, site, base, lang, route, media, focus, play])
   useEffect(() => {
     const m = map.current; if (!m || !fly) return; spin.current = false
-    const wide = innerWidth >= 720, padding = panel ? wide ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .5 } : { left: 0, right: 0, top: 0, bottom: 0 }
-    m.flyTo({ center: [fly.lon, fly.lat], zoom: Math.max(fly.zoom, 0), padding, speed: 1.1, curve: 1.5, maxDuration: 5000, animate: !still() })
+    const wide = innerWidth >= 720, padding = panel && play === null ? wide ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .5 } : { left: 0, right: 0, top: 0, bottom: play !== null ? 120 : 0 }
+    m.flyTo({ center: [fly.lon, fly.lat], zoom: Math.max(fly.zoom, 0), pitch: fly.pitch ?? 0, bearing: 0, padding, speed: 1.1, curve: 1.5, maxDuration: 5000, animate: !still() })
   }, [fly])
-  return <div ref={box} className="globe" role="application" aria-label="DiveGlobe" />
+  return <div ref={wrap} className="planet"><div className="halo" aria-hidden="true" /><div ref={box} className="globe" role="application" aria-label="DiveGlobe" /><div className="shade" aria-hidden="true" /></div>
 }

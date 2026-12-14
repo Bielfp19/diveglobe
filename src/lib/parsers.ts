@@ -7,6 +7,14 @@ import { norm, validCoord } from './geo'
 const arr = <T,>(x: T | T[] | undefined | null): T[] => x === undefined || x === null || (x as unknown) === '' ? [] : Array.isArray(x) ? x : [x]
 const num = (x: unknown) => { const m = String(x ?? '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : undefined }
 const r1 = (x?: number) => x === undefined || !Number.isFinite(x) ? undefined : Math.round(x * 10) / 10
+/** Reduce el perfil a un máximo de 240 muestras sin perder el punto más profundo. */
+export function thin(p: [number, number][], max = 240): [number, number][] | undefined {
+  const ok = p.filter(([t, d]) => Number.isFinite(t) && Number.isFinite(d) && t >= 0 && d >= 0).map(([t, d]): [number, number] => [Math.round(t), Math.round(d * 10) / 10])
+  if (ok.length < 4) return undefined; if (ok.length <= max) return ok
+  const n = ok.length / (max / 2), out: [number, number][] = []
+  for (let i = 0; i < max / 2; i++) { const b = ok.slice(Math.floor(i * n), Math.floor((i + 1) * n)), hi = b.reduce((a, x) => x[1] > a[1] ? x : a), lo = b.reduce((a, x) => x[1] < a[1] ? x : a); out.push(...(hi === lo ? [hi] : hi[0] < lo[0] ? [hi, lo] : [lo, hi])) }
+  return out
+}
 const uid = () => crypto.randomUUID()
 const text = (x: any): string => x === undefined || x === null ? '' : typeof x === 'object' ? arr(x.para ?? x['#text']).map(text).join('\n') : String(x)
 const place = (lat?: number, lon?: number) => validCoord(lat, lon) ? { lat, lon } : {}
@@ -28,7 +36,7 @@ export function parseUDDF(src: string): Dive[] {
     return [clean({
       id: uid(), date, name: (text(site?.name) || text(g.location)).trim(), ...place(num(g.latitude), num(g.longitude)),
       maxDepth: r1(num(a.greatestdepth) ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
-      temp: k !== undefined && k > 200 ? r1(k - 273.15) : undefined, notes: text(a.notes).trim(), species: [], source: 'uddf',
+      temp: k !== undefined && k > 200 ? r1(k - 273.15) : undefined, notes: text(a.notes).trim(), species: [], source: 'uddf', profile: thin(w.map(p => [num(p.divetime) ?? NaN, num(p.depth) ?? NaN])),
     })]
   })
 }
@@ -47,6 +55,7 @@ export function parseSubsurface(src: string): Dive[] {
       id: uid(), date: d['@date'] + (d['@time'] ? 'T' + String(d['@time']).slice(0, 5) : ''), name: String(s?.['@name'] ?? text(loc)).trim(), ...(gps.length === 2 ? place(gps[0], gps[1]) : {}),
       maxDepth: r1(num(dc.depth?.['@max']) ?? (ms.length ? Math.max(...ms) : undefined)), duration: m || sec ? Math.round(m + sec / 60) : undefined,
       temp: r1(t), buddy: text(d.buddy).trim(), notes: text(d.notes).trim(), species: [], source: 'subsurface',
+      profile: thin(arr<any>(dc.sample).filter(x => x['@depth']).map(x => { const [a, b] = String(x['@time'] ?? '').split(':').map(v => num(v) ?? 0); return [a * 60 + (b ?? 0), num(x['@depth'])!] })),
     })]
   })
 }
@@ -104,6 +113,7 @@ export function fitToDive(f: any): Dive[] {
       id: uid(), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`, name: '', ...place(s.start_position_lat, s.start_position_long),
       maxDepth: r1(sum.max_depth ?? s.max_depth ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
       temp: r1(temps.length ? Math.min(...temps) : s.min_temperature ?? s.avg_temperature), species: [], source: 'fit',
+      profile: ses.length === 1 ? thin(rec.filter(r => Number.isFinite(r.depth)).map(r => [(+new Date(r.timestamp) - +new Date(s.start_time)) / 1000, r.depth])) : undefined,
     })
   })
 }

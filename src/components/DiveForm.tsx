@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Dive } from '../types'
 import { country, useStore, useT } from '../store'
+import { SpeciesPicker } from './Species'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
 export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose: () => void }) {
   const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState(initial.name ?? ''), [site, setSite] = useState({ siteId: initial.siteId, lat: initial.lat, lon: initial.lon })
-  const [typed, setTyped] = useState(false), [sure, setSure] = useState(false)
+  const [typed, setTyped] = useState(false), [sure, setSure] = useState(false), [seen, setSeen] = useState(initial.species ?? [])
   useEffect(() => { ref.current?.showModal() }, [])
   const hints = !site.siteId && (typed || (initial.id && !initial.siteId)) ? s.search(name, 5) : []
 
@@ -15,8 +16,8 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     e.preventDefault()
     const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k))
     void s.saveDives([{
-      id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
-      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: v('seen').split(',').map(x => x.trim()).filter(Boolean),
+      ...(initial.profile ? { profile: initial.profile } : {}), id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
+      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: seen,
     }])
     onClose()
   }
@@ -31,7 +32,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label>{t('minutes')}<input className="field" type="number" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
     <label>{t('tempC')}<input className="field" type="number" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
     <label>{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
-    <label className="wide">{t('seen')}<input className="field" name="seen" placeholder={t('seenHint')} defaultValue={initial.species?.join(', ')} /></label>
+    <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
     <div className="row wide">
       <button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={onClose}>{t('cancel')}</button>

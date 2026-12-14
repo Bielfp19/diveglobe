@@ -8,4 +8,13 @@ export interface Dive {
   id: string; date: string; name: string; lat?: number; lon?: number; siteId?: string
   maxDepth?: number; duration?: number; temp?: number; buddy?: string; notes?: string
   species: string[]; source: 'uddf' | 'subsurface' | 'fit' | 'csv' | 'manual'
+  /** Perfil: [segundo, metros], reducido a unas 240 muestras. */
+  profile?: [number, number][]
+}
+/** Foto o vídeo. El original vive en el almacén `blobs` con el mismo id; `full` dice si se pudo guardar. */
+export interface Media {
+  id: string; kind: 'photo' | 'video'; name: string; size: number; thumb?: Blob; full: boolean
+  siteId?: string; diveId?: string; lat?: number; lon?: number
+  /** Hora local de la cámara, sin zona: 2026-05-12T10:31:00 */
+  taken?: string
 }

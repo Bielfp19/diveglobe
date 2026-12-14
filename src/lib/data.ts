@@ -1,17 +1,30 @@
 import type { Site, Tier } from '../types'
-import { norm } from './geo'
+import { km, norm } from './geo'
 import type { Lang } from '../i18n'
 
 const url = (p: string) => `${import.meta.env.BASE_URL}data/${p}`
 async function json<T>(p: string): Promise<T> { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json() }
 
 type Row = [string, string, number, number, number, number, string, number, number, number, { a?: string[]; w?: string; k?: string; n?: number; x?: 1; o?: number[] }?]
+type DbRow = [string, string, number, number, string, number, [string, number][]]
+/** Si el punto ya existe (mismo nombre a menos de 1,5 km) le añade lo registrado en Diveboard; si no, lo añade como punto propio de esa capa. */
+export function attachDiveboard(out: Site[], rows: DbRow[]) {
+  const grid = new Map<string, Site[]>(), key = (a: number, b: number) => `${a}_${b}`, cell = (x: number) => Math.floor(x * 20)
+  for (const s of out) if (s.tier !== 'feature') { const k = key(cell(s.lat), cell(s.lon)), a = grid.get(k); if (a) a.push(s); else grid.set(k, [s]) }
+  for (const [id, name, lat, lon, cc, days, sp] of rows) {
+    const n = norm(name); let hit: Site | undefined
+    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) hit ??= grid.get(key(cell(lat) + a, cell(lon) + b))?.find(s => !s.sp && (norm(s.name) === n || s.alt.some(x => norm(x) === n)) && km(lat, lon, s.lat, s.lon) < 1.5)
+    if (hit) { hit.sp = sp; hit.days = days; if (hit.src !== 'diveboard') hit.also = [...hit.also, 'diveboard'] }
+    else out.push({ id, name, lat, lon, tier: 'diveboard', type: null, cc, depth: null, diff: 0, src: 'diveboard', alt: [], also: [], days, sp })
+  }
+}
+interface File { sources: string[]; tiers: Tier[]; types: string[]; sites: Row[] }
+const read = (d: File) => d.sites.map(([id, name, lat, lon, t, ty, cc, depth, diff, src, x]): Site => ({ id, name, lat, lon, tier: d.tiers[t], type: d.types[ty] ?? null, cc, depth: depth || null, diff, src: d.sources[src], alt: x?.a ?? [], web: x?.w, wiki: x?.k, surveys: x?.n, approx: !!x?.x, also: (x?.o ?? []).map(i => d.sources[i]) }))
 export async function loadSites(): Promise<Site[]> {
-  const d = await json<{ sources: string[]; tiers: Tier[]; types: string[]; sites: Row[] }>('sites.json')
-  const out = d.sites.map(([id, name, lat, lon, t, ty, cc, depth, diff, src, x]): Site => ({ id, name, lat, lon, tier: d.tiers[t], type: d.types[ty] ?? null, cc, depth: depth || null, diff, src: d.sources[src], alt: x?.a ?? [], web: x?.w, wiki: x?.k, surveys: x?.n, approx: !!x?.x, also: (x?.o ?? []).map(i => d.sources[i]) }))
+  const [main, extra] = await Promise.all([json<File>('sites.json'), json<File>('extra.json').catch(() => null)]), out = [...read(main), ...extra ? read(extra) : []] // `extra`: ya sin repetidos, con licencias propias
   try { // capa independiente: licencia no comercial, sin mezclar con la base ODbL
-    const b = await json<{ sites: [string, string, number, number, string, number, [string, number][]][] }>('diveboard.json')
-    for (const [id, name, lat, lon, cc, days, sp] of b.sites) out.push({ id, name, lat, lon, tier: 'diveboard', type: null, cc, depth: null, diff: 0, src: 'diveboard', alt: [], also: [], days, sp })
+    const b = await json<{ sites: DbRow[] }>('diveboard.json')
+    attachDiveboard(out, b.sites)
   } catch { /* la capa es opcional */ }
   return out
 }

@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
-import { BookOpen, Info, Search, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BookOpen, Info, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { commonName, loadSpecies, loadZones, searchSpecies, searchZones, zoneName, type Species, type Zone } from '../lib/data'
 import { heart, norm } from '../lib/geo'
+import { findPlaces, type Place } from '../lib/places'
 import type { Site } from '../types'
 import type { Lang } from '../i18n'
 
@@ -23,9 +24,23 @@ export function TopBar() {
   const areas = useMemo(() => searchZones(zones, q), [zones, q])
   const focus = () => { setOpen(true); if (!zones.length) loadZones().then(setZones).catch(() => {}); if (!sp.length) loadSpecies().then(m => setSp([...m.values()])).catch(() => {}) }
   const done = () => { setOpen(false); setQ(''); (document.activeElement as HTMLElement)?.blur() }
+  const [places, setPlaces] = useState<Place[]>([])
+  useEffect(() => {
+    setPlaces([]); if (norm(q).length < 3) return
+    const c = new AbortController(), h = setTimeout(() => findPlaces(q.trim(), null, c.signal).then(setPlaces).catch(() => {}), 350); return () => { clearTimeout(h); c.abort() }
+  }, [q])
+  const known = new Set([...areas.flatMap(z => [z.ca, z.es, z.en, ...z.alt]), ...lands.flatMap(([c]) => [country(c, 'ca'), country(c, 'es'), country(c, 'en')])].filter(Boolean).map(x => norm(x!)))
+  const spots = places.filter(p => !known.has(norm(p.name))), nearby = (p: Place) => s.sites.filter(x => x.tier !== 'feature' && Math.abs(x.lat - p.lat) < .14 && Math.abs(x.lon - p.lon) < .18).length
+  // un lugar que se llama justo así pasa por delante de puntos solo parecidos
+  const loose = found.length > 0 && !found.some(x => [x.name, ...x.alt].some(a => norm(a).includes(norm(q)))), first = spots.some(p => norm(p.name).startsWith(norm(q))) && (loose || spots.some(p => norm(p.name) === norm(q)) && !found.some(x => norm(x.name) === norm(q)))
   const toZone = (z: Zone) => { s.open(null); s.go(z.lat, z.lon, z.z); done() }
   const f = s.filters, active = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   const toggle = (p: 'filters' | 'log' | 'about') => s.open(s.panel === p ? null : p)
+
+  const exact = found.some(x => x.tier !== 'feature' && norm(x.name) === norm(q)), siteList = found.length > 0 && <><h3>{t('sites')}</h3>{found.map(x =>
+    <button key={x.id} onClick={() => { s.select(x); done() }}><i className={`dot ${x.tier}`} /><b>{x.name}</b><small>{country(x.cc, s.lang)}</small></button>)}</>
+  const placeList = spots.length > 0 && <><h3>{t('places')}</h3>{spots.map(p =>
+    <button key={p.name + p.lat} onClick={() => { s.open(null); s.go(p.lat, p.lon, p.zoom); done() }}><MapPin /><span><b>{p.name}</b><small>{p.detail}</small></span>{nearby(p) > 0 && <small>{nearby(p)} {t('sitesNear')}</small>}</button>)}</>
 
   return <nav className="top">
     <h1><span>Dive</span>Globe</h1>
@@ -38,15 +53,17 @@ export function TopBar() {
           if (e.key === 'ArrowDown') { e.preventDefault(); box.current?.querySelector<HTMLElement>('.results button')?.focus() }
         }} />
       {open && norm(q).length > 1 && <div className="results" tabIndex={-1}>
+        {exact && siteList}
         {lands.length > 0 && <><h3>{t('countries')}</h3>{lands.map(([c, l]) =>
           <button key={c} onClick={() => { s.open(null); const h = heart(l); s.go(h.lat, h.lon, 6); done() }}><b>{country(c, s.lang)}</b><small>{l.length} {t('sites').toLowerCase()}</small></button>)}</>}
         {areas.length > 0 && <><h3>{t('zones')}</h3>{areas.map(z =>
           <button key={z.q} onClick={() => toZone(z)}><b>{zoneName(z, s.lang)}</b></button>)}</>}
-        {found.length > 0 && <><h3>{t('sites')}</h3>{found.map(x =>
-          <button key={x.id} onClick={() => { s.select(x); done() }}><i className={`dot ${x.tier}`} /><b>{x.name}</b><small>{country(x.cc, s.lang)}</small></button>)}</>}
+        {first && placeList}
+        {!exact && !(loose && first) && siteList}
+        {!first && placeList}
         {animals.length > 0 && <><h3>{t('animals')}</h3>{animals.map(x =>
           <button key={x.id} onClick={() => { s.seek(x).catch(() => {}); s.open('filters'); done() }}>{x.photo ? <img src={x.photo} alt="" /> : <i className="noimg" />}<b>{commonName(x, s.lang) ?? x.sci}</b><small><em>{x.sci}</em></small></button>)}</>}
-        {!lands.length && !areas.length && !found.length && !animals.length && <p>{t('noResults')}</p>}
+        {!lands.length && !areas.length && !spots.length && !found.length && !animals.length && <p>{t('noResults')}</p>}
       </div>}
     </div>
     <div className="acts">

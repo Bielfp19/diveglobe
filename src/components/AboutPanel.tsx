@@ -8,6 +8,10 @@ const DATA: Credit[] = [
   ['Thermocline site data', 'https://github.com/616fun/thermocline-site-data', 'ODbL 1.0'],
   ['OpenDiving Commons', 'https://github.com/opendiving/opendiving-commons', 'ODbL 1.0 / CC0'],
   ['Wikidata', 'https://www.wikidata.org', 'CC0'],
+  ['Wikivoyage', 'https://en.wikivoyage.org', 'CC BY-SA 4.0'],
+  ['Province of British Columbia', 'https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc', 'OGL BC 2.0'],
+  ['Government of Bermuda', 'https://www.gov.bm', 'Open'],
+  ['Área de Conservación Marina Coco', 'https://www.sinac.go.cr', 'No comercial'],
   ['NOAA, Florida FWC', 'https://floridakeys.noaa.gov', 'Public domain'],
   ['Reef Life Survey: Global reef fish dataset', 'https://www.gbif.org/dataset/38f06820-08c5-42b2-94f6-47cc3e83a54a', 'CC BY 4.0'],
   ['Seasearch (Marine Conservation Society)', 'https://www.gbif.org/dataset/52422715-c1db-40a0-ba16-b84a295d248a', 'CC BY 4.0'],
@@ -18,6 +22,12 @@ const DATA: Credit[] = [
 const MAPS: Credit[] = [
   ['Sentinel-2 cloudless 2024, EOX', 'https://cloudless.eox.at', 'CC BY-NC-SA 4.0'],
   ['NASA Blue Marble, GIBS', 'https://earthdata.nasa.gov/gibs', 'Public domain'],
+  ['PNOA, IGN España', 'https://www.scne.es', 'CC BY 4.0 scne.es'],
+  ['BD ORTHO, IGN France', 'https://geoservices.ign.fr', 'Licence Ouverte 2.0'],
+  ['USGS The National Map', 'https://www.usgs.gov', 'Public domain'],
+  ['Terrain Tiles, Mapzen', 'https://registry.opendata.aws/terrain-tiles/', 'Open'],
+  ['Wikimedia Commons', 'https://commons.wikimedia.org', 'CC'],
+  ['Photon, komoot', 'https://photon.komoot.io', 'ODbL'],
   ['OpenFreeMap, OpenMapTiles', 'https://openfreemap.org', 'ODbL'],
   ['Open-Meteo', 'https://open-meteo.com', 'CC BY 4.0'],
   ['MapLibre', 'https://maplibre.org', 'BSD-3'],
@@ -29,7 +39,7 @@ export function AboutPanel() {
   return <Panel title={t('about')}>
     <p>{t('aboutP')}</p>
     <ul className="credits">{(['dive', 'diveboard', 'survey', 'feature'] as const).map(k => <li key={k}><span><i className={`dot ${k}`} />{t(`t_${k}`)}</span><b>{sites.filter(s => s.tier === k).length.toLocaleString(lang)}</b></li>)}</ul>
-    <p>{t('privacy')} {t('safety')}</p>
+    <p>{t('privacy')} {t('privacy2')} {t('safety')}</p>
     <h3>{t('giftMake')}</h3><GiftMaker />
     <h3>{t('source')}</h3><List of={DATA} />
     <p><a href={`${import.meta.env.BASE_URL}data/sites.json`} download>{t('download')} (ODbL 1.0)</a></p>

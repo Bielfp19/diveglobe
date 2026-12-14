@@ -3,7 +3,11 @@ import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
 import { matchDive, splitNew, stats, toCSV, toUDDF } from '../lib/logbook'
 import { validCoord } from '../lib/geo'
+import { Play } from 'lucide-react'
+import { tripsOf } from '../lib/trips'
+import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
+import { MediaButton } from './MediaBits'
 import { Panel } from './Panel'
 
 function saveFile(name: string, body: string, type: string) {
@@ -20,7 +24,7 @@ export function LogPanel() {
   const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
-  const sorted = useMemo(() => [...s.dives].sort((a, b) => b.date.localeCompare(a.date)), [s.dives])
+  const trips = useMemo(() => tripsOf(s.dives, s.byId), [s.dives, s.byId]), placed = useMemo(() => new Set(trips.flatMap(x => x.dives.map(d => d.id))), [trips]), loose = s.dives.filter(d => !placed.has(d.id)).sort((a, b) => b.date.localeCompare(a.date))
 
   async function take(files: File[]) {
     setBusy(true)
@@ -60,15 +64,27 @@ export function LogPanel() {
   }
   const day = new Date().toISOString().slice(0, 10), m = st.minutes, time = m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`
 
-  return <Panel title={t('logbook')}>
-    {s.dives.length > 0 && <div className="stats">
+  const span = (a: string, b: string) => { const f = new Intl.DateTimeFormat(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'); return a === b ? f.format(x) : f.formatRange(x, y) }
+  const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
+    return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
+      <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(' · ')}</small></span></button></li> }
+
+  return <Panel title={t('logbook')} className="log">
+    {s.dives.length > 0 ? <div className="stats">
       <p><b>{st.count}</b> {t(st.count === 1 ? 'dive1' : 'dives')}</p>
       {m > 0 && <p><b>{time}</b> {t('hours')}</p>}
       {st.deep?.maxDepth ? <p><b>{st.deep.maxDepth.toLocaleString(s.lang)} m</b> {t('deepest')}</p> : null}
       {st.countries > 1 && <p><b>{st.countries}</b> {t('countriesN')}</p>}
       {st.species > 0 && <p><b>{st.species}</b> {t(st.species === 1 ? 'speciesOne' : 'species')}</p>}
-    </div>}
+    </div> : <p className="hello">{t('emptyLog')}</p>}
+    <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play />{t('relive')}</button>}<MediaButton /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>
 
+    {trips.map(tr => <section className="trip" key={tr.id}>
+      <h3><button onClick={() => s.go(tr.lat, tr.lon, tr.spots.length > 1 ? 8 : 11)}>{country(tr.cc, s.lang) || tr.spots[0].site?.name || tr.dives[0].name}</button><small>{span(tr.from, tr.to)}</small></h3>
+      <ol className="dives">{[...tr.dives].reverse().map(row)}</ol></section>)}
+    {loose.length > 0 && <section className="trip"><h3>{t('unplacedT')}</h3><ol className="dives">{loose.map(row)}</ol></section>}
+
+    <details open={!s.dives.length || review.length > 0 || msg.length > 0}><summary>{t('tools')}</summary>
     {msg.length > 0 && <div className="msg" role="status">{msg.map(x => <p key={x}>{x}</p>)}</div>}
     {review.length > 0
       ? <div className="review"><h3>{t('reviewTitle')}</h3><p className="note">{t('reviewHint')}</p>
@@ -81,27 +97,17 @@ export function LogPanel() {
           <div className="row">
             <label className="btn primary">{busy ? t('loading') : t('choose')}<input className="sr" type="file" multiple accept=".fit,.uddf,.xml,.ssrf,.csv,.zip,.gz,.json" disabled={busy}
               onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void take(l) }} /></label>
-            <button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button>
           </div></div>}
 
-    {sorted.length > 0 && <>
+    {s.dives.length > 0 && <>
       <label className="check"><input type="checkbox" checked={s.route} onChange={e => s.set({ route: e.target.checked })} /><span><b>{t('route')}</b></span></label>
-      <ol className="dives">{sorted.map(d => {
-        const x = d.siteId ? s.byId.get(d.siteId) : undefined, lat = d.lat ?? x?.lat, lon = d.lon ?? x?.lon, placed = validCoord(lat, lon)
-        return <li key={d.id}>
-          <button className="go" onClick={() => placed ? s.go(lat!, lon!, 11) : setEdit(d)}>
-            <time dateTime={d.date}>{new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' })}</time>
-            <b>{d.name || t('undated')}</b><small>{[x ? country(x.cc, s.lang) : placed ? '' : t('notPlaced'), d.duration && `${d.duration} min`].filter(Boolean).join(' · ')}</small>
-            <i className="snd">{d.maxDepth?.toLocaleString(s.lang)}</i></button>
-          <button className="icon" onClick={() => setEdit(d)} aria-label={`${t('editDive')}: ${d.name}`}>⋯</button></li>
-      })}</ol>
-      <h3>{t('exportT')}</h3><p className="note">{t('backupHint')}</p>
+      <h3>{t('exportT')}</h3><p className="note">{t('backupHint')} {s.media.length > 0 && t('noMediaBackup')}</p>
       <div className="row">
         <button className="btn primary" onClick={() => saveFile(`diveglobe-${day}.json`, JSON.stringify({ app: 'diveglobe', v: 1, dives: s.dives, custom: s.custom }), 'application/json')}>{t('backup')}</button>
         <button className="btn" onClick={() => saveFile(`diveglobe-${day}.uddf`, toUDDF(s.dives), 'application/xml')}>UDDF</button>
         <button className="btn" onClick={() => saveFile(`diveglobe-${day}.csv`, '﻿' + toCSV(s.dives), 'text/csv')}>CSV</button>
       </div></>}
-
+    </details>
     <div className="row"><button className="btn" onClick={pickPlace}>{t('addSite')}</button></div>
     {adding && <form className="review" onSubmit={addPlace}><label><span>{t('siteName')}</span><input className="field" name="n" required autoFocus maxLength={80} /></label>
       <div className="row"><button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button></div></form>}
