@@ -3,7 +3,7 @@ import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
 import { matchDive, splitNew, stats, toCSV, toUDDF } from '../lib/logbook'
 import { validCoord } from '../lib/geo'
-import { Play } from 'lucide-react'
+import { Clapperboard, Play } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
@@ -86,6 +86,7 @@ export function LogPanel() {
     {trips.map(tr => <Band k="note" className="trip" key={tr.id}>
       <h3><button onClick={() => s.go(tr.lat, tr.lon, tr.spots.length > 1 ? 8 : 11)}>{country(tr.cc, s.lang) || tr.spots[0].site?.name || tr.dives[0].name}</button><small>{span(tr.from, tr.to)}</small></h3>
       <div className="stamps">{tr.spots.slice(0, 12).map(x => <Stamp key={x.key} name={x.site?.name ?? x.dives[0].name} place={country(x.site?.cc ?? '', s.lang)} date={inkDate(x.dives[0].date, s.lang)} type={x.site?.type} depth={most(x.dives)} />)}</div>
+      {tr.dives.length > 1 && s.media.filter(m => m.thumb && tr.dives.some(d => d.id === m.diveId)).length > 2 && <button className="btn" onClick={() => s.set({ reel: tr.dives.map(d => d.id) })}><Clapperboard />{t('reelTrip')}</button>}
       <ol className="dives">{[...tr.dives].reverse().map(row)}</ol></Band>)}
     {loose.length > 0 && <Band k="note" className="trip"><h3>{t('unplacedT')}</h3><ol className="dives">{loose.map(row)}</ol></Band>}
 

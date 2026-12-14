@@ -27,3 +27,7 @@ export function moments(media: Media[], d: Dive, end: number, nudge = 0): { list
   const placed = sec.map(x => x + (shift + nudge) * 60), loose = placed.map((x, i) => inside(x) ? -1 : i).filter(i => i >= 0)
   return { shift, list: all.map((m, i) => { const k = loose.indexOf(i); return k < 0 ? { m, at: Math.min(end, Math.max(0, placed[i])), exact: true } : { m, at: end * (.15 + .7 * (k + .5) / loose.length), exact: false } }).sort((a, b) => a.at - b.at) }
 }
+
+/* El agua pierde color con la cota: los mismos tonos que los paneles. */
+const WATER: [number, number[]][] = [[0, [143, 227, 217]], [6, [53, 195, 201]], [14, [7, 115, 153]], [24, [6, 79, 124]], [36, [5, 55, 95]], [55, [3, 29, 56]], [90, [2, 14, 28]]]
+export const hue = (m: number) => { let i = 1; while (i < WATER.length - 1 && WATER[i][0] < m) i++; const [a, x] = WATER[i - 1], [b, y] = WATER[i], k = Math.max(0, Math.min(1, (m - a) / (b - a))); return `rgb(${x.map((v, j) => Math.round(v + (y[j] - v) * k)).join()})` }

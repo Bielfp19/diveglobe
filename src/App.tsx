@@ -25,6 +25,7 @@ import { AccountPanel, HelloLive } from './components/Account'
 import { GiftNews, GiftPanel } from './components/GiftPanel'
 import { Present } from './components/Present'
 import { Guide } from './components/Guide'
+import { Reel } from './components/Reel'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
@@ -88,6 +89,7 @@ export function App() {
     {s.boat && <Boat />}
     {s.reef && <ReefView key={s.reef.title} />}
     {again && <Replay key={again.id} dive={again} />}
+    {s.reel && <Reel key={s.reel.join()} dives={s.dives.filter(d => s.reel!.includes(d.id))} />}
     {s.card && <CardView key={s.card.sp.sci} />}
     {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}
     {s.errand?.kind === 'gift' && <Present key={s.errand.code} job={s.errand} />}

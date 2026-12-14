@@ -4,7 +4,7 @@ import { country, useStore, useT } from '../store'
 import { boatAt, diver, INK, kind, kindOf, pace, paint, palette, tint, type Pal } from '../lib/critters'
 import { byRarity, dice, hash } from '../lib/cards'
 import { commonName, type Species } from '../lib/data'
-import { depthAt, moments, trackOf, type Moment, type Track } from '../lib/replay'
+import { depthAt, hue, moments, trackOf, type Moment, type Track } from '../lib/replay'
 import { getBlob } from '../lib/db'
 import { thumbUrl } from '../lib/media'
 import { useSpecies } from './Species'
@@ -12,9 +12,6 @@ import { Face } from './Card'
 import { Hand, Stamp, inkDate } from './Gear'
 import type { Dive } from '../types'
 
-/* El agua pierde color con la cota: los mismos tonos que los paneles. */
-const WATER: [number, number[]][] = [[0, [143, 227, 217]], [6, [53, 195, 201]], [14, [7, 115, 153]], [24, [6, 79, 124]], [36, [5, 55, 95]], [55, [3, 29, 56]], [90, [2, 14, 28]]]
-const hue = (m: number) => { let i = 1; while (i < WATER.length - 1 && WATER[i][0] < m) i++; const [a, x] = WATER[i - 1], [b, y] = WATER[i], k = Math.max(0, Math.min(1, (m - a) / (b - a))); return `rgb(${x.map((v, j) => Math.round(v + (y[j] - v) * k)).join()})` }
 interface Being { sp: Species; k: string; pal: Pal; s: number; up: number; dir: number; name: string }
 
 /** El fondo acompaña al buceador: siempre algo por debajo de lo más hondo que hay cerca, y plano al subir a hacer la parada. */
