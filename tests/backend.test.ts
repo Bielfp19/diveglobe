@@ -1,0 +1,110 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { database } from './backend/db'
+
+type DB = Awaited<ReturnType<typeof database>>
+let d: DB, ona: string, biel: string, pau: string
+const T = (n: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString()
+const dive = (id: string, o: object = {}) => ({ id, date: '2026-08-02T10:05', name: 'Dolfi Nord', siteId: 'x1', lat: 42.05, lon: 3.22, maxDepth: 24.5, duration: 48, temp: 17, buddy: 'Secret', notes: 'Privat', source: 'fit', profile: [[0, 0], [60, 10.5]], species: ['Mola mola', 'Muraena helena'], edited: T(1), ...o })
+const push = (u: string, c: object, since = 0) => d.rpc(u, 'sync', { changes: c, since })
+const fails = (p: Promise<unknown>, m: RegExp) => expect(p).rejects.toThrow(m)
+
+beforeAll(async () => {
+  d = await database(); [ona, biel, pau] = await Promise.all(['Ona', 'Biel', 'Pau'].map(n => d.user(n)))
+  await fails(push(ona, {}), /no-profile/)
+  for (const [u, name] of [[ona, 'Ona'], [biel, 'Biel'], [pau, 'Pau']]) expect(await d.rpc(u, 'profile_save', { name })).toMatchObject({ name, color: '#ffd426', guided: false })
+}, 60000)
+
+describe('sincronizar', () => {
+  it('lo que sube vuelve igual en otro dispositivo', async () => {
+    await push(biel, { dives: [dive('a')], sites: [{ id: 'u1', name: 'La meva cala', lat: 41.9, lon: 3.2, edited: T(1) }], media: [{ id: 'm1', kind: 'photo', name: 'x.jpg', size: 10, diveId: 'a', taken: '2026-08-02T10:31:00', edited: T(1) }] })
+    const r = await push(biel, {}); expect(r.dives).toHaveLength(1)
+    const { edited, ...got } = r.dives[0], { edited: _, ...sent } = dive('a'); expect(got).toEqual(sent); expect(Date.parse(edited)).toBe(Date.parse(T(1)))
+    expect(r.sites[0]).toMatchObject({ id: 'u1', name: 'La meva cala' }); expect(r.media[0]).toMatchObject({ taken: '2026-08-02T10:31:00', diveId: 'a', small: false })
+  })
+  it('solo manda lo nuevo', async () => {
+    const { rev } = await push(biel, {}); expect((await push(biel, {}, rev)).dives).toHaveLength(0)
+    await push(biel, { dives: [dive('b', { date: '2026-08-03', species: [] })] }); const r = await push(biel, {}, rev); expect(r.dives.map((x: any) => x.id)).toEqual(['b']); expect(r.dives[0].date).toBe('2026-08-03')
+  })
+  it('gana la edición más reciente, llegue cuando llegue', async () => {
+    await push(biel, { dives: [dive('a', { notes: 'nueva', species: ['Octopus vulgaris'], edited: T(9) })] }); await push(biel, { dives: [dive('a', { notes: 'vieja', edited: T(5) })] })
+    const a = (await push(biel, {})).dives.find((x: any) => x.id === 'a'); expect(a.notes).toBe('nueva'); expect(a.species).toEqual(['Octopus vulgaris'])
+  })
+  it('lo borrado no deja rastro, solo el aviso', async () => {
+    await push(biel, { dives: [dive('c')] }); await push(biel, { dives: [{ id: 'c', gone: true, edited: T(20) }] })
+    expect((await push(biel, {})).dives.find((x: any) => x.id === 'c')).toEqual({ id: 'c', gone: true, edited: expect.any(String) })
+    const [row] = (await d.db.query<any>(`select name, notes, day, profile, (select count(*)::int from dive_species where dive_id = 'c') n from dives where id = 'c'`)).rows; expect(row).toEqual({ name: '', notes: null, day: null, profile: null, n: 0 })
+  })
+  it('la copia ligera no se pierde si otro dispositivo edita la ficha', async () => {
+    await push(biel, { media: [{ id: 'm1', small: true, edited: T(2) }] }); await push(biel, { media: [{ id: 'm1', small: false, siteId: 'x1', edited: T(3) }] }); expect((await push(biel, {})).media[0]).toMatchObject({ small: true, siteId: 'x1' })
+  })
+  it('rechaza datos imposibles y fechas del futuro no ganan para siempre', async () => {
+    await fails(push(biel, { dives: [dive('z', { maxDepth: 9000 })] }), /max_depth/); await fails(push(biel, { dives: [dive('z', { date: 'hoy' })] }), /date/)
+    await push(biel, { sites: [{ id: 'u9', name: 'x', lat: 1, lon: 1, edited: '2099-01-01T00:00:00Z' }] }); expect(Date.parse((await push(biel, {})).sites.find((x: any) => x.id === 'u9').edited)).toBeLessThan(Date.now() + 6e5)
+  })
+})
+
+describe('cada uno lo suyo', () => {
+  it('sin cuenta no se entra', async () => { await fails(d.rpc(null, 'sync', { changes: {}, since: 0 }), /permission denied/); await fails(d.as(null, q => q('select * from dives')), /permission denied/) })
+  it('nadie lee ni toca filas ajenas, ni preguntando directamente a las tablas', async () => {
+    for (const t of ['dives', 'dive_species', 'media', 'sites']) expect(await d.as(pau, q => q(`select * from ${t}`))).toHaveLength(0)
+    expect(await d.as(pau, q => q('select name from profiles'))).toEqual([{ name: 'Pau' }])
+    await fails(d.as(pau, q => q(`insert into dives (owner, id, day, edited_at) values ($1, 'hack', '2026-01-01', now())`, [biel])), /row-level security/)
+    expect(await d.as(pau, q => q(`update dives set name = 'hack' returning id`))).toHaveLength(0)
+    await fails(d.as(pau, q => q(`insert into friends (owner, friend) values ($1, $2)`, [pau, biel])), /permission denied/); await fails(d.as(pau, q => q(`select public.befriend($1, $2)`, [pau, biel])), /permission denied/)
+    await fails(d.as(pau, q => q(`select public.dive_shared(d) from dives d`)), /permission denied/)
+  })
+  it('las fotos, solo en la carpeta propia', async () => {
+    await d.as(biel, q => q(`insert into storage.objects (bucket_id, name) values ('media', $1)`, [`${biel}/m1.jpg`]))
+    await fails(d.as(pau, q => q(`insert into storage.objects (bucket_id, name) values ('media', $1)`, [`${biel}/x.jpg`])), /row-level security/); expect(await d.as(pau, q => q('select * from storage.objects'))).toHaveLength(0)
+  })
+})
+
+describe('amigos', () => {
+  it('un enlace une a los dos y solo enseña lo acordado', async () => {
+    const code = await d.rpc(biel, 'invite_mine'); expect(await d.rpc(biel, 'invite_mine')).toBe(code)
+    expect(await d.rpc(null, 'invite_peek', { code })).toMatchObject({ name: 'Biel', dives: 2, self: false, friend: false }); expect(await d.rpc(biel, 'invite_peek', { code })).toMatchObject({ self: true })
+    expect(await d.rpc(ona, 'invite_accept', { code })).toBe(biel); await d.rpc(ona, 'invite_accept', { code })
+    const [f] = await d.rpc(ona, 'friends_pull', { known: {} }); expect(f).toMatchObject({ id: biel, name: 'Biel', shown: true }); expect(f.dives).toHaveLength(2)
+    expect(Object.keys(f.dives[0]).sort()).toEqual(['date', 'duration', 'id', 'lat', 'lon', 'maxDepth', 'name', 'siteId', 'source', 'species']); expect(f.dives[0].date).toBe('2026-08-02'); expect(JSON.stringify(f)).not.toMatch(/Secret|nueva|Privat/)
+    expect((await d.rpc(biel, 'friends_pull', { known: {} })).map((x: any) => x.name)).toEqual(['Ona'])
+  })
+  it('no vuelve a mandar un diario que no ha cambiado', async () => {
+    const [f] = await d.rpc(ona, 'friends_pull', { known: {} }); expect((await d.rpc(ona, 'friends_pull', { known: { [biel]: f.rev } }))[0].dives).toBeUndefined()
+    await push(biel, { dives: [dive('n', { siteId: 'u1', name: '', lat: undefined, lon: undefined })] }); const g = (await d.rpc(ona, 'friends_pull', { known: { [biel]: f.rev } }))[0]; expect(g.dives).toHaveLength(3)
+    const own = g.dives.find((x: any) => x.id.endsWith(':n')); expect(own).toMatchObject({ name: 'La meva cala', lat: 41.9 }); expect(own.siteId).toBeUndefined()
+  })
+  it('cambiar el color es cosa de cada uno y quitar, de los dos', async () => {
+    await d.rpc(ona, 'friend_set', { friend: biel, color: '#123456', shown: false }); expect((await d.rpc(ona, 'friends_pull'))[0]).toMatchObject({ color: '#123456', shown: false }); expect((await d.rpc(biel, 'friends_pull'))[0].color).not.toBe('#123456')
+    await d.rpc(ona, 'friend_remove', { friend: biel }); expect(await d.rpc(biel, 'friends_pull')).toEqual([]); expect(await d.rpc(ona, 'friends_pull')).toEqual([])
+  })
+  it('un enlace renovado deja el viejo sin valor', async () => {
+    const old = await d.rpc(biel, 'invite_mine'), now = await d.rpc(biel, 'invite_mine', { renew: true }); expect(now).not.toBe(old); await fails(d.rpc(pau, 'invite_accept', { code: old }), /gone/); expect(await d.rpc(null, 'invite_peek', { code: old })).toBeNull()
+  })
+})
+
+describe('regalos', () => {
+  const make = (o: object = {}) => d.rpc(biel, 'gift_make', { to_name: 'Ona', from_name: 'En Biel', letter: 'Per moltes immersions', dives: ['a', 'n'], ...o })
+  it('antes de la fecha no se ve la carta ni se puede abrir', async () => {
+    const { code } = await make({ opens_at: new Date(Date.now() + 864e5).toISOString() }), p = await d.rpc(null, 'gift_peek', { code }); expect(p).toMatchObject({ to: 'Ona', from: 'En Biel', locked: true }); expect(p.letter).toBeUndefined(); expect(p.dives).toBeUndefined()
+    await fails(d.rpc(ona, 'gift_claim', { code }), /locked/); await d.rpc(null, 'gift_open', { code }); expect((await d.rpc(biel, 'gifts_mine'))[0].openedAt).toBeUndefined()
+  })
+  it('se abre, se queda y los deja conectados', async () => {
+    const { code, id } = await make(); expect(await d.rpc(null, 'gift_peek', { code })).toMatchObject({ locked: false, letter: 'Per moltes immersions', taken: false, dives: [{ name: 'Dolfi Nord' }, { name: 'La meva cala' }] })
+    await d.rpc(biel, 'gift_open', { code }); expect((await d.rpc(biel, 'gifts_mine')).find((g: any) => g.id === id).openedAt).toBeUndefined()
+    await d.rpc(null, 'gift_open', { code }); await fails(d.rpc(biel, 'gift_claim', { code }), /own/)
+    const r = await d.rpc(ona, 'gift_claim', { code }); expect(r).toMatchObject({ giver: biel, from: 'En Biel' }); expect(r.dives).toHaveLength(2)
+    const mine = (await push(ona, {})).dives; expect(mine).toHaveLength(2); expect(mine[0]).toMatchObject({ name: 'Dolfi Nord', date: '2026-08-02T10:05', buddy: 'En Biel', species: [] }); expect(mine[0].notes).toBeUndefined()
+    expect((await d.rpc(ona, 'friends_pull')).map((x: any) => x.name)).toEqual(['Biel']); expect((await d.rpc(ona, 'gift_claim', { code })).dives).toHaveLength(2); expect((await push(ona, {})).dives).toHaveLength(2)
+    await fails(d.rpc(pau, 'gift_claim', { code }), /taken/); const g = (await d.rpc(biel, 'gifts_mine')).find((x: any) => x.id === id); expect(g).toMatchObject({ claimedBy: ona, told: false }); await d.rpc(pau, 'gift_told', { id }); await d.rpc(biel, 'gift_told', { id })
+    expect((await d.rpc(biel, 'gifts_mine')).find((x: any) => x.id === id).told).toBe(true); await d.rpc(biel, 'gift_cancel', { id }); expect((await d.rpc(biel, 'gifts_mine')).some((x: any) => x.id === id)).toBe(true)
+  })
+  it('un regalo sin abrir se puede anular, y solo quien lo hizo', async () => {
+    const { code, id } = await make(); await d.rpc(pau, 'gift_cancel', { id }); expect(await d.rpc(null, 'gift_peek', { code })).not.toBeNull(); await d.rpc(biel, 'gift_cancel', { id }); expect(await d.rpc(null, 'gift_peek', { code })).toBeNull(); await fails(d.rpc(pau, 'gift_claim', { code }), /gone/)
+  })
+  it('no se regalan inmersiones de otro', async () => { const { code } = await d.rpc(pau, 'gift_make', { to_name: 'X', from_name: 'Pau', dives: ['a'] }); expect((await d.rpc(null, 'gift_peek', { code })).dives).toEqual([]) })
+})
+
+it('borrar la cuenta lo borra todo y a los demás no les falta nada suyo', async () => {
+  await d.rpc(biel, 'account_delete'); for (const t of ['dives', 'sites', 'media', 'dive_species', 'invites', 'friends']) expect((await d.db.query<any>(`select count(*)::int n from ${t} where owner = $1`, [biel])).rows[0].n).toBe(0)
+  expect((await push(ona, {})).dives).toHaveLength(2); expect(await d.rpc(ona, 'friends_pull')).toEqual([]); await fails(push(biel, {}), /no-profile/)
+})
