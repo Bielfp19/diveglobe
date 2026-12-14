@@ -1,6 +1,6 @@
 import { launch } from './launch.mjs'
 import { writeFileSync, readFileSync } from 'node:fs'
-const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/'
+const dir = process.env.SHOT ?? (await import('node:os')).tmpdir(), url = process.env.URL ?? 'http://localhost:4179/diveglobe/'
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
 const b = await launch()
 const ctx = await b.newContext({ viewport: { width: 1366, height: 820 }, locale: 'es-ES', acceptDownloads: true }), p = await ctx.newPage()

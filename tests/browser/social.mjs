@@ -2,7 +2,7 @@
 import { launch } from './launch.mjs'
 import { seed } from './seed.mjs'
 import { readFileSync } from 'node:fs'
-const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/', phone = !!process.env.MOBILE, pre = phone ? 'm' : 'd'
+const dir = process.env.SHOT ?? (await import('node:os')).tmpdir(), url = process.env.URL ?? 'http://localhost:4179/diveglobe/', phone = !!process.env.MOBILE, pre = phone ? 'm' : 'd'
 let bad = 0; const seen = new Set(); const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
 const b = await launch(), opt = { viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 820 }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], geolocation: { latitude: 42.0485, longitude: 3.2262, accuracy: 12 }, acceptDownloads: true }
 const open = async () => { const ctx = await b.newContext(opt); await ctx.addInitScript(l => { try { localStorage.setItem('lang', l) } catch { /* about:blank */ } }, process.env.L ?? 'ca'); const p = await ctx.newPage(); p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 400)) }); p.on('response', r => { if (r.status() > 399) { const k = r.url().replace(/\d+/g, '#'); if (!seen.has(k)) { seen.add(k); console.log('HTTP', r.status(), r.url().slice(0, 140)) } } }); await p.goto(url); await p.locator('.count').waitFor(); return { ctx, p } }

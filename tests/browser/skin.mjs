@@ -1,7 +1,7 @@
 // Recorre todas las pantallas con un diario inventado y guarda una captura de cada una: SHOT=carpeta node tests/browser/skin.mjs [escritorio|movil]
 import { launch } from './launch.mjs'
 import { seed } from './seed.mjs'
-const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/', want = process.argv[2] ?? 'todo', lang = process.env.L ?? 'ca'
+const dir = process.env.SHOT ?? (await import('node:os')).tmpdir(), url = process.env.URL ?? 'http://localhost:4179/diveglobe/', want = process.argv[2] ?? 'todo', lang = process.env.L ?? 'ca'
 const b = await launch()
 const gift = '#regal=' + Buffer.from(JSON.stringify({ n: 'Ona', f: 'El teu germà' })).toString('base64url')
 for (const [k, o] of Object.entries({ escritorio: { viewport: { width: 1440, height: 900 } }, movil: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1.5 } })) {
