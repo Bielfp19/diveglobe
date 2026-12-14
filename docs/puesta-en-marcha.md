@@ -31,7 +31,17 @@ En GitHub, **Settings → Secrets and variables → Actions → Variables**:
 
 No son secretas: van dentro de la web y lo que protege los datos son los permisos de cada fila. Después, lanzar **Publicar** a mano o hacer push a `main`.
 
-## 4. Comprobar
+## 4. El reconocimiento de animales
+
+El modelo va en una release, no en git. Con `public/ia` ya generado (ver el README), una sola vez:
+
+```sh
+gh release create ia-1 public/ia/* --title "Modelo de reconocimiento" --notes "BioCLIP 2 a 4 bits. Licencia MIT."
+```
+
+Sin esa release la web se publica sin la función. Cada persona que la estrena se baja unos 240 MB, y GitHub Pages recomienda no pasar de 100 GB al mes: da para unas 400 personas nuevas cada mes.
+
+## 5. Comprobar
 
 1. Entrar con Google y ver el nombre en el diario.
 2. Añadir una inmersión con foto y entrar en otro aparato: tiene que aparecer.

@@ -15,6 +15,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      # el modelo que reconoce animales pesa demasiado para git: está en la release ia-1. Sin ella, la web sale sin esa función
+      - run: if gh release view ia-1 >/dev/null 2>&1; then gh release download ia-1 --dir public/ia; fi
+        env: { GH_TOKEN: '${{ github.token }}' }
       # sin estas dos variables se publica la web de siempre, sin cuentas
       - run: npm run build
         env: { VITE_SUPABASE_URL: '${{ vars.SUPABASE_URL }}', VITE_SUPABASE_KEY: '${{ vars.SUPABASE_KEY }}' }

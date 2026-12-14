@@ -21,4 +21,6 @@ export interface Media {
   taken?: string
   /** Hay copia ligera en la nube; `driveId`, el original en el Drive de su dueño. */
   small?: boolean; driveId?: string
+  /** Animales reconocidos en ella. Vacío: ya se ha mirado y no sale ninguno. */
+  seen?: string[]
 }

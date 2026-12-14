@@ -86,11 +86,11 @@ begin
     where x.id = any (kept) and not coalesce(x.gone, false) and btrim(s.sci) <> ''
   on conflict do nothing;
 
-  insert into public.media as t (owner, id, kind, name, size, site_id, dive_id, lat, lon, taken, small, drive_id, edited_at, deleted)
-    select distinct on (x.id) u, x.id, coalesce(x.kind, 'photo'), left(coalesce(x.name, ''), 200), coalesce(x.size, 0), x."siteId", x."diveId", x.lat, x.lon, x.taken, coalesce(x.small, false), x."driveId", least(x.edited, cap), coalesce(x.gone, false)
-    from jsonb_to_recordset(m_in) as x (id text, kind text, name text, size bigint, "siteId" text, "diveId" text, lat float8, lon float8, taken timestamp, small boolean, "driveId" text, edited timestamptz, gone boolean) order by x.id, x.edited desc
+  insert into public.media as t (owner, id, kind, name, size, site_id, dive_id, lat, lon, taken, small, drive_id, seen, edited_at, deleted)
+    select distinct on (x.id) u, x.id, coalesce(x.kind, 'photo'), left(coalesce(x.name, ''), 200), coalesce(x.size, 0), x."siteId", x."diveId", x.lat, x.lon, x.taken, coalesce(x.small, false), x."driveId", x.seen, least(x.edited, cap), coalesce(x.gone, false)
+    from jsonb_to_recordset(m_in) as x (id text, kind text, name text, size bigint, "siteId" text, "diveId" text, lat float8, lon float8, taken timestamp, small boolean, "driveId" text, seen text[], edited timestamptz, gone boolean) order by x.id, x.edited desc
   on conflict (owner, id) do update set name = excluded.name, size = excluded.size, site_id = excluded.site_id, dive_id = excluded.dive_id, lat = excluded.lat, lon = excluded.lon, taken = excluded.taken,
-    small = not excluded.deleted and (excluded.small or t.small), drive_id = case when not excluded.deleted then coalesce(excluded.drive_id, t.drive_id) end, edited_at = excluded.edited_at, deleted = excluded.deleted
+    small = not excluded.deleted and (excluded.small or t.small), drive_id = case when not excluded.deleted then coalesce(excluded.drive_id, t.drive_id) end, seen = case when not excluded.deleted then coalesce(excluded.seen, t.seen) end, edited_at = excluded.edited_at, deleted = excluded.deleted
     where excluded.edited_at >= t.edited_at;
 
   return jsonb_build_object(
@@ -98,7 +98,7 @@ begin
     'dives', (select coalesce(jsonb_agg((case when d.deleted then jsonb_build_object('id', d.id, 'gone', true) else public.dive_json(d) end) || jsonb_build_object('edited', d.edited_at)), '[]') from public.dives d where d.owner = u and d.rev > since),
     'sites', (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', s.id, 'name', s.name, 'lat', s.lat, 'lon', s.lon, 'gone', s.deleted, 'edited', s.edited_at))), '[]') from public.sites s where s.owner = u and s.rev > since),
     'media', (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', m.id, 'kind', m.kind, 'name', m.name, 'size', m.size, 'siteId', m.site_id, 'diveId', m.dive_id, 'lat', m.lat, 'lon', m.lon,
-      'taken', to_char(m.taken, 'YYYY-MM-DD"T"HH24:MI:SS'), 'small', m.small, 'driveId', m.drive_id, 'gone', m.deleted, 'edited', m.edited_at))), '[]') from public.media m where m.owner = u and m.rev > since),
+      'taken', to_char(m.taken, 'YYYY-MM-DD"T"HH24:MI:SS'), 'small', m.small, 'driveId', m.drive_id, 'seen', m.seen, 'gone', m.deleted, 'edited', m.edited_at))), '[]') from public.media m where m.owner = u and m.rev > since),
     'profile', public.profile_mine());
 end $$;
 

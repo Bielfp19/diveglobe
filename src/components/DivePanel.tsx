@@ -10,6 +10,7 @@ import { MediaButton, MediaGrid } from './MediaBits'
 import { Animal, useSpecies } from './Species'
 import { Profile } from './Profile'
 import { ReelPoster } from './Reel'
+import { WhoButton } from './Who'
 import type { Dive } from '../types'
 
 export function DivePanel({ dive: d }: { dive: Dive }) {
@@ -28,7 +29,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}
       <div className="row">{trackOf(d) && <button className="btn primary" onClick={() => s.set({ replay: d.id })}><Play fill="currentColor" />{t('reliveOne')}</button>}<MediaButton siteId={d.siteId} diveId={d.id} primary={!trackOf(d)} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
     <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>
-    {(pics.length > 0 || d.buddy || d.notes) && <Band k="note">{pics.length > 0 && <><h3>{t('reelT')}</h3><ReelPoster dives={one} /></>}<MediaGrid items={pics} site={site} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}
+    {(pics.length > 0 || d.buddy || d.notes) && <Band k="note">{pics.length > 0 && <><h3>{t('reelT')}</h3><ReelPoster dives={one} /></>}<MediaGrid items={pics} site={site} /><WhoButton items={pics} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}
     <Band k="mine"><h3>{t('seenBy')} {d.species.length > 0 && <small>{d.species.length} {t(d.species.length === 1 ? 'speciesOne' : 'species')}</small>}</h3>
       {d.species.length ? <ul className="fauna">{d.species.map(n => { const sp = find(n), fresh = rest.length > 0 && !before.has(norm(sp.sci)); return <Animal key={n} sp={sp} note={fresh ? t('first') : undefined} /> })}</ul> : <button className="btn" onClick={() => setEdit(true)}>{t('iSaw')}</button>}</Band>
     {edit && <DiveForm initial={d} onClose={() => setEdit(false)} />}

@@ -36,6 +36,7 @@ describe('sincronizar', () => {
   })
   it('la copia ligera no se pierde si otro dispositivo edita la ficha', async () => {
     await push(biel, { media: [{ id: 'm1', small: true, edited: T(2) }] }); await push(biel, { media: [{ id: 'm1', small: false, siteId: 'x1', edited: T(3) }] }); expect((await push(biel, {})).media[0]).toMatchObject({ small: true, siteId: 'x1' })
+    await push(biel, { media: [{ id: 'm1', seen: ['Mola mola'], edited: T(4) }] }); await push(biel, { media: [{ id: 'm1', small: false, edited: T(5) }] }); expect((await push(biel, {})).media[0].seen).toEqual(['Mola mola']); await push(biel, { media: [{ id: 'm1', seen: [], edited: T(6) }] }); expect((await push(biel, {})).media[0].seen).toEqual([])
   })
   it('rechaza datos imposibles y fechas del futuro no ganan para siempre', async () => {
     await fails(push(biel, { dives: [dive('z', { maxDepth: 9000 })] }), /max_depth/); await fails(push(biel, { dives: [dive('z', { date: 'hoy' })] }), /date/)

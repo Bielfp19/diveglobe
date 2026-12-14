@@ -5,6 +5,8 @@ import { photosNear, type Photo } from '../lib/photos'
 import { commonName, faunaFor } from '../lib/data'
 import { getBlob } from '../lib/db'
 import { thumbUrl } from '../lib/media'
+import { useSpecies } from './Species'
+import { WhoButton } from './Who'
 import type { Media } from '../types'
 
 interface Slide { key: string; src?: string; back?: string; media?: Media; caption: string; credit?: string; href?: string }
@@ -23,7 +25,7 @@ function Own({ m }: { m: Media }) {
 }
 
 export function Dip() {
-  const s = useStore(), t = useT(), dip = s.dip!, ref = useRef<HTMLDialogElement>(null), touch = useRef(0)
+  const s = useStore(), t = useT(), { name } = useSpecies(), dip = s.dip!, ref = useRef<HTMLDialogElement>(null), touch = useRef(0)
   const [photos, setPhotos] = useState<Photo[]>([]), [fauna, setFauna] = useState<Slide[]>([]), [busy, setBusy] = useState(!!dip.site && !dip.media), [i, setI] = useState(dip.start)
   useEffect(() => { ref.current?.showModal() }, [])
   useEffect(() => {
@@ -39,6 +41,7 @@ export function Dip() {
   const own = dip.media ?? (dip.site ? mediaOf(s.media, s.dives, dip.site.id) : [])
   const slides = useMemo<Slide[]>(() => [...own.map(m => ({ key: m.id, media: m, back: m.thumb && thumbUrl(m.thumb), caption: day(m), credit: t('yours') })), ...photos.map(p => ({ key: p.url, src: p.src, caption: p.title, credit: `${p.by}, ${p.lic}, Wikimedia Commons`, href: p.url })), ...fauna], [own.length, photos, fauna, s.lang])
   const n = slides.length, at = n ? ((i % n) + n) % n : 0, cur = slides[at], go = (k: number) => setI(at + k), close = () => ref.current?.close()
+  const now = cur?.media && s.media.find(m => m.id === cur.media!.id)
   const title = dip.site?.name ?? '', realPlace = own.length + photos.length > 0
   return <dialog ref={ref} className="dip" aria-label={title} onClose={() => s.set({ dip: null })} onKeyDown={e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
     onTouchStart={e => { touch.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 60) go(d < 0 ? 1 : -1) }}>
@@ -47,8 +50,8 @@ export function Dip() {
       {cur ? cur.media ? <Own key={cur.key} m={cur.media} /> : <img key={cur.key} className="drift" src={cur.src} alt={cur.caption} /> : <p className="msg2" role="status">{busy ? t('loading') : t('wildlifeNone')}</p>}
     </div>
     <header><div><h2>{title}</h2>{!busy && !realPlace && n > 0 && <p>{t('faunaPhotos')}</p>}</div><button className="icon" onClick={close} aria-label={t('close')} autoFocus><X /></button></header>
-    {cur && <footer><div><p>{cur.caption}</p>{cur.credit && <small>{cur.href ? <a href={cur.href} target="_blank" rel="noreferrer">{cur.credit}</a> : cur.credit}</small>}</div>
-      <nav>{dip.site && <a className="btn" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${dip.site.lat},${dip.site.lon}`} target="_blank" rel="noreferrer">Street View</a>}
+    {cur && <footer><div><p>{cur.caption}</p>{now?.seen && now.seen.length > 0 && <p><b>{now.seen.map(name).join(', ')}</b></p>}{cur.credit && <small>{cur.href ? <a href={cur.href} target="_blank" rel="noreferrer">{cur.credit}</a> : cur.credit}</small>}</div>
+      <nav>{now && <WhoButton items={[now]} plain />}{dip.site && <a className="btn" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${dip.site.lat},${dip.site.lon}`} target="_blank" rel="noreferrer">Street View</a>}
         {n > 1 && <><button className="icon" onClick={() => go(-1)} aria-label={t('prev')}><ChevronLeft /></button><span>{at + 1} / {n}</span><button className="icon" onClick={() => go(1)} aria-label={t('next')}><ChevronRight /></button></>}</nav></footer>}
   </dialog>
 }

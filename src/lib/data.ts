@@ -48,6 +48,11 @@ export async function cellsWith(id: number) {
 }
 export const cellOf = (lat: number, lon: number) => `${Math.floor(lat * 10)}_${Math.floor(lon * 10)}`
 
+/** Lo observado alrededor de una coordenada, sumando las casillas vecinas: especie y veces. Vacío si no hay nada guardado. */
+export async function seenAround(lat: number, lon: number): Promise<Map<number, number>> {
+  const out = new Map<number, number>(); await Promise.all([-1, 0, 1].flatMap(a => [-1, 0, 1].map(async b => { try { const r = await fetch(url(`fauna/${Math.floor(lat * 10) + a}_${Math.floor(lon * 10) + b}.json`)); if (!r.ok || !r.headers.get('content-type')?.includes('json')) return; for (const [id, n] of (await r.json() as { s: [number, number][] }).s) out.set(id, (out.get(id) ?? 0) + n) } catch { /* sin cobertura: se mira sin esa ayuda */ } }))); return out
+}
+
 export interface Fauna { total: number; list: { sp: Species; n: number }[] }
 const TAXA = '47178,47273,60450,152871,46306,372234,492346,47115,47534,47549,48824,130868,47186,49796,47490,51508,52318'
 const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark', 47273], ['turtle', 372234], ['mammal', 40151], ['snake', 492346], ['seahorse', 49106], ['octopus', 47459], ['slug', 47113], ['mollusc', 47115], ['jelly', 48332], ['jelly', 51508], ['coral', 47533], ['jelly', 47534], ['crab', 47187], ['star', 47549], ['sponge', 48824], ['tunicate', 130868], ['worm', 47490], ['worm', 52318], ['fish', 47178]]

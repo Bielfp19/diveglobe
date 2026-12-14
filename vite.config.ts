@@ -1,9 +1,13 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { existsSync, readFileSync } from 'node:fs'
 /** Sin cobertura: si ni la red ni la caché habitual responden, se mira en las zonas guardadas desde el modo barco. */
 const offline = { handlerDidError: async ({ request }: { request: Request }) => caches.match(request, { ignoreVary: true }) }
+/** El modelo que reconoce animales no está en git: lo genera scripts/ia/build.py. Si falta, la web sale sin esa función. */
+const eye = existsSync('public/ia/index.json') ? readFileSync('public/ia/index.json', 'utf8') : 'null'
 export default defineConfig({
+  define: { __EYE__: eye }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
   base: '/diveglobe/',
   plugins: [react(), VitePWA({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],

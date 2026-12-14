@@ -78,6 +78,7 @@ create table public.media (
   taken timestamp,
   small boolean not null default false,
   drive_id text check (char_length(drive_id) <= 120),
+  seen text[] check (cardinality(seen) <= 40 and char_length(array_to_string(seen, '')) <= 5000),
   edited_at timestamptz not null,
   deleted boolean not null default false,
   rev bigint not null default 0,
@@ -85,6 +86,7 @@ create table public.media (
 );
 comment on column public.media.small is 'Hay copia ligera en Storage: media/<dueño>/<id>.jpg';
 comment on column public.media.drive_id is 'Original en el Drive de su dueño, si lo ha guardado allí.';
+comment on column public.media.seen is 'Animales reconocidos en ella. Vacío: mirada y sin animales; null: sin mirar.';
 create index media_rev on public.media (owner, rev);
 
 create table public.friends (

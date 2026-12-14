@@ -21,6 +21,7 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - **Revivir una inmersión**: el perfil hecho viaje de un minuto, con tus fotos saltando en su momento.
 - **Modo barco**: letra enorme para el sol, puntos cercanos con rumbo y distancia, previsión de olas y viento, y la zona guardada para cuando no haya cobertura.
 - **La película**: con las fotos y los vídeos de una inmersión o de un viaje se monta sola una película con música, la cota y el perfil. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
+- **Reconocer animales**: mira las fotos y los vídeos de una inmersión y propone qué especies salen; puedes rodear al animal con el dedo. Solo se apunta lo que elijas. Se baja una vez (unos 240 MB) y trabaja en el propio aparato, sin enviar las fotos.
 - **Cuenta opcional** con Google: el diario en todos tus aparatos y los amigos en directo.
 - **Regalar DiveGlobe**: un paquete con carta, e inmersiones compartidas si quieres, que se abre desatando el lazo y sigue con una guía.
 - Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos.
@@ -32,6 +33,14 @@ La parte de cuentas está en la rama de desarrollo hasta completar la [puesta en
 Con cuenta, la invitación es un enlace corto y cada cual ve el diario del otro al día: fecha, lugar, profundidad, duración y animales.
 
 Sin cuenta, la invitación es un enlace que lleva el diario dentro, comprimido: fecha, lugar, profundidad, duración y animales. No lleva notas, compañero, fotos ni perfiles. Va detrás de la `#`, así que el navegador no lo manda a ningún servidor, pero quien tenga el enlace puede leerlo. Es una foto del momento: para poner al día a tu amigo, se lo vuelves a enviar. Si el diario es muy largo, sale como archivo.
+
+### Cómo reconoce los animales
+
+Usa [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2), comprimido a 4 bits y ejecutado en el navegador con ONNX Runtime. Compara la foto con 22.931 especies marinas y da ventaja a las que iNaturalist ha registrado cerca del punto.
+
+Medido con 300 fotos de iNaturalist de 2026 en las Medes, Ras Mohammed, Tulamben y Cozumel: acierta la especie a la primera en el 61 %, y la especie está entre las cinco primeras en el 76 %. Cuando dice «casi seguro», un 39 % de las veces, acierta el 95 %.
+
+Con animales pequeños y descentrados, como en un fotograma de GoPro, baja mucho: en una simulación con 100 de esas fotos, acierta el 26 % a la primera, y el 47 % si se rodea al animal con el dedo. Por eso lo pide cuando duda, y siempre decide la persona.
 
 ### De dónde sale la rareza
 
@@ -86,6 +95,19 @@ SHOT=carpeta node tests/browser/cloud.mjs   # alta, regalo, guía, amigos y borr
 SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
 ```
 
+### Reconocimiento
+
+El modelo no está en git. Sin él, la web se compila igual y no enseña esa función. Para generarlo:
+
+```sh
+pip install -r scripts/ia/requirements.txt
+python scripts/ia/build.py                  # deja el modelo en public/ia
+npm run build && npx vite preview --port 4179
+SHOT=carpeta node tests/browser/who.mjs     # CPU=1 para probarlo sin tarjeta gráfica
+```
+
+Al publicar, Actions lo baja de la release `ia-1`: `gh release create ia-1 public/ia/*`. Si cambia el modelo, hay que cambiar también `VERSION` en el script y el nombre de la release.
+
 ### Datos
 
 Para rehacer los datos hace falta Python 3.12, sin dependencias:
@@ -127,6 +149,7 @@ python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendar
 | Relieve: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Abierta |
 | Fotos de cada lugar: [Wikimedia Commons](https://commons.wikimedia.org) | La de cada foto |
 | Buscador de lugares: [Photon](https://photon.komoot.io) | ODbL |
+| Reconocimiento: [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2), [versión ONNX](https://huggingface.co/LocalNaturalist/bioclip2-onnx-fp32-with-inat-embeddings) y [ONNX Runtime](https://onnxruntime.ai) | MIT |
 | NASA GIBS, [OpenFreeMap](https://openfreemap.org), [Open-Meteo](https://open-meteo.com) | Las de cada servicio |
 
 La base `public/data/sites.json` es una obra derivada de OpenStreetMap y se publica bajo **ODbL 1.0**. Las fuentes con otra licencia van en archivos aparte: `diveboard.json` y `extra.json`.
