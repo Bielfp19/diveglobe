@@ -81,13 +81,15 @@ export function SitePanel({ site }: { site: Site }) {
   const [srcName, srcUrl] = SRC[site.src] ?? [t('t_custom'), '']
   const extra = [site.days && `${site.days} ${t(site.days === 1 ? 'loggedDay1' : 'loggedDays')}`, site.surveys && `${site.surveys} ${t(site.surveys === 1 ? 'survey1' : 'surveys')}`, site.approx && t('approx')].filter(Boolean)
 
-  const coverSrc = cover?.thumb ? thumbUrl(cover.thumb) : photo?.src ?? beast?.photo?.replace(/square\./, 'medium.'), coverBy = cover ? '' : photo ? `${photo.by}, ${photo.lic}` : beast ? `${commonName(beast, s.lang) ?? beast.sci}, ${t('seenNear')}` : ''
+  // sin cobertura: la foto grande puede no estar guardada; se prueba con la del animal, luego con su miniatura y, si no, queda el agua
+  const [lost, setLost] = useState<string[]>([]), wide = photo && !lost.includes(photo.src) ? photo : null
+  const coverSrc = cover?.thumb ? thumbUrl(cover.thumb) : wide?.src ?? [beast?.photo?.replace(/square\./, 'medium.'), beast?.photo?.replace(/square\./, 'small.'), beast?.photo].find(u => u && !lost.includes(u)), coverBy = cover || !coverSrc ? '' : wide ? `${wide.by}, ${wide.lic}` : beast ? `${commonName(beast, s.lang) ?? beast.sci}, ${t('seenNear')}` : ''
 
   return <Panel className="site" line depth={site.depth} floor={site.depth ? `${t('floorAt')} ${site.depth.toLocaleString(s.lang)} m` : t('floorNo')} title={site.name} sub={<>
     <p className="lead">{[site.type && has(site.type) ? t(site.type) : '', country(site.cc, s.lang)].filter(Boolean).join(', ')}</p>
     <p className="coords">{chartCoords(site.lat, site.lon)}</p></>}>
     <Band k={2} className="look">
-      <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}><Mask src={coverSrc} /><span><Hand sign="down" />{t('dipIn')}</span></button>
+      <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}><Mask src={coverSrc} onBad={() => coverSrc && setLost(l => [...l, coverSrc])} /><span><Hand sign="down" />{t('dipIn')}</span></button>
       {coverBy && <small className="by">{coverBy}</small>}
       {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>

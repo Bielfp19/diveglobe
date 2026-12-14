@@ -5,7 +5,7 @@ const INK = '#0b1a20', TANK = '#ffd426', SMB = '#ff5126'
 
 /** Cristal de una máscara de una sola lente; el hueco de abajo es el de la nariz. */
 const GLASS = 'M66 34C126 20 274 20 334 34C362 41 374 66 371 106C368 150 342 184 302 187C270 189 254 176 243 154C233 134 217 126 200 126C183 126 167 134 157 154C146 176 130 189 98 187C58 184 32 150 29 106C26 66 38 41 66 34Z'
-export function Mask({ src, children }: { src?: string; children?: ReactNode }) {
+export function Mask({ src, children, onBad }: { src?: string; children?: ReactNode; onBad?: () => void }) {
   const id = useId()
   return <svg className="mask" viewBox="0 0 400 232" aria-hidden="true">
     <defs><clipPath id={id}><path d={GLASS} /></clipPath><linearGradient id={id + 'w'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fe0d6" /><stop offset=".5" stopColor="#1793b5" /><stop offset="1" stopColor="#06365c" /></linearGradient></defs>
@@ -13,7 +13,7 @@ export function Mask({ src, children }: { src?: string; children?: ReactNode }) 
     <path d={GLASS} fill={INK} stroke={INK} strokeWidth="44" strokeLinejoin="round" />
     <path d="M200 128C176 128 160 158 160 190C160 214 176 224 200 224C224 224 240 214 240 190C240 158 224 128 200 128Z" fill={INK} /><path d="M180 204c8 8 32 8 40 0" stroke="#33505c" strokeWidth="5" fill="none" strokeLinecap="round" />
     <path d={GLASS} fill="none" stroke={SMB} strokeWidth="22" strokeLinejoin="round" /><path d={GLASS} fill={`url(#${id}w)`} stroke={INK} strokeWidth="7" />
-    <g clipPath={`url(#${id})`}>{src && <image href={src} x="24" y="16" width="352" height="176" preserveAspectRatio="xMidYMid slice" />}{children}</g>
+    <g clipPath={`url(#${id})`}>{src && <image href={src} x="24" y="16" width="352" height="176" preserveAspectRatio="xMidYMid slice" onError={onBad} />}{children}</g>
     <path d="M60 58C76 44 104 42 128 41M50 76C51 71 53 67 55 64" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" opacity=".85" />
     {[4, 372].map(x => <g key={x}><rect x={x} y="76" width="24" height="38" rx="7" fill={TANK} stroke={INK} strokeWidth="5" /><path d={`M${x + 8} 87v16M${x + 16} 87v16`} stroke={INK} strokeWidth="3" strokeLinecap="round" /></g>)}
   </svg>

@@ -21,9 +21,9 @@ function Sketch({ sp }: { sp: Species }) {
 
 /** La cara del cromo. Sin ver, en los azules del fondo; visto, a todo color. La rareza cambia el marco: cuanto más raro, más se nota. */
 export function Face({ sp, n = 0, big, plain }: { sp: Species; n?: number; big?: boolean; plain?: boolean }) {
-  const lang = useStore(s => s.lang), t = useT(), c = commonName(sp, lang), name = c ?? sp.sci
+  const lang = useStore(s => s.lang), t = useT(), c = commonName(sp, lang), name = c ?? sp.sci, [bad, setBad] = useState(false)
   return <span className={`cromo r${rarity(sp)} ${n || plain ? 'got' : 'miss'} ${big ? 'big' : ''}`}>
-    <span className="ph">{sp.photo ? <img src={large(sp.photo, big ? 'medium' : 'small')} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} /> : <Sketch sp={sp} />}</span>
+    <span className="ph">{sp.photo && !bad ? <img src={large(sp.photo, big ? 'medium' : 'small')} onError={() => setBad(true)} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} /> : <Sketch sp={sp} />}</span>
     {rarity(sp) === 4 && <i className="foil" aria-hidden="true" />}
     <span className="nm"><span className="rk">{t(RARE[rarity(sp)])}</span><b style={{ '--l': Math.max(...name.split(/[\s-]/).map(w => w.length)) } as CSSProperties}>{name}</b>{big && c && <em>{sp.sci}</em>}</span>
     {n > 1 && <span className="xn">×{n}</span>}
