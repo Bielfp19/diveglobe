@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, Images } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { country, mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
 import { siteStats } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
 import { MediaButton, MediaGrid } from './MediaBits'
-import { Animal, useSpecies } from './Species'
+import { Animal, Reef, useSpecies } from './Species'
+import { Hand, Mask, Stamp, inkDate } from './Gear'
 import { commonName, faunaFor, loadSpecies, seaNow, type Fauna, type Species } from '../lib/data'
 import { chartCoords, norm } from '../lib/geo'
 import { has } from '../i18n'
-import { Panel } from './Panel'
+import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import type { Site } from '../types'
 
@@ -77,43 +78,52 @@ export function SitePanel({ site }: { site: Site }) {
   const [srcName, srcUrl] = SRC[site.src] ?? [t('t_custom'), '']
   const extra = [site.days && `${site.days} ${t(site.days === 1 ? 'loggedDay1' : 'loggedDays')}`, site.surveys && `${site.surveys} ${t(site.surveys === 1 ? 'survey1' : 'surveys')}`, site.approx && t('approx')].filter(Boolean)
 
-  return <Panel className="site" title={site.name} sub={<>
-    <p className="lead">{[country(site.cc, s.lang), site.type && has(site.type) ? t(site.type) : ''].filter(Boolean).join(' · ')}</p>
+  const coverSrc = cover?.thumb ? thumbUrl(cover.thumb) : photo?.src ?? beast?.photo?.replace(/square\./, 'medium.'), coverBy = cover ? '' : photo ? `${photo.by}, ${photo.lic}` : beast ? `${commonName(beast, s.lang) ?? beast.sci}, ${t('seenNear')}` : ''
+
+  return <Panel className="site" line depth={site.depth} floor={site.depth ? `${t('floorAt')} ${site.depth.toLocaleString(s.lang)} m` : t('floorNo')} title={site.name} sub={<>
+    <p className="lead">{[site.type && has(site.type) ? t(site.type) : '', country(site.cc, s.lang)].filter(Boolean).join(', ')}</p>
     <p className="coords">{chartCoords(site.lat, site.lon)}</p></>}>
-    <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}>{cover?.thumb ? <img src={thumbUrl(cover.thumb)} alt="" /> : photo ? <img src={photo.src} alt={photo.title} /> : beast ? <img src={beast.photo!.replace(/square\./, 'medium.')} alt={commonName(beast, s.lang) ?? beast.sci} /> : <i className="deep" />}<span><Images />{t('dipIn')}</span>{!cover && photo && <small>{photo.by} · {photo.lic}</small>}{!cover && !photo && beast && <small>{commonName(beast, s.lang) ?? beast.sci} · {t('seenNear')}</small>}</button>
-    <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}</b> {[t(`d_${site.tier}`), ...extra].join(' · ')}</span></p>
-    {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-    <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>
+    <Band k={2} className="look">
+      <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}><Mask src={coverSrc} /><span><Hand sign="down" />{t('dipIn')}</span></button>
+      {coverBy && <small className="by">{coverBy}</small>}
+      {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>
+      <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}.</b> {[t(`d_${site.tier}`), ...extra].join('. ')}.</span></p>
+    </Band>
     {form && <DiveForm initial={{ name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: form }} onClose={() => setForm(null)} />}
 
-    {mine.length > 0 && <section className="story"><h3>{t('yourStory')}</h3>
-      <div className="stats"><p><b>{st.count}</b> {t(st.count === 1 ? 'dive1' : 'dives')}</p>{st.minutes > 0 && <p><b>{st.minutes} min</b> {t('hours')}</p>}{st.deepest !== undefined && <p><b>{st.deepest.toLocaleString(s.lang)} m</b> {t('deepest')}</p>}
-        {st.temps && <p><b>{st.temps[0] === st.temps[1] ? dec(st.temps[0]) : `${st.temps[0].toLocaleString(s.lang)}–${st.temps[1].toLocaleString(s.lang)}`} °C</b> {t('water').toLowerCase()}</p>}{ever.size > 0 && <p><b>{ever.size}</b> {t(ever.size === 1 ? 'speciesOne' : 'species')}</p>}</div>
-      <ol className="mine">{mine.map(d => <li key={d.id}><button onClick={() => s.openDive(d.id)}><span><b>{day(d.date)}</b> {[d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`, d.species.length && `${d.species.length} ${t(d.species.length === 1 ? 'speciesOne' : 'species')}`].filter(Boolean).join(' · ')}</span><ChevronRight aria-label={t('diveDetail')} /></button></li>)}</ol>
+    {mine.length > 0 && <Band k="mine" className="story">
+      <div className="hist"><h3>{t('yourStory')}</h3><Stamp key={mine.length} name={site.name} place={country(site.cc, s.lang)} date={inkDate(mine[0].date, s.lang)} depth={st.deepest !== undefined ? `${st.deepest.toLocaleString(s.lang)} m` : undefined} type={site.type} /></div>
+      <p className="say"><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{st.minutes > 0 && <>, <b>{st.minutes} min</b>{'\u00a0'}{t('hours')}</>}{st.temps && <>, {t('water').toLowerCase()} <b>{st.temps[0] === st.temps[1] ? dec(st.temps[0]) : `${st.temps[0].toLocaleString(s.lang)}–${st.temps[1].toLocaleString(s.lang)}`} °C</b></>}{ever.size > 0 && <>, <b>{ever.size}</b>{'\u00a0'}{t(ever.size === 1 ? 'speciesOne' : 'species')}</>}.</p>
+      <ol className="mine">{mine.map(d => <li key={d.id}><button onClick={() => s.openDive(d.id)}><b className="deep">{d.maxDepth ? `${Math.round(d.maxDepth)} m` : '–'}</b><span><b>{day(d.date)}</b>{[d.duration && `${d.duration} min`, d.species.length && `${d.species.length} ${t(d.species.length === 1 ? 'speciesOne' : 'species')}`].filter(Boolean).map(x => `, ${x}`).join('')}</span><ChevronRight strokeWidth={3} aria-label={t('diveDetail')} /></button></li>)}</ol>
+      {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} /></>}
       {ever.size > 0 && <><h4>{t('seenBy')}</h4><ul className="fauna">{[...ever].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, c]) => <Animal key={k} sp={find(st.seen.find(([n]) => norm(find(n).sci) === k)![0])} note={mine.length > 1 ? `${c} / ${mine.length}` : undefined} />)}</ul></>}
-    </section>}
-    {shots.length > 0 && <><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /></>}
+    </Band>}
+    {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /></Band>}
 
-    {seen.length > 0 && <><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></>}
+    {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
 
-    <h3>{t('wildlife')} {fauna && fauna.total > 0 && <small>{fauna.total.toLocaleString(s.lang)} {t(fauna.total === 1 ? 'speciesOne' : 'species')}</small>}</h3>
-    {fail ? <p className="note">{t('wildlifeFail')}</p>
-      : !fauna ? <p className="note" role="status">{t('wildlifeLoading')}</p>
-      : !fauna.list.length ? <p className="note">{t('wildlifeNone')}</p>
-      : <>
-          <p className="note">{t('wildlifeNote')}</p>
-          {mine.length > 0 && <label className="markin">{t('markIn')} <select value={markDive.id} onChange={e => setMarkId(e.target.value)}>{mine.map(d => <option key={d.id} value={d.id}>{day(d.date)}</option>)}</select></label>}
-          <div className="pills"><button aria-pressed={!group} onClick={() => setGroup(null)}>{t('any')}</button>
-            {groups.map(g => <button key={g} aria-pressed={group === g} onClick={() => { setGroup(group === g ? null : g); setMax(12) }}>{t(`g_${g}` as 'g_fish')}</button>)}</div>
-          <ul className="fauna">{list.slice(0, max).map(x => <Animal key={x.sp.id} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul>
-          {list.length > max && <button className="btn" onClick={() => setMax(max + 24)}>{t('more')}</button>}
-        </>}
+    <Band k={4} className="life">
+      <h3>{t('wildlife')} {fauna && fauna.total > 0 && <small>{fauna.total.toLocaleString(s.lang)} {t(fauna.total === 1 ? 'speciesOne' : 'species')}</small>}</h3>
+      {fail ? <p className="note">{t('wildlifeFail')}</p>
+        : !fauna ? <p className="note" role="status">{t('wildlifeLoading')}</p>
+        : !fauna.list.length ? <p className="note">{t('wildlifeNone')}</p>
+        : <>
+            <p className="note">{t('torch')}</p>
+            {mine.length > 0 && <label className="markin">{t('markIn')} <select value={markDive.id} onChange={e => setMarkId(e.target.value)}>{mine.map(d => <option key={d.id} value={d.id}>{day(d.date)}</option>)}</select></label>}
+            <div className="pills"><button aria-pressed={!group} onClick={() => setGroup(null)}>{t('any')}</button>
+              {groups.map(g => <button key={g} aria-pressed={group === g} onClick={() => { setGroup(group === g ? null : g); setMax(12) }}>{t(`g_${g}` as 'g_fish')}</button>)}</div>
+            <Reef key={group ?? ''}>{list.slice(0, max).map(x => <Animal big key={x.sp.id} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</Reef>
+            {list.length > max && <button className="btn" onClick={() => setMax(max + 24)}>{t('more')}</button>}
+            <p className="note">{t('wildlifeNote')}</p>
+          </>}
+    </Band>
 
-    <footer>
+    <Band k={5} className="foot">
       {site.alt.length > 0 && <p>{t('alsoNamed')}: {site.alt.join(', ')}</p>}
       <p>{t('source')}: {srcUrl ? <Out href={srcUrl}>{srcName}</Out> : srcName}{site.also.filter(x => SRC[x] && x !== site.src).map(x => <span key={x}>, <Out href={SRC[x][1]}>{SRC[x][0]}</Out></span>)}. Fauna: <Out href="https://www.inaturalist.org">iNaturalist</Out>.</p>
-      <p>{site.web && /^https?:/.test(site.web) && <><Out href={site.web}>{t('website')}</Out> · </>}{site.wiki && <><Out href={wikiUrl(site.wiki)}>Wikipedia</Out> · </>}<Out href={`https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lon}`}>{t('openMap')}</Out></p>
+      <p>{site.web && /^https?:/.test(site.web) && <><Out href={site.web}>{t('website')}</Out>, </>}{site.wiki && <><Out href={wikiUrl(site.wiki)}>Wikipedia</Out>, </>}<Out href={`https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lon}`}>{t('openMap')}</Out></p>
       <p>{t('safety')}</p>
-    </footer>
+    </Band>
   </Panel>
 }

@@ -5,7 +5,7 @@ export default defineConfig({
   base: '/diveglobe/',
   plugins: [react(), VitePWA({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],
-    manifest: { name: 'DiveGlobe', short_name: 'DiveGlobe', lang: 'ca', description: 'Els punts de busseig del món en una bola 3D', theme_color: '#04121d', background_color: '#04121d', display: 'standalone', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
+    manifest: { name: 'DiveGlobe', short_name: 'DiveGlobe', lang: 'ca', description: 'Els punts de busseig del món en una bola 3D', theme_color: '#05375f', background_color: '#04121d', display: 'standalone', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
       globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}', 'data/sites.json', 'data/extra.json', 'data/diveboard.json', 'data/land.json', 'data/species.json', 'data/zones.json'], maximumFileSizeToCacheInBytes: 8e6,
       runtimeCaching: [

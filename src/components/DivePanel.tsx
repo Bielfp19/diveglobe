@@ -3,7 +3,7 @@ import { ChevronLeft, MapPin } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { siteStats } from '../lib/trips'
 import { norm } from '../lib/geo'
-import { Panel } from './Panel'
+import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { MediaButton, MediaGrid } from './MediaBits'
 import { Animal, useSpecies } from './Species'
@@ -20,18 +20,15 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
   if (d.duration && avg.avgMin) { const x = Math.round(d.duration - avg.avgMin); if (Math.abs(x) >= 2) diff.push(`${Math.abs(x)} ${t(x > 0 ? 'vsLonger' : 'vsShorter')}`) }
   const before = new Set(rest.filter(x => x.date < d.date).flatMap(x => x.species.map(n => norm(find(n).sci)))), pics = s.media.filter(m => m.diveId === d.id)
   const when = new Date(d.date.length > 10 ? d.date : d.date + 'T12:00').toLocaleString(s.lang, d.date.length > 10 ? { dateStyle: 'long', timeStyle: 'short' } : { dateStyle: 'long' })
-  return <Panel className="dive" title={d.name || t('undated')} sub={<><p className="lead">{when}</p>{site && <p className="lead2">{country(site.cc, s.lang)}</p>}</>}>
-    {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={17} /> : <MapPin size={17} />}{t('back')}</button>}
-    {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-    {diff.length > 0 && <p className="note">{diff.join(', ')}.</p>}
-    {d.profile ? <Profile data={d.profile} /> : null}
-    <MediaGrid items={pics} site={site} />
-    <div className="row"><MediaButton siteId={d.siteId} diveId={d.id} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div>
-    <h3>{t('seenBy')} {d.species.length > 0 && <small>{d.species.length} {t(d.species.length === 1 ? 'speciesOne' : 'species')}</small>}</h3>
-    {d.species.length ? <ul className="fauna">{d.species.map(n => { const sp = find(n); return <Animal key={n} sp={sp} note={rest.length && !before.has(norm(sp.sci)) ? '★' : undefined} /> })}</ul> : <button className="btn" onClick={() => setEdit(true)}>{t('iSaw')}</button>}
-    {d.species.some(n => rest.length && !before.has(norm(find(n).sci))) && <p className="note">★ {t('firstSeen')}</p>}
-    {(d.buddy || d.notes) && <footer>{d.buddy && <p>{t('buddy')}: {d.buddy}</p>}{d.notes && <p className="notes">{d.notes}</p>}</footer>}
-    {!d.profile && <p className="note">{t('noProfile')}</p>}
+  return <Panel className="dive" line depth={d.maxDepth} floor={d.maxDepth ? `${t('floorDive')}: ${num(d.maxDepth)} m` : undefined} title={d.name || t('undated')} sub={<><p className="lead">{when}</p>{site && <p className="lead2">{country(site.cc, s.lang)}</p>}
+    {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.5} />}{t('back')}</button>}</>}>
+    <Band k={2}>{facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      {diff.length > 0 && <p>{diff.join(', ')}.</p>}
+      <div className="row"><MediaButton siteId={d.siteId} diveId={d.id} primary /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
+    <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>
+    {(pics.length > 0 || d.buddy || d.notes) && <Band k="note"><MediaGrid items={pics} site={site} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}
+    <Band k="mine"><h3>{t('seenBy')} {d.species.length > 0 && <small>{d.species.length} {t(d.species.length === 1 ? 'speciesOne' : 'species')}</small>}</h3>
+      {d.species.length ? <ul className="fauna">{d.species.map(n => { const sp = find(n), fresh = rest.length > 0 && !before.has(norm(sp.sci)); return <Animal key={n} sp={sp} note={fresh ? t('first') : undefined} /> })}</ul> : <button className="btn" onClick={() => setEdit(true)}>{t('iSaw')}</button>}</Band>
     {edit && <DiveForm initial={d} onClose={() => setEdit(false)} />}
   </Panel>
 }

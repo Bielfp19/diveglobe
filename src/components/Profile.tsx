@@ -11,11 +11,10 @@ export function Profile({ data }: { data: [number, number][] }) {
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step), mins = [0, .5, 1].map(f => f * end)
   return <figure className="profile"><figcaption>{t('profile')}</figcaption>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('profile')}: ${num(deep)} m, ${min(end)} min`} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setK(null)}>
-      <defs><linearGradient id="wtr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe0ea" /><stop offset="1" stopColor="#5b9db5" /></linearGradient></defs>
       {ticks.map(m => <g key={m}><line x1={L} x2={W - 8} y1={y(m)} y2={y(m)} className="grid" /><text x={L - 6} y={y(m) + 4} textAnchor="end">{m}</text></g>)}
       {mins.map((s, i) => <text key={i} x={x(s)} y={H - 5} textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}>{min(s)}{i === 2 ? ' min' : ''}</text>)}
-      <path d={`M${x(data[0][0])} ${y(0)}${line.replace('M', 'L')}L${x(end)} ${y(0)}Z`} fill="url(#wtr)" opacity=".55" /><path d={line} className="ln" />
+      <path d={`M${x(data[0][0])} ${y(0)}${line.replace('M', 'L')}L${x(end)} ${y(0)}Z`} className="wt" /><path d={line} className="ln" />
       <line x1={tx} x2={tx} y1={T} y2={H - B} className="cur" /><circle cx={tx} cy={y(p[1])} r="5" className="pt" />
-      <text className="val" x={Math.min(W - 10, Math.max(L + 4, tx + (tx > W * .62 ? -9 : 9)))} y={Math.min(H - B - 6, Math.max(T + 16, y(p[1]) - 8))} textAnchor={tx > W * .62 ? 'end' : 'start'}>{num(p[1])} m · {min(p[0])} min</text>
+      <text className="val" x={Math.min(W - 10, Math.max(L + 4, tx + (tx > W * .62 ? -9 : 9)))} y={T + 19} textAnchor={tx > W * .62 ? 'end' : 'start'}>{num(p[1])} m, {min(p[0])} min</text>
     </svg></figure>
 }

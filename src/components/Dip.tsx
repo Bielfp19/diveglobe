@@ -37,7 +37,7 @@ export function Dip() {
   }, [dip.site?.id])
   const day = (m: Media) => m.taken ? new Date(m.taken).toLocaleDateString(s.lang, { dateStyle: 'long' }) : t('noDate')
   const own = dip.media ?? (dip.site ? mediaOf(s.media, s.dives, dip.site.id) : [])
-  const slides = useMemo<Slide[]>(() => [...own.map(m => ({ key: m.id, media: m, back: m.thumb && thumbUrl(m.thumb), caption: day(m), credit: t('yours') })), ...photos.map(p => ({ key: p.url, src: p.src, caption: p.title, credit: `${p.by} · ${p.lic} · Wikimedia Commons`, href: p.url })), ...fauna], [own.length, photos, fauna, s.lang])
+  const slides = useMemo<Slide[]>(() => [...own.map(m => ({ key: m.id, media: m, back: m.thumb && thumbUrl(m.thumb), caption: day(m), credit: t('yours') })), ...photos.map(p => ({ key: p.url, src: p.src, caption: p.title, credit: `${p.by}, ${p.lic}, Wikimedia Commons`, href: p.url })), ...fauna], [own.length, photos, fauna, s.lang])
   const n = slides.length, at = n ? ((i % n) + n) % n : 0, cur = slides[at], go = (k: number) => setI(at + k), close = () => ref.current?.close()
   const title = dip.site?.name ?? '', realPlace = own.length + photos.length > 0
   return <dialog ref={ref} className="dip" aria-label={title} onClose={() => s.set({ dip: null })} onKeyDown={e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}

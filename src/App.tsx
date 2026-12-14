@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Crosshair, Globe2, Layers, Minus, Plus } from 'lucide-react'
+import { Crosshair, Layers, Minus, Plus } from 'lucide-react'
 import { useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
@@ -11,6 +11,7 @@ import { Gift } from './components/Gift'
 import { DivePanel } from './components/DivePanel'
 import { Dip } from './components/Dip'
 import { Journey } from './components/Journey'
+import { Hand } from './components/Gear'
 import { MediaReview } from './components/MediaBits'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
@@ -27,6 +28,10 @@ export function App() {
   }, [])
   const n = visible([...s.custom, ...s.sites], s.filters, new Set(s.dives.map(d => d.siteId!))).length
   const dive = s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || s.play !== null
+  const f = s.filters, sifted = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
+  useEffect(() => { if (!s.ok) return; const h = setTimeout(() => s.set({ ok: 0 }), 1900); return () => clearTimeout(h) }, [s.ok])
+  /** Bajar a un sitio cualquiera: puntos confirmados y con algo que contar, si los hay. */
+  const random = () => { const l = visible(s.sites, f, new Set()), good = l.filter(x => x.tier === 'dive' && (x.depth || x.type || x.wiki)), from = good.length ? good : l; if (from.length) s.select(from[Math.floor(Math.random() * from.length)]) }
   const baseLabel = s.base === 'chart' ? t('satellite') : t('chart')
   return <div className={`app ${s.base} ${s.panel && !quiet ? 'has-panel' : ''} ${s.play !== null ? 'playing' : ''}`}>
     <div className="stars" aria-hidden="true" />
@@ -35,18 +40,19 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && <p className="count"><b>{n.toLocaleString(s.lang)}</b> {t('shown')}</p>}
+    {s.status === 'ready' && !s.panel && !quiet && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p>{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}</div>}
+    {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
-      <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus /></button>
-      <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus /></button>
-      <button onClick={() => zoom(0)} aria-label={t('whole')} title={t('whole')}><Globe2 /></button>
+      <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>
+      <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus strokeWidth={3} /></button>
+      <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={32} /></button>
       <button onClick={() => s.set({ base: s.base === 'chart' ? 'satellite' : 'chart' })} aria-label={baseLabel} title={baseLabel}><Layers /></button>
     </div>
     {s.picking
       ? <div className="picker">
           <Crosshair className="cross" strokeWidth={1.2} aria-hidden="true" />
           <div className="pickbar"><p>{t('pickMap')}</p>
-            <button className="btn primary" onClick={() => { const [a, b] = s.center; s.picking!(a, ((b + 540) % 360) - 180) }}>{t('useHere')}</button>
+            <button className="btn primary" onClick={() => { const [a, b] = s.center; s.picking!(a, ((b + 540) % 360) - 180) }}><Hand sign="ok" />{t('useHere')}</button>
             <button className="btn" onClick={() => s.set({ picking: null })}>{t('cancel')}</button>
           </div>
         </div>

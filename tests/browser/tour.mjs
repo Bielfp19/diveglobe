@@ -1,8 +1,8 @@
-import { chromium } from '@playwright/test'
+import { launch } from './launch.mjs'
 import { writeFileSync, readFileSync } from 'node:fs'
 const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/'
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await launch()
 const ctx = await b.newContext({ viewport: { width: 1366, height: 820 }, locale: 'es-ES', acceptDownloads: true }), p = await ctx.newPage()
 p.on('console', m => m.type() === 'error' && console.log('ERR', m.text().slice(0, 250))); p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 400)) })
 const shot = n => p.screenshot({ path: `${dir}/${n}.png` })
@@ -47,7 +47,7 @@ await p.locator('.review input[name=n]').last().fill('Ona'); await p.locator('.p
 const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ca-ES' }), m = await c2.newPage()
 m.on('pageerror', e => { bad++; console.log('PAGEERR móvil', e.message) })
 await m.goto(link); await m.waitForTimeout(7000); await m.screenshot({ path: `${dir}/m1-regalo.png` }); ok('regalo', (await m.locator('.gift h2').textContent()) === 'Ona')
-await m.locator('.gift .btn').click(); await m.waitForTimeout(1000); await m.screenshot({ path: `${dir}/m2-inicio.png` })
+await m.locator('.gift .btn').click(); await m.waitForTimeout(2500); await m.screenshot({ path: `${dir}/m2-inicio.png` })
 await m.locator('.acts button').nth(1).click(); await tools(m); await m.locator(file).first().setInputFiles(`${dir}/export.uddf`); await m.waitForTimeout(1500)
 if (await m.locator('.review select').count()) await m.locator('.review .btn.primary').click()
 await m.waitForTimeout(700); ok('UDDF importado en otro dispositivo', await m.locator('.dives li').count() === 3, `${await m.locator('.dives li').count()} · ${await m.locator('.msg').textContent()}`); await m.screenshot({ path: `${dir}/m3-diario.png` })

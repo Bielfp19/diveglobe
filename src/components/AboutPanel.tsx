@@ -1,6 +1,7 @@
 import { useStore, useT } from '../store'
 import { GiftMaker } from './Gift'
-import { Panel } from './Panel'
+import { Band, Panel } from './Panel'
+import { Hand } from './Gear'
 
 type Credit = [name: string, url: string, licence: string]
 const DATA: Credit[] = [
@@ -36,14 +37,16 @@ const MAPS: Credit[] = [
 const List = ({ of }: { of: Credit[] }) => <ul className="credits">{of.map(([n, u, l]) => <li key={n}><a href={u} target="_blank" rel="noreferrer">{n}</a><small>{l}</small></li>)}</ul>
 
 export function AboutPanel() {
-  const t = useT(), { sites, lang } = useStore()
-  return <Panel title={t('about')}>
-    <p>{t('aboutP')}</p>
-    <ul className="credits">{(['dive', 'diveboard', 'survey', 'feature'] as const).map(k => <li key={k}><span><i className={`dot ${k}`} />{t(`t_${k}`)}</span><b>{sites.filter(s => s.tier === k).length.toLocaleString(lang)}</b></li>)}</ul>
-    <p>{t('privacy')} {t('privacy2')} {t('safety')}</p>
-    <h3>{t('giftMake')}</h3><GiftMaker />
-    <h3>{t('source')}</h3><List of={DATA} />
-    <p><a href={`${import.meta.env.BASE_URL}data/sites.json`} download>{t('download')} (ODbL 1.0)</a></p>
-    <h3>{t('imagery')}</h3><List of={MAPS} />
+  const t = useT(), { sites, lang, setLang } = useStore()
+  return <Panel title={t('about')} className="about">
+    <Band k={1}><p className="say">{t('aboutP')}</p>
+      <ul className="credits">{(['dive', 'diveboard', 'survey', 'feature'] as const).map(k => [k, sites.filter(s => s.tier === k).length] as const).filter(x => x[1]).map(([k, n]) => <li key={k}><span><i className={`dot ${k}`} />{t(`t_${k}`)}</span><b>{n.toLocaleString(lang)}</b></li>)}</ul></Band>
+    <Band k={2}><h3>{t('signs')}</h3><ul className="signs">{([['down', 'signDown'], ['up', 'signUp'], ['ok', 'signOk']] as const).map(([h, k]) => <li key={h}><Hand sign={h} size={84} />{t(k)}</li>)}</ul></Band>
+    <Band k="mine"><h3>{t('giftMake')}</h3><GiftMaker /></Band>
+    <Band k={3}><h3>{t('tongue')}</h3><div className="pills langs">{([['ca', 'Català'], ['es', 'Castellano'], ['en', 'English']] as const).map(([k, n]) => <button key={k} lang={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{n}</button>)}</div></Band>
+    <Band k={4}><p>{t('privacy')} {t('privacy2')} {t('safety')}</p></Band>
+    <Band k={5}><h3>{t('source')}</h3><List of={DATA} />
+      <p><a href={`${import.meta.env.BASE_URL}data/sites.json`} download>{t('download')} (ODbL 1.0)</a></p>
+      <h3>{t('imagery')}</h3><List of={MAPS} /></Band>
   </Panel>
 }

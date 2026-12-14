@@ -32,6 +32,16 @@ Cada punto indica qué se sabe de él:
 | Censado por buceadores | Voluntarios han contado fauna allí |
 | Arrecife o pecio | Está en la carta, sin confirmar que se bucee |
 
+## Diseño
+
+Cada panel es una bajada: agua en colores planos que se oscurece hacia el fondo, un cabo con marcas y un buceador que desciende al leer. Las cifras del cabo son la profundidad real del punto, o tu récord en el diario; si no se conoce, no salen.
+
+- **Naranja** es lo que se puede hacer; **amarillo**, lo tuyo.
+- La fauna se ve sin rojos, como a fondo, salvo donde apunta la linterna. Lo que ya has visto se queda encendido.
+- Cada punto tiene su sello: forma, tinta y giro salen del nombre, y el dibujo, del tipo de lugar.
+- El equipo está dibujado en `src/components/Gear.tsx`. `node tests/browser/gear.mjs lamina.png` lo reúne en una lámina, y `SHOT=carpeta node tests/browser/skin.mjs` captura todas las pantallas.
+- Letra: Anybody y Archivo (SIL Open Font License).
+
 ## Desarrollo
 
 ```sh

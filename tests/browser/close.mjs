@@ -1,6 +1,6 @@
 // Experiencia de cerca: ficha, imagen del lugar y entrada automática al acercarse del todo.
-import { chromium } from '@playwright/test'
-const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/', b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: 1366, height: 820 }, serviceWorkers: 'block' })).newPage()
+import { launch } from './launch.mjs'
+const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/', b = await launch(), p = await (await b.newContext({ viewport: { width: 1366, height: 820 }, serviceWorkers: 'block' })).newPage()
 p.on('pageerror', e => console.log('PAGEERR', e.message)); await p.goto(url); await p.locator('.count').waitFor()
 for (const [i, q] of ['yongala', 'thistlegorm', 'silfra', 'barracuda point'].entries()) { await p.locator('.search input').fill(q); await p.locator('.results button').first().click(); await p.waitForTimeout(8000); await p.screenshot({ path: `${dir}/c${i}.png` }) }
 await p.locator('.cover').click(); await p.waitForTimeout(5000); await p.screenshot({ path: `${dir}/c4.png` }); console.log('visor:', await p.locator('.dip footer').textContent()); await p.keyboard.press('Escape')

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useT } from '../store'
+import { Hand } from './Gear'
 import { decodeGift, encodeGift } from '../lib/gift'
 
 /** El regalo viaja en el fragmento de la URL (#), que el navegador no envía al servidor. */
@@ -10,10 +11,16 @@ export function Gift() {
     const f = () => { const x = decodeGift(location.hash); if (x) setG(x) }
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
+  const [sink, setSink] = useState(false)
   if (!g) return null
-  return <dialog ref={ref} className="gift" aria-labelledby="gift-n" onClose={() => setG(null)}>
-    <p className="to">{t('giftFor')}</p><h2 id="gift-n">{g.n}</h2><p className="words">{g.m || t('giftDefault')}</p>{g.f && <p className="from">{g.f}</p>}
-    <button className="btn primary" autoFocus onClick={() => ref.current?.close()}>{t('giftOpen')}</button>
+  /** El agua sube hasta taparlo todo y debajo aparece el globo. */
+  const go = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return ref.current?.close(); setSink(true); setTimeout(() => ref.current?.close(), 1250) }
+  const size = { fontSize: `min(${Math.min(34, 118 / Math.max(3, g.n.length)).toFixed(1)}vw, 30vh, 300px)` }, wet = <s><b style={size}>{g.n}</b></s>
+  return <dialog ref={ref} className={`gift ${sink ? 'sink' : ''}`} aria-labelledby="gift-n" onClose={() => { setG(null); setSink(false) }}>
+    <p className="to">{t('giftFor')}</p><i className="w w3" aria-hidden="true" /><i className="w w2" aria-hidden="true" /><h2 id="gift-n" style={size}>{g.n}</h2>
+    <div className="sea" aria-hidden="true"><div className="edge"><u>{wet}</u></div><div className="bulk">{wet}</div></div>
+    <div className="deepmsg"><p className="words">{g.m || t('giftDefault')}</p>{g.f && <p className="from">{g.f}</p>}
+      <button className="btn primary" autoFocus onClick={go}><Hand sign="down" size={44} />{t('giftOpen')}</button></div>
   </dialog>
 }
 

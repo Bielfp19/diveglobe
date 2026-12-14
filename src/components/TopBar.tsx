@@ -43,7 +43,7 @@ export function TopBar() {
     <button key={p.name + p.lat} onClick={() => { s.open(null); s.go(p.lat, p.lon, p.zoom); done() }}><MapPin /><span><b>{p.name}</b><small>{p.detail}</small></span>{nearby(p) > 0 && <small>{nearby(p)} {t('sitesNear')}</small>}</button>)}</>
 
   return <nav className="top">
-    <h1><span>Dive</span>Globe</h1>
+    <h1 className="wm" data-t="DiveGlobe">DiveGlobe</h1>
     <div className="search" ref={box} onBlur={e => { if (!box.current?.contains(e.relatedTarget)) setOpen(false) }}>
       <Search aria-hidden="true" />
       <input type="search" value={q} placeholder={t('search')} aria-label={t('search')} onFocus={focus}
@@ -68,7 +68,7 @@ export function TopBar() {
     </div>
     <div className="acts">
       <button className={s.panel === 'filters' || active ? 'on' : ''} onClick={() => toggle('filters')} aria-label={t('filters')}><SlidersHorizontal /><span>{t('filters')}</span></button>
-      <button className={s.panel === 'log' ? 'on' : ''} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span></button>
+      <button className={`mylog ${s.panel === 'log' ? 'on' : ''}`} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span>{s.dives.length > 0 && <i>{s.dives.length}</i>}</button>
       <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>
       <select value={s.lang} onChange={e => s.setLang(e.target.value as Lang)} aria-label="Idioma / Language"><option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option></select>
     </div>

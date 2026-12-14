@@ -53,7 +53,7 @@ export function Globe() {
         e.stopPropagation(); spin.current = false; const st = useStore.getState(); if (st.picking) return
         if (one) return one.site ? st.select(one.site, z < 10) : st.openDive(one.dives[0].id)
         const lons = g.map(s => s.lon), lats = g.map(s => s.lat)
-        m.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], { padding: { top: 130, bottom: 110, left: st.panel && innerWidth >= 720 ? 470 : 70, right: 80 }, maxZoom: 13, duration: still() ? 0 : 1800 })
+        m.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], { padding: { top: 130, bottom: 110, left: st.panel && innerWidth >= 720 ? 520 : 70, right: 80 }, maxZoom: 13, duration: still() ? 0 : 1800 })
       }
       const c = one ?? { lon: g.reduce((a, s) => a + s.lon, 0) / g.length, lat: g.reduce((a, s) => a + s.lat, 0) / g.length }
       medals.current.push(new Marker({ element: b, anchor: 'center', opacityWhenCovered: '0' }).setLngLat([c.lon, c.lat]).addTo(m))
@@ -144,7 +144,7 @@ export function Globe() {
   useEffect(() => draw.current(), [shown, spots, site, base, lang, route, media, focus, play])
   useEffect(() => {
     const m = map.current; if (!m || !fly) return; spin.current = false
-    const wide = innerWidth >= 720, padding = panel && play === null ? wide ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .5 } : { left: 0, right: 0, top: 0, bottom: play !== null ? 120 : 0 }
+    const wide = innerWidth >= 720, padding = panel && play === null ? wide ? { left: 480, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .5 } : { left: 0, right: 0, top: 0, bottom: play !== null ? 120 : 0 }
     m.flyTo({ center: [fly.lon, fly.lat], zoom: Math.max(fly.zoom, 0), pitch: fly.pitch ?? 0, bearing: 0, padding, speed: 1.1, curve: 1.5, maxDuration: 5000, animate: !still() })
   }, [fly])
   return <div ref={wrap} className="planet"><div className="halo" aria-hidden="true" /><div ref={box} className="globe" role="application" aria-label="DiveGlobe" /><div className="shade" aria-hidden="true" /></div>

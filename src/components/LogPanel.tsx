@@ -8,7 +8,9 @@ import { tripsOf } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
 import { MediaButton } from './MediaBits'
-import { Panel } from './Panel'
+import { Band, Panel } from './Panel'
+import { Drops } from './Drops'
+import { Stamp, inkDate } from './Gear'
 
 function saveFile(name: string, body: string, type: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click()
@@ -67,30 +69,31 @@ export function LogPanel() {
   const span = (a: string, b: string) => { const f = new Intl.DateTimeFormat(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'); return a === b ? f.format(x) : f.formatRange(x, y) }
   const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
     return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
-      <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(' · ')}</small></span></button></li> }
+      <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(', ')}</small></span></button></li> }
 
-  return <Panel title={t('logbook')} className="log">
-    {s.dives.length > 0 ? <div className="stats">
-      <p><b>{st.count}</b> {t(st.count === 1 ? 'dive1' : 'dives')}</p>
-      {m > 0 && <p><b>{time}</b> {t('hours')}</p>}
-      {st.deep?.maxDepth ? <p><b>{st.deep.maxDepth.toLocaleString(s.lang)} m</b> {t('deepest')}</p> : null}
-      {st.countries > 1 && <p><b>{st.countries}</b> {t('countriesN')}</p>}
-      {st.species > 0 && <p><b>{st.species}</b> {t(st.species === 1 ? 'speciesOne' : 'species')}</p>}
-    </div> : <p className="hello">{t('emptyLog')}</p>}
-    <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play />{t('relive')}</button>}<MediaButton /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>
+  const deep = st.deep?.maxDepth, most = (l: Dive[]) => { const x = Math.max(0, ...l.map(d => d.maxDepth ?? 0)); return x ? `${x.toLocaleString(s.lang)} m` : undefined }
 
-    {trips.map(tr => <section className="trip" key={tr.id}>
+  return <Panel title={t('logbook')} className="log" line={s.dives.length > 0} depth={deep} floor={deep ? `${t('floorLog')}: ${deep.toLocaleString(s.lang)} m` : undefined}>
+    <Band k={1} className="sum">
+      <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t('emptyLog')}</p>
+      <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}<MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>
+    </Band>
+    {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
+
+    {trips.map(tr => <Band k="note" className="trip" key={tr.id}>
       <h3><button onClick={() => s.go(tr.lat, tr.lon, tr.spots.length > 1 ? 8 : 11)}>{country(tr.cc, s.lang) || tr.spots[0].site?.name || tr.dives[0].name}</button><small>{span(tr.from, tr.to)}</small></h3>
-      <ol className="dives">{[...tr.dives].reverse().map(row)}</ol></section>)}
-    {loose.length > 0 && <section className="trip"><h3>{t('unplacedT')}</h3><ol className="dives">{loose.map(row)}</ol></section>}
+      <div className="stamps">{tr.spots.slice(0, 12).map(x => <Stamp key={x.key} name={x.site?.name ?? x.dives[0].name} place={country(x.site?.cc ?? '', s.lang)} date={inkDate(x.dives[0].date, s.lang)} type={x.site?.type} depth={most(x.dives)} />)}</div>
+      <ol className="dives">{[...tr.dives].reverse().map(row)}</ol></Band>)}
+    {loose.length > 0 && <Band k="note" className="trip"><h3>{t('unplacedT')}</h3><ol className="dives">{loose.map(row)}</ol></Band>}
 
+    <Band k={4} className="tools">
     <details open={!s.dives.length || review.length > 0 || msg.length > 0}><summary>{t('tools')}</summary>
     {msg.length > 0 && <div className="msg" role="status">{msg.map(x => <p key={x}>{x}</p>)}</div>}
     {review.length > 0
       ? <div className="review"><h3>{t('reviewTitle')}</h3><p className="note">{t('reviewHint')}</p>
           {review.map((r, i) => <label key={r.d.id}><span><b>{r.d.name || t('undated')}</b> {r.d.date.slice(0, 10)}</span>
             <select className="field" value={r.pick} onChange={e => setReview(review.map((x, j) => j === i ? { ...x, pick: e.target.value } : x))}>
-              <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`)].filter(Boolean).join(' · ')}</option>)}</select></label>)}
+              <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`)].filter(Boolean).join(', ')}</option>)}</select></label>)}
           <button className="btn primary" onClick={saveReview}>{t('saveN')}</button></div>
       : <div className={`drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
           <h3>{t('importTitle')}</h3><p>{t('importHint')}</p>
@@ -108,10 +111,12 @@ export function LogPanel() {
         <button className="btn" onClick={() => saveFile(`diveglobe-${day}.csv`, '﻿' + toCSV(s.dives), 'text/csv')}>CSV</button>
       </div></>}
     </details>
+    </Band>
+    <Band k={5}>
     <div className="row"><button className="btn" onClick={pickPlace}>{t('addSite')}</button></div>
     {adding && <form className="review" onSubmit={addPlace}><label><span>{t('siteName')}</span><input className="field" name="n" required autoFocus maxLength={80} /></label>
       <div className="row"><button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button></div></form>}
-    <p className="note">{t('privacy')}</p>
+    <p className="note">{t('privacy')}</p></Band>
     {edit && <DiveForm initial={edit} onClose={() => setEdit(null)} />}
   </Panel>
 }

@@ -19,19 +19,20 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
       ...(initial.profile ? { profile: initial.profile } : {}), id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
       maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: seen,
     }])
-    onClose()
+    s.set({ ok: Date.now() }); onClose()
   }
-  return <dialog ref={ref} className="modal" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
+  return <dialog ref={ref} className="modal slate" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
+    <i className="cord" aria-hidden="true" />
     <h2>{t('editDive')}</h2>
     <label className="wide">{t('place')}<input className="field" value={name} required autoComplete="off"
       onChange={e => { setName(e.target.value); setTyped(true); if (site.siteId) setSite({ siteId: undefined, lat: undefined, lon: undefined }) }} /></label>
     {hints.length > 0 && <div className="hints wide">{hints.map(h => <button type="button" key={h.id} onClick={() => { setName(h.name); setSite({ siteId: h.id, lat: h.lat, lon: h.lon }) }}><i className={`dot ${h.tier}`} />{h.name}<small>{country(h.cc, s.lang)}</small></button>)}</div>}
-    <label>{t('date')}<input className="field" type="date" name="date" required max={today()} defaultValue={initial.date?.slice(0, 10) ?? today()} /></label>
-    <label>{t('time')}<input className="field" type="time" name="time" defaultValue={initial.date?.slice(11, 16)} /></label>
-    <label>{t('depthM')}<input className="field" type="number" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
-    <label>{t('minutes')}<input className="field" type="number" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
-    <label>{t('tempC')}<input className="field" type="number" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
-    <label>{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
+    <label className="half">{t('date')}<input className="field" type="date" name="date" required max={today()} defaultValue={initial.date?.slice(0, 10) ?? today()} /></label>
+    <label className="half">{t('time')}<input className="field" type="time" name="time" defaultValue={initial.date?.slice(11, 16)} /></label>
+    <label className="num">{t('depthM')}<input className="field" type="number" placeholder="–" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
+    <label className="num">{t('minutes')}<input className="field" type="number" placeholder="–" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
+    <label className="num">{t('tempC')}<input className="field" type="number" placeholder="–" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
+    <label className="wide">{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
     <div className="row wide">

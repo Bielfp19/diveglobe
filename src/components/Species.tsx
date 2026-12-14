@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Check, Plus, X } from 'lucide-react'
 import { useStore, useT } from '../store'
 import { commonName, faunaFor, loadSpecies, searchSpecies, type Fauna, type Species } from '../lib/data'
@@ -13,12 +13,24 @@ export function useSpecies() {
   return { all, find: (n: string): Species => by.get(norm(n)) ?? { id: 0, sci: n, group: 'other' }, name: (n: string) => { const s = by.get(norm(n)); return s ? commonName(s, lang) ?? s.sci : n } }
 }
 
-export function Animal({ sp, note, seen, onMark }: { sp: Species; note?: string; seen?: boolean; onMark?: () => void }) {
+export function Animal({ sp, note, seen, marked = seen, onMark, big }: { sp: Species; note?: string; seen?: boolean; marked?: boolean; onMark?: () => void; big?: boolean }) {
   const l = useStore(s => s.lang), t = useT(), c = commonName(sp, l)
   const href = sp.id ? `https://www.inaturalist.org/taxa/${sp.id}` : `https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(sp.sci)}`
-  return <li className={seen ? 'seen' : ''}><a href={href} target="_blank" rel="noreferrer">{sp.photo ? <img src={sp.photo} alt="" loading="lazy" title={sp.by} /> : <i className="noimg" />}
+  return <li className={seen ? 'seen' : ''}><a href={href} target="_blank" rel="noreferrer">{sp.photo ? <img src={big ? sp.photo.replace(/square\./, 'small.') : sp.photo} alt="" loading="lazy" title={sp.by} /> : <i className="noimg" />}
     <span><b>{c ?? sp.sci}</b>{c && <em>{sp.sci}</em>}</span>{note && <small>{note}</small>}</a>
-    {onMark && <button className="mark" aria-pressed={!!seen} onClick={onMark} aria-label={`${t('addSeen')}: ${c ?? sp.sci}`} title={t('addSeen')}>{seen ? <Check /> : <Plus />}</button>}</li>
+    {onMark && <button className="mark" aria-pressed={!!marked} onClick={onMark} aria-label={`${t('addSeen')}: ${c ?? sp.sci}`} title={t('addSeen')}>{marked ? <Check strokeWidth={3.5} /> : <Plus strokeWidth={3.5} />}</button>}</li>
+}
+
+/** Los animales, a la luz que hay ahí abajo: sin rojos, salvo donde apunta el foco. Con ratón sigue al puntero; con el dedo barre la lista al bajar. */
+export function Reef({ children }: { children: ReactNode }) {
+  const ul = useRef<HTMLUListElement>(null), put = (x: number, y: number) => { ul.current?.style.setProperty('--mx', `${x}px`); ul.current?.style.setProperty('--my', `${y}px`) }
+  useEffect(() => {
+    const el = ul.current!, box = el.closest('.body'); if (!box) return
+    const sweep = () => { const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), y = b.top + b.height * .45 - r.top; put(r.width * (.5 + .32 * Math.sin(y / 170)), Math.max(70, Math.min(r.height - 70, y))) }
+    sweep(); box.addEventListener('scroll', sweep, { passive: true }); return () => box.removeEventListener('scroll', sweep)
+  }, [])
+  const point = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; const r = ul.current!.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top) }
+  return <ul className="fauna reef" ref={ul} onPointerMove={point}>{children}</ul>
 }
 
 /** Elegir animales tocando «+»: primero los vistos cerca del punto, o cualquiera con el buscador. */

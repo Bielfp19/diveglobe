@@ -1,10 +1,10 @@
-import { chromium } from '@playwright/test'
+import { launch } from './launch.mjs'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { seed } from './seed.mjs'
 const dir = process.env.SHOT, url = process.env.URL ?? 'http://localhost:4179/diveglobe/', part = process.argv[2] ?? 'all', run = x => part === 'all' || part === x
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await launch()
 const watch = p => { p.on('console', m => m.type() === 'error' && !/404|503/.test(m.text()) && console.log('ERR', m.text().slice(0, 250))); p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 300)) }); return p }
 const open = async o => watch(await (await b.newContext({ serviceWorkers: 'block', ...o })).newPage())
 const shot = (p, n, w = 0) => p.waitForTimeout(w).then(() => p.screenshot({ path: `${dir}/${n}.png` }))
