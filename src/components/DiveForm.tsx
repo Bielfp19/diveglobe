@@ -16,7 +16,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     e.preventDefault()
     const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k))
     void s.saveDives([{
-      ...(initial.profile ? { profile: initial.profile } : {}), id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
+      ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
       maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: seen,
     }])
     s.set({ ok: Date.now() }); onClose()

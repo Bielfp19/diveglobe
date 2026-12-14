@@ -11,6 +11,7 @@ import { MediaButton } from './MediaBits'
 import { Band, Panel } from './Panel'
 import { Drops } from './Drops'
 import { Stamp, inkDate } from './Gear'
+import { LogNav, ReefFloor } from './Album'
 
 function saveFile(name: string, body: string, type: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click()
@@ -35,7 +36,7 @@ export function LogPanel() {
       try {
         const b = new Uint8Array(await f.arrayBuffer())
         if (/\.json$/i.test(f.name)) {
-          const j = JSON.parse(new TextDecoder().decode(b)); if (j?.app !== 'diveglobe' || !Array.isArray(j.dives)) throw new Error('format')
+          const j = JSON.parse(new TextDecoder().decode(b)); if (j?.app === 'diveglobe-amic' && typeof j.code === 'string') { s.set({ invite: j.code }); continue } if (j?.app !== 'diveglobe' || !Array.isArray(j.dives)) throw new Error('format')
           for (const c of j.custom ?? []) if (okSite(c) && !useStore.getState().byId.has(c.id)) await s.addSite(newSite(c.name, c.lat, c.lon, c.id))
           incoming.push(...j.dives.filter(okDive))
         } else {
@@ -73,7 +74,7 @@ export function LogPanel() {
 
   const deep = st.deep?.maxDepth, most = (l: Dive[]) => { const x = Math.max(0, ...l.map(d => d.maxDepth ?? 0)); return x ? `${x.toLocaleString(s.lang)} m` : undefined }
 
-  return <Panel title={t('logbook')} className="log" line={s.dives.length > 0} depth={deep} floor={deep ? `${t('floorLog')}: ${deep.toLocaleString(s.lang)} m` : undefined}>
+  return <Panel title={t('logbook')} sub={<LogNav at="log" />} bed={<ReefFloor />} className="log" line={s.dives.length > 0} depth={deep} floor={deep ? `${t('floorLog')}: ${deep.toLocaleString(s.lang)} m` : undefined}>
     <Band k={1} className="sum">
       <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t('emptyLog')}</p>
       <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}<MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>

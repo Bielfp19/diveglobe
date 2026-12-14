@@ -15,7 +15,20 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - Importa inmersiones de Garmin (FIT), Subsurface, UDDF, CSV o ZIP, y las exporta en UDDF, CSV o copia completa.
 - Fotos y vídeos, también de GoPro: lee la posición y la hora de cada archivo y propone el punto y la inmersión. Antes de guardar te deja corregirlo.
 - Estadísticas, perfil y animales vistos en cada inmersión y en cada punto; y «Reviure», un vuelo por tus viajes.
+- **Cromos**: cada animal que apuntas es un cromo, de común a legendario. Cada punto tiene su sobre con nueve animales que buscar allí.
+- **Tu arrecife**: los animales que has visto, vivos y dibujados, en un arrecife que se llena contigo.
+- **Amigos**: te pasáis un enlace y veis dónde habéis coincidido, qué días y qué ha visto cada uno.
+- **Revivir una inmersión**: el perfil hecho viaje de un minuto, con tus fotos saltando en su momento.
+- **Modo barco**: letra enorme para el sol, puntos cercanos con rumbo y distancia, previsión de olas y viento, y la zona guardada para cuando no haya cobertura.
 - El diario, las fotos y los vídeos se guardan solo en el navegador. No hay servidor ni cuentas.
+
+### Cómo funcionan los amigos
+
+La invitación es un enlace que lleva el diario dentro, comprimido: fecha, lugar, profundidad, duración y animales. No lleva notas, compañero, fotos ni perfiles. Va detrás de la `#`, así que el navegador no lo manda a ningún servidor, pero quien tenga el enlace puede leerlo. Es una foto del momento: para poner al día a tu amigo, se lo vuelves a enviar. Si el diario es muy largo, sale como archivo.
+
+### De dónde sale la rareza
+
+Común, raro y ultrarraro salen de con qué frecuencia se observa cada especie allí donde vive, según iNaturalist. Los épicos y los legendarios están elegidos a mano en `scripts/data/rarity.py`.
 
 ## Qué no es
 
@@ -40,6 +53,7 @@ Cada panel es una bajada: agua en colores planos que se oscurece hacia el fondo,
 - La fauna se ve sin rojos, como a fondo, salvo donde apunta la linterna. Lo que ya has visto se queda encendido.
 - Cada punto tiene su sello: forma, tinta y giro salen del nombre, y el dibujo, del tipo de lugar.
 - El equipo está dibujado en `src/components/Gear.tsx`. `node tests/browser/gear.mjs lamina.png` lo reúne en una lámina, y `SHOT=carpeta node tests/browser/skin.mjs` captura todas las pantallas.
+- Los animales del arrecife son código: `src/lib/critters.ts`, con el color sacado de la foto de cada especie. `node tests/browser/critters.mjs` los reúne en una lámina.
 - Letra: Anybody y Archivo (SIL Open Font License).
 
 ## Desarrollo
@@ -50,6 +64,8 @@ npm run dev
 npm test
 npm run build
 ```
+
+Con `npx vite preview --port 4179` en marcha, `SHOT=carpeta node tests/browser/social.mjs` recorre cromos, amigos, revivir y barco (`MOBILE=1` para el móvil), y `offline.mjs` comprueba la zona guardada sin red.
 
 Para rehacer los datos hace falta Python 3.12, sin dependencias:
 
@@ -64,6 +80,7 @@ python scripts/data/extract_diveboard.py
 python scripts/data/fetch_zones.py    # zonas, desde Wikidata
 python scripts/data/fetch_fauna.py    # más de una hora; se puede reanudar
 python scripts/data/build_fauna.py
+python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendarios que no la tienen; repetir build_fauna.py después
 ```
 
 ## Fuentes y licencias

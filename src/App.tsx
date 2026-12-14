@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Crosshair, Layers, Minus, Plus } from 'lucide-react'
+import { Crosshair, Layers, Minus, Plus, Sailboat } from 'lucide-react'
 import { useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
@@ -13,6 +13,13 @@ import { Dip } from './components/Dip'
 import { Journey } from './components/Journey'
 import { Hand } from './components/Gear'
 import { MediaReview } from './components/MediaBits'
+import { CardView, NewCards } from './components/Card'
+import { AlbumPanel } from './components/Album'
+import { FriendPanel, FriendsPanel, Incoming } from './components/Friends'
+import { ReefView } from './components/MyReef'
+import { Replay } from './components/Replay'
+import { Boat } from './components/Boat'
+import { inviteIn } from './lib/friends'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
@@ -26,8 +33,10 @@ export function App() {
     }
     addEventListener('keydown', key); return () => removeEventListener('keydown', key)
   }, [])
+  // un enlace de amigo: se lee cuando ya están los puntos y se quita de la dirección, para que recargar no lo repita
+  useEffect(() => { if (s.status !== 'ready') return; const look = () => { const invite = inviteIn(location.hash); if (!invite) return; history.replaceState(null, '', location.pathname + location.search); s.set({ invite }) }; look(); addEventListener('hashchange', look); return () => removeEventListener('hashchange', look) }, [s.status])
   const n = visible([...s.custom, ...s.sites], s.filters, new Set(s.dives.map(d => d.siteId!))).length
-  const dive = s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || s.play !== null
+  const dive = s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || s.play !== null, friend = s.panel === 'friend' ? s.friends.find(f => f.id === s.friendId) : undefined, again = s.replay ? s.dives.find(d => d.id === s.replay) : undefined
   const f = s.filters, sifted = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   useEffect(() => { if (!s.ok) return; const h = setTimeout(() => s.set({ ok: 0 }), 1900); return () => clearTimeout(h) }, [s.ok])
   /** Bajar a un sitio cualquiera: puntos confirmados y con algo que contar, si los hay. */
@@ -40,7 +49,7 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p>{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}</div>}
+    {s.status === 'ready' && !s.panel && !quiet && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
     {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
       <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>
@@ -61,10 +70,19 @@ export function App() {
           {dive && <DivePanel key={dive.id} dive={dive} />}
           {s.panel === 'filters' && <FiltersPanel />}
           {s.panel === 'about' && <AboutPanel />}
+          {s.panel === 'album' && <AlbumPanel />}
+          {s.panel === 'friends' && <FriendsPanel />}
+          {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
     <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>
     {s.dip && <Dip key={s.dip.site?.id ?? s.dip.start} />}
     {s.incoming && <MediaReview />}
     <Gift />
+    {s.boat && <Boat />}
+    {s.reef && <ReefView key={s.reef.title} />}
+    {again && <Replay key={again.id} dive={again} />}
+    {s.card && <CardView key={s.card.sp.sci} />}
+    {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}
+    {s.invite !== null && s.status === 'ready' && <Incoming key={s.invite.length} />}
   </div>
 }

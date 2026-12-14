@@ -1,0 +1,38 @@
+import type { Dive } from '../types'
+import type { Fauna, Species } from './data'
+import { norm } from './geo'
+
+/** Niveles de rareza, de común a legendario. Se calculan en scripts/data/rarity.py. */
+/** Cuenta de los raros de verdad, de más a menos: «2 llegendaris, 1 èpic». */
+export const tally = (sp: Species[], t: (k: 'r_ultra' | 'r_epic' | 'r_legend' | 'p_ultra' | 'p_epic' | 'p_legend') => string) => ([[4, 'legend'], [3, 'epic'], [2, 'ultra']] as const).flatMap(([r, k]): [number, string][] => { const n = sp.filter(s => rarity(s) === r).length; return n ? [[n, n === 1 ? t(`r_${k}`).toLowerCase() : t(`p_${k}`)]] : [] })
+export const RARE = ['r_common', 'r_rare', 'r_ultra', 'r_epic', 'r_legend'] as const
+export const rarity = (s: Species) => s.r ?? 0
+export const keyOf = (s: Species) => norm(s.sci)
+export interface Got { sp: Species; n: number; first: Dive; last: Dive }
+
+/** Los cromos que tienes: uno por animal visto, con las veces que lo has visto y la primera. */
+export function collect(dives: Dive[], find: (n: string) => Species): Map<string, Got> {
+  const out = new Map<string, Got>()
+  for (const d of [...dives].sort((a, b) => a.date.localeCompare(b.date))) for (const [k, sp] of new Map(d.species.map(n => { const s = find(n); return [keyOf(s), s] as const }))) {
+    const g = out.get(k); if (g) { g.n++; g.last = d } else out.set(k, { sp, n: 1, first: d, last: d })
+  }
+  return out
+}
+export const byRarity = (a: Species, b: Species) => rarity(b) - rarity(a) || a.sci.localeCompare(b.sci)
+
+export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 }
+export const dice = (seed: number) => () => { seed = seed + 0x6d2b79f5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+
+/** Un sobre para la pizarra: nueve animales de la zona, de fácil a rarísimo. Primero los que faltan; dentro de cada nivel pesa lo que se ven aquí. */
+const MIX = [4, 2, 1, 1, 1]
+export function pack(list: Fauna['list'], have: { has(k: string): boolean }, seed: number, size = 9): Species[] {
+  const roll = dice(seed), groups = new Map<string, number>(), out: Species[] = []
+  const pool = list.filter(x => x.sp.photo).map(x => ({ sp: x.sp, w: Math.sqrt(x.n) * (have.has(keyOf(x.sp)) ? .04 : 1) }))
+  const draw = (ok: (s: Species) => boolean) => {
+    const c = pool.filter(x => ok(x.sp) && !out.includes(x.sp)), w = (x: typeof c[0]) => x.w / (1 + 2 * (groups.get(x.sp.group) ?? 0)), sum = c.reduce((s, x) => s + w(x), 0); if (!c.length) return false
+    let r = roll() * sum; const hit = c.find(x => (r -= w(x)) <= 0) ?? c.at(-1)!; out.push(hit.sp); groups.set(hit.sp.group, (groups.get(hit.sp.group) ?? 0) + 1); return true
+  }
+  for (let tier = 4; tier >= 0; tier--) for (let i = 0; i < MIX[tier]; i++) draw(s => rarity(s) === tier)
+  while (out.length < size && draw(() => true));
+  return out.slice(0, size).sort((a, b) => rarity(a) - rarity(b))
+}

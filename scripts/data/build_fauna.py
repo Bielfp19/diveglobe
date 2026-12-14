@@ -1,7 +1,8 @@
 """Convierte la caché de iNaturalist en species.json, fauna/<celda>.json y species-cells.json."""
-import collections, json, pathlib, sys
+import collections, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from fetch_fauna import CACHE, ROOT, get
+from rarity import tiers
 OUT = ROOT / "public/data"; NAMES = ROOT / "data/cache/names.json"
 # orden = prioridad: el primer antepasado que coincide decide el grupo
 GROUPS = [("shark", 551307), ("ray", 448201), ("shark", 47273), ("shark", 60450), ("turtle", 372234), ("mammal", 40151), ("bird", 3), ("snake", 492346), ("seahorse", 49106), ("octopus", 47459), ("slug", 47113), ("mollusc", 47115), ("jelly", 48332), ("jelly", 68095), ("jelly", 51508), ("coral", 47533), ("jelly", 47534), ("crab", 47187), ("star", 47549), ("sponge", 48824), ("tunicate", 130868), ("worm", 47490), ("worm", 52318), ("fish", 47178)]
@@ -15,6 +16,9 @@ sp, where = {}, collections.defaultdict(list)
 for c, d in cells.items():
     for id, n, sci, anc, ca, photo, lic, by in d["sp"]: sp[id] = (sci, group(anc + [id]), photo, lic, by); where[id].append(c)
 print("celdas", len(cells), "especies", len(sp), flush=True)
+free = ROOT / "data/raw/photos.json"
+for i, (u, lic, by) in (json.loads(free.read_text(encoding="utf8")) if free.exists() else {}).items():
+    if int(i) in sp and not (sp[int(i)][2] and sp[int(i)][3]): sp[int(i)] = sp[int(i)][:2] + (u, lic, by)
 names = json.loads(NAMES.read_text(encoding="utf8")) if NAMES.exists() else {}
 todo = [i for i in sp if str(i) not in names]
 for k in range(0, len(todo), 30):
@@ -28,11 +32,14 @@ for k in range(0, len(todo), 30):
         names[str(t["id"])] = o
     if k % 600 == 0: NAMES.write_text(json.dumps(names, ensure_ascii=False), encoding="utf8"); print(k, len(todo), flush=True)
 NAMES.write_text(json.dumps(names, ensure_ascii=False), encoding="utf8")
-cap = lambda s: s[:1].upper() + s[1:] if s else 0
+# nombres revisados a mano para los cromos que más se miran: iNaturalist no siempre los tiene en catalán o están mal
+own = json.loads((ROOT / "data/raw/card-names.json").read_text(encoding="utf8"))
+cap = lambda s: re.sub(r"(\w)- ?(del?|d') ?", r"\1 \2 ", (s[:1].upper() + s[1:]).replace("\xad", "")).replace("d' ", "d'") if s else 0
 species = {}
+rare = tiers({c: [(x[0], x[1]) for x in d["sp"]] for c, d in cells.items()}, {i: (v[0], v[1]) for i, v in sp.items()})
 for i, (sci, g, photo, lic, by) in sp.items():
-    n = names.get(str(i), {}); ok = photo and lic
-    species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [])
+    n = names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
+    species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]]
 (OUT / "species.json").write_text(json.dumps(species, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 (OUT / "fauna").mkdir(exist_ok=True)
 for f in (OUT / "fauna").glob("*.json"): f.unlink()
@@ -47,4 +54,4 @@ idx = {}
 for id, cs in where.items():
     v = sorted(ix[c] for c in cs); idx[id] = [v[0]] + [b - a for a, b in zip(v, v[1:])]
 (OUT / "species-cells.json").write_text(json.dumps({"cells": keys, "sp": idx}, separators=(",", ":")), encoding="utf8")
-print("con foto", sum(len(s) > 5 for s in species.values()), "ca", sum(bool(s[2]) for s in species.values()), "es", sum(bool(s[3]) for s in species.values()), {f: (OUT / f).stat().st_size // 1024 for f in ("species.json", "species-cells.json")})
+print("con foto", sum(bool(s[5]) for s in species.values()), "ca", sum(bool(s[2]) for s in species.values()), "es", sum(bool(s[3]) for s in species.values()), {f: (OUT / f).stat().st_size // 1024 for f in ("species.json", "species-cells.json")})

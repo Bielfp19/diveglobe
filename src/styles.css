@@ -8,7 +8,7 @@
   font: 400 16px/1.45 'Archivo Variable', system-ui, sans-serif; color: var(--ink); background: var(--abyss); color-scheme: light; accent-color: var(--smb);
 }
 * { box-sizing: border-box; margin: 0 }
-html, body, #root, .app { height: 100%; overflow: hidden }
+html, body, #root, .app { height: 100%; overflow: hidden; overflow: clip }
 [hidden] { display: none !important }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit }
 button { cursor: pointer; background: none; border: 0; touch-action: manipulation }

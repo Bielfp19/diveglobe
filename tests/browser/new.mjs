@@ -36,10 +36,10 @@ if (run('media')) {
   await p.locator('.search input').fill('thistlegorm'); await p.locator('.results button').first().click(); await p.waitForTimeout(4000); ok('vídeo en Thistlegorm', await p.locator('.shots .pl').count() === 1); await p.locator('.shots .shot').first().click(); await p.waitForTimeout(2500); ok('el vídeo se reproduce', await p.evaluate(() => { const v = document.querySelector('.dip video'); return !!v && v.readyState >= 2 && !v.error })); await shot(p, 'p6'); await p.keyboard.press('Escape')
   await vite.close()
 }
-if (run('migra')) { // diario creado con la versión publicada (IndexedDB v1)
+if (run('migra')) for (const v of [1, 2]) { // diarios creados con las dos versiones ya publicadas (IndexedDB v1 y v2)
   const p = await open({}); await p.route('**/assets/*.js', r => r.abort()); await p.goto(url)
-  await p.evaluate(() => new Promise((y, n) => { const r = indexedDB.open('diveglobe', 1); r.onupgradeneeded = () => { for (const s of ['dives', 'custom']) r.result.createObjectStore(s, { keyPath: 'id' }) }; r.onsuccess = () => { const t = r.result.transaction('dives', 'readwrite'); t.objectStore('dives').put({ id: 'v', date: '2024-01-02', name: 'Antiga', species: [], source: 'manual' }); t.oncomplete = () => { r.result.close(); y() } }; r.onerror = n }))
-  await p.unroute('**/assets/*.js'); await p.reload(); await p.locator('.count').waitFor(); await p.locator('.acts button').nth(1).click(); await p.waitForTimeout(800); ok('migra el diario anterior', (await p.locator('.log').textContent()).includes('Antiga'))
+  await p.evaluate(v => new Promise((y, n) => { const r = indexedDB.open('diveglobe', v); r.onupgradeneeded = () => { const d = r.result; for (const s of v > 1 ? ['dives', 'custom', 'media'] : ['dives', 'custom']) d.createObjectStore(s, { keyPath: 'id' }); for (const s of v > 1 ? ['kv', 'blobs'] : ['kv']) d.createObjectStore(s) }; r.onsuccess = () => { const t = r.result.transaction('dives', 'readwrite'); t.objectStore('dives').put({ id: 'v', date: '2024-01-02', name: 'Antiga', species: [], source: 'manual' }); t.oncomplete = () => { r.result.close(); y() } }; r.onerror = n }), v)
+  await p.unroute('**/assets/*.js'); await p.reload(); await p.locator('.count').waitFor(); await p.locator('.mylog').click(); await p.waitForTimeout(800); ok('migra el diario de la versión ' + v, (await p.locator('.log').textContent()).includes('Antiga'))
 }
 if (run('mobil')) {
   const p = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await p.goto(url); await p.locator('.count').waitFor(); await seed(p); await p.reload(); await p.locator('.count').waitFor(); await shot(p, 'q1', 6000)

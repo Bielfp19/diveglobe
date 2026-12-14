@@ -12,6 +12,8 @@ import { chartCoords, norm } from '../lib/geo'
 import { has } from '../i18n'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
+import { Pack } from './Card'
+import { Pal } from './Friends'
 import type { Site } from '../types'
 
 const ORDER = ['shark', 'ray', 'turtle', 'mammal', 'seahorse', 'octopus', 'fish', 'slug', 'coral', 'crab', 'star', 'jelly', 'snake', 'bird', 'mollusc', 'sponge', 'tunicate', 'worm', 'other']
@@ -70,6 +72,7 @@ export function SitePanel({ site }: { site: Site }) {
   for (const [n, c] of st.seen) { const k = norm(find(n).sci); ever.set(k, (ever.get(k) ?? 0) + c) }
   const mark = (sp: Species) => { if (!markDive) return setForm([sp.sci]); const k = norm(sp.sci); void s.saveDives([{ ...markDive, species: marked.has(k) ? markDive.species.filter(n => norm(find(n).sci) !== k) : [...markDive.species, sp.sci] }]) }
   const groups = ORDER.filter(g => fauna?.list.some(x => x.sp.group === g)), list = fauna?.list.filter(x => !group || x.sp.group === group) ?? []
+  const pals = s.friends.map(f => ({ f, l: f.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)) })).filter(x => x.l.length)
   const facts: [string, string][] = []
   if (site.depth) facts.push([t('depth'), `${site.depth} m`])
   if (sea?.temp !== undefined) facts.push([t('seaNow'), `${dec(sea.temp)} °C`])
@@ -99,9 +102,12 @@ export function SitePanel({ site }: { site: Site }) {
       {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} /></>}
       {ever.size > 0 && <><h4>{t('seenBy')}</h4><ul className="fauna">{[...ever].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, c]) => <Animal key={k} sp={find(st.seen.find(([n]) => norm(find(n).sci) === k)![0])} note={mine.length > 1 ? `${c} / ${mine.length}` : undefined} />)}</ul></>}
     </Band>}
+    {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
     {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /></Band>}
 
     {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
+
+    {fauna && fauna.list.length > 3 && <Band k={3} className="packb"><Pack site={site} fauna={fauna} have={ever} marked={marked} onMark={mark} /></Band>}
 
     <Band k={4} className="life">
       <h3>{t('wildlife')} {fauna && fauna.total > 0 && <small>{fauna.total.toLocaleString(s.lang)} {t(fauna.total === 1 ? 'speciesOne' : 'species')}</small>}</h3>

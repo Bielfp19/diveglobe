@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ChevronLeft, MapPin } from 'lucide-react'
+import { ChevronLeft, MapPin, Play } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { siteStats } from '../lib/trips'
 import { norm } from '../lib/geo'
+import { trackOf } from '../lib/replay'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { MediaButton, MediaGrid } from './MediaBits'
@@ -24,7 +25,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
     {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.5} />}{t('back')}</button>}</>}>
     <Band k={2}>{facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}
-      <div className="row"><MediaButton siteId={d.siteId} diveId={d.id} primary /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
+      <div className="row">{trackOf(d) && <button className="btn primary" onClick={() => s.set({ replay: d.id })}><Play fill="currentColor" />{t('reliveOne')}</button>}<MediaButton siteId={d.siteId} diveId={d.id} primary={!trackOf(d)} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
     <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>
     {(pics.length > 0 || d.buddy || d.notes) && <Band k="note"><MediaGrid items={pics} site={site} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}
     <Band k="mine"><h3>{t('seenBy')} {d.species.length > 0 && <small>{d.species.length} {t(d.species.length === 1 ? 'speciesOne' : 'species')}</small>}</h3>

@@ -10,6 +10,8 @@ export interface Dive {
   species: string[]; source: 'uddf' | 'subsurface' | 'fit' | 'csv' | 'manual'
   /** Perfil: [segundo, metros], reducido a unas 240 muestras. */
   profile?: [number, number][]
+  /** Minutos que se corrige el reloj de la cámara al revivirla. */
+  shift?: number
 }
 /** Foto o vídeo. El original vive en el almacén `blobs` con el mismo id; `full` dice si se pudo guardar. */
 export interface Media {

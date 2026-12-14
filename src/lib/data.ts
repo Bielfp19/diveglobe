@@ -7,13 +7,15 @@ async function json<T>(p: string): Promise<T> { const r = await fetch(url(p)); i
 
 type Row = [string, string, number, number, number, number, string, number, number, number, { a?: string[]; w?: string; k?: string; n?: number; x?: 1; o?: number[] }?]
 type DbRow = [string, string, number, number, string, number, [string, number][]]
+/** Nombre sin artículos: «la Pota del Llop» y «Pota Del Llop» son el mismo sitio. */
+const core = (n: string) => norm(n).replace(/\b(el|la|lo|les|els|los|las|l|the|de|del|dels|d|of|s)\b/g, '').replace(/\s+/g, ' ').trim() || norm(n)
 /** Si el punto ya existe (mismo nombre a menos de 1,5 km) le añade lo registrado en Diveboard; si no, lo añade como punto propio de esa capa. */
 export function attachDiveboard(out: Site[], rows: DbRow[]) {
   const grid = new Map<string, Site[]>(), key = (a: number, b: number) => `${a}_${b}`, cell = (x: number) => Math.floor(x * 20)
   for (const s of out) if (s.tier !== 'feature') { const k = key(cell(s.lat), cell(s.lon)), a = grid.get(k); if (a) a.push(s); else grid.set(k, [s]) }
   for (const [id, name, lat, lon, cc, days, sp] of rows) {
-    const n = norm(name); let hit: Site | undefined
-    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) hit ??= grid.get(key(cell(lat) + a, cell(lon) + b))?.find(s => !s.sp && (norm(s.name) === n || s.alt.some(x => norm(x) === n)) && km(lat, lon, s.lat, s.lon) < 1.5)
+    const n = core(name); let hit: Site | undefined
+    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) hit ??= grid.get(key(cell(lat) + a, cell(lon) + b))?.find(s => !s.sp && (core(s.name) === n || s.alt.some(x => core(x) === n)) && km(lat, lon, s.lat, s.lon) < 1.5)
     if (hit) { hit.sp = sp; hit.days = days; if (hit.src !== 'diveboard') hit.also = [...hit.also, 'diveboard'] }
     else out.push({ id, name, lat, lon, tier: 'diveboard', type: null, cc, depth: null, diff: 0, src: 'diveboard', alt: [], also: [], days, sp })
   }
@@ -29,9 +31,15 @@ export async function loadSites(): Promise<Site[]> {
   return out
 }
 
-export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string }
+export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string; /** Rareza del cromo, de 0 (común) a 4 (legendario). */ r?: number }
 let speciesP: Promise<Map<number, Species>> | undefined
-export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5]?.replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/'), by: s[6] }]))).catch(e => { speciesP = undefined; throw e })
+export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7] }]))).catch(e => { speciesP = undefined; throw e })
+/** Índice único de nombres (cualquier idioma y científico): son 18.000 especies, se construye una vez. */
+let index: { all: Species[]; by: Map<string, Species> } | undefined
+export const speciesIndex = () => loadSpecies().then(m => { if (!index) { const all = [...m.values()], by = new Map<string, Species>(); for (const s of all) for (const n of [s.en, s.es, s.ca, s.sci]) if (n) by.set(norm(n), s); index = { all, by } } return index })
+export const knownIndex = () => index
+/** Traduce lo apuntado en una inmersión (nombre científico o común, en cualquier idioma) a una especie conocida. */
+export const findSpecies = (n: string): Species => index?.by.get(norm(n)) ?? { id: 0, sci: n, group: 'other' }
 export const commonName = (s: Species, l: Lang) => s[l] ?? (l === 'ca' ? s.es : l === 'es' ? s.ca : undefined) ?? s.en
 let cellsP: Promise<{ cells: string[]; sp: Record<string, number[]> }> | undefined
 export async function cellsWith(id: number) {
@@ -54,8 +62,8 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
   } else { // sin cálculo previo: consulta en vivo
     const q = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?lat=${s.lat}&lng=${s.lon}&radius=8&taxon_id=${TAXA}&without_taxon_id=47485&quality_grade=research&captive=false&hrank=species&per_page=200&locale=${lang}`, { signal })
     if (!q.ok) throw new Error('inat')
-    const d = await q.json()
-    out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; return { n: x.count, sp: { id: t.id, sci: t.name, group: GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other', [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
+    const d = await q.json(), known = await loadSpecies().catch(() => new Map<number, Species>())
+    out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; return { n: x.count, sp: known.get(t.id) ?? { r: 2, id: t.id, sci: t.name, group: GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other', [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
   }
   cache.set(key, out); return out
 }

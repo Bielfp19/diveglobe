@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Check, Plus, X } from 'lucide-react'
 import { useStore, useT } from '../store'
-import { commonName, faunaFor, loadSpecies, searchSpecies, type Fauna, type Species } from '../lib/data'
+import { commonName, faunaFor, findSpecies, knownIndex, searchSpecies, speciesIndex, type Fauna, type Species } from '../lib/data'
 import { norm } from '../lib/geo'
 import type { Site } from '../types'
 
-/** Traduce lo apuntado en una inmersión (nombre científico o común, en cualquier idioma) a una especie conocida. */
 export function useSpecies() {
-  const lang = useStore(s => s.lang), [all, setAll] = useState<Species[]>([])
-  useEffect(() => { let ok = true; loadSpecies().then(m => ok && setAll([...m.values()])).catch(() => {}); return () => { ok = false } }, [])
-  const by = useMemo(() => { const m = new Map<string, Species>(); for (const s of all) for (const n of [s.en, s.es, s.ca, s.sci]) if (n) m.set(norm(n), s); return m }, [all])
-  return { all, find: (n: string): Species => by.get(norm(n)) ?? { id: 0, sci: n, group: 'other' }, name: (n: string) => { const s = by.get(norm(n)); return s ? commonName(s, lang) ?? s.sci : n } }
+  const lang = useStore(s => s.lang), [ix, setIx] = useState(knownIndex)
+  useEffect(() => { if (ix) return; let ok = true; speciesIndex().then(i => ok && setIx(i)).catch(() => {}); return () => { ok = false } }, [])
+  return { ready: !!ix, all: ix?.all ?? NONE, find: findSpecies, name: (n: string) => { const s = findSpecies(n); return commonName(s, lang) ?? s.sci } }
 }
+const NONE: Species[] = []
 
 export function Animal({ sp, note, seen, marked = seen, onMark, big }: { sp: Species; note?: string; seen?: boolean; marked?: boolean; onMark?: () => void; big?: boolean }) {
   const l = useStore(s => s.lang), t = useT(), c = commonName(sp, l)

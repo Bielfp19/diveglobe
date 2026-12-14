@@ -27,7 +27,7 @@ function Title({ id, children }: { id: string; children: string }) {
 
 /** Cada panel es una bajada. Con `line`, un cabo con marcas une la boya y el fondo, y un buceador baja por él al leer.
  *  Las cifras solo salen cuando se conoce la cota (`depth`). */
-export function Panel({ title, sub, children, className = '', line = false, depth, floor }: { title: string; sub?: ReactNode; children: ReactNode; className?: string; line?: boolean; depth?: number | null; floor?: string }) {
+export function Panel({ title, sub, children, className = '', line = false, depth, floor, bed }: { title: string; sub?: ReactNode; children: ReactNode; className?: string; line?: boolean; depth?: number | null; floor?: string; bed?: ReactNode }) {
   const t = useT(), open = useStore(s => s.open), id = useId(), body = useRef<HTMLDivElement>(null), tag = useRef<HTMLDivElement>(null), [down, setDown] = useState(0)
   const move = () => { const b = body.current; if (!b || !tag.current) return; const p = Math.min(1, b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight)); tag.current.style.setProperty('--p', String(p)); setDown(Math.round(p * (depth ?? 0))) }
   const step = !depth ? 0 : depth > 60 ? 20 : depth > 22 ? 10 : 5, marks = step ? Array.from({ length: Math.floor((depth! - step * .4) / step) }, (_, i) => (i + 1) * step) : []
@@ -38,7 +38,7 @@ export function Panel({ title, sub, children, className = '', line = false, dept
       {line && <div className="rope" aria-hidden="true">{marks.map(m => <b key={m} style={{ top: `${m / depth! * 100}%` }}>{m}</b>)}<div className="tag" ref={tag}><Diver />{!!depth && <span>{down} m</span>}</div></div>}
       <header className="band b-1"><Title id={id}>{title}</Title>{sub}</header>
       {children}
-      <div className="floor">{floor && <p>{floor}</p>}<Seabed /></div>
+      <div className="floor">{floor && <p>{floor}</p>}{bed ?? <Seabed />}</div>
     </div></div>
   </section>
 }

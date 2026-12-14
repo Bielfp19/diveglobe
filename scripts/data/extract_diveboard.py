@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def tidy(n):
     n = re.sub(r"(?<=[a-z])(['’])([A-Z])\b(?=\s|$)", lambda m: m[1] + m[2].lower(), n)  # Tracey'S -> Tracey's
     n = re.sub(r"\b(Ii|Iii|Iv|Vi|Vii|Uss|Hms|Htms|Ss|Usat|Usts)\b", lambda m: m[0].upper(), n)
-    return clean_name(re.sub(r"\s{2,}", " ", n))
+    n = clean_name(re.sub(r"\s{2,}", " ", n)); return n and n[:1].upper() + n[1:]
 
 def main():
     C, grid, out = Countries(), collections.defaultdict(list), []

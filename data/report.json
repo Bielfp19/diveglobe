@@ -1,11 +1,11 @@
 {
- "candidatos": 12015,
- "fusionados": 752,
- "total": 11263,
+ "candidatos": 13443,
+ "fusionados": 1035,
+ "total": 12408,
  "por_nivel": {
   "dive": 4789,
-  "survey": 1617,
-  "feature": 4857
+  "survey": 2766,
+  "feature": 4853
  },
  "por_fuente": {
   "openstreetmap": 3430,
@@ -14,8 +14,9 @@
   "noaa-thunder-bay": 51,
   "commons": 2,
   "wikidata": 555,
-  "thermocline": 5244,
-  "reef-life-survey": 1617
+  "thermocline": 5240,
+  "reef-life-survey": 1617,
+  "seasearch": 1149
  },
  "descartados": {
   "sin nombre OSM": 528,
@@ -36,6 +37,10 @@
   [
    "AU",
    1580
+  ],
+  [
+   "GB",
+   979
   ],
   [
    "US",
@@ -71,15 +76,15 @@
   ],
   [
    "FR",
-   196
-  ],
-  [
-   "GB",
-   140
+   215
   ],
   [
    "MV",
    138
+  ],
+  [
+   "IE",
+   135
   ],
   [
    "",
@@ -102,12 +107,20 @@
    69
   ],
   [
+   "JE",
+   66
+  ],
+  [
    "ES",
    64
   ],
   [
    "MT",
    61
+  ],
+  [
+   "IM",
+   57
   ],
   [
    "JP",
@@ -120,18 +133,6 @@
   [
    "IT",
    51
-  ],
-  [
-   "PL",
-   47
-  ],
-  [
-   "PG",
-   42
-  ],
-  [
-   "PF",
-   38
   ]
  ]
 }

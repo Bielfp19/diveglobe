@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+/** Sin cobertura: si ni la red ni la caché habitual responden, se mira en las zonas guardadas desde el modo barco. */
+const offline = { handlerDidError: async ({ request }: { request: Request }) => caches.match(request, { ignoreVary: true }) }
 export default defineConfig({
   base: '/diveglobe/',
   plugins: [react(), VitePWA({
@@ -9,8 +11,8 @@ export default defineConfig({
     workbox: {
       globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}', 'data/sites.json', 'data/extra.json', 'data/diveboard.json', 'data/land.json', 'data/species.json', 'data/zones.json'], maximumFileSizeToCacheInBytes: 8e6,
       runtimeCaching: [
-        { urlPattern: /\/data\/.*\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'fauna', expiration: { maxEntries: 400 } } },
-        { urlPattern: /^https:\/\/(gibs\.earthdata\.nasa\.gov|tiles\.maps\.eox\.at|tiles\.openfreemap\.org)\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'tiles', expiration: { maxEntries: 1500, maxAgeSeconds: 2592000 }, cacheableResponse: { statuses: [200] } } },
+        { urlPattern: /\/data\/.*\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'fauna', plugins: [offline], expiration: { maxEntries: 400 } } },
+        { urlPattern: /^https:\/\/(gibs\.earthdata\.nasa\.gov|tiles\.maps\.eox\.at|tiles\.openfreemap\.org|s3\.amazonaws\.com\/elevation-tiles-prod)\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'tiles', plugins: [offline], expiration: { maxEntries: 1500, maxAgeSeconds: 2592000 }, cacheableResponse: { statuses: [200] } } },
         { urlPattern: /^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\//, handler: 'CacheFirst', options: { cacheName: 'photos', expiration: { maxEntries: 800, maxAgeSeconds: 7776000 }, cacheableResponse: { statuses: [0, 200] } } },
       ],
     },
