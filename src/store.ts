@@ -3,15 +3,18 @@ import type { Dive, Media, Site, Tier } from './types'
 import { tr, type Key, type Lang } from './i18n'
 import { loadSites, cellsWith, cellOf, buildSearch, findSpecies, speciesIndex, type Species } from './lib/data'
 import { heart } from './lib/geo'
-import { del, delMedia, loadAll, putAll, putMe } from './lib/db'
+import { del, loadAll, putAll, putMe } from './lib/db'
+import { rpc, type Errand } from './lib/cloud'
+import type { Profile } from './lib/sync'
+import type { Guide, Sent } from './account'
 import { collect } from './lib/cards'
 import type { Friend, Me } from './lib/friends'
 
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const setLs = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
-export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend'
+export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift'
 /** Las pantallas que cuelgan del diario. */
-export const MINE: Panel[] = ['log', 'album', 'friends', 'friend']
+export const MINE: Panel[] = ['log', 'album', 'friends', 'friend', 'account', 'gift']
 export interface Filters { tiers: Record<Tier, boolean>; type: string | null; depth: number; species: Species | null; cells: Set<string> | null; mine: boolean }
 const noFilters = (): Filters => ({ tiers: { dive: true, diveboard: true, survey: true, feature: true, custom: true }, type: null, depth: 0, species: null, cells: null, mine: false })
 export interface FlyTo { lat: number; lon: number; zoom: number; pitch?: number; n: number }
@@ -24,8 +27,10 @@ interface S {
   lang: Lang; status: 'loading' | 'ready' | 'error'; sites: Site[]; custom: Site[]; byId: Map<string, Site>; search: (q: string, max?: number) => Site[]
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
   friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
+  /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
+  acct: (Profile & { email?: string }) | null; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]
-  init(): Promise<void>; setLang(l: Lang): void; open(p: Panel): void; select(s: Site | null, fly?: boolean): void; go(lat: number, lon: number, zoom: number, pitch?: number): void; openDive(id: string): void
+  init(): Promise<void>; reload(): Promise<void>; setLang(l: Lang): void; open(p: Panel): void; select(s: Site | null, fly?: boolean): void; go(lat: number, lon: number, zoom: number, pitch?: number): void; openDive(id: string): void
   patch(f: Partial<Filters>): void; clearFilters(): void; seek(s: Species | null): Promise<void>
   saveDives(d: Dive[]): Promise<void>; removeDive(id: string): Promise<void>; addSite(s: Site): Promise<void>; saveMedia(m: Media[]): Promise<void>; removeMedia(id: string): Promise<void>; saveFriend(f: Friend): Promise<void>; removeFriend(id: string): Promise<void>; setMe(name: string): Promise<Me>; set(p: Partial<S>): void
 }
@@ -33,12 +38,14 @@ const guess = (): Lang => { const s = ls('lang'); if (s === 'ca' || s === 'es' |
 const index = (sites: Site[], custom: Site[]) => { const all = [...custom, ...sites]; return { byId: new Map(all.map(s => [s.id, s])), search: buildSearch(all) } }
 
 export const useStore = create<S>((set, get) => ({
-  lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, boat: false, here: null, picking: null, center: [0, 0],
+  lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0],
   async init() {
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })
     try { const sites = await loadSites(); set({ sites, ...own, ...index(sites, own.custom), status: 'ready' }) } catch { set({ ...own, status: 'error' }) }
   },
+  /** Vuelve a leer el diario del dispositivo: cambio de persona o novedades de la nube. */
+  async reload() { try { const own = await loadAll(); set({ ...own, friends: own.friends.sort((a, b) => a.name.localeCompare(b.name)), ...index(get().sites, own.custom) }) } catch { set({ saveError: true }) } },
   setLang(lang) { setLs('lang', lang); document.documentElement.lang = lang; set({ lang }) },
   open: panel => set({ panel, ...(panel === 'site' ? {} : { site: null }) }),
   select(site, fly = true) { set({ site, panel: site ? 'site' : null }); if (site && fly) get().go(site.lat, site.lon, 13.6, 58) },
@@ -51,9 +58,9 @@ export const useStore = create<S>((set, get) => ({
   async removeDive(id) { const loose = get().media.filter(m => m.diveId === id).map(m => ({ ...m, diveId: undefined })); set({ dives: get().dives.filter(d => d.id !== id) }); if (loose.length) void get().saveMedia(loose); try { await del('dives', id) } catch { set({ saveError: true }) } },
   async addSite(s) { const custom = [...get().custom, s]; set({ custom, ...index(get().sites, custom) }); try { await putAll('custom', [s]) } catch { set({ saveError: true }) } },
   async saveMedia(m) { const ids = new Set(m.map(x => x.id)); set({ media: [...get().media.filter(x => !ids.has(x.id)), ...m] }); try { await putAll('media', m); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
-  async removeMedia(id) { set({ media: get().media.filter(x => x.id !== id) }); try { await delMedia(id) } catch { set({ saveError: true }) } },
-  async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
-  async removeFriend(id) { set({ friends: get().friends.filter(x => x.id !== id) }); try { await del('friends', id) } catch { set({ saveError: true }) } },
+  async removeMedia(id) { set({ media: get().media.filter(x => x.id !== id) }); try { await del('media', id) } catch { set({ saveError: true }) } },
+  async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); if (f.live) void rpc('friend_set', { friend: f.id, color: f.color, shown: f.shown }).catch(() => {}); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
+  async removeFriend(id) { const gone = get().friends.find(x => x.id === id); set({ friends: get().friends.filter(x => x.id !== id) }); try { if (gone?.live) await rpc('friend_remove', { friend: id }); await del('friends', id) } catch { set({ saveError: true }) } },
   async setMe(name) { const me = { id: get().me?.id ?? crypto.randomUUID(), name }; set({ me }); try { await putMe(me) } catch { set({ saveError: true }) } return me },
   set: p => set(p),
 }))

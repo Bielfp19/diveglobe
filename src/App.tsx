@@ -20,12 +20,13 @@ import { ReefView } from './components/MyReef'
 import { Replay } from './components/Replay'
 import { Boat } from './components/Boat'
 import { inviteIn } from './lib/friends'
+import { boot } from './account'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
   const s = useStore(), t = useT()
-  useEffect(() => { void s.init() }, [])
+  useEffect(() => { let off = () => {}; void s.init().then(() => { off = boot() }); return () => off() }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return

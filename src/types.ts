@@ -19,4 +19,6 @@ export interface Media {
   siteId?: string; diveId?: string; lat?: number; lon?: number
   /** Hora local de la cámara, sin zona: 2026-05-12T10:31:00 */
   taken?: string
+  /** Hay copia ligera en la nube; `driveId`, el original en el Drive de su dueño. */
+  small?: boolean; driveId?: string
 }

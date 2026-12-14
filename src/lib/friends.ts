@@ -4,8 +4,8 @@ import type { Species } from './data'
 import { km, norm, validCoord } from './geo'
 
 export interface Me { id: string; name: string }
-/** `at` es el día en que hizo el enlace: su diario es una foto de ese momento. */
-export interface Friend { id: string; name: string; at: string; color: string; shown: boolean; dives: Dive[] }
+/** `at` es el día en que hizo el enlace: su diario es una foto de ese momento. Con `live` tiene cuenta y se actualiza solo. */
+export interface Friend { id: string; name: string; at: string; color: string; shown: boolean; dives: Dive[]; live?: boolean; rev?: number }
 export const COLORS = ['#ff9ac1', '#b8f06a', '#c9a8ff', '#ffb066', '#ffffff', '#ff6f6f']
 export const LINK_MAX = 12000
 
