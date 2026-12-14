@@ -1,5 +1,5 @@
 import type { Answer, Ask } from './eye.worker'
-import type { Guess, Ring } from './naming'
+import type { Ring, Verdict } from './naming'
 import wasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 
 /* El ojo: un modelo que reconoce animales y trabaja en el propio aparato. Se baja una vez y se queda guardado. */
@@ -27,4 +27,4 @@ export function wake(step?: (k: number) => void, cpu = false): Promise<'gpu' | '
 /** Suelta la memoria. Para volver a mirar hay que despertarlo, pero ya no hay que bajarlo. */
 export function sleep() { w?.terminate(); w = null; ready = null; for (const p of wait.values()) p.ko(new DOMException('sleep', 'AbortError')); wait.clear() }
 /** Qué animal sale. `ring`: lo rodeado con el dedo; `null`, la imagen entera. La imagen se entrega y no se puede volver a usar. */
-export const name = (see: ImageBitmap, ring: Ring | null, near: ReadonlyMap<number, number>) => ask<Guess[]>({ see, ring, near: [...near] }, [see])
+export const name = (see: ImageBitmap, ring: Ring | null, near: ReadonlyMap<number, number>) => ask<Verdict>({ see, ring, near: [...near] }, [see])

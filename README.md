@@ -42,6 +42,8 @@ Medido con 300 fotos de iNaturalist de 2026 en las Medes, Ras Mohammed, Tulamben
 
 Con animales pequeños y descentrados, como en un fotograma de GoPro, baja mucho: en una simulación con 100 de esas fotos, acierta el 26 % a la primera, y el 47 % si se rodea al animal con el dedo. Por eso lo pide cuando duda, y siempre decide la persona.
 
+Si la persona da una pista («mero»), la foto solo tiene que decidir cuál: la especie sale entre las seis propuestas en el 96 % de las fotos normales y en el 81 % de las de tipo GoPro, frente al 77 % y el 36 % sin pista. Se ha medido suponiendo que la pista es correcta.
+
 ### De dónde sale la rareza
 
 Común, raro y ultrarraro salen de con qué frecuencia se observa cada especie allí donde vive, según iNaturalist. Los épicos y los legendarios están elegidos a mano en `scripts/data/rarity.py`.

@@ -6,6 +6,8 @@ export const SIDE = 224, DIM = 768
 /** A partir de aquí se propone sin dudar. Medido: cuando llega, acierta 95 de cada 100. */
 export const SURE = .8
 export interface Guess { id: number; p: number }
+/** Los más probables, y la nota de cada especie del catálogo para poder afinar si la persona da una pista. */
+export interface Verdict { top: Guess[]; score: Map<number, number> }
 export interface Book { ids: Int32Array; v: Int8Array; len: Float32Array }
 /** El catálogo: cuántas especies, sus números de iNaturalist y lo que el modelo espera ver de cada una. */
 export function openBook(b: ArrayBuffer): Book {
@@ -14,11 +16,11 @@ export function openBook(b: ArrayBuffer): Book {
   return { ids, v, len }
 }
 /** Los más parecidos. Lo que se ha visto cerca del punto empuja, pero no decide: si la foto es clara, gana la foto. */
-export function rank(x: Float32Array, { ids, v, len }: Book, near: ReadonlyMap<number, number>, k = 8): Guess[] {
+export function rank(x: Float32Array, { ids, v, len }: Book, near: ReadonlyMap<number, number>, k = 12): Verdict {
   let l = 0; for (const a of x) l += a * a; l = Math.sqrt(l) || 1; const n = ids.length, s = new Float32Array(n)
   for (let i = 0; i < n; i++) { let d = 0; for (let j = 0, o = i * DIM; j < DIM; j++) d += x[j] * v[o + j]; const c = near.get(ids[i]); s[i] = 100 * d / (l * len[i]) + (c === undefined ? 0 : 2 + .25 * Math.log(c + 1)) }
   const top = Array.from(s.keys()).sort((a, b) => s[b] - s[a]).slice(0, 50), max = s[top[0]], sum = top.reduce((a, i) => a + Math.exp(s[i] - max), 0)
-  return top.slice(0, k).map(i => ({ id: ids[i], p: Math.exp(s[i] - max) / sum }))
+  return { top: top.slice(0, k).map(i => ({ id: ids[i], p: Math.exp(s[i] - max) / sum })), score: new Map(Array.from(ids, (id, i) => [id, s[i]])) }
 }
 
 /** Lo rodeado con el dedo, en píxeles de la imagen. */

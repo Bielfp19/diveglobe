@@ -1,9 +1,9 @@
 import * as ort from 'onnxruntime-web/webgpu'
-import { openBook, rank, SIDE, square, type Book, type Guess, type Ring } from './naming'
+import { openBook, rank, SIDE, square, type Book, type Ring, type Verdict } from './naming'
 
 /* Mira las fotos en otro hilo, para que la pantalla no se pare. Nada sale de aquí: la foto entra, los nombres salen. */
 export type Ask = { id: number; open: { files: [string, number][]; base: string; cache: string; wasm: string; cpu: boolean } } | { id: number; see: ImageBitmap; ring: Ring | null; near: [number, number][] }
-export type Answer = { id: number; got?: number } | { id: number; done: Guess[] | 'gpu' | 'cpu' } | { id: number; error: string }
+export type Answer = { id: number; got?: number } | { id: number; done: Verdict | 'gpu' | 'cpu' } | { id: number; error: string }
 const post = (a: Answer) => postMessage(a), MEAN = [.48145466, .4578275, .40821073], STD = [.26862954, .26130258, .27577711]
 let eye: ort.InferenceSession, book: Book
 

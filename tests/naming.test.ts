@@ -6,8 +6,9 @@ const book = (rows: [number, number[]][]) => { const b = new ArrayBuffer(4 + row
 const see = (...v: number[]) => { const x = new Float32Array(DIM); v.forEach((a, i) => { x[i] = a }); return x }
 describe('reconocer', () => {
   const b = book([[11, [127, 0]], [22, [0, 127]], [33, [90, 90]]])
-  it('gana el más parecido, sea cual sea el tamaño del vector', () => { const r = rank(see(8, .5), b, new Map()); expect(r[0].id).toBe(11); expect(r[0].p).toBeGreaterThan(SURE); expect(r.reduce((a, g) => a + g.p, 0)).toBeCloseTo(1) })
-  it('en la duda decide lo visto en la zona; con la foto clara, la foto', () => { expect(rank(see(1, 1.01), book([[11, [127, 0]], [22, [0, 127]]]), new Map([[11, 400]]))[0].id).toBe(11); expect(rank(see(1, 0), b, new Map([[22, 5000]]))[0].id).toBe(11) })
+  it('gana el más parecido, sea cual sea el tamaño del vector', () => { const r = rank(see(8, .5), b, new Map()).top; expect(r[0].id).toBe(11); expect(r[0].p).toBeGreaterThan(SURE); expect(r.reduce((a, g) => a + g.p, 0)).toBeCloseTo(1) })
+  it('da nota a todas, para afinar con una pista', () => { const { score } = rank(see(1, .2), b, new Map()); expect(score.size).toBe(3); expect(score.get(33)!).toBeGreaterThan(score.get(22)!) })
+  it('en la duda decide lo visto en la zona; con la foto clara, la foto', () => { expect(rank(see(1, 1.01), book([[11, [127, 0]], [22, [0, 127]]]), new Map([[11, 400]])).top[0].id).toBe(11); expect(rank(see(1, 0), b, new Map([[22, 5000]])).top[0].id).toBe(11) })
 })
 describe('la linterna', () => {
   it('el recorte no se sale de la imagen', () => { for (const g of [{ x: 0, y: 0, r: 100 }, { x: 1600, y: 900, r: 5000 }, { x: 800, y: 450, r: 1 }]) { const [x, y, a] = square(1600, 900, g); expect(x).toBeGreaterThanOrEqual(0); expect(y).toBeGreaterThanOrEqual(0); expect(x + a).toBeLessThanOrEqual(1600); expect(y + a).toBeLessThanOrEqual(900); expect(a).toBeGreaterThanOrEqual(24) } })
