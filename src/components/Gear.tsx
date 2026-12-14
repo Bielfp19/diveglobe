@@ -21,9 +21,9 @@ export function Mask({ src, children }: { src?: string; children?: ReactNode }) 
 
 /** Señas de buceo con guante: pulgar abajo, bajamos; pulgar arriba, subimos; OK, todo bien. */
 export function Hand({ sign, size = 34 }: { sign: 'down' | 'up' | 'ok'; size?: number }) {
-  const fingers = sign === 'ok' ? 'M27 27 24 7M33 27 33 8M38 29 42 13' : 'M18 12h20M18 19h22M18 26h20M19 33h16', thumb = sign === 'ok' ? 'M28 36C20 36 9 33 9 25.500C9 20 14 18 18 20C22 22 22 27 24 31' : 'M17 30C16 35 18 39 18 44', palm = sign === 'ok' ? 'M28 29h9v9h-8z' : 'M15 12h7v20h-7z', cuff = sign === 'ok' ? 'M26 46h15' : 'M6 14v17'
+  const fingers = sign === 'ok' ? 'M27 27 24 7M33 27 33 8M38 29 42 13' : 'M18 12h20M18 19h22M18 26h20M19 33h16', thumb = sign === 'ok' ? 'M28 36C20 36 9 33 9 25.500C9 20 14 18 18 20C22 22 22 27 24 31' : 'M17 30C16 35 18 39 18 44', palm = sign === 'ok' ? 'M28 29h9v9h-8z' : 'M15 12h7v20h-7z', cuff = sign === 'ok' ? 'M26 46h15' : 'M6 14v17', rim = sign === 'ok' ? 'M23 46h21' : 'M6 11v23'
   const all = `${fingers}${thumb}`, g = <>
-    <path d={cuff} stroke={INK} strokeWidth="13" strokeLinecap="butt" /><path d={all + palm} stroke={INK} strokeWidth="11" /><path d={cuff} stroke="#f1fbf8" strokeWidth="7" strokeLinecap="butt" />
+    <path d={rim} stroke={INK} strokeWidth="13" strokeLinecap="butt" /><path d={all + palm} stroke={INK} strokeWidth="11" /><path d={cuff} stroke="#f1fbf8" strokeWidth="7" strokeLinecap="butt" />
     <path d={fingers} stroke={INK} strokeWidth="11" /><path d={palm} fill={TANK} stroke={TANK} strokeWidth="5.500" /><path d={fingers} stroke={TANK} strokeWidth="5.500" />
     <path d={thumb} stroke={INK} strokeWidth="9.500" /><path d={thumb} stroke={TANK} strokeWidth="5.500" /></>
   return <svg className="hand" viewBox="-3 -1 52 52" style={{ width: size, height: size }} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sign === 'up' ? <g transform="matrix(1 0 0 -1 0 50)">{g}</g> : g}</svg>
