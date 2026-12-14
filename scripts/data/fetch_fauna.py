@@ -21,8 +21,11 @@ def get(path, **q):
 
 def cells():
     C = collections.defaultdict(list)
-    for s in json.load(open(ROOT / "public/data/sites.json", encoding="utf8"))["sites"]:
-        if s[4] < 2: C[(math.floor(s[2] * 10), math.floor(s[3] * 10))].append((s[4], s[2], s[3]))
+    for f in ("sites", "extra", "diveboard"):
+        p = ROOT / f"public/data/{f}.json"
+        for s in json.load(open(p, encoding="utf8"))["sites"] if p.exists() else []:
+            tier = 1 if f == "diveboard" else s[4]
+            if tier < 2: C[(math.floor(s[2] * 10), math.floor(s[3] * 10))].append((tier, s[2], s[3]))
     # primero donde hay más puntos confirmados
     return sorted(C.items(), key=lambda kv: -sum(1 if p[0] == 0 else .2 for p in kv[1]))
 
