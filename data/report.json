@@ -1,0 +1,138 @@
+{
+ "candidatos": 11474,
+ "fusionados": 629,
+ "total": 10845,
+ "por_nivel": {
+  "dive": 4326,
+  "survey": 1620,
+  "feature": 4899
+ },
+ "por_fuente": {
+  "openstreetmap": 3255,
+  "fwc": 276,
+  "noaa-florida-keys": 88,
+  "noaa-thunder-bay": 51,
+  "commons": 2,
+  "wikidata": 255,
+  "thermocline": 5298,
+  "reef-life-survey": 1620
+ },
+ "descartados": {
+  "sin nombre OSM": 528,
+  "negocio OSM": 1110,
+  "nombre no válido openstreetmap": 24,
+  "nombre no válido fwc": 1,
+  "nombre no válido wikidata": 2,
+  "negocio wikidata": 1,
+  "masa de agua sin confirmar": 3018,
+  "negocio Thermocline": 224,
+  "nombre no válido thermocline": 38,
+  "nombre no válido reef-life-survey": 6
+ },
+ "diveboard_aparte": 0,
+ "con_profundidad": 1007,
+ "con_tipo": 6388,
+ "paises": 181,
+ "top_paises": [
+  [
+   "AU",
+   1555
+  ],
+  [
+   "US",
+   559
+  ],
+  [
+   "DE",
+   408
+  ],
+  [
+   "CH",
+   336
+  ],
+  [
+   "ID",
+   293
+  ],
+  [
+   "MX",
+   263
+  ],
+  [
+   "EG",
+   246
+  ],
+  [
+   "ZA",
+   243
+  ],
+  [
+   "FR",
+   179
+  ],
+  [
+   "MV",
+   138
+  ],
+  [
+   "NL",
+   135
+  ],
+  [
+   "",
+   135
+  ],
+  [
+   "CA",
+   118
+  ],
+  [
+   "PH",
+   116
+  ],
+  [
+   "AT",
+   83
+  ],
+  [
+   "GB",
+   72
+  ],
+  [
+   "TH",
+   66
+  ],
+  [
+   "ES",
+   61
+  ],
+  [
+   "JP",
+   54
+  ],
+  [
+   "MT",
+   53
+  ],
+  [
+   "HR",
+   51
+  ],
+  [
+   "IT",
+   48
+  ],
+  [
+   "PL",
+   45
+  ],
+  [
+   "PG",
+   42
+  ],
+  [
+   "PF",
+   38
+  ]
+ ]
+}

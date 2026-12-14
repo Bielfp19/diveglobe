@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { Dive } from '../types'
+import { country, useStore, useT } from '../store'
+
+const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+
+export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose: () => void }) {
+  const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null)
+  const [name, setName] = useState(initial.name ?? ''), [site, setSite] = useState({ siteId: initial.siteId, lat: initial.lat, lon: initial.lon })
+  const [typed, setTyped] = useState(false), [sure, setSure] = useState(false)
+  useEffect(() => { ref.current?.showModal() }, [])
+  const hints = !site.siteId && (typed || (initial.id && !initial.siteId)) ? s.search(name, 5) : []
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k))
+    void s.saveDives([{
+      id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
+      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: v('seen').split(',').map(x => x.trim()).filter(Boolean),
+    }])
+    onClose()
+  }
+  return <dialog ref={ref} className="modal" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
+    <h2>{t('editDive')}</h2>
+    <label className="wide">{t('place')}<input className="field" value={name} required autoComplete="off"
+      onChange={e => { setName(e.target.value); setTyped(true); if (site.siteId) setSite({ siteId: undefined, lat: undefined, lon: undefined }) }} /></label>
+    {hints.length > 0 && <div className="hints wide">{hints.map(h => <button type="button" key={h.id} onClick={() => { setName(h.name); setSite({ siteId: h.id, lat: h.lat, lon: h.lon }) }}><i className={`dot ${h.tier}`} />{h.name}<small>{country(h.cc, s.lang)}</small></button>)}</div>}
+    <label>{t('date')}<input className="field" type="date" name="date" required max={today()} defaultValue={initial.date?.slice(0, 10) ?? today()} /></label>
+    <label>{t('time')}<input className="field" type="time" name="time" defaultValue={initial.date?.slice(11, 16)} /></label>
+    <label>{t('depthM')}<input className="field" type="number" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
+    <label>{t('minutes')}<input className="field" type="number" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
+    <label>{t('tempC')}<input className="field" type="number" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
+    <label>{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
+    <label className="wide">{t('seen')}<input className="field" name="seen" placeholder={t('seenHint')} defaultValue={initial.species?.join(', ')} /></label>
+    <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
+    <div className="row wide">
+      <button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={onClose}>{t('cancel')}</button>
+      {initial.id && <button type="button" className="btn danger" onClick={() => { if (!sure) return setSure(true); void s.removeDive(initial.id!); onClose() }}>{t(sure ? 'removeSure' : 'remove')}</button>}
+    </div>
+  </form></dialog>
+}

@@ -1,0 +1,38 @@
+import { useStore, useT } from '../store'
+import { GiftMaker } from './Gift'
+import { Panel } from './Panel'
+
+type Credit = [name: string, url: string, licence: string]
+const DATA: Credit[] = [
+  ['OpenStreetMap', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0'],
+  ['Thermocline site data', 'https://github.com/616fun/thermocline-site-data', 'ODbL 1.0'],
+  ['OpenDiving Commons', 'https://github.com/opendiving/opendiving-commons', 'ODbL 1.0 / CC0'],
+  ['Wikidata', 'https://www.wikidata.org', 'CC0'],
+  ['NOAA, Florida FWC', 'https://floridakeys.noaa.gov', 'Public domain'],
+  ['Reef Life Survey: Global reef fish dataset', 'https://www.gbif.org/dataset/38f06820-08c5-42b2-94f6-47cc3e83a54a', 'CC BY 4.0'],
+  ['Seasearch (Marine Conservation Society)', 'https://www.gbif.org/dataset/52422715-c1db-40a0-ba16-b84a295d248a', 'CC BY 4.0'],
+  ['Diveboard', 'https://www.gbif.org/dataset/66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2', 'CC BY-NC 4.0'],
+  ['iNaturalist', 'https://www.inaturalist.org', 'CC'],
+  ['Natural Earth', 'https://www.naturalearthdata.com', 'Public domain'],
+]
+const MAPS: Credit[] = [
+  ['Sentinel-2 cloudless 2024, EOX', 'https://cloudless.eox.at', 'CC BY-NC-SA 4.0'],
+  ['NASA Blue Marble, GIBS', 'https://earthdata.nasa.gov/gibs', 'Public domain'],
+  ['OpenFreeMap, OpenMapTiles', 'https://openfreemap.org', 'ODbL'],
+  ['Open-Meteo', 'https://open-meteo.com', 'CC BY 4.0'],
+  ['MapLibre', 'https://maplibre.org', 'BSD-3'],
+]
+const List = ({ of }: { of: Credit[] }) => <ul className="credits">{of.map(([n, u, l]) => <li key={n}><a href={u} target="_blank" rel="noreferrer">{n}</a><small>{l}</small></li>)}</ul>
+
+export function AboutPanel() {
+  const t = useT(), { sites, lang } = useStore()
+  return <Panel title={t('about')}>
+    <p>{t('aboutP')}</p>
+    <ul className="credits">{(['dive', 'diveboard', 'survey', 'feature'] as const).map(k => <li key={k}><span><i className={`dot ${k}`} />{t(`t_${k}`)}</span><b>{sites.filter(s => s.tier === k).length.toLocaleString(lang)}</b></li>)}</ul>
+    <p>{t('privacy')} {t('safety')}</p>
+    <h3>{t('giftMake')}</h3><GiftMaker />
+    <h3>{t('source')}</h3><List of={DATA} />
+    <p><a href={`${import.meta.env.BASE_URL}data/sites.json`} download>{t('download')} (ODbL 1.0)</a></p>
+    <h3>{t('imagery')}</h3><List of={MAPS} />
+  </Panel>
+}

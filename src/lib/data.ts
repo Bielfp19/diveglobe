@@ -1,0 +1,100 @@
+import type { Site, Tier } from '../types'
+import { norm } from './geo'
+import type { Lang } from '../i18n'
+
+const url = (p: string) => `${import.meta.env.BASE_URL}data/${p}`
+async function json<T>(p: string): Promise<T> { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json() }
+
+type Row = [string, string, number, number, number, number, string, number, number, number, { a?: string[]; w?: string; k?: string; n?: number; x?: 1; o?: number[] }?]
+export async function loadSites(): Promise<Site[]> {
+  const d = await json<{ sources: string[]; tiers: Tier[]; types: string[]; sites: Row[] }>('sites.json')
+  const out = d.sites.map(([id, name, lat, lon, t, ty, cc, depth, diff, src, x]): Site => ({ id, name, lat, lon, tier: d.tiers[t], type: d.types[ty] ?? null, cc, depth: depth || null, diff, src: d.sources[src], alt: x?.a ?? [], web: x?.w, wiki: x?.k, surveys: x?.n, approx: !!x?.x, also: (x?.o ?? []).map(i => d.sources[i]) }))
+  try { // capa independiente: licencia no comercial, sin mezclar con la base ODbL
+    const b = await json<{ sites: [string, string, number, number, string, number, [string, number][]][] }>('diveboard.json')
+    for (const [id, name, lat, lon, cc, days, sp] of b.sites) out.push({ id, name, lat, lon, tier: 'diveboard', type: null, cc, depth: null, diff: 0, src: 'diveboard', alt: [], also: [], days, sp })
+  } catch { /* la capa es opcional */ }
+  return out
+}
+
+export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string }
+let speciesP: Promise<Map<number, Species>> | undefined
+export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5]?.replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/'), by: s[6] }]))).catch(e => { speciesP = undefined; throw e })
+export const commonName = (s: Species, l: Lang) => s[l] ?? (l === 'ca' ? s.es : l === 'es' ? s.ca : undefined) ?? s.en
+let cellsP: Promise<{ cells: string[]; sp: Record<string, number[]> }> | undefined
+export async function cellsWith(id: number) {
+  const d = await (cellsP ??= json<any>('species-cells.json').catch(e => { cellsP = undefined; throw e })); let n = 0
+  return new Set((d.sp[id] ?? []).map((x: number) => d.cells[n += x]))
+}
+export const cellOf = (lat: number, lon: number) => `${Math.floor(lat * 10)}_${Math.floor(lon * 10)}`
+
+export interface Fauna { total: number; list: { sp: Species; n: number }[] }
+const TAXA = '47178,47273,60450,152871,46306,372234,492346,47115,47534,47549,48824,130868,47186,49796,47490,51508,52318'
+const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark', 47273], ['turtle', 372234], ['mammal', 40151], ['snake', 492346], ['seahorse', 49106], ['octopus', 47459], ['slug', 47113], ['mollusc', 47115], ['jelly', 48332], ['jelly', 51508], ['coral', 47533], ['jelly', 47534], ['crab', 47187], ['star', 47549], ['sponge', 48824], ['tunicate', 130868], ['worm', 47490], ['worm', 52318], ['fish', 47178]]
+const cache = new Map<string, Fauna>()
+export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promise<Fauna> {
+  const key = s.id + lang, hit = cache.get(key); if (hit) return hit
+  let out: Fauna
+  const r = await fetch(url(`fauna/${cellOf(s.lat, s.lon)}.json`), { signal }).catch(e => { if (signal.aborted) throw e; return null })
+  if (r?.ok && r.headers.get('content-type')?.includes('json')) {
+    const d = await r.json() as { t: number; s: [number, number][] }, sp = await loadSpecies()
+    out = { total: d.t, list: d.s.flatMap(([id, n]) => sp.has(id) ? [{ sp: sp.get(id)!, n }] : []) }
+  } else { // sin cálculo previo: consulta en vivo
+    const q = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?lat=${s.lat}&lng=${s.lon}&radius=8&taxon_id=${TAXA}&without_taxon_id=47485&quality_grade=research&captive=false&hrank=species&per_page=200&locale=${lang}`, { signal })
+    if (!q.ok) throw new Error('inat')
+    const d = await q.json()
+    out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; return { n: x.count, sp: { id: t.id, sci: t.name, group: GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other', [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
+  }
+  cache.set(key, out); return out
+}
+
+export async function seaNow(s: Site, signal: AbortSignal): Promise<{ temp?: number; wave?: number } | null> {
+  const r = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.lat}&longitude=${s.lon}&current=sea_surface_temperature,wave_height`, { signal }); if (!r.ok) return null
+  const d = await r.json(), c = d.current ?? {}, far = Math.hypot(d.latitude - s.lat, d.longitude - s.lon) > .35
+  return far || (c.sea_surface_temperature == null && c.wave_height == null) ? null : { temp: c.sea_surface_temperature ?? undefined, wave: c.wave_height ?? undefined }
+}
+
+/** Distancia de edición entre `a` y el mejor prefijo de `b`; corta en cuanto supera `max`. */
+export function typos(a: string, b: string, max: number): number {
+  let row = Array.from({ length: Math.min(b.length, a.length + max) + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]; for (let j = 1; j < row.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    if (Math.min(...next) > max) return max + 1; row = next
+  }
+  return Math.min(...row)
+}
+const RANK: Record<Tier, number> = { custom: 0, dive: 0, diveboard: 2, survey: 3, feature: 4 }
+export function buildSearch(sites: Site[]) {
+  const ix = sites.map(s => ({ s, k: [s.name, ...s.alt].map(norm).filter(Boolean) }))
+  return (q: string, max = 8): Site[] => {
+    const n = norm(q); if (n.length < 2) return []
+    const hits: { s: Site; v: number }[] = []
+    for (const { s, k } of ix) { let v = 99; for (const x of k) { const w = x === n ? 0 : x.startsWith(n) ? 2 : x.includes(' ' + n) ? 4 : n.length > 2 && x.includes(n) ? 7 : 99; if (w < v) v = w } if (v < 99) hits.push({ s, v: v + RANK[s.tier] * .5 }) }
+    const slack = n.length < 4 ? 0 : n.length < 8 ? 1 : 2
+    if (!hits.length && slack) for (const { s, k } of ix) { const v = Math.min(...k.map(x => typos(n, x, slack))); if (v <= slack) hits.push({ s, v: v * 5 + RANK[s.tier] * .5 }) }
+    return hits.sort((a, b) => a.v - b.v || a.s.name.length - b.s.name.length).slice(0, max).map(h => h.s)
+  }
+}
+
+export function searchSpecies(all: Species[], q: string, lang: Lang, max = 6): Species[] {
+  const n = norm(q); if (n.length < 3) return []
+  const stem = n.length > 4 ? n.replace(/(es|s)$/, '') : n, hits: [number, Species][] = []
+  for (const s of all) {
+    let v = 99
+    for (const [i, x] of [commonName(s, lang), s.ca, s.es, s.en, s.sci].entries()) {
+      if (!x) continue
+      const k = norm(x), w = k === n ? 0 : k.startsWith(stem) ? 1 : k.includes(' ' + stem) ? 2 : 99
+      v = Math.min(v, w + i * .2)
+    }
+    if (v < 90) hits.push([v, s])
+  }
+  return hits.sort((a, b) => a[0] - b[0]).slice(0, max).map(h => h[1])
+}
+
+export interface Zone { q: string; ca?: string; es?: string; en: string; alt: string[]; lat: number; lon: number; z: number }
+let zonesP: Promise<Zone[]> | undefined
+export const loadZones = () => zonesP ??= json<Zone[]>('zones.json').catch(e => { zonesP = undefined; throw e })
+export const zoneName = (z: Zone, l: Lang) => { const n = z[l] ?? z.es ?? z.en; return n[0].toUpperCase() + n.slice(1) }
+export function searchZones(all: Zone[], q: string, max = 4): Zone[] {
+  const n = norm(q); if (n.length < 2) return []
+  return all.flatMap(z => { const k = [z.ca, z.es, z.en, ...z.alt].filter(Boolean).map(x => norm(x!)), v = k.some(x => x.startsWith(n)) ? 0 : k.some(x => x.includes(' ' + n)) ? 1 : 9; return v < 9 ? [{ z, v }] : [] }).sort((a, b) => a.v - b.v).slice(0, max).map(x => x.z)
+}

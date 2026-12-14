@@ -1,0 +1,36 @@
+import type { Site } from '../src/types'
+import { describe, expect, it } from 'vitest'
+import { decodeGift, encodeGift } from '../src/lib/gift'
+import { parseCSV } from '../src/lib/parsers'
+import { buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+
+describe('regalo', () => {
+  it('ida y vuelta con acentos, emoji y saltos de línea', () => {
+    const g = { n: 'Núria', f: 'El teu germà', m: 'Per molts anys!\nCap al fons 🤿' }
+    expect(decodeGift('#regal=' + encodeGift(g))).toEqual(g)
+  })
+  it('ignora enlaces rotos y recorta textos largos', () => {
+    for (const h of ['', '#regal=', '#regal=@@', '#regal=AAAA', '#altre=1']) expect(decodeGift(h)).toBeNull()
+    expect(decodeGift('#regal=' + encodeGift({ n: 'x'.repeat(500) }))!.n).toHaveLength(60)
+  })
+})
+describe('importación', () => {
+  it('cuenta las filas sin fecha en vez de perderlas en silencio', () => {
+    let lost = 0; expect(parseCSV('Fecha,Lugar\n2024-05-01,A\n,B\nayer,C', () => lost++)).toHaveLength(1); expect(lost).toBe(2)
+  })
+})
+describe('búsqueda', () => {
+  const sp = [{ id: 1, sci: 'Octopus vulgaris', group: 'octopus', ca: 'Pop roquer', es: 'Pulpo común', en: 'Common Octopus' }, { id: 2, sci: 'Mola mola', group: 'fish', en: 'Ocean Sunfish' }] as Species[]
+  it('encuentra animales en cualquier idioma y en plural', () => {
+    expect(searchSpecies(sp, 'pulpos', 'ca')[0].id).toBe(1); expect(searchSpecies(sp, 'mola', 'es')[0].id).toBe(2); expect(searchSpecies(sp, 'xyz', 'es')).toHaveLength(0)
+  })
+  it('encuentra zonas sin acentos', () => {
+    const z = [{ q: 'Q1', ca: 'Illes Medes', en: 'Medes Islands', alt: [], lat: 42, lon: 3, z: 13 }] as Zone[]
+    expect(searchZones(z, 'medes')).toHaveLength(1); expect(searchZones(z, 'fiji')).toHaveLength(0)
+  })
+  it('perdona erratas solo si no hay coincidencia directa', () => {
+    const site = (id: string, name: string) => ({ id, name, alt: [], tier: 'dive' }) as unknown as Site
+    const f = buildSearch([site('a', 'Dolfi Nord'), site('b', 'Yongala'), site('c', 'Salt Pier')])
+    expect(f('dofí nord').map(s => s.id)).toEqual(['a']); expect(f('yongalla')[0].id).toBe('b'); expect(f('salt').map(s => s.id)).toEqual(['c']); expect(f('zzzzzz')).toEqual([])
+  })
+})

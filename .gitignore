@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.claude/settings.local.json
+*.log
+__pycache__/
+test-results/
+playwright-report/
+data/cache/
+docs/superpowers/

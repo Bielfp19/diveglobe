@@ -1,0 +1,60 @@
+import { useMemo, useRef, useState } from 'react'
+import { BookOpen, Info, Search, SlidersHorizontal, X } from 'lucide-react'
+import { country, useStore, useT } from '../store'
+import { commonName, loadSpecies, loadZones, searchSpecies, searchZones, zoneName, type Species, type Zone } from '../lib/data'
+import { heart, norm } from '../lib/geo'
+import type { Site } from '../types'
+import type { Lang } from '../i18n'
+
+export function TopBar() {
+  const s = useStore(), t = useT(), box = useRef<HTMLDivElement>(null)
+  const [q, setQ] = useState(''), [open, setOpen] = useState(false), [sp, setSp] = useState<Species[]>([]), [zones, setZones] = useState<Zone[]>([])
+  const found = useMemo(() => s.search(q, 7), [q, s.search])
+  const byCountry = useMemo(() => {
+    const m = new Map<string, Site[]>()
+    for (const x of s.sites) if (x.cc && x.tier !== 'feature') { const a = m.get(x.cc); if (a) a.push(x); else m.set(x.cc, [x]) }
+    return m
+  }, [s.sites])
+  const lands = useMemo(() => {
+    const n = norm(q); if (n.length < 2) return []
+    return [...byCountry].filter(([c]) => (['ca', 'es', 'en'] as Lang[]).some(l => norm(country(c, l)).startsWith(n))).slice(0, 3)
+  }, [q, byCountry])
+  const animals = useMemo(() => searchSpecies(sp, q, s.lang), [sp, q, s.lang])
+  const areas = useMemo(() => searchZones(zones, q), [zones, q])
+  const focus = () => { setOpen(true); if (!zones.length) loadZones().then(setZones).catch(() => {}); if (!sp.length) loadSpecies().then(m => setSp([...m.values()])).catch(() => {}) }
+  const done = () => { setOpen(false); setQ(''); (document.activeElement as HTMLElement)?.blur() }
+  const toZone = (z: Zone) => { s.open(null); s.go(z.lat, z.lon, z.z); done() }
+  const f = s.filters, active = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
+  const toggle = (p: 'filters' | 'log' | 'about') => s.open(s.panel === p ? null : p)
+
+  return <nav className="top">
+    <h1><span>Dive</span>Globe</h1>
+    <div className="search" ref={box} onBlur={e => { if (!box.current?.contains(e.relatedTarget)) setOpen(false) }}>
+      <Search aria-hidden="true" />
+      <input type="search" value={q} placeholder={t('search')} aria-label={t('search')} onFocus={focus}
+        onChange={e => { setQ(e.target.value); focus() }}
+        onKeyDown={e => {
+          if (e.key === 'Enter') box.current?.querySelector<HTMLElement>('.results button')?.click()
+          if (e.key === 'ArrowDown') { e.preventDefault(); box.current?.querySelector<HTMLElement>('.results button')?.focus() }
+        }} />
+      {open && norm(q).length > 1 && <div className="results" tabIndex={-1}>
+        {lands.length > 0 && <><h3>{t('countries')}</h3>{lands.map(([c, l]) =>
+          <button key={c} onClick={() => { s.open(null); const h = heart(l); s.go(h.lat, h.lon, 6); done() }}><b>{country(c, s.lang)}</b><small>{l.length} {t('sites').toLowerCase()}</small></button>)}</>}
+        {areas.length > 0 && <><h3>{t('zones')}</h3>{areas.map(z =>
+          <button key={z.q} onClick={() => toZone(z)}><b>{zoneName(z, s.lang)}</b></button>)}</>}
+        {found.length > 0 && <><h3>{t('sites')}</h3>{found.map(x =>
+          <button key={x.id} onClick={() => { s.select(x); done() }}><i className={`dot ${x.tier}`} /><b>{x.name}</b><small>{country(x.cc, s.lang)}</small></button>)}</>}
+        {animals.length > 0 && <><h3>{t('animals')}</h3>{animals.map(x =>
+          <button key={x.id} onClick={() => { s.seek(x).catch(() => {}); s.open('filters'); done() }}>{x.photo ? <img src={x.photo} alt="" /> : <i className="noimg" />}<b>{commonName(x, s.lang) ?? x.sci}</b><small><em>{x.sci}</em></small></button>)}</>}
+        {!lands.length && !areas.length && !found.length && !animals.length && <p>{t('noResults')}</p>}
+      </div>}
+    </div>
+    <div className="acts">
+      <button className={s.panel === 'filters' || active ? 'on' : ''} onClick={() => toggle('filters')} aria-label={t('filters')}><SlidersHorizontal /><span>{t('filters')}</span></button>
+      <button className={s.panel === 'log' ? 'on' : ''} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span></button>
+      <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>
+      <select value={s.lang} onChange={e => s.setLang(e.target.value as Lang)} aria-label="Idioma / Language"><option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option></select>
+    </div>
+    {f.species && s.panel !== 'filters' && <button className="chip" onClick={() => s.seek(null)}>{commonName(f.species, s.lang) ?? f.species.sci}<X size={15} aria-label={t('clear')} /></button>}
+  </nav>
+}

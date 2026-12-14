@@ -1,0 +1,32 @@
+import unittest
+from build_sites import is_business, same_site, parse_depth, site_type, clean_name, Countries
+
+class T(unittest.TestCase):
+    def test_business(self):
+        for n in ["CB Almasub", "Al Boom Diving", "Swahil Divers", "Club de plongée de Fond Capot", "Tauchschule Nord", "Centro de Buceo Islas Medas", "PADI 5 Star Resort", "Abyss Plongée", "Indoor-Tauchcenter dive4life", "Diving Menorca", "Flock Camera"]:
+            self.assertTrue(is_business({"name": n}), n)
+        for n in ["SS Thistlegorm", "Divers Cove", "El Dofí Nord", "Diver's Paradise Reef", "la Vaca", "School of Rays", "Site de plongée de Locum", "Snorkeler's Cove", "Vortex Spring", "Cova de la Reina"]:
+            self.assertFalse(is_business({"name": n}), n)
+        self.assertTrue(is_business({"name": "Medes", "shop": "scuba_diving"}))
+        self.assertFalse(is_business({"name": "Dive Club Rock", "scuba_diving:divespot": "yes"}))
+    def test_same_site(self):
+        a = {"name": "SS Thistlegorm", "lat": 27.8141, "lon": 33.9200}
+        self.assertTrue(same_site(a, {"name": "Thistlegorm", "lat": 27.8150, "lon": 33.9210}))
+        self.assertFalse(same_site(a, {"name": "Thistlegorm", "lat": 28.5, "lon": 33.9}))
+        self.assertFalse(same_site({"name": "Exit 1", "lat": 1, "lon": 73}, {"name": "Exit 2", "lat": 1.001, "lon": 73}))
+        self.assertFalse(same_site({"name": "Dofí Nord", "lat": 42.05, "lon": 3.22}, {"name": "Dofí Sud", "lat": 42.0505, "lon": 3.22}))
+        self.assertFalse(same_site({"name": "Shark Reef", "lat": 1, "lon": 73}, {"name": "Reef", "lat": 1.001, "lon": 73}))
+    def test_depth(self):
+        self.assertEqual(parse_depth("25"), 25); self.assertEqual(parse_depth("30 m"), 30); self.assertEqual(parse_depth("12-18"), 18)
+        self.assertEqual(parse_depth("60 ft"), 18); self.assertEqual(parse_depth("-22"), 22)
+        self.assertIsNone(parse_depth("deep")); self.assertIsNone(parse_depth("5000")); self.assertIsNone(parse_depth("0"))
+    def test_type(self):
+        self.assertEqual(site_type({"historic": "wreck"}), "wreck"); self.assertEqual(site_type({"scuba_diving:type": "reef:sand"}), "reef")
+        self.assertEqual(site_type({"scuba_diving:type:wall": "yes"}), "wall"); self.assertEqual(site_type({"water": "quarry", "natural": "water"}), "lake"); self.assertIsNone(site_type({}))
+    def test_name(self):
+        self.assertEqual(clean_name("Diving the Cape Peninsula and False Bay/Josh's Reef"), "Josh's Reef"); self.assertIsNone(clean_name("12")); self.assertIsNone(clean_name("point of interest? rock?")); self.assertIsNone(clean_name("Good snorkeling"))
+        self.assertEqual(clean_name("Cap de Begur (Buceig)"), "Cap de Begur"); self.assertEqual(clean_name("Site de Plongée de Meillerie"), "Meillerie"); self.assertEqual(clean_name("Snorkeler's Cove"), "Snorkeler's Cove"); self.assertIsNone(clean_name("AIMS-20104S1"))
+    def test_country(self):
+        c = Countries()
+        self.assertEqual(c.at(42.047, 3.224), "ES"); self.assertEqual(c.at(27.814, 33.92), "EG"); self.assertEqual(c.at(50.6, -2.45), "GB"); self.assertEqual(c.at(48.5, -5.1), "FR"); self.assertEqual(c.at(-40, -120), "")
+unittest.main()

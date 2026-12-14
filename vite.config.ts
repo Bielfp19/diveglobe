@@ -1,0 +1,20 @@
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+export default defineConfig({
+  base: '/diveglobe/',
+  plugins: [react(), VitePWA({
+    registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],
+    manifest: { name: 'DiveGlobe', short_name: 'DiveGlobe', lang: 'ca', description: 'Els punts de busseig del món en una bola 3D', theme_color: '#04121d', background_color: '#04121d', display: 'standalone', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
+    workbox: {
+      globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}', 'data/sites.json', 'data/diveboard.json', 'data/species.json', 'data/zones.json'], maximumFileSizeToCacheInBytes: 8e6,
+      runtimeCaching: [
+        { urlPattern: /\/data\/.*\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'fauna', expiration: { maxEntries: 400 } } },
+        { urlPattern: /^https:\/\/(gibs\.earthdata\.nasa\.gov|tiles\.maps\.eox\.at|tiles\.openfreemap\.org)\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'tiles', expiration: { maxEntries: 1500, maxAgeSeconds: 2592000 }, cacheableResponse: { statuses: [200] } } },
+        { urlPattern: /^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\//, handler: 'CacheFirst', options: { cacheName: 'photos', expiration: { maxEntries: 800, maxAgeSeconds: 7776000 }, cacheableResponse: { statuses: [0, 200] } } },
+      ],
+    },
+  })],
+  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+})
