@@ -48,7 +48,7 @@ export function Pack({ site, fauna, have, marked, onMark }: { site: Site; fauna:
   const t = useT(), lang = useStore(s => s.lang), dives = useStore(s => s.dives), got = useCards(dives)
   const mem = `pack:${site.id}`, [seed, setSeed] = useState<number | null>(() => { const v = sessionStorage.getItem(mem); return v ? +v : null }), [frozen, setFrozen] = useState(have)
   const list = useMemo(() => seed === null ? [] : pack(fauna.list, frozen, seed), [fauna, seed, frozen])
-  const open = () => { const v = seed === null ? hash(site.id + new Date().toISOString().slice(0, 10)) : seed + 1; try { sessionStorage.setItem(mem, String(v)) } catch { /* modo privado */ } setFrozen(have); setSeed(v) }
+  const open = () => { const v = seed === null ? hash(site.id + new Date().toISOString().slice(0, 10)) : seed + 1; try { sessionStorage.setItem(mem, String(v)) } catch { /* modo privado */ } setFrozen(have); setSeed(v); dispatchEvent(new Event('dg-pack')) }
   const mine = fauna.list.filter(x => got.has(keyOf(x.sp))).length
   return <>
     <h3>{t('packT')}</h3>

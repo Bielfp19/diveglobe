@@ -59,7 +59,7 @@ export const useStore = create<S>((set, get) => ({
   async addSite(s) { const custom = [...get().custom, s]; set({ custom, ...index(get().sites, custom) }); try { await putAll('custom', [s]) } catch { set({ saveError: true }) } },
   async saveMedia(m) { const ids = new Set(m.map(x => x.id)); set({ media: [...get().media.filter(x => !ids.has(x.id)), ...m] }); try { await putAll('media', m); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeMedia(id) { set({ media: get().media.filter(x => x.id !== id) }); try { await del('media', id) } catch { set({ saveError: true }) } },
-  async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); if (f.live) void rpc('friend_set', { friend: f.id, color: f.color, shown: f.shown }).catch(() => {}); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
+  async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); if (f.live) void rpc('friend_set', { friend: f.id, shown: f.shown }).catch(() => {}); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeFriend(id) { const gone = get().friends.find(x => x.id === id); set({ friends: get().friends.filter(x => x.id !== id) }); try { if (gone?.live) await rpc('friend_remove', { friend: id }); await del('friends', id) } catch { set({ saveError: true }) } },
   async setMe(name) { const me = { id: get().me?.id ?? crypto.randomUUID(), name }; set({ me }); try { await putMe(me) } catch { set({ saveError: true }) } return me },
   set: p => set(p),

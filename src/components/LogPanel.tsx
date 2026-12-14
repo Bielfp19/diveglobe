@@ -12,6 +12,7 @@ import { Band, Panel } from './Panel'
 import { Drops } from './Drops'
 import { Stamp, inkDate } from './Gear'
 import { LogNav, ReefFloor } from './Album'
+import { AccountBand } from './Account'
 
 function saveFile(name: string, body: string, type: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click()
@@ -79,6 +80,7 @@ export function LogPanel() {
       <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t('emptyLog')}</p>
       <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}<MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>
     </Band>
+    <AccountBand />
     {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
 
     {trips.map(tr => <Band k="note" className="trip" key={tr.id}>
@@ -97,7 +99,7 @@ export function LogPanel() {
               <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`)].filter(Boolean).join(', ')}</option>)}</select></label>)}
           <button className="btn primary" onClick={saveReview}>{t('saveN')}</button></div>
       : <div className={`drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
-          <h3>{t('importTitle')}</h3><p>{t('importHint')}</p>
+          <h3>{t('importTitle')}</h3><p>{t('importHint')} {!s.acct && t('importStay')}</p>
           <div className="row">
             <label className="btn primary">{busy ? t('loading') : t('choose')}<input className="sr" type="file" multiple accept=".fit,.uddf,.xml,.ssrf,.csv,.zip,.gz,.json" disabled={busy}
               onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void take(l) }} /></label>
@@ -105,7 +107,7 @@ export function LogPanel() {
 
     {s.dives.length > 0 && <>
       <label className="check"><input type="checkbox" checked={s.route} onChange={e => s.set({ route: e.target.checked })} /><span><b>{t('route')}</b></span></label>
-      <h3>{t('exportT')}</h3><p className="note">{t('backupHint')} {s.media.length > 0 && t('noMediaBackup')}</p>
+      <h3>{t('exportT')}</h3><p className="note">{t(s.acct ? 'backupHintC' : 'backupHint')} {s.media.length > 0 && t('noMediaBackup')}</p>
       <div className="row">
         <button className="btn primary" onClick={() => saveFile(`diveglobe-${day}.json`, JSON.stringify({ app: 'diveglobe', v: 1, dives: s.dives, custom: s.custom }), 'application/json')}>{t('backup')}</button>
         <button className="btn" onClick={() => saveFile(`diveglobe-${day}.uddf`, toUDDF(s.dives), 'application/xml')}>UDDF</button>
@@ -117,7 +119,7 @@ export function LogPanel() {
     <div className="row"><button className="btn" onClick={pickPlace}>{t('addSite')}</button></div>
     {adding && <form className="review" onSubmit={addPlace}><label><span>{t('siteName')}</span><input className="field" name="n" required autoFocus maxLength={80} /></label>
       <div className="row"><button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button></div></form>}
-    <p className="note">{t('privacy')}</p></Band>
+    <p className="note">{t(s.acct ? 'privacyC' : 'privacy')}</p></Band>
     {edit && <DiveForm initial={edit} onClose={() => setEdit(null)} />}
   </Panel>
 }

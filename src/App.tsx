@@ -20,13 +20,17 @@ import { ReefView } from './components/MyReef'
 import { Replay } from './components/Replay'
 import { Boat } from './components/Boat'
 import { inviteIn } from './lib/friends'
-import { boot } from './account'
+import { arrive, boot } from './account'
+import { AccountPanel, HelloLive } from './components/Account'
+import { GiftNews, GiftPanel } from './components/GiftPanel'
+import { Present } from './components/Present'
+import { Guide } from './components/Guide'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
   const s = useStore(), t = useT()
-  useEffect(() => { let off = () => {}; void s.init().then(() => { off = boot() }); return () => off() }, [])
+  useEffect(() => { let off = () => {}; const gone = arrive(); void s.init().then(() => { off = boot() }); return () => { off(); gone() } }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
@@ -43,14 +47,14 @@ export function App() {
   /** Bajar a un sitio cualquiera: puntos confirmados y con algo que contar, si los hay. */
   const random = () => { const l = visible(s.sites, f, new Set()), good = l.filter(x => x.tier === 'dive' && (x.depth || x.type || x.wiki)), from = good.length ? good : l; if (from.length) s.select(from[Math.floor(Math.random() * from.length)]) }
   const baseLabel = s.base === 'chart' ? t('satellite') : t('chart')
-  return <div className={`app ${s.base} ${s.panel && !quiet ? 'has-panel' : ''} ${s.play !== null ? 'playing' : ''}`}>
+  return <div className={`app ${s.base} ${s.panel && !quiet ? 'has-panel' : ''} ${s.play !== null ? 'playing' : ''} ${s.guide ? 'guided' : ''}`}>
     <div className="stars" aria-hidden="true" />
     <Globe />
     {!quiet && <TopBar />}
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
+    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
     {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
       <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>
@@ -73,6 +77,8 @@ export function App() {
           {s.panel === 'about' && <AboutPanel />}
           {s.panel === 'album' && <AlbumPanel />}
           {s.panel === 'friends' && <FriendsPanel />}
+          {s.panel === 'account' && <AccountPanel />}
+          {s.panel === 'gift' && <GiftPanel />}
           {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
     <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>
@@ -84,6 +90,10 @@ export function App() {
     {again && <Replay key={again.id} dive={again} />}
     {s.card && <CardView key={s.card.sp.sci} />}
     {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}
+    {s.errand?.kind === 'gift' && <Present key={s.errand.code} job={s.errand} />}
+    {s.errand?.kind === 'friend' && <HelloLive key={s.errand.code} job={s.errand} />}
+    {s.guide && !s.errand && s.status === 'ready' && <Guide />}
+    {!s.guide && !s.errand && <GiftNews />}
     {s.invite !== null && s.status === 'ready' && <Incoming key={s.invite.length} />}
   </div>
 }

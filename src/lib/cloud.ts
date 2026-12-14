@@ -36,8 +36,9 @@ export const dropPhotos = async (uid: string, ids: string[]) => { if (ids.length
 export async function dropAllPhotos(uid: string) { const f = await folder(); for (let k = 0; k < 60; k++) { const { data, error } = await f.list(uid, { limit: 100 }); if (error) throw error; if (!data?.length) return; const r = await f.remove(data.map(x => `${uid}/${x.name}`)); if (r.error) throw r.error } }
 
 /* Lo que se estaba haciendo antes de ir a Google (abrir un regalo, aceptar a un amigo) espera aquí la vuelta. */
-export interface Errand { kind: 'gift' | 'friend'; code: string }
+/** `wait`: ya se ha vuelto de Google y se está resolviendo. */
+export interface Errand { kind: 'gift' | 'friend'; code: string; wait?: boolean }
 export const keepErrand = (e: Errand | null) => { try { e ? localStorage.setItem('errand', JSON.stringify({ ...e, at: Date.now() })) : localStorage.removeItem('errand') } catch { /* modo privado */ } }
-export const errand = (): Errand | null => { try { const e = JSON.parse(localStorage.getItem('errand') ?? 'null'); return e && Date.now() - e.at < 36e5 && /^[0-9a-f]{32}$/.test(e.code) ? e : null } catch { return null } }
+export const errand = (): Errand | null => { try { const e = JSON.parse(localStorage.getItem('errand') ?? 'null'); return e && Date.now() - e.at < 36e5 && /^[0-9a-f]{32}$/.test(e.code) ? { kind: e.kind, code: e.code } : null } catch { return null } }
 export const linkIn = (hash: string): Errand | null => { const m = /^#(obre|hola)=([0-9a-f]{32})$/.exec(hash); return m && { kind: m[1] === 'obre' ? 'gift' : 'friend', code: m[2] } }
 export const linkOut = (kind: Errand['kind'], code: string) => `${location.origin}${location.pathname}#${kind === 'gift' ? 'obre' : 'hola'}=${code}`

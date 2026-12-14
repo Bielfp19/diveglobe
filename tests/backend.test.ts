@@ -11,7 +11,7 @@ const fails = (p: Promise<unknown>, m: RegExp) => expect(p).rejects.toThrow(m)
 beforeAll(async () => {
   d = await database(); [ona, biel, pau] = await Promise.all(['Ona', 'Biel', 'Pau'].map(n => d.user(n)))
   await fails(push(ona, {}), /no-profile/)
-  for (const [u, name] of [[ona, 'Ona'], [biel, 'Biel'], [pau, 'Pau']]) expect(await d.rpc(u, 'profile_save', { name })).toMatchObject({ name, color: '#ffd426', guided: false })
+  for (const [u, name] of [[ona, 'Ona'], [biel, 'Biel'], [pau, 'Pau']]) expect(await d.rpc(u, 'profile_save', { name })).toMatchObject({ name, color: expect.stringMatching(/^#[0-9a-f]{6}$/), guided: false })
 }, 60000)
 
 describe('sincronizar', () => {
@@ -73,8 +73,8 @@ describe('amigos', () => {
     await push(biel, { dives: [dive('n', { siteId: 'u1', name: '', lat: undefined, lon: undefined })] }); const g = (await d.rpc(ona, 'friends_pull', { known: { [biel]: f.rev } }))[0]; expect(g.dives).toHaveLength(3)
     const own = g.dives.find((x: any) => x.id.endsWith(':n')); expect(own).toMatchObject({ name: 'La meva cala', lat: 41.9 }); expect(own.siteId).toBeUndefined()
   })
-  it('cambiar el color es cosa de cada uno y quitar, de los dos', async () => {
-    await d.rpc(ona, 'friend_set', { friend: biel, color: '#123456', shown: false }); expect((await d.rpc(ona, 'friends_pull'))[0]).toMatchObject({ color: '#123456', shown: false }); expect((await d.rpc(biel, 'friends_pull'))[0].color).not.toBe('#123456')
+  it('esconderlo del globo es cosa de cada uno y quitar, de los dos', async () => {
+    await d.rpc(ona, 'friend_set', { friend: biel, shown: false }); expect((await d.rpc(ona, 'friends_pull'))[0]).toMatchObject({ shown: false }); expect((await d.rpc(biel, 'friends_pull'))[0].shown).toBe(true)
     await d.rpc(ona, 'friend_remove', { friend: biel }); expect(await d.rpc(biel, 'friends_pull')).toEqual([]); expect(await d.rpc(ona, 'friends_pull')).toEqual([])
   })
   it('un enlace renovado deja el viejo sin valor', async () => {

@@ -7,7 +7,7 @@ create sequence public.change_seq;
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 40),
-  color text not null default '#ffd426' check (color ~ '^#[0-9a-f]{6}$'),
+  color text not null default '#ff9ac1' check (color ~ '^#[0-9a-f]{6}$'),
   lang text not null default 'ca' check (lang in ('ca', 'es', 'en')),
   guided_at timestamptz,
   created_at timestamptz not null default now()
@@ -90,13 +90,12 @@ create index media_rev on public.media (owner, rev);
 create table public.friends (
   owner uuid not null references public.profiles on delete cascade,
   friend uuid not null references public.profiles on delete cascade,
-  color text not null default '#ff9ac1' check (color ~ '^#[0-9a-f]{6}$'),
   shown boolean not null default true,
   since timestamptz not null default now(),
   primary key (owner, friend),
   check (owner <> friend)
 );
-comment on table public.friends is 'Dos filas por amistad: cada uno guarda el color con que ve al otro y si lo enseña en el globo.';
+comment on table public.friends is 'Dos filas por amistad: cada uno decide si enseña al otro en su globo. El color es el de la máscara de cada persona.';
 create index friends_friend on public.friends (friend);
 
 create table public.invites (

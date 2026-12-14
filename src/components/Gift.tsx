@@ -34,7 +34,7 @@ export function GiftMaker() {
     <label><span>{t('giftName')}</span><input className="field" name="n" required maxLength={60} pattern=".*\S.*" /></label>
     <label><span>{t('giftFrom')}</span><input className="field" name="f" maxLength={60} /></label>
     <label><span>{t('giftMsg')}</span><textarea className="field" name="m" rows={4} maxLength={600} placeholder={t('giftDefault')} /></label>
-    <button className="btn primary">{t('giftMake')}</button>
+    <button className="btn primary">{t('giftLink')}</button>
     {link && <div className="row"><input className="field" readOnly value={link} onFocus={e => e.target.select()} aria-label={t('giftMake')} />
       <button type="button" className="btn" onClick={() => navigator.clipboard.writeText(link).then(() => setOk(true)).catch(() => {})}>{t(ok ? 'copied' : 'copy')}</button></div>}
   </form>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { ChevronRight, FolderOpen, Send } from 'lucide-react'
+import { ChevronRight, FolderOpen, Gift as GiftIcon, RefreshCw, Send } from 'lucide-react'
+import { inviteLink } from '../account'
 import { country, useStore, useT } from '../store'
 import { byRarity, keyOf, RARE, rarity, type Got } from '../lib/cards'
 import { findSpecies, speciesIndex } from '../lib/data'
@@ -38,14 +39,27 @@ export function Invite({ label }: { label: 'invite' | 'sendAgain' }) {
     {done && <p className="msg" role="status">{done}</p>}</>
 }
 
+/** Con cuenta: un enlace corto que sirve para varias personas, y los diarios se ponen al día solos. */
+function InviteLive() {
+  const t = useT(), [at, setAt] = useState<'' | 'busy' | 'copied' | 'bad' | 'new'>(''), [url, setUrl] = useState('')
+  const go = async (renew: boolean) => {
+    setAt('busy'); try { const u = await inviteLink(renew); setUrl(u); if (renew) return setAt('new'); if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: 'DiveGlobe', text: t('inviteLive'), url: u }); return setAt('') } catch (e) { if ((e as Error).name === 'AbortError') return setAt('') }
+      await navigator.clipboard.writeText(u).then(() => setAt('copied'), () => setAt('')) } catch { setAt('bad') }
+  }
+  return <><button className="btn primary" disabled={at === 'busy'} onClick={() => void go(false)}><Send />{t('invite')}</button>
+    {url && <input className="field" readOnly value={url} onFocus={e => e.target.select()} aria-label={t('invite')} />}{(at === 'copied' || at === 'bad' || at === 'new') && <p className="msg" role="status">{t(at === 'copied' ? 'copied' : at === 'new' ? 'inviteNew' : 'netFail')}</p>}
+    <p>{t('inviteLiveP')}</p>{url && <button className="link" onClick={() => void go(true)}><RefreshCw />{t('inviteRenew')}</button>}</>
+}
+
 export function FriendsPanel() {
   const s = useStore(), t = useT(), [bad, setBad] = useState(false)
   const read = async (f?: File) => { if (!f) return; setBad(false); try { const j = JSON.parse(await f.text()); if (j?.app !== 'diveglobe-amic' || typeof j.code !== 'string') throw 0; s.set({ invite: j.code }) } catch { setBad(true) } }
   return <Panel title={t('friends')} className="friends" sub={<LogNav at="friends" />}>
     {s.friends.length > 0 ? <Band k={1}><ul className="pals">{s.friends.map(f => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><ChevronRight strokeWidth={3} /></button>
       <label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span>{t('onGlobe')}</span></label></li>)}</ul></Band>
-      : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t('friendsNone')}</p></Band>}
-    <Band k="mine"><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></Band>
+      : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t(s.acct ? 'friendsNoneC' : 'friendsNone')}</p></Band>}
+    <Band k="mine">{s.acct ? <InviteLive /> : <><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></>}</Band>
+    {s.net !== 'off' && <Band k={2}><h3>{t('giftMake')}</h3><p>{t('giftP')}</p><button className="btn" onClick={() => s.open('gift')}><GiftIcon />{t('giftGo')}</button></Band>}
     <Band k={3}><label className="btn"><FolderOpen />{t('openFile')}<input className="sr" type="file" accept=".json,application/json" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} /></label>{bad && <p className="msg" role="alert">{t('inBad')}</p>}</Band>
   </Panel>
 }
@@ -61,14 +75,14 @@ export function FriendPanel({ friend: f }: { friend: Friend }) {
   const place = (p: Spot, side?: 'theirs' | 'mine') => <li key={p.key}><button className="go" onClick={() => fly(p)}><span><b>{p.name || t('undated')}</b><small>{[country(p.site?.cc ?? '', s.lang), side ? `${p[side].length} ${t(p[side].length === 1 ? 'dive1' : 'dives')}` : `${t('you')} ${p.mine.length}, ${f.name} ${p.theirs.length}`].filter(Boolean).join('. ')}</small></span>{'same' in p && (p as any).same.length > 0 && <i className="same">{t('sameDay')}<br />{day((p as any).same.at(-1))}</i>}<ChevronRight strokeWidth={3} /></button></li>
   const group = (id: string, l: Spot[], side?: 'theirs' | 'mine') => { const n = more[id] ?? 6; return <><ul className="spots">{l.slice(0, n).map(p => place(p, side))}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 20 })}>{t('more')}</button>}</> }
   const deal = (id: string, l: Got[], own: boolean) => { const n = more[id] ?? 6; return <><ul className="cards">{l.slice(0, n).map(g => <CardButton key={keyOf(g.sp)} sp={g.sp} n={own ? g.n : undefined} />)}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 30 })}>{t('more')}</button>}</> }
-  return <Panel title={f.name} className="friend" sub={<><LogNav at="friends" /><p className="lead2">{t('asOf')} {day(f.at)}</p></>}>
+  return <Panel title={f.name} className="friend" sub={<><LogNav at="friends" /><p className="lead2">{f.live ? t('liveNow') : <>{t('asOf')} {day(f.at)}</>}</p></>}>
     <Band k={1}><div className="vs"><Pal color={f.color} size={92} /><p className="say"><b>{f.dives.length}</b>{' '}{t(f.dives.length === 1 ? 'dive1' : 'dives')}{mins > 59 && <>, <b>{Math.round(mins / 60)} h</b>{' '}{t('hours')}</>}{lands > 1 && <>, <b>{lands}</b>{' '}{t('countriesN')}</>}, <b>{theirs.size}</b>{' '}{t(theirs.size === 1 ? 'card1' : 'cardsN')}.</p></div></Band>
     <Band k="note"><h3>{t('met')} {c.both.length > 0 && <small>{c.both.length}</small>}</h3>{c.both.length ? group('both', c.both) : <p>{t('metNone')}</p>}
       {c.onlyTheirs.length > 0 && <><h4>{f.name}: {t('goTogether').toLowerCase()}</h4>{group('theirs', c.onlyTheirs, 'theirs')}</>}{c.onlyMine.length > 0 && <><h4>{t('onlyYou')}</h4>{group('mine', c.onlyMine, 'mine')}</>}</Band>
     <Band k={3}><h3>{t('cardsVs')}</h3><table className="duel"><thead><tr><th>{t('you')}</th><td /><th>{f.name}</th></tr></thead><tbody>{[4, 3, 2, 1, 0].map(r => <tr key={r}><td className={a[r] > b[r] ? 'win' : ''}>{a[r]}</td><th scope="row" className={`t${r}`}>{t(RARE[r])}</th><td className={b[r] > a[r] ? 'win' : ''}>{b[r]}</td></tr>)}<tr className="sumr"><td>{mine.size}</td><th scope="row">{t('total')}</th><td>{theirs.size}</td></tr></tbody></table></Band>
     {theirs.size > 0 && <Band k={4}>{lack.length > 0 && <><h3>{t('theyHave')} {f.name} <small>{lack.length}</small></h3>{deal('lack', lack, false)}</>}{extra.length > 0 && <><h3>{t('youHave')} <small>{extra.length}</small></h3>{deal('extra', extra, true)}</>}{both.length > 0 && <><h3>{t('bothHave')} <small>{both.length}</small></h3>{deal('have', both, true)}</>}</Band>}
     {reef.length > 0 && <Band k={5}><h3>{t('reefOf')} {f.name}</h3><div className="peek"><Reef mini list={reef} /></div><button className="btn primary" onClick={() => s.set({ reef: { title: `${t('reefOf')} ${f.name}`, dives: f.dives } })}><Hand sign="down" />{t('visitReef')}</button></Band>}
-    <Band k="mine"><Invite label="sendAgain" /><label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span><b>{t('onGlobe')}</b></span></label><button className="btn danger" onClick={() => { if (!sure) return setSure(true); void s.removeFriend(f.id); s.open('friends') }}>{t(sure ? 'removeSure' : 'removeFriend')}</button></Band>
+    <Band k="mine">{!f.live && <Invite label="sendAgain" />}<label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span><b>{t('onGlobe')}</b></span></label><button className="btn danger" onClick={() => { if (!sure) return setSure(true); void s.removeFriend(f.id); s.open('friends') }}>{t(sure ? 'removeSure' : 'removeFriend')}</button></Band>
   </Panel>
 }
 

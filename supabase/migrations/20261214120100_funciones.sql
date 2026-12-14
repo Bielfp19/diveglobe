@@ -37,7 +37,7 @@ declare u uuid := auth.uid();
 begin
   if u is null then raise exception 'signed-out' using errcode = '28000'; end if;
   insert into public.profiles as x (id, name, color, lang, guided_at)
-    values (u, left(btrim(profile_save.name), 40), coalesce(profile_save.color, '#ffd426'), coalesce(profile_save.lang, 'ca'), case when guided then now() end)
+    values (u, left(btrim(profile_save.name), 40), coalesce(profile_save.color, (array['#ff9ac1', '#b8f06a', '#4fd8ff', '#c9a8ff', '#ffb066'])[1 + abs(hashtext(u::text) % 5)]), coalesce(profile_save.lang, 'ca'), case when guided then now() end)
   on conflict (id) do update set name = excluded.name, color = coalesce(profile_save.color, x.color), lang = coalesce(profile_save.lang, x.lang), guided_at = coalesce(x.guided_at, excluded.guided_at);
   return public.profile_mine();
 end $$;
@@ -108,7 +108,7 @@ end $$;
 create function public.friends_pull(known jsonb default '{}') returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := public.need_user();
 begin
-  return (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'color', f.color, 'shown', f.shown, 'since', f.since, 'rev', r.rev)
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'color', p.color, 'shown', f.shown, 'since', f.since, 'rev', r.rev)
       || case when (known ->> p.id::text)::bigint = r.rev then '{}'::jsonb
          else jsonb_build_object('dives', (select coalesce(jsonb_agg(public.dive_shared(d) order by d.day, d.at), '[]') from public.dives d where d.owner = p.id and not d.deleted)) end order by p.name), '[]')
     from public.friends f join public.profiles p on p.id = f.friend,
@@ -116,17 +116,16 @@ begin
     where f.owner = u);
 end $$;
 
-create function public.friend_set(friend uuid, color text default null, shown boolean default null) returns void language plpgsql security definer set search_path = '' as $$
+create function public.friend_set(friend uuid, shown boolean) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.need_user();
-begin update public.friends f set color = coalesce(friend_set.color, f.color), shown = coalesce(friend_set.shown, f.shown) where f.owner = u and f.friend = friend_set.friend; end $$;
+begin update public.friends f set shown = friend_set.shown where f.owner = u and f.friend = friend_set.friend; end $$;
 
 create function public.friend_remove(friend uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := public.need_user();
 begin delete from public.friends f where (f.owner = u and f.friend = friend_remove.friend) or (f.owner = friend_remove.friend and f.friend = u); end $$;
 
 create function public.befriend(a uuid, b uuid) returns void language sql security definer set search_path = '' as $$
-  insert into public.friends (owner, friend, color)
-    select x.o, x.f, (array['#ff9ac1', '#b8f06a', '#c9a8ff', '#ffb066', '#ffffff', '#ff6f6f'])[1 + (select count(*) from public.friends where owner = x.o) % 6] from (values (a, b), (b, a)) x (o, f) where a <> b
+  insert into public.friends (owner, friend) select x.o, x.f from (values (a, b), (b, a)) x (o, f) where a <> b
   on conflict do nothing
 $$;
 
@@ -177,10 +176,10 @@ create function public.gift_cancel(id uuid) returns void language sql security d
   delete from public.gifts g where g.id = gift_cancel.id and g.giver = auth.uid() and g.claimed_at is null
 $$;
 
-/* Lo ve quien tiene el enlace, aún sin cuenta. Antes de la fecha no sale ni la carta. */
+/* Lo ve quien tiene el enlace, aún sin cuenta. Antes de la fecha no sale ni la carta, salvo a quien lo regala. */
 create function public.gift_peek(code text) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_strip_nulls(jsonb_build_object('to', g.to_name, 'from', g.from_name, 'color', p.color, 'opensAt', g.opens_at, 'locked', coalesce(g.opens_at > now(), false), 'own', g.giver is not distinct from auth.uid()))
-    || case when g.opens_at > now() then '{}'::jsonb else jsonb_build_object('letter', g.letter, 'mine', g.claimed_by is not null and g.claimed_by is not distinct from auth.uid(), 'taken', g.claimed_at is not null and g.claimed_by is distinct from auth.uid(),
+  select jsonb_strip_nulls(jsonb_build_object('to', g.to_name, 'from', g.from_name, 'color', p.color, 'opensAt', g.opens_at, 'locked', coalesce(g.opens_at > now() and g.giver is distinct from auth.uid(), false), 'own', g.giver is not distinct from auth.uid()))
+    || case when g.opens_at > now() and g.giver is distinct from auth.uid() then '{}'::jsonb else jsonb_build_object('letter', g.letter, 'mine', g.claimed_by is not null and g.claimed_by is not distinct from auth.uid(), 'taken', g.claimed_at is not null and g.claimed_by is distinct from auth.uid(),
       'dives', (select coalesce(jsonb_agg(public.dive_shared(d) order by d.day, d.at, d.id), '[]') from public.gift_dives x join public.dives d on d.owner = x.owner and d.id = x.dive_id and not d.deleted where x.gift_id = g.id)) end
   from public.gifts g join public.profiles p on p.id = g.giver where g.code = gift_peek.code
 $$;
@@ -214,6 +213,6 @@ end $$;
 
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.need_user(), public.dive_json(public.dives), public.profile_save(text, text, text, boolean), public.profile_mine(), public.account_delete(), public.sync(jsonb, bigint),
-  public.friends_pull(jsonb), public.friend_set(uuid, text, boolean), public.friend_remove(uuid), public.invite_mine(boolean), public.invite_accept(text),
+  public.friends_pull(jsonb), public.friend_set(uuid, boolean), public.friend_remove(uuid), public.invite_mine(boolean), public.invite_accept(text),
   public.gift_make(text, text, text, timestamptz, text[]), public.gifts_mine(), public.gift_told(uuid), public.gift_cancel(uuid), public.gift_claim(text) to authenticated;
 grant execute on function public.invite_peek(text), public.gift_peek(text), public.gift_open(text) to anon, authenticated;
