@@ -28,11 +28,12 @@ import { Guide } from './components/Guide'
 import { Reel } from './components/Reel'
 import { Who } from './components/Who'
 import { DuelBox, DuelNews, DuelsPanel, useDuelLink, useDuelWatch } from './components/Duel'
+import { useAskWatch } from './lib/pals'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
-  const s = useStore(), t = useT(); useDuelWatch(); useDuelLink()
+  const s = useStore(), t = useT(); useDuelWatch(); useDuelLink(); useAskWatch()
   useEffect(() => { let off = () => {}; const gone = arrive(); void s.init().then(() => { off = boot() }); return () => { off(); gone() } }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

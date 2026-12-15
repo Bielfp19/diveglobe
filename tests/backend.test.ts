@@ -163,3 +163,53 @@ it('borrar la cuenta lo borra todo y a los demás no les falta nada suyo', async
   await d.rpc(biel, 'account_delete'); for (const t of ['dives', 'sites', 'media', 'dive_species', 'invites', 'friends']) expect((await d.db.query<any>(`select count(*)::int n from ${t} where owner = $1`, [biel])).rows[0].n).toBe(0)
   expect((await push(ona, {})).dives).toHaveLength(2); expect(await d.rpc(ona, 'friends_pull')).toEqual([]); await fails(push(biel, {}), /no-profile/)
 })
+
+describe('solicitudes de amistad', () => {
+  let mar: string, mart: string, jor: string, ali: string
+  const find = (u: string, q: string) => d.rpc(u, 'people_find', { q }) as Promise<any[]>
+  beforeAll(async () => {
+    [mar, mart, jor, ali] = await Promise.all(['Marina', 'Martí', 'Jordi', 'Alícia'].map(n => d.user(n)))
+    for (const [u, name] of [[mar, 'Marina Puig'], [mart, 'Martí'], [jor, 'Jordi'], [ali, 'Alícia']]) await d.rpc(u, 'profile_save', { name })
+  })
+  it('se busca por el nombre, sin acentos ni mayúsculas, y nunca sale uno mismo', async () => {
+    await fails(d.rpc(null, 'people_find', { q: 'mar' }), /permission denied/)
+    expect(await find(jor, 'ma')).toEqual([])
+    expect((await find(jor, 'MARTI')).map(x => x.name)).toEqual(['Martí'])
+    const m = (await find(mar, 'mar')).map(x => x.name); expect(m).toContain('Martí'); expect(m).not.toContain('Marina Puig')
+    const [x] = await find(jor, 'alicia'); expect(x).toMatchObject({ id: ali, name: 'Alícia', color: expect.stringMatching(/^#/), dives: 0, common: 0, state: null }); expect(JSON.stringify(x)).not.toMatch(/example\.com/)
+    expect(await find(jor, '%')).toEqual([]); expect(await find(jor, '___')).toEqual([])
+  })
+  it('quien no quiere salir solo se encuentra con su correo exacto', async () => {
+    expect(await d.rpc(ali, 'profile_findable', { findable: false })).toMatchObject({ findable: false })
+    expect(await find(jor, 'alicia')).toEqual([]); expect((await find(jor, 'Alícia@example.com')).map(x => x.id)).toEqual([ali])
+    await d.rpc(ali, 'profile_findable', { findable: true }); expect((await d.rpc(ali, 'profile_mine')).findable).toBe(true)
+  })
+  it('pedir no hace amigos: hasta que el otro acepta no se ve nada', async () => {
+    expect(await d.rpc(jor, 'friend_ask', { who: mar })).toBe('sent'); expect(await d.rpc(jor, 'friend_ask', { who: mar })).toBe('sent')
+    expect(await d.rpc(jor, 'friends_pull')).toEqual([]); expect(await d.rpc(mar, 'friends_pull')).toEqual([])
+    await fails(d.rpc(jor, 'duel_make', { rival: mar, site: { id: 'x' }, fauna: [['Mola mola', 1]], team: [] }), /./)
+    expect((await find(jor, 'marina'))[0].state).toBe('sent'); expect((await find(mar, 'jordi'))[0].state).toBe('got')
+    const a = await d.rpc(mar, 'asks_mine'); expect(a.got.map((x: any) => x.name)).toEqual(['Jordi']); expect(a.sent).toEqual([])
+    expect((await d.rpc(jor, 'asks_mine')).sent.map((x: any) => x.id)).toEqual([mar])
+  })
+  it('al aceptar son amigos los dos y la solicitud desaparece', async () => {
+    await d.rpc(mar, 'friend_answer', { who: jor, yes: true })
+    expect((await d.rpc(jor, 'friends_pull')).map((x: any) => x.name)).toEqual(['Marina Puig']); expect((await d.rpc(mar, 'friends_pull')).map((x: any) => x.name)).toEqual(['Jordi'])
+    expect(await d.rpc(mar, 'asks_mine')).toEqual({ got: [], sent: [] }); expect((await find(jor, 'marina'))[0].state).toBe('friend')
+    expect(await d.rpc(jor, 'friend_ask', { who: mar })).toBe('friend'); await fails(d.rpc(mar, 'friend_answer', { who: jor, yes: true }), /gone/)
+    expect((await find(mart, 'jordi'))[0].common).toBe(0); await d.rpc(mart, 'friend_ask', { who: mar }); await d.rpc(mar, 'friend_answer', { who: mart, yes: true }); expect((await find(mart, 'jordi'))[0].common).toBe(1)
+  })
+  it('«ahora no» es silencioso; anular la borra; si los dos piden, son amigos', async () => {
+    await d.rpc(ali, 'friend_ask', { who: jor }); await d.rpc(jor, 'friend_answer', { who: ali, yes: false })
+    expect((await d.rpc(jor, 'asks_mine')).got).toEqual([]); expect((await d.rpc(ali, 'asks_mine')).sent.map((x: any) => x.id)).toEqual([jor]); expect((await find(jor, 'alicia'))[0].state).toBe('got')
+    await d.rpc(ali, 'friend_unask', { who: jor }); expect((await d.rpc(ali, 'asks_mine')).sent).toEqual([]); expect((await find(jor, 'alicia'))[0].state).toBeNull()
+    await d.rpc(ali, 'friend_ask', { who: mart }); expect(await d.rpc(mart, 'friend_ask', { who: ali })).toBe('friend'); expect((await d.rpc(ali, 'friends_pull')).map((x: any) => x.name)).toEqual(['Martí'])
+  })
+  it('nadie toca solicitudes ajenas ni se pide a sí mismo; hay un tope diario', async () => {
+    await d.rpc(jor, 'friend_ask', { who: ali }); await d.rpc(mart, 'friend_unask', { who: ali }); await fails(d.rpc(mart, 'friend_answer', { who: jor, yes: true }), /gone/)
+    expect((await d.rpc(ali, 'asks_mine')).got.map((x: any) => x.id)).toEqual([jor]); await fails(d.as(jor, q => q('select * from public.asks')), /permission denied/)
+    await fails(d.rpc(jor, 'friend_ask', { who: jor }), /gone/); await fails(d.rpc(jor, 'friend_ask', { who: '00000000-0000-4000-8000-000000000000' }), /gone/)
+    const many = await Promise.all(Array.from({ length: 30 }, (_, i) => d.user(`Spam${i}`))); for (const [i, u] of many.entries()) await d.rpc(u, 'profile_save', { name: `Spam ${i}` })
+    let n = 0; for (const u of many) { try { await d.rpc(jor, 'friend_ask', { who: u }); n++ } catch (e) { expect(String(e)).toMatch(/too-many/) } } expect(n).toBeLessThan(30)
+  })
+})

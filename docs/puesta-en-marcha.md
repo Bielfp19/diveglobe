@@ -5,7 +5,7 @@ Unos diez minutos, una sola vez. Mientras no se haga, la web publicada funciona 
 ## 1. Base de datos (Supabase)
 
 1. En [supabase.com](https://supabase.com), crear una organización y un proyecto. Plan **Free**, región de la Unión Europea.
-2. En **SQL Editor**, ejecutar los archivos de `supabase/migrations/`, por orden de nombre. Si el proyecto ya estaba en marcha, solo los nuevos (por ejemplo `20261216120000_espacio.sql`, que pone el tope de espacio por cuenta y el almacén `clips` de los vídeos pequeños).
+2. En **SQL Editor**, ejecutar los archivos de `supabase/migrations/`, por orden de nombre. Si el proyecto ya estaba en marcha, solo los nuevos (por ejemplo `20261216120000_espacio.sql`, que pone el tope de espacio por cuenta y el almacén `clips` de los vídeos pequeños, y `20261217120000_amigos.sql`, que añade el buscador y las solicitudes de amistad).
 3. En **Authentication → URL Configuration**:
    - Site URL: `https://bielfp19.github.io/diveglobe/`
    - Redirect URLs: esa misma y `http://localhost:5173/diveglobe/`

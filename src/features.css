@@ -218,3 +218,13 @@
 .linkhow { flex-basis: 100% } .linkhow summary { font: 700 16px/1.3 "Archivo Variable", system-ui, sans-serif; min-height: 36px; display: flex; align-items: center; padding: 4px 0 } .linkhow p { margin: 4px 0 }
 .loose h3 { display: flex; align-items: center; gap: 8px } .loose .linkin { margin-top: 6px }
 .inband .say { margin-bottom: 0 }
+
+/* amigos: buscar y solicitudes */
+.people { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px } .person { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 8px 10px; border: 3px solid var(--ink); border-radius: 20px; background: #fff; color: var(--ink) }
+.person .who { display: grid; min-width: 0 } .person .who b { font: 900 18px/1.1 var(--disp); overflow-wrap: anywhere } .person .who small { color: var(--ink2) } .person .act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end } .person .msg { grid-column: 1 / -1; margin: 0 }
+@media (max-width: 480px) { .person { grid-template-columns: auto 1fr } .person .act { grid-column: 1 / -1; justify-content: flex-start } }
+.find .seek { display: flex; align-items: center; gap: 10px } .find .seek .field { flex: 1; min-width: 0 } .find .seek svg { flex: none; stroke-width: 2.6 }
+.find h4 { margin: 16px 0 0 } .asks h3 small, .find h3 small { margin-left: 6px }
+.acts .mylog { position: relative } .acts .mylog .ping { position: absolute; top: -8px; right: -8px; animation: ping 1.6s var(--out) infinite; margin: 0; background: var(--smb); color: #fff; min-width: 22px; padding: 0 }
+.leaves button { position: relative } .leaves .ping { position: absolute; top: -9px; right: -9px }
+@media (max-width: 719px) { .acts .mylog .ping { top: -6px; right: -6px } }

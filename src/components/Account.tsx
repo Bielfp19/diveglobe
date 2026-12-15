@@ -3,7 +3,7 @@ import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, RefreshCw } from '
 import { useStore, useT } from '../store'
 import { accept, forget, login, logout, saveProfile, startGuide, sync, type Hello } from '../account'
 import { rpc, type Errand, type Space } from '../lib/cloud'
-import type { Full } from '../lib/sync'
+import type { Full, Profile } from '../lib/sync'
 import { COLORS } from '../lib/friends'
 import { Band, Panel, useCalm } from './Panel'
 import { Hand } from './Gear'
@@ -57,7 +57,9 @@ export function AccountPanel() {
     <Band k="note"><h3>{t('maskT')}</h3><MaskPicker value={a.color} onPick={color => save({ color })} />
       <form className="review" onSubmit={rename}><label><span>{t('yourName')}</span><input className="field" value={name} onChange={e => setName(e.target.value)} onBlur={() => rename()} required maxLength={40} autoComplete="given-name" /></label></form></Band>
     <Band k={2}><div className="row"><button className="btn primary" onClick={() => s.open('gift')}><GiftIcon />{t('giftMake')}</button><button className="btn" onClick={() => startGuide('', [])}>{t('guideAgain')}</button></div></Band>
-    <Band k={4}><h3>{t('whoSees')}</h3><p>{t('whoSeesP')}</p><p>{t('privacyC')}</p></Band>
+    <Band k={4}><h3>{t('whoSees')}</h3><p>{t('whoSeesP')}</p>
+      <label className="check"><input type="checkbox" checked={a.findable !== false} onChange={e => { const on = e.target.checked; setBad(false); s.set({ acct: { ...a, findable: on } }); rpc<Profile>('profile_findable', { findable: on }).then(p => s.set({ acct: { ...useStore.getState().acct!, ...p } }), () => { setBad(true); s.set({ acct: { ...useStore.getState().acct!, findable: !on } }) }) }} /><span><b>{t('findMe')}</b> {t('findMeP')}</span></label>
+      <p>{t('privacyC')}</p></Band>
     <Band k={5}><div className="row"><button className="btn" disabled={busy} onClick={() => void run(logout)}>{t('signOut')}</button><button className="btn danger" disabled={busy} onBlur={() => setSure(0)} onClick={() => sure ? void run(forget) : setSure(1)}>{t(sure ? 'forgetSure' : 'forget')}</button></div>{sure > 0 && <p role="alert">{t('forgetP')}</p>}</Band>
   </Panel>
 }

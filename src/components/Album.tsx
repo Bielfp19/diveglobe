@@ -7,11 +7,12 @@ import { CardButton, useCards, useMine } from './Card'
 import { Reef, useReef } from './MyReef'
 import { Hand } from './Gear'
 import { useSpecies } from './Species'
+import { useAskBadge } from '../lib/pals'
 
 /** Las tres hojas del diario. */
 export function LogNav({ at }: { at: P }) {
-  const s = useStore(), t = useT()
-  return <nav className="leaves" aria-label={t('logbook')}>{([['log', 'dives', BookOpen], ['album', 'cards', Layers2], ['friends', 'friends', Users]] as const).map(([p, k, Icon]) => <button key={p} aria-current={at === p ? 'page' : undefined} onClick={() => s.open(p)}><Icon /><span>{t(k)}</span></button>)}</nav>
+  const s = useStore(), t = useT(), asks = useAskBadge()
+  return <nav className="leaves" aria-label={t('logbook')}>{([['log', 'dives', BookOpen], ['album', 'cards', Layers2], ['friends', 'friends', Users]] as const).map(([p, k, Icon]) => <button key={p} aria-current={at === p ? 'page' : undefined} onClick={() => s.open(p)}><Icon /><span>{t(k)}</span>{p === 'friends' && asks > 0 && <i className="ping" aria-label={`${asks} ${t('asksN')}`}>{asks}</i>}</button>)}</nav>
 }
 
 /** Trozo de arrecife que cierra el diario: de la arena vacía al escull lleno. */

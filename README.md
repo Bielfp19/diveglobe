@@ -17,7 +17,7 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - Estadísticas, perfil y animales vistos en cada inmersión y en cada punto; y «Reviure», un vuelo por tus viajes.
 - **Cromos**: cada animal que apuntas es un cromo, de común a legendario. Cada punto tiene su sobre con nueve animales que buscar allí.
 - **Tu arrecife**: los animales que has visto, vivos y dibujados, en un arrecife que se llena contigo.
-- **Amigos**: te pasáis un enlace y veis dónde habéis coincidido, qué días y qué ha visto cada uno.
+- **Amigos**: los buscas por el nombre y les pides amistad (o les pasas tu enlace); cuando aceptan, veis dónde habéis coincidido, qué días y qué ha visto cada uno.
 - **Revivir una inmersión**: el perfil hecho viaje de un minuto, con tus fotos saltando en su momento.
 - **Modo barco**: letra enorme para el sol, puntos cercanos con rumbo y distancia, previsión de olas y viento, y la zona guardada para cuando no haya cobertura.
 - **La película**: con las fotos y los vídeos de una inmersión, un viaje, un punto, un país, una zona o de todo, se monta sola una película con música, la cota y el perfil. Puede ir de un solo animal: solo salen los trozos donde aparece. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
@@ -32,7 +32,7 @@ La parte de cuentas está en la rama de desarrollo hasta completar la [puesta en
 
 ### Cómo funcionan los amigos
 
-Con cuenta, la invitación es un enlace corto y cada cual ve el diario del otro al día: fecha, lugar, profundidad, duración y animales.
+Con cuenta, se busca a la persona por el nombre (o por su correo exacto, si no quiere salir en el buscador) y se le pide amistad. Hasta que no acepta no hay amistad: ni diario, ni globo, ni combates. Quien dice «Ahora no» no avisa a nadie. También vale un enlace corto. Una vez amigos, cada cual ve el diario del otro al día: fecha, lugar, profundidad, duración y animales.
 
 Sin cuenta, la invitación es un enlace que lleva el diario dentro, comprimido: fecha, lugar, profundidad, duración y animales. No lleva notas, compañero, fotos ni perfiles. Va detrás de la `#`, así que el navegador no lo manda a ningún servidor, pero quien tenga el enlace puede leerlo. Es una foto del momento: para poner al día a tu amigo, se lo vuelves a enviar. Si el diario es muy largo, sale como archivo.
 
@@ -100,6 +100,7 @@ SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
 SHOT=carpeta node tests/browser/duel.mjs    # dos personas se hacen amigas, se retan con aviso y enlace, y ven el mismo resultado
 G=<álbum de Google Fotos> P=<colección de GoPro> SHOT=carpeta node tests/browser/links.mjs   # enlaces de verdad
 G=<álbum> P=<colección> SHOT=carpeta [WAIT=ms] node tests/browser/keep.mjs   # copias en la nube, espacio usado y visor con los enlaces rotos
+SHOT=carpeta [MOBILE=1] node tests/browser/asks.mjs   # dos personas: buscar, pedir amistad, aceptar
 SHOT=carpeta node tests/browser/gate.mjs   # sin cuenta no se apunta nada nuevo; el enlace compartido va antes que los archivos del aparato
 ```
 

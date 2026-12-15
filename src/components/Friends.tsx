@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useDuelBadge } from './Duel'
-import { ChevronRight, FolderOpen, Gift as GiftIcon, RefreshCw, Send, Swords } from 'lucide-react'
+import { Check, ChevronRight, FolderOpen, Gift as GiftIcon, RefreshCw, Search, Send, Swords, UserPlus } from 'lucide-react'
+import { answerAsk, askFriend, findPeople, unask, type Person } from '../lib/pals'
 import { inviteLink } from '../account'
 import { country, useStore, useT } from '../store'
 import { byRarity, keyOf, RARE, rarity, type Got } from '../lib/cards'
@@ -52,15 +53,52 @@ function InviteLive() {
     <p>{t('inviteLiveP')}</p>{url && <button className="link" onClick={() => void go(true)}><RefreshCw />{t('inviteRenew')}</button>}</>
 }
 
+/** Una persona del buscador o de una solicitud, con lo que se puede hacer según cómo estéis. */
+function PersonRow({ p, onDone }: { p: Person; onDone: () => void }) {
+  const s = useStore(), t = useT(), [busy, setBusy] = useState(false), [bad, setBad] = useState(''), n = (k: number, one: Parameters<typeof t>[0], many: Parameters<typeof t>[0]) => `${k} ${t(k === 1 ? one : many)}`
+  const run = async (f: () => Promise<unknown>) => { setBusy(true); setBad(''); try { await f(); onDone() } catch (e) { setBad(/too-many/.test(String((e as Error).message)) ? t('askTooMany') : t('netFail')) } finally { setBusy(false) } }
+  const open = () => s.set({ friendId: p.id, panel: 'friend', site: null })
+  return <li className="person"><Pal color={p.color} size={54} /><span className="who"><b>{p.name}</b><small>{[n(p.dives, 'dive1', 'dives'), p.common > 0 && n(p.common, 'commonOne', 'commonN')].filter(Boolean).join(' · ')}</small></span>
+    <span className="act">{p.state === 'friend' ? <button className="btn" onClick={open}>{t('seeFriend')}</button>
+      : p.state === 'got' ? <><button className="btn primary" disabled={busy} onClick={() => void run(() => answerAsk(p.id, true))}><Check />{t('askYes')}</button><button className="btn" disabled={busy} onClick={() => void run(() => answerAsk(p.id, false))}>{t('askNo')}</button></>
+      : p.state === 'sent' ? <><i className="rec">{t('askWait')}</i><button className="link" disabled={busy} onClick={() => void run(() => unask(p.id))}>{t('askUndo')}</button></>
+      : <button className="btn primary" disabled={busy} onClick={() => void run(() => askFriend(p.id))}><UserPlus />{t('askAdd')}</button>}</span>
+    {bad && <p className="msg" role="alert">{bad}</p>}</li>
+}
+
+/** Te quieren de amigo: aceptar o «ahora no» (el otro no se entera). */
+function AsksBand() {
+  const t = useT(), got = useStore(s => s.asks.got)
+  if (!got.length) return null
+  return <Band k="mine" className="asks"><h3>{t(got.length === 1 ? 'asksOne' : 'asksN')} <small>{got.length}</small></h3><ul className="people">{got.map(p => <PersonRow key={p.id} p={{ ...p, state: 'got' }} onDone={() => {}} />)}</ul><p className="note">{t('asksNote')}</p></Band>
+}
+
+/** Buscar por el nombre y pedir amistad. Lo pendiente se ve debajo, y el enlace queda para quien no salga. */
+function FindBand() {
+  const t = useT(), sent = useStore(s => s.asks.sent), [q, setQ] = useState(''), [found, setFound] = useState<Person[] | null>(null), [bad, setBad] = useState(false), [tick, setTick] = useState(0), k = q.trim()
+  useEffect(() => {
+    if (k.length < 3) { setFound(null); return } let ok = true; setBad(false)
+    const h = setTimeout(() => findPeople(k).then(r => ok && setFound(r), () => ok && setBad(true)), 350); return () => { ok = false; clearTimeout(h) }
+  }, [k, tick])
+  return <Band k={2} className="find"><h3>{t('findT')}</h3>
+    <label className="seek"><Search aria-hidden="true" /><input className="field" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('findAsk')} aria-label={t('findAsk')} autoComplete="off" maxLength={80} /></label>
+    {bad ? <p className="msg" role="alert">{t('netFail')}</p> : found && (found.length ? <ul className="people">{found.map(p => <PersonRow key={p.id} p={p} onDone={() => setTick(x => x + 1)} />)}</ul> : <p role="status">{t('findNone')}</p>)}
+    {!found && <p className="note">{t('findNote')}</p>}
+    {sent.length > 0 && <><h4>{t('askSentT')}</h4><ul className="people">{sent.map(p => <PersonRow key={p.id} p={{ ...p, state: 'sent' }} onDone={() => setTick(x => x + 1)} />)}</ul></>}
+  </Band>
+}
+
 export function FriendsPanel() {
   const s = useStore(), t = useT(), [bad, setBad] = useState(false), news = useDuelBadge()
   const read = async (f?: File) => { if (!f) return; setBad(false); try { const j = JSON.parse(await f.text()); if (j?.app !== 'diveglobe-amic' || typeof j.code !== 'string') throw 0; s.set({ invite: j.code }) } catch { setBad(true) } }
   return <Panel title={t('friends')} className="friends" sub={<LogNav at="friends" />}>
+    {s.acct && <AsksBand />}
     {s.friends.length > 0 ? <Band k={1}><ul className="pals">{s.friends.map(f => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><ChevronRight strokeWidth={3} /></button>
       <label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span>{t('onGlobe')}</span></label></li>)}</ul></Band>
       : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t(s.acct ? 'friendsNoneC' : 'friendsNone')}</p></Band>}
+    {s.acct && <FindBand />}
     {s.acct && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.open('duels')}><Swords />{t('duelList')}{news > 0 && <i className="ping">{news}</i>}</button></Band>}
-    <Band k="mine">{s.acct ? <InviteLive /> : <><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></>}</Band>
+    <Band k="mine">{s.acct ? <><h3>{t('notFound')}</h3><InviteLive /></> : <><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></>}</Band>
     {s.net !== 'off' && <Band k={2}><h3>{t('giftMake')}</h3><p>{t('giftP')}</p><button className="btn" onClick={() => s.open('gift')}><GiftIcon />{t('giftGo')}</button></Band>}
     <Band k={3}><label className="btn"><FolderOpen />{t('openFile')}<input className="sr" type="file" accept=".json,application/json" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} /></label>{bad && <p className="msg" role="alert">{t('inBad')}</p>}</Band>
   </Panel>
