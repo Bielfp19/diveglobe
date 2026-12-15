@@ -12,6 +12,7 @@ import { Animal, useSpecies } from './Species'
 import { Profile } from './Profile'
 import { ReelPoster } from './Reel'
 import { WhoButton } from './Who'
+import { Mission } from './Card'
 import type { Dive } from '../types'
 
 export function DivePanel({ dive: d }: { dive: Dive }) {
@@ -30,6 +31,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
     <Band k={2}>{facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}
       <div className="row">{trackOf(d) && <button className="btn primary" onClick={() => s.set({ replay: d.id })}><Play fill="currentColor" />{t('reliveOne')}</button>}<MediaButton siteId={d.siteId} diveId={d.id} primary={!trackOf(d)} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
+    {site && <Mission dive={d} site={site} />}
     <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>
     {loose.length > 0 && <Band k={4} className="loose"><h3><Link2 aria-hidden="true" />{t('looseT')}</h3><p>{t(loose.some(m => m.full) ? 'looseHere' : 'looseAway')}</p><LinkForm siteId={d.siteId} diveId={d.id} /></Band>}
     {(pics.length > 0 || d.buddy || d.notes) && <Band k="note">{pics.length > 0 && <><h3>{t('reelT')}</h3><ReelPoster dives={one} /></>}<MediaGrid items={pics} site={site} /><WhoButton items={pics} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}

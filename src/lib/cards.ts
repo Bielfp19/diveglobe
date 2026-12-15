@@ -47,14 +47,33 @@ export const dice = (seed: number) => () => { seed = seed + 0x6d2b79f5 | 0; let 
 
 /** Un sobre para la pizarra: nueve animales de la zona, de fácil a rarísimo. Primero los que faltan; dentro de cada nivel pesa lo que se ven aquí. */
 const MIX = [4, 2, 1, 1, 1]
-export function pack(list: Fauna['list'], have: { has(k: string): boolean }, seed: number, size = 9): Species[] {
+/** Reparte sin repetir: dentro de lo pedido pesa lo que se ve aquí, y se evita llenarlo de un solo grupo. */
+function dealer(list: Fauna['list'], have: { has(k: string): boolean }, seed: number) {
   const roll = dice(seed), groups = new Map<string, number>(), out: Species[] = []
   const pool = list.filter(x => x.sp.photo).map(x => ({ sp: x.sp, w: Math.sqrt(x.n) * (have.has(keyOf(x.sp)) ? .04 : 1) }))
   const draw = (ok: (s: Species) => boolean) => {
     const c = pool.filter(x => ok(x.sp) && !out.includes(x.sp)), w = (x: typeof c[0]) => x.w / (1 + 2 * (groups.get(x.sp.group) ?? 0)), sum = c.reduce((s, x) => s + w(x), 0); if (!c.length) return false
     let r = roll() * sum; const hit = c.find(x => (r -= w(x)) <= 0) ?? c.at(-1)!; out.push(hit.sp); groups.set(hit.sp.group, (groups.get(hit.sp.group) ?? 0) + 1); return true
   }
+  return { out, draw }
+}
+export function pack(list: Fauna['list'], have: { has(k: string): boolean }, seed: number, size = 9): Species[] {
+  const { out, draw } = dealer(list, have, seed)
   for (let tier = 4; tier >= 0; tier--) for (let i = 0; i < MIX[tier]; i++) draw(s => rarity(s) === tier)
   while (out.length < size && draw(() => true));
   return out.slice(0, size).sort((a, b) => rarity(a) - rarity(b))
+}
+
+/** La misión de una inmersión: seis animales del punto para buscar bajo el agua, 3 comunes, 2 raros y 1 de los más raros.
+ *  No depende de lo que ya tienes, así que es siempre la misma para la misma inmersión, en cualquier aparato. */
+export const QUEST = 6
+/** Sin sobre en cuevas, cenotes y lagos: la fauna de alrededor es la del mar de al lado y engañaría. */
+export const questy = (site: { type: string | null; name: string }) => site.type !== 'cave' && site.type !== 'lake' && !/cenote|cueva|cave|grotta|lago|lake|quarry|cantera/i.test(site.name)
+export function mission(list: Fauna['list'], seed: number): Species[] {
+  const { out, draw } = dealer(list, { has: () => false }, seed)
+  for (let i = 0; i < 3; i++) draw(s => rarity(s) === 0)
+  for (let i = 0; i < 2; i++) draw(s => rarity(s) === 1)
+  draw(s => rarity(s) >= 2)
+  while (out.length < QUEST && draw(() => true));
+  return out.slice(0, QUEST).sort((a, b) => rarity(a) - rarity(b))
 }

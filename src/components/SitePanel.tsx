@@ -13,7 +13,9 @@ import { has } from '../i18n'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { WhoButton } from './Who'
-import { Pack } from './Card'
+import { Envelope, Tip } from './Card'
+import { hash, QUEST, questy, rarity } from '../lib/cards'
+import { useGate } from './Account'
 import { Pal } from './Friends'
 import type { Site } from '../types'
 
@@ -38,8 +40,10 @@ const Out = ({ href, children }: { href: string; children: React.ReactNode }) =>
 
 const wikiUrl = (w: string) => { const m = w.match(/^([a-z-]{2,12}):(.+)$/); return `https://${m?.[1] ?? 'en'}.wikipedia.org/wiki/${encodeURIComponent(m?.[2] ?? w)}` }
 
+const localDay = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+
 export function SitePanel({ site }: { site: Site }) {
-  const s = useStore(), t = useT()
+  const s = useStore(), t = useT(), gate = useGate()
   const [fauna, setFauna] = useState<Fauna | null>(null), [fail, setFail] = useState(false), [seen, setSeen] = useState<Fauna['list']>([])
   const [sea, setSea] = useState<Awaited<ReturnType<typeof seaNow>>>(null)
   const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), { find } = useSpecies()
@@ -67,7 +71,10 @@ export function SitePanel({ site }: { site: Site }) {
   const dec = (x: number) => x.toLocaleString(s.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   useEffect(() => { const c = new AbortController(); setPhoto(null); photosNear(site, c.signal).then(p => setPhoto(p[0] ?? null)).catch(() => {}); return () => c.abort() }, [site])
 
-  const mine = s.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)), st = siteStats(mine), shots = mediaOf(s.media, s.dives, site.id)
+  const mine = s.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)), day0 = localDay(), todayDive = mine.find(d => d.date.slice(0, 10) === day0), rare = fauna?.list.filter(x => rarity(x.sp) >= 3).length ?? 0
+  // la inmersión de hoy aquí, con su sobre: se crea vacía y luego se completa (sin cuenta, primero entrar, como al apuntar una)
+  const diveHere = () => { if (todayDive) return s.openDive(todayDive.id); if (gate) return setForm([]); const id = crypto.randomUUID(); void s.saveDives([{ id, date: day0, name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }]).then(() => s.openDive(id)) }
+  const st = siteStats(mine), shots = mediaOf(s.media, s.dives, site.id)
   const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' })
   const beast = [...seen, ...fauna?.list ?? []].find(x => x.sp.photo)?.sp, cover = shots.find(m => m.thumb), markDive = mine.find(d => d.id === markId) ?? mine[0], marked = new Set(markDive?.species.map(n => norm(find(n).sci))), ever = new Map<string, number>()
   for (const [n, c] of st.seen) { const k = norm(find(n).sci); ever.set(k, (ever.get(k) ?? 0) + c) }
@@ -110,7 +117,12 @@ export function SitePanel({ site }: { site: Site }) {
 
     {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
 
-    {fauna && fauna.list.length > 3 && <Band k={3} className="packb"><Pack site={site} fauna={fauna} have={ever} marked={marked} onMark={mark} /></Band>}
+    {fauna && questy(site) && fauna.list.filter(x => x.sp.photo).length >= QUEST && <Band k={3} className="packb gohere">
+      <div className="gh"><Envelope name={site.name} /><div><h3>{t('hereT')}</h3><p>{t('hereHint')}</p>
+        <p className="note"><b>{fauna.total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>
+        <button className="btn primary" onClick={diveHere}>{t(todayDive ? 'hereOpen' : 'hereGo')}</button></div></div>
+      <Tip seed={hash(site.id + day0)} kind="r" />
+    </Band>}
 
     <Band k={4} className="life">
       <h3>{t('wildlife')} {fauna && fauna.total > 0 && <small>{fauna.total.toLocaleString(s.lang)} {t(fauna.total === 1 ? 'speciesOne' : 'species')}</small>}</h3>

@@ -59,8 +59,10 @@ function Coach({ step, next, from, dive, color, pal }: P & { step: Step; color?:
   const busy = !!(s.reef || s.replay)
   useEffect(() => {
     if (step === 'pack') {
-      const home = dive?.siteId ? s.byId.get(dive.siteId) : undefined, good = visible(s.sites, s.filters, new Set()).filter(x => x.tier === 'dive' && x.depth && x.wiki), site = home ?? good[Math.floor(Math.random() * good.length)]; if (site) s.select(site)
-      const ok = () => setDone(true); addEventListener('dg-pack', ok); const look = setInterval(() => { const e = document.querySelector('.sealed'); if (e) { clearInterval(look); setTimeout(() => e.scrollIntoView({ block: 'center', behavior: 'smooth' }), 900) } else if (document.querySelector('.packb li')) { clearInterval(look); setDone(true); document.querySelector('.packb')!.scrollIntoView({ block: 'start', behavior: 'smooth' }) } }, 300)
+      // el sobre de la inmersión regalada: los que acaba de marcar ya salen sellados. Sin inmersión, un buen punto y su «¿Vas a bucear aquí?»
+      const home = dive?.siteId ? s.byId.get(dive.siteId) : undefined, good = visible(s.sites, s.filters, new Set()).filter(x => x.tier === 'dive' && x.depth && x.wiki), site = home ?? good[Math.floor(Math.random() * good.length)]
+      if (dive && home) s.openDive(dive.id); else if (site) { s.select(site); setDone(true) }
+      const ok = () => setDone(true); addEventListener('dg-pack', ok); const look = setInterval(() => { const e = document.querySelector('.quest .sealed, .gohere'); if (e) { clearInterval(look); setTimeout(() => e.scrollIntoView({ block: 'center', behavior: 'smooth' }), 900) } else if (document.querySelector('.quest li')) { clearInterval(look); setDone(true); document.querySelector('.quest')!.scrollIntoView({ block: 'start', behavior: 'smooth' }) } }, 300)
       return () => { removeEventListener('dg-pack', ok); clearInterval(look) }
     }
     if (step === 'pal' && pal) s.set({ friendId: pal, panel: 'friend', site: null }); else s.open(null)

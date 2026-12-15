@@ -52,9 +52,11 @@ const DIET: Record<string, string> = {
   squid: 'fish crust', octopus: 'crust shell', sting: 'crust shell', eagle: 'crust shell', torpedo: 'fish crust shell', turtle: 'jelly reef', mola: 'jelly', puffer: 'crust shell spiny',
   parrot: 'reef', angel: 'reef', star: 'shell reef', crab: 'shell', lobster: 'shell', clawed: 'shell', wrasse: 'crust',
 }
+/** Comen plancton aunque se dibujen como sus parientes cazadores: las anguilas jardineras no son morenas. */
+const PLANKTON = /^(Heteroconger|Gorgasia|Rhincodon|Cetorhinus|Megachasma|Mobula|Manta)\b/
 /** ¿`a` se come a `b`? */
 export function eats(a: Species, b: Species): boolean {
-  const ka = kindOf(a), kb = kindOf(b), cat = CAT[kb]; if (!cat || SAFE.has(kb) || keyOf(a) === keyOf(b) || !DIET[ka]?.split(' ').includes(cat)) return false
+  const ka = kindOf(a), kb = kindOf(b), cat = CAT[kb]; if (!cat || SAFE.has(kb) || keyOf(a) === keyOf(b) || PLANKTON.test(a.sci) || !DIET[ka]?.split(' ').includes(cat)) return false
   return GRAZE.has(cat) || kind(kb).size * 1.15 <= kind(ka).size
 }
 

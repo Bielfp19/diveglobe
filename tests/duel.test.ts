@@ -39,6 +39,7 @@ describe('los puntos', () => {
     expect(eats(find('Epinephelus marginatus'), find('Thalassoma pavo'))).toBe(true); expect(eats(find('Thalassoma pavo'), find('Epinephelus marginatus'))).toBe(false)
     expect(eats(find('Carcharhinus melanopterus'), find('Pterois volitans'))).toBe(false) // venenoso
     expect(eats(find('Rhincodon typus'), find('Chromis chromis'))).toBe(false) // come plancton
+    expect(eats({ id: 1, sci: 'Gorgasia sillneri', group: 'fish', en: 'Red Sea Garden Eel' }, find('Chromis chromis'))).toBe(false) // la anguila jardinera tampoco
     expect(eats(find('Octopus vulgaris'), find('Lysmata seticaudata'))).toBe(true); expect(eats(find('Chelonia mydas'), find('Aurelia aurita'))).toBe(true); expect(eats(find('Mola mola'), find('Aurelia aurita'))).toBe(true)
   })
   it('el combate: comerse da +2 y lo comido no puntúa; cazan primero los grandes', () => {

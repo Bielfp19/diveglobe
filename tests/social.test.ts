@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Dive, Media, Site } from '../src/types'
 import type { Species } from '../src/lib/data'
-import { collect, pack, rarity } from '../src/lib/cards'
+import { collect, mission, pack, rarity } from '../src/lib/cards'
+import { TIPS, tipFor } from '../src/lib/tips'
 import { compare, decodeDiary, encodeDiary } from '../src/lib/friends'
 import { depthAt, moments, trackOf } from '../src/lib/replay'
 import { around, bearing, compass, tilesAround } from '../src/lib/boat'
@@ -21,6 +22,16 @@ describe('cromos', () => {
     const list = Array.from({ length: 60 }, (_, i) => ({ n: 60 - i, sp: { id: i, sci: `Sp ${i}`, group: ['fish', 'slug', 'crab'][i % 3], photo: 'x', r: i < 30 ? 0 : i < 45 ? 1 : i < 54 ? 2 : i < 58 ? 3 : 4 } as Species }))
     const a = pack(list, new Set(), 5); expect(a.map(rarity)).toEqual([0, 0, 0, 0, 1, 1, 2, 3, 4]); expect(new Set(a.map(s => s.id)).size).toBe(9); expect(pack(list, new Set(), 5)).toEqual(a); expect(pack(list, new Set(), 6)).not.toEqual(a)
     const have = new Set(Array.from({ length: 57 }, (_, i) => `sp ${i}`)); let fresh = 0; for (let s = 0; s < 40; s++) if (pack(list, have, s).some(x => x.id === 57)) fresh++; expect(fresh).toBeGreaterThan(30)
+  })
+  it('la misión trae seis: 3 comunes, 2 raros y uno de los más raros; siempre la misma para la misma inmersión', () => {
+    const list = Array.from({ length: 60 }, (_, i) => ({ n: 60 - i, sp: { id: i, sci: `Sp ${i}`, group: ['fish', 'slug', 'crab'][i % 3], photo: 'x', r: i < 30 ? 0 : i < 45 ? 1 : i < 54 ? 2 : i < 58 ? 3 : 4 } as Species }))
+    const a = mission(list, 11); expect(a.map(rarity).slice(0, 5)).toEqual([0, 0, 0, 1, 1]); expect(rarity(a[5])).toBeGreaterThanOrEqual(2); expect(new Set(a.map(s => s.id)).size).toBe(6)
+    expect(mission(list, 11)).toEqual(a); expect(mission(list, 12)).not.toEqual(a)
+    expect(mission(list.filter(x => x.sp.r === 0).slice(0, 4), 1)).toHaveLength(4)
+  })
+  it('las frases están en los tres idiomas y la misma semilla dice la misma', () => {
+    for (const [k, ...l] of TIPS) { expect(['r', 'f']).toContain(k); for (const x of l) expect(x.length).toBeGreaterThan(15) }
+    expect(tipFor(5)).toBe(tipFor(5)); expect(tipFor(5, 'r')[0]).toBe('r'); expect(tipFor(9, 'f')[0]).toBe('f')
   })
   it('con poca fauna no se cuelga ni repite', () => { expect(pack([{ n: 1, sp: { ...SP[0], photo: 'x' } }], new Set(), 1)).toHaveLength(1); expect(pack([], new Set(), 1)).toEqual([]) })
 })

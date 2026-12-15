@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { Check, Clapperboard, MapPin, X } from 'lucide-react'
 import { animalCut } from '../lib/cuts'
 import { useStore, useT } from '../store'
-import { collect, hash, keyOf, pack, proof, RARE, rarity, type Got } from '../lib/cards'
-import { commonName, type Fauna, type Species } from '../lib/data'
+import { collect, hash, keyOf, mission, proof, QUEST, questy, RARE, rarity, type Got } from '../lib/cards'
+import { commonName, faunaFor, type Fauna, type Species } from '../lib/data'
+import { tipFor } from '../lib/tips'
+import { Band } from './Panel'
 import type { Dive, Media, Site } from '../types'
 import { Hand } from './Gear'
 import { useSpecies } from './Species'
@@ -35,33 +37,51 @@ export function Face({ sp, n = 0, big, plain, raw }: { sp: Species; n?: number; 
   </span>
 }
 
-export function CardButton({ sp, n, site, marked, onMark, delay, raw }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number; raw?: boolean }) {
+export function CardButton({ sp, n, site, marked, onMark, delay, raw, found }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number; raw?: boolean; found?: boolean }) {
   const set = useStore(s => s.set), lang = useStore(s => s.lang), t = useT()
   return <li className={delay === undefined ? '' : 'deal'} style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}>
-    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? raw ? `. ${t('rawTag')}` : '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} raw={raw} /></button></li>
+    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? raw ? `. ${t('rawTag')}` : '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} raw={raw} /></button>{found && <i className="foundst" aria-hidden="true">{t('questFound')}</i>}</li>
 }
 
 /** El sobre de un punto: cerrado, con su ola y su tira para rasgar. */
-const Envelope = ({ name }: { name: string }) => <svg className="env" viewBox="0 0 220 250" aria-hidden="true">
+export const Envelope = ({ name }: { name: string }) => <svg className="env" viewBox="0 0 220 250" aria-hidden="true">
   <path d="M14 40 24 28 34 40 44 28 54 40 64 28 74 40 84 28 94 40 104 28 114 40 124 28 134 40 144 28 154 40 164 28 174 40 184 28 194 40 206 28V238L196 226 186 238 176 226 166 238 156 226 146 238 136 226 126 238 116 226 106 238 96 226 86 238 76 226 66 238 56 226 46 238 36 226 26 238 14 226Z" fill="#ff5126" stroke="#0b1a20" strokeWidth="7" strokeLinejoin="round" />
   <path d="M17.500 150C50 132 76 132 110 150S170 168 202.500 150V224L196 217 186 229 176 217 166 229 156 217 146 229 136 217 126 229 116 217 106 229 96 217 86 229 76 217 66 229 56 217 46 229 36 217 26 229 17.500 220Z" fill="#ffd426" />
   <path d="M17 58H203" stroke="#0b1a20" strokeWidth="4" strokeDasharray="8 8" />
   <g fill="none" stroke="#0b1a20" strokeLinecap="round" strokeLinejoin="round"><path d="M62 116C78 88 122 84 148 108L174 88C167 106 167 118 174 136L148 118C122 144 78 142 62 116Z" fill="#f1fbf8" strokeWidth="7" /><path d="M126 100C132 110 132 118 126 128" strokeWidth="5" /></g><circle cx="86" cy="110" r="6" fill="#0b1a20" />
   <text x="110" y="198" textAnchor="middle" textLength={Math.min(168, name.length * 13)} lengthAdjust="spacingAndGlyphs">{name.length > 24 ? name.slice(0, 23) + '…' : name}</text></svg>
 
-export function Pack({ site, fauna, have, marked, onMark }: { site: Site; fauna: Fauna; have: Map<string, unknown>; marked: Set<string>; onMark: (s: Species) => void }) {
-  const t = useT(), lang = useStore(s => s.lang), got = useMine()
-  const mem = `pack:${site.id}`, [seed, setSeed] = useState<number | null>(() => { const v = sessionStorage.getItem(mem); return v ? +v : null }), [frozen, setFrozen] = useState(have)
-  const list = useMemo(() => seed === null ? [] : pack(fauna.list, frozen, seed), [fauna, seed, frozen])
-  const open = () => { const v = seed === null ? hash(site.id + new Date().toISOString().slice(0, 10)) : seed + 1; try { sessionStorage.setItem(mem, String(v)) } catch { /* modo privado */ } setFrozen(have); setSeed(v); dispatchEvent(new Event('dg-pack')) }
-  const mine = fauna.list.filter(x => got.has(keyOf(x.sp))).length
-  return <>
-    <h3>{t('packT')}</h3>
-    {seed === null ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
-      : <ul className="cards" key={seed}>{list.map((sp, i) => <CardButton key={sp.id} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={marked.has(keyOf(sp))} onMark={() => onMark(sp)} delay={i * 70} />)}</ul>}
-    <p>{t('packHint')}</p>
-    <div className="row bar"><p className="say">{t('packHave')} <b>{mine.toLocaleString(lang)}</b> {t('packOf')} {fauna.list.length.toLocaleString(lang)} {t('packHere')}.</p>{seed !== null && fauna.list.length > 9 && <button className="btn" onClick={open}>{t('packNew')}</button>}</div>
-  </>
+/** Una frase para bucear mejor: respeto al fondo o una curiosidad. La misma semilla, la misma frase. */
+export function Tip({ seed, kind }: { seed: number; kind?: 'r' | 'f' }) {
+  const t = useT(), lang = useStore(s => s.lang), x = tipFor(seed, kind)
+  return <p className={`tip ${x[0]}`}><b>{t(x[0] === 'r' ? 'tipRespect' : 'tipFact')}</b> {x[lang === 'ca' ? 1 : lang === 'es' ? 2 : 3]}</p>
+}
+
+const QK = (id: string) => `mission:${id}`
+/** La misión abierta de una inmersión (los nombres científicos), o null si el sobre sigue cerrado en este aparato. */
+export const questOf = (id: string): string[] | null => { try { const v = localStorage.getItem(QK(id)); return v ? JSON.parse(v) : null } catch { return null } }
+const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+
+/** El sobre de una inmersión: seis animales del punto para buscar abajo. Los que se apuntan en la inmersión (a mano o reconocidos
+ *  en tus fotos y vídeos) quedan sellados como «trobat»; los seis, misión completa. Al abrirlo se guarda tal cual: no cambia después. */
+export function Mission({ dive, site }: { dive: Dive; site: Site }) {
+  const t = useT(), s = useStore(), { find, ready } = useSpecies(), got = useMine()
+  const [fauna, setFauna] = useState<Fauna | null>(null), [list, setList] = useState<string[] | null>(() => questOf(dive.id))
+  useEffect(() => { setList(questOf(dive.id)) }, [dive.id])
+  useEffect(() => { const c = new AbortController(); faunaFor(site, s.lang, c.signal).then(setFauna).catch(() => {}); return () => c.abort() }, [site.id, s.lang])
+  const deck = useMemo(() => fauna ? mission(fauna.list, hash(dive.id)) : [], [fauna, dive.id])
+  const cards = list && ready ? list.map(n => find(n)) : deck, seen = new Set(dive.species.map(n => keyOf(find(n)))), found = cards.filter(sp => seen.has(keyOf(sp)))
+  if (!list && (deck.length < QUEST || !questy(site))) return null
+  const open = () => { const l = deck.map(x => x.sci); try { localStorage.setItem(QK(dive.id), JSON.stringify(l)) } catch { /* modo privado: se ve igual, solo que no se recuerda */ } setList(l); dispatchEvent(new Event('dg-pack')) }
+  const mark = (sp: Species) => { const k = keyOf(sp); void s.saveDives([{ ...dive, species: seen.has(k) ? dive.species.filter(n => keyOf(find(n)) !== k) : [...dive.species, sp.sci] }]) }
+  const full = !!list && found.length === cards.length, now = dive.date.slice(0, 10) >= today()
+  return <Band k={3} className={`packb quest ${full ? 'full' : ''}`}>
+    <h3>{t('questT')} {list && <small>{found.length}/{cards.length}</small>}</h3>
+    {!list ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
+      : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={() => mark(sp)} delay={i * 70} found={seen.has(keyOf(sp))} />)}</ul>}
+    <p className={full ? 'say' : ''}>{!list ? t(now ? 'questHint' : 'questPast') : full ? t('questFull') : t(now ? 'questGo' : found.length ? 'questLeft' : 'questNone')}</p>
+    <Tip seed={hash(dive.id)} />
+  </Band>
 }
 
 /** Un cromo en la mano: se inclina con el dedo o el ratón y el brillo lo sigue. */

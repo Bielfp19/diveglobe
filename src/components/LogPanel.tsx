@@ -3,7 +3,9 @@ import { Films } from './Films'
 import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
 import { matchDive, splitNew, stats, toCSV, toUDDF } from '../lib/logbook'
-import { km, validCoord } from '../lib/geo'
+import { km, norm, validCoord } from '../lib/geo'
+import { questOf } from './Card'
+import { useSpecies } from './Species'
 import { tripSites } from '../lib/placeMedia'
 import { Clapperboard, FileUp, Play } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
@@ -26,7 +28,7 @@ const newSite = (name: string, lat: number, lon: number, id = 'u' + crypto.rando
 interface Doubt { d: Dive; c: Site[]; pick: string }
 
 export function LogPanel() {
-  const s = useStore(), t = useT(), gate = useGate()
+  const s = useStore(), t = useT(), gate = useGate(), { find } = useSpecies()
   const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const tools = useRef<HTMLDetailsElement>(null), [openTools, setOpenTools] = useState(false)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
@@ -80,9 +82,11 @@ export function LogPanel() {
   const day = new Date().toISOString().slice(0, 10), m = st.minutes, time = m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`
 
   const span = (a: string, b: string) => { const f = new Intl.DateTimeFormat(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'); return a === b ? f.format(x) : f.formatRange(x, y) }
-  const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
+  // la misión de la inmersión, si se abrió aquí: cuántos de los seis se vieron
+  const quest = (d: Dive) => { const q = questOf(d.id); if (!q) return null; const k = new Set(d.species.map(n => norm(find(n).sci))); return `${q.filter(n => k.has(norm(n))).length}/${q.length}` }
+  const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, qq = quest(d), pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
     return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
-      <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(', ')}</small></span></button></li> }
+      <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(', ')}</small></span>{qq && <em className="qb" title={t('questT')}>{qq}</em>}</button></li> }
 
   const deep = st.deep?.maxDepth, most = (l: Dive[]) => { const x = Math.max(0, ...l.map(d => d.maxDepth ?? 0)); return x ? `${x.toLocaleString(s.lang)} m` : undefined }
 
