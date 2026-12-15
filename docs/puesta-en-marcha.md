@@ -5,7 +5,7 @@ Unos diez minutos, una sola vez. Mientras no se haga, la web publicada funciona 
 ## 1. Base de datos (Supabase)
 
 1. En [supabase.com](https://supabase.com), crear una organización y un proyecto. Plan **Free**, región de la Unión Europea.
-2. En **SQL Editor**, ejecutar los tres archivos de `supabase/migrations/`, por orden de nombre.
+2. En **SQL Editor**, ejecutar los archivos de `supabase/migrations/`, por orden de nombre.
 3. En **Authentication → URL Configuration**:
    - Site URL: `https://bielfp19.github.io/diveglobe/`
    - Redirect URLs: esa misma y `http://localhost:5173/diveglobe/`
@@ -31,7 +31,21 @@ En GitHub, **Settings → Secrets and variables → Actions → Variables**:
 
 No son secretas: van dentro de la web y lo que protege los datos son los permisos de cada fila. Después, lanzar **Publicar** a mano o hacer push a `main`.
 
-## 4. El reconocimiento de animales
+## 4. Fotos desde enlaces de Google Fotos y GoPro
+
+La web no puede leer esas páginas directamente (no lo permiten desde otro sitio), así que pasa por una función de Supabase, `nube`, que solo habla con Google Fotos y GoPro y solo atiende a quien ha entrado con su cuenta. Con la [CLI de Supabase](https://supabase.com/docs/guides/cli), una sola vez:
+
+```sh
+supabase login
+supabase link --project-ref <proyecto>
+supabase functions deploy nube --no-verify-jwt
+```
+
+`--no-verify-jwt` es a propósito: un `<video>` no puede mandar cabeceras, así que la función comprueba ella misma la sesión, que le llega en la cabecera o en `?t=`. Sin la función, el botón «Enlace» falla con un aviso y lo demás sigue igual.
+
+Ninguna de las dos vías es oficial: si Google o GoPro cambian sus páginas, puede dejar de funcionar hasta que se adapte `supabase/functions/nube/core.ts`. Los vídeos de Google que se ven en la web pasan por esa función y cuentan como tráfico del plan gratuito (5 GB al mes).
+
+## 5. El reconocimiento de animales
 
 El modelo va en una release, no en git. Con `public/ia` ya generado (ver el README), una sola vez:
 
@@ -41,12 +55,14 @@ gh release create ia-1 public/ia/* --title "Modelo de reconocimiento" --notes "B
 
 Sin esa release la web se publica sin la función. Cada persona que la estrena se baja unos 240 MB, y GitHub Pages recomienda no pasar de 100 GB al mes: da para unas 400 personas nuevas cada mes.
 
-## 5. Comprobar
+## 6. Comprobar
 
 1. Entrar con Google y ver el nombre en el diario.
 2. Añadir una inmersión con foto y entrar en otro aparato: tiene que aparecer.
 3. Crear un regalo, abrirlo con otra cuenta y seguir la guía.
-4. Borrar la cuenta de prueba.
+4. Pegar un enlace compartido de Google Fotos o de GoPro en una inmersión.
+5. Retar a un amigo a un combate y jugarlo desde la otra cuenta.
+6. Borrar la cuenta de prueba.
 
 ## Mantenimiento
 

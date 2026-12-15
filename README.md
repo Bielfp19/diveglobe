@@ -13,16 +13,17 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - Ficha de cada punto: tipo, profundidad y dificultad si se conocen, temperatura del agua y oleaje actuales, y especies observadas cerca, con foto.
 - Búsqueda por punto, lugar geográfico, zona, país o animal, y filtro «¿dónde se ha visto…?».
 - Importa inmersiones de Garmin (FIT), Subsurface, UDDF, CSV o ZIP, y las exporta en UDDF, CSV o copia completa.
-- Fotos y vídeos, también de GoPro: lee la posición y la hora de cada archivo y propone el punto y la inmersión. Antes de guardar te deja corregirlo.
+- Fotos y vídeos, también de GoPro: lee la posición y la hora de cada archivo y propone el punto y la inmersión. Antes de guardar te deja corregirlo. Con cuenta, también desde un enlace compartido de Google Fotos o de la nube de GoPro: se guarda el enlace, no el archivo, y si el reloj de la cámara iba con otra hora, se corrige solo.
 - Estadísticas, perfil y animales vistos en cada inmersión y en cada punto; y «Reviure», un vuelo por tus viajes.
 - **Cromos**: cada animal que apuntas es un cromo, de común a legendario. Cada punto tiene su sobre con nueve animales que buscar allí.
 - **Tu arrecife**: los animales que has visto, vivos y dibujados, en un arrecife que se llena contigo.
 - **Amigos**: te pasáis un enlace y veis dónde habéis coincidido, qué días y qué ha visto cada uno.
 - **Revivir una inmersión**: el perfil hecho viaje de un minuto, con tus fotos saltando en su momento.
 - **Modo barco**: letra enorme para el sol, puntos cercanos con rumbo y distancia, previsión de olas y viento, y la zona guardada para cuando no haya cobertura.
-- **La película**: con las fotos y los vídeos de una inmersión o de un viaje se monta sola una película con música, la cota y el perfil. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
-- **Reconocer animales**: mira las fotos y los vídeos de una inmersión y propone qué especies salen; puedes rodear al animal con el dedo. Solo se apunta lo que elijas. Se baja una vez (unos 240 MB) y trabaja en el propio aparato, sin enviar las fotos.
+- **La película**: con las fotos y los vídeos de una inmersión, un viaje, un punto, un país, una zona o de todo, se monta sola una película con música, la cota y el perfil. Puede ir de un solo animal: solo salen los trozos donde aparece. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
+- **Reconocer animales**: mira las fotos y los vídeos de una inmersión y propone qué especies salen; los vídeos, segundo a segundo, y apunta en qué segundo sale cada uno. Primero propone lo que se ha visto en ese punto y avisa si lo más probable no consta allí. Puedes rodear al animal con el dedo. Solo se apunta lo que elijas. Se baja una vez (unos 240 MB) y trabaja en el propio aparato, sin enviar las fotos.
 - **Cuenta opcional** con Google: el diario en todos tus aparatos y los amigos en directo.
+- **Combate** entre amigos con cuenta: en un punto, cada uno elige cinco cromos sin ver los del otro. Suma lo que vive allí (más cuanto menos se ve), las fotos propias y lo que se come al equipo contrario.
 - **Regalar DiveGlobe**: un paquete con carta, e inmersiones compartidas si quieres, que se abre desatando el lazo y sigue con una guía.
 - Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos.
 
@@ -87,7 +88,7 @@ Con `npx vite preview --port 4179` en marcha, `SHOT=carpeta node tests/browser/s
 
 ### Cuentas en local
 
-La base son los tres archivos de `supabase/migrations/`: tablas, permisos por fila y funciones. Para probar sin Supabase hay un servidor que carga ese mismo SQL en memoria y finge la entrada con Google:
+La base son los archivos de `supabase/migrations/`: tablas, permisos por fila y funciones. Para probar sin Supabase hay un servidor que carga ese mismo SQL en memoria y finge la entrada con Google:
 
 ```sh
 node tests/backend/server.ts 54321
@@ -95,7 +96,11 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_KEY=x npm run build
 npx vite preview --port 4179
 SHOT=carpeta node tests/browser/cloud.mjs   # alta, regalo, guía, amigos y borrado
 SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
+SHOT=carpeta node tests/browser/duel.mjs    # dos personas se hacen amigas y combaten
+G=<álbum de Google Fotos> P=<colección de GoPro> SHOT=carpeta node tests/browser/links.mjs   # enlaces de verdad
 ```
+
+Para jugar a mano con dos personas en un ordenador, `npm run dos` arranca ese servidor, compila la web contra él y abre dos ventanas de Edge con perfiles separados (`-- --ya` para no volver a compilar). Las cuentas son de mentira y se guardan en `data/cache/dos/`.
 
 ### Reconocimiento
 
