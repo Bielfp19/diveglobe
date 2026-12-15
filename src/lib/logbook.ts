@@ -8,10 +8,11 @@ export interface Match { site?: Site; how: 'gps' | 'name' | 'none'; candidates: 
 /** GPS: el punto fiable más cercano a menos de 1 km. Nombre: solo propone candidatos, la persona confirma. */
 export function matchDive(d: Dive, sites: Site[]): Match {
   if (d.lat !== undefined && d.lon !== undefined) {
-    const near = sites.filter(s => Math.abs(s.lat - d.lat!) < .02).map(s => ({ s, k: km(d.lat!, d.lon!, s.lat, s.lon) })).filter(x => x.k <= 1)
-    const same = near.filter(x => d.name && norm(x.s.name) === norm(d.name))
-    near.sort((a, b) => a.k + RANK[a.s.tier] * .3 - b.k - RANK[b.s.tier] * .3)
-    return { site: (same[0] ?? near[0])?.s, how: 'gps', candidates: near.slice(0, 6).map(x => x.s) }
+    // a 1 km se asigna sola; hasta 6 km (el GPS se coge al salir, desde la barca, o el punto está mal situado) se propone y se confirma
+    const near = sites.filter(s => Math.abs(s.lat - d.lat!) < .06).map(s => ({ s, k: km(d.lat!, d.lon!, s.lat, s.lon) })).filter(x => x.k <= 6)
+    const close = near.filter(x => x.k <= 1), same = close.filter(x => d.name && norm(x.s.name) === norm(d.name))
+    close.sort((a, b) => a.k + RANK[a.s.tier] * .3 - b.k - RANK[b.s.tier] * .3); near.sort((a, b) => a.k + RANK[a.s.tier] * .3 - b.k - RANK[b.s.tier] * .3)
+    return { site: (same[0] ?? close[0])?.s, how: 'gps', candidates: near.slice(0, 6).map(x => x.s) }
   }
   const n = norm(d.name); if (!n) return { how: 'none', candidates: [] }
   const exact = sites.filter(s => norm(s.name) === n || s.alt.some(a => norm(a) === n))

@@ -67,6 +67,18 @@ describe('diario', () => {
   const S = [site('a', 'Dofí Nord', 42.0486, 3.2263), site('f', 'Escull', 42.0485, 3.2262, 'feature'), site('b1', 'Blue Hole', 28.57, 34.54), site('b2', 'Blue Hole', 17.3, -87.5)]
   it('empareja por GPS y prefiere puntos confirmados', () => expect(matchDive({ ...parseUDDF(UDDF)[0], name: '' }, S)).toMatchObject({ how: 'gps', site: { id: 'a' } }))
   it('por nombre nunca asigna, solo propone', () => { const m = matchDive({ id: '1', date: '2024-01-01', name: 'blue hole', species: [], source: 'csv' }, S); expect(m.site).toBeUndefined(); expect(m.candidates).toHaveLength(2) })
+  it('a más de 1 km no asigna solo: propone el más cercano hasta 6 km', () => {
+    const d: Dive = { id: '9', date: '2024-01-01', name: '', lat: 42.0486, lon: 3.26, species: [], source: 'fit' }, m = matchDive(d, S)
+    expect(m.site).toBeUndefined(); expect(m.candidates.map(x => x.id)).toEqual(['a', 'f'])
+    expect(matchDive({ ...d, lon: 3.4 }, S).candidates).toEqual([])
+  })
+  it('Garmin sin GPS al bajar: usa la salida', () => {
+    const f = { sessions: [{ sport: 'diving', start_time: '2023-08-16T20:51:59Z', end_position_lat: 11.587149, end_position_long: 165.510555, total_elapsed_time: 3000 }], records: [{ timestamp: '2023-08-16T20:52:59Z', depth: 12 }] }
+    expect(fitToDive(f)[0]).toMatchObject({ lat: 11.587149, lon: 165.510555, maxDepth: 12 })
+    // la hora del sitio (Islas Marshall, UTC+12), no la de quien importa
+    expect(fitToDive({ ...f, activity: { timestamp: '2023-08-16T22:29:54Z', local_timestamp: '2023-08-17T10:29:54Z' } })[0].date).toBe('2023-08-17T08:51')
+    expect(fitToDive({ ...f, sessions: [{ ...f.sessions[0], end_position_lat: undefined }], records: [{ timestamp: '2023-08-17T08:52:59Z', depth: 12, position_lat: 0, position_long: 0 }, { timestamp: '2023-08-17T09:40:00Z', depth: 0, position_lat: 11.5, position_long: 165.5 }] })[0]).toMatchObject({ lat: 11.5, lon: 165.5 })
+  })
   it('sin nombre ni GPS no falla', () => expect(matchDive(parseUDDF(UDDF)[1], S)).toMatchObject({ how: 'none', candidates: [] }))
   it('reimportar no duplica', () => { const a = parseUDDF(UDDF); expect(splitNew(a, parseUDDF(UDDF))).toMatchObject({ added: [], duplicates: 2 }) })
   it('ida y vuelta sin pérdidas', () => {

@@ -131,14 +131,22 @@ export function parseCSV(src: string, onSkip?: () => void): Dive[] {
   })
 }
 
+/** Dónde fue: la entrada; si el reloj no tenía GPS al bajar, la salida (los Garmin Descent a menudo solo guardan esa), y si no, cualquier punto del registro. */
+export function fitPlace(s: any, laps: any[], rec: any[]) {
+  const all: [number, number][] = [[s.start_position_lat, s.start_position_long], ...laps.map(l => [l.start_position_lat, l.start_position_long] as [number, number]), [s.end_position_lat, s.end_position_long], ...laps.map(l => [l.end_position_lat, l.end_position_long] as [number, number]), ...rec.map(r => [r.position_lat, r.position_long] as [number, number])]
+  const hit = all.find(([a, b]) => validCoord(a, b)); return hit ? { lat: +hit[0].toFixed(6), lon: +hit[1].toFixed(6) } : {}
+}
 /** Convierte la salida de fit-file-parser (modo lista) en una inmersión. */
 export function fitToDive(f: any): Dive[] {
   const ses = arr<any>(f.sessions ?? f.activity?.sessions), sums = arr<any>(f.dive_summaries ?? f.dive_summary), rec = arr<any>(f.records)
+  // la hora del sitio de la inmersión: el reloj guarda UTC y, aparte, su hora local; sin ella, la de este aparato
+  const act = arr<any>(f.activity)[0] ?? {}, off = +new Date(act.local_timestamp) - +new Date(act.timestamp), shift = Number.isFinite(off) && Math.abs(off) <= 14 * 36e5 ? off : null
   return ses.filter(s => /div|apnea/i.test(`${s.sport} ${s.sub_sport}`) || sums.length).map((s, i) => {
     const sum = sums.find(x => x.reference_mesg === 'session') ?? sums[i] ?? {}, depths = rec.map(r => r.depth).filter(Number.isFinite), temps = rec.map(r => r.temperature).filter(Number.isFinite)
     const d = new Date(s.start_time), p = (n: number) => String(n).padStart(2, '0'), secs = sum.bottom_time ?? s.total_elapsed_time
+    const at = shift === null ? `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}` : new Date(+d + shift).toISOString().slice(0, 16)
     return clean({
-      id: uid(), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`, name: '', ...place(s.start_position_lat, s.start_position_long),
+      id: uid(), date: at, name: '', ...fitPlace(s, ses.length === 1 ? arr<any>(f.laps) : [], ses.length === 1 ? rec : []),
       maxDepth: r1(sum.max_depth ?? s.max_depth ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
       temp: r1(temps.length ? Math.min(...temps) : s.min_temperature ?? s.avg_temperature), species: [], source: 'fit',
       profile: ses.length === 1 ? thin(rec.filter(r => Number.isFinite(r.depth)).map(r => [(+new Date(r.timestamp) - +new Date(s.start_time)) / 1000, r.depth])) : undefined,

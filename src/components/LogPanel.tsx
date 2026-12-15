@@ -1,10 +1,11 @@
-import { useMemo, useState, type DragEvent, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Films } from './Films'
 import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
 import { matchDive, splitNew, stats, toCSV, toUDDF } from '../lib/logbook'
-import { validCoord } from '../lib/geo'
-import { Clapperboard, Play } from 'lucide-react'
+import { km, validCoord } from '../lib/geo'
+import { tripSites } from '../lib/placeMedia'
+import { Clapperboard, FileUp, Play } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
@@ -27,6 +28,7 @@ interface Doubt { d: Dive; c: Site[]; pick: string }
 export function LogPanel() {
   const s = useStore(), t = useT(), gate = useGate()
   const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
+  const tools = useRef<HTMLDetailsElement>(null), [openTools, setOpenTools] = useState(false)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
   const trips = useMemo(() => tripsOf(s.dives, s.byId), [s.dives, s.byId]), placed = useMemo(() => new Set(trips.flatMap(x => x.dives.map(d => d.id))), [trips]), loose = s.dives.filter(d => !placed.has(d.id)).sort((a, b) => b.date.localeCompare(a.date))
@@ -52,14 +54,20 @@ export function LogPanel() {
     for (const d of added) {
       if (d.siteId && now.byId.has(d.siteId)) { direct.push(d); continue }
       const m = matchDive(d, all)
-      if (d.lat !== undefined) direct.push({ ...d, siteId: m.site?.id, name: d.name || m.site?.name || '' })
+      if (m.site) direct.push({ ...d, siteId: m.site.id, name: d.name || m.site.name })
+      // con GPS pero sin punto a menos de 1 km: el más cercano, ya marcado, para confirmarlo
+      else if (d.lat !== undefined && m.candidates.length) ask.push({ d, c: m.candidates, pick: m.candidates[0].id })
       else if (m.candidates.length) ask.push({ d, c: m.candidates, pick: m.candidates.length === 1 ? m.candidates[0].id : '' })
-      else direct.push(d)
+      // sin GPS ni nombre (un Garmin sin señal): los puntos donde buceaste esos mismos días
+      else { const c = d.lat === undefined ? tripSites(d.date, [...now.dives, ...direct]).flatMap(id => now.byId.get(id) ?? []).slice(0, 6) : []; if (c.length) ask.push({ d, c, pick: c.length === 1 ? c[0].id : '' }); else direct.push(d) }
     }
     if (direct.length) await s.saveDives(direct)
-    if (incoming.length) out.unshift(`${added.length} ${t('imported')}${duplicates ? `, ${duplicates} ${t('skipped')}` : ''}`)
-    setMsg(out); setReview(r => [...r, ...ask]); setBusy(false)
+    if (incoming.length) out.unshift(`${added.length} ${t(added.length === 1 ? 'imported1' : 'imported')}${duplicates ? `, ${duplicates} ${t('skipped')}` : ''}`)
+    setMsg(out); setReview(r => [...r, ...ask]); setBusy(false); setOpenTools(true)
+    // el resultado (y lo que falta situar) queda abajo: se lleva allí la vista
+    requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
+  const picker = <input className="sr" type="file" multiple accept=".fit,.uddf,.xml,.ssrf,.csv,.zip,.gz,.json" disabled={busy} onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void take(l) }} />
   async function saveReview() {
     await s.saveDives(review.map(({ d, pick }) => { const x = s.byId.get(pick); return x ? { ...d, siteId: x.id, lat: x.lat, lon: x.lon } : d })); setReview([])
   }
@@ -82,7 +90,7 @@ export function LogPanel() {
     {gate && <AccountBand />}
     <Band k={1} className="sum">
       <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t(gate ? 'emptyIn' : 'emptyLog')}</p>
-      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
+      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><label className="btn"><FileUp />{busy ? t('loading') : t('fromFile')}{picker}</label><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
     </Band>
     {!gate && <AccountBand />}
     <Films />
@@ -96,20 +104,19 @@ export function LogPanel() {
     {loose.length > 0 && <Band k="note" className="trip"><h3>{t('unplacedT')}</h3><ol className="dives">{loose.map(row)}</ol></Band>}
 
     <Band k={4} className="tools">
-    <details open={!s.dives.length || review.length > 0 || msg.length > 0}><summary>{t('tools')}</summary>
+    <details ref={tools} open={openTools || !s.dives.length || review.length > 0 || msg.length > 0} onToggle={e => setOpenTools(e.currentTarget.open)}><summary>{t('tools')}</summary>
     {msg.length > 0 && <div className="msg" role="status">{msg.map(x => <p key={x}>{x}</p>)}</div>}
     {review.length > 0
       ? <div className="review"><h3>{t('reviewTitle')}</h3><p className="note">{t('reviewHint')}</p>
           {review.map((r, i) => <label key={r.d.id}><span><b>{r.d.name || t('undated')}</b> {r.d.date.slice(0, 10)}</span>
             <select className="field" value={r.pick} onChange={e => setReview(review.map((x, j) => j === i ? { ...x, pick: e.target.value } : x))}>
-              <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`)].filter(Boolean).join(', ')}</option>)}</select></label>)}
+              <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`), r.d.lat !== undefined && r.d.lon !== undefined && `${km(r.d.lat, r.d.lon, c.lat, c.lon).toLocaleString(s.lang, { maximumFractionDigits: 1 })} km`].filter(Boolean).join(', ')}</option>)}</select></label>)}
           <button className="btn primary" onClick={saveReview}>{t('saveN')}</button></div>
       : gate ? <div className="drop"><h3>{t('importTitle')}</h3><p>{t('importHint')} {t('importIn')}</p><GoogleButton /></div>
       : <div className={`drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
           <h3>{t('importTitle')}</h3><p>{t('importHint')} {!s.acct && t('importStay')}</p>
           <div className="row">
-            <label className="btn primary">{busy ? t('loading') : t('choose')}<input className="sr" type="file" multiple accept=".fit,.uddf,.xml,.ssrf,.csv,.zip,.gz,.json" disabled={busy}
-              onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void take(l) }} /></label>
+            <label className="btn primary">{busy ? t('loading') : t('choose')}{picker}</label>
           </div></div>}
 
     {s.dives.length > 0 && <>

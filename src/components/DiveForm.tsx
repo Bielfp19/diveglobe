@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Dive } from '../types'
 import { placeLine, useStore, useT } from '../store'
 import { SpeciesPicker } from './Species'
-import { Camera, Link2 } from 'lucide-react'
+import { Camera, Link2, X } from 'lucide-react'
 import { linksOn } from '../lib/remote'
 import { SignInFirst, useGate } from './Account'
 import { buddyJoin, buddySplit } from '../lib/logbook'
@@ -35,7 +35,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
   }
   return <dialog ref={ref} className="modal slate" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
     <i className="cord" aria-hidden="true" />
-    <h2>{t('editDive')}</h2>
+    <header className="mh wide"><h2>{t('editDive')}</h2><button type="button" className="icon" onClick={onClose} aria-label={t('close')}><X /></button></header>
     <label className="wide">{t('place')}<input className="field" value={name} required autoComplete="off"
       onChange={e => { setName(e.target.value); setTyped(true); if (site.siteId) setSite({ siteId: undefined, lat: undefined, lon: undefined }) }} /></label>
     {hints.length > 0 && <div className="hints wide">{hints.map(h => <button type="button" key={h.id} onClick={() => { setName(h.name); setSite({ siteId: h.id, lat: h.lat, lon: h.lon }) }}><i className={`dot ${h.tier}`} />{h.name}<small>{placeLine(h, s.lang)}</small></button>)}</div>}
