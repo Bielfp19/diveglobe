@@ -1,11 +1,12 @@
 {
  "candidatos": 13443,
  "fusionados": 1035,
- "total": 12408,
+ "gemelos_lejanos": 13,
+ "total": 12395,
  "por_nivel": {
-  "dive": 4789,
+  "dive": 4780,
   "survey": 2766,
-  "feature": 4853
+  "feature": 4849
  },
  "por_fuente": {
   "openstreetmap": 3430,
@@ -13,8 +14,8 @@
   "noaa-florida-keys": 88,
   "noaa-thunder-bay": 51,
   "commons": 2,
-  "wikidata": 555,
-  "thermocline": 5240,
+  "wikidata": 546,
+  "thermocline": 5236,
   "reef-life-survey": 1617,
   "seasearch": 1149
  },
@@ -30,8 +31,8 @@
   "nombre no válido thermocline": 38,
   "nombre no válido reef-life-survey": 6
  },
- "con_profundidad": 1017,
- "con_tipo": 6647,
+ "con_profundidad": 1016,
+ "con_tipo": 6635,
  "paises": 183,
  "top_paises": [
   [
@@ -40,11 +41,11 @@
   ],
   [
    "GB",
-   979
+   978
   ],
   [
    "US",
-   685
+   680
   ],
   [
    "DE",
@@ -60,7 +61,7 @@
   ],
   [
    "MX",
-   265
+   264
   ],
   [
    "EG",
@@ -124,7 +125,7 @@
   ],
   [
    "JP",
-   55
+   54
   ],
   [
    "HR",

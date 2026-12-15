@@ -38,12 +38,24 @@ own = json.loads((ROOT / "data/raw/card-names.json").read_text(encoding="utf8"))
 from fetch_names_wikidata import latin
 WD = ROOT / "data/cache/wd-names.json"; wd = json.loads(WD.read_text(encoding="utf8")) if WD.exists() else {}
 wd = {i: {l: x for l, x in o.items() if not latin(x, sp[int(i)][0] if int(i) in sp else "")} for i, o in wd.items()}
+# de FishBase y SeaLifeBase (CC BY-NC): nombres que faltan y los datos del dorso del cromo. fishbase.py
+FB = ROOT / "data/cache/fishbase.json"; fb = json.loads(FB.read_text(encoding="utf8")) if FB.exists() else {}
 cap = lambda s: re.sub(r"(\w)- ?(del?|d') ?", r"\1 \2 ", (s[:1].upper() + s[1:]).replace("\xad", "")).replace("d' ", "d'") if s else 0
 species = {}
 rare = tiers({c: [(x[0], x[1]) for x in d["sp"]] for c, d in cells.items()}, {i: (v[0], v[1]) for i, v in sp.items()})
 for i, (sci, g, photo, lic, by) in sp.items():
-    n = wd.get(str(i), {}) | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
+    f = {l: x for l, x in fb.get(sci, {}).items() if l in ("ca", "es", "en") and not latin(x, sci)}
+    n = wd.get(str(i), {}) | f | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
     species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]]
+# el dorso del cromo: datos básicos de cada especie, en 64 trozos que se piden al girarlo
+FACTS = ("len", "lt", "kg", "depth", "age", "water", "zone", "risk", "iucn", "db", "id")
+shards = collections.defaultdict(dict)
+for i, (sci, *_rest) in sp.items():
+    if (o := fb.get(sci)): shards[i % 64][i] = {k: o[k] for k in FACTS if o.get(k) not in (None, "", [])}
+(OUT / "facts").mkdir(exist_ok=True)
+for f in (OUT / "facts").glob("*.json"): f.unlink()
+for k, d in shards.items(): (OUT / "facts" / f"{k}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+print("con datos de FishBase", sum(len(d) for d in shards.values()))
 (OUT / "species.json").write_text(json.dumps(species, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 (OUT / "fauna").mkdir(exist_ok=True)
 for f in (OUT / "fauna").glob("*.json"): f.unlink()

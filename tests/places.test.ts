@@ -61,8 +61,8 @@ describe('poblaciones y búsqueda de puntos', () => {
 
 describe('nombres de animales', () => {
   const all: Species[] = [{ id: 1, sci: 'Rhincodon typus', group: 'shark', ca: 'Tauró balena', es: 'Tiburón ballena', en: 'Whale Shark' }, { id: 2, sci: 'Chaetodon semilarvatus', group: 'fish', es: 'Pez mariposa amarillo', en: 'Bluecheek Butterflyfish' }, { id: 3, sci: 'Scarus ferrugineus', group: 'fish', en: 'Rusty Parrotfish' }]
-  it('en el idioma de la persona y, si no lo hay, en inglés', () => {
-    expect(commonName(all[0], 'ca')).toBe('Tauró balena'); expect(commonName(all[1], 'ca')).toBe('Bluecheek Butterflyfish'); expect(commonName(all[1], 'es')).toBe('Pez mariposa amarillo'); expect(commonName(all[2], 'es')).toBe('Rusty Parrotfish')
+  it('en el idioma de la persona; en catalán, si no lo hay, en castellano antes que en inglés', () => {
+    expect(commonName(all[0], 'ca')).toBe('Tauró balena'); expect(commonName(all[1], 'ca')).toBe('Pez mariposa amarillo'); expect(commonName(all[2], 'ca')).toBe('Rusty Parrotfish'); expect(commonName(all[1], 'en')).toBe('Bluecheek Butterflyfish'); expect(commonName(all[1], 'es')).toBe('Pez mariposa amarillo'); expect(commonName(all[2], 'es')).toBe('Rusty Parrotfish')
   })
   it('se encuentra en cualquier idioma, junto, separado o con una falta', () => {
     for (const q of ['whaleshark', 'whale shark', 'tiburon ballena', 'tauro balena', 'whale shrak']) expect(searchSpecies(all, q, 'ca')[0]?.id, q).toBe(1)
