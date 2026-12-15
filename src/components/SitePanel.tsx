@@ -12,6 +12,7 @@ import { chartCoords, norm } from '../lib/geo'
 import { has } from '../i18n'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
+import { WhoButton } from './Who'
 import { Pack } from './Card'
 import { Pal } from './Friends'
 import type { Site } from '../types'
@@ -101,11 +102,11 @@ export function SitePanel({ site }: { site: Site }) {
       <div className="hist"><h3>{t('yourStory')}</h3><Stamp key={mine.length} name={site.name} place={country(site.cc, s.lang)} date={inkDate(mine[0].date, s.lang)} depth={st.deepest !== undefined ? `${st.deepest.toLocaleString(s.lang)} m` : undefined} type={site.type} /></div>
       <p className="say"><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{st.minutes > 0 && <>, <b>{st.minutes} min</b>{'\u00a0'}{t('hours')}</>}{st.temps && <>, {t('water').toLowerCase()} <b>{st.temps[0] === st.temps[1] ? dec(st.temps[0]) : `${st.temps[0].toLocaleString(s.lang)}–${st.temps[1].toLocaleString(s.lang)}`} °C</b></>}{ever.size > 0 && <>, <b>{ever.size}</b>{'\u00a0'}{t(ever.size === 1 ? 'speciesOne' : 'species')}</>}.</p>
       <ol className="mine">{mine.map(d => <li key={d.id}><button onClick={() => s.openDive(d.id)}><b className="deep">{d.maxDepth ? `${Math.round(d.maxDepth)} m` : '–'}</b><span><b>{day(d.date)}</b>{[d.duration && `${d.duration} min`, d.species.length && `${d.species.length} ${t(d.species.length === 1 ? 'speciesOne' : 'species')}`].filter(Boolean).map(x => `, ${x}`).join('')}</span><ChevronRight strokeWidth={3} aria-label={t('diveDetail')} /></button></li>)}</ol>
-      {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} />{shots.length > 1 && <button className="btn" onClick={() => s.set({ reel: { dives: mine.map(d => d.id), loose: [site.id], title: site.name } })}><Clapperboard />{t('filmSite')}</button>}</>}
+      {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} /><div className="row"><WhoButton items={shots} />{shots.length > 1 && <button className="btn" onClick={() => s.set({ reel: { dives: mine.map(d => d.id), loose: [site.id], title: site.name } })}><Clapperboard />{t('filmSite')}</button>}</div></>}
       {ever.size > 0 && <><h4>{t('seenBy')}</h4><ul className="fauna">{[...ever].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, c]) => <Animal key={k} sp={find(st.seen.find(([n]) => norm(find(n).sci) === k)![0])} note={mine.length > 1 ? `${c} / ${mine.length}` : undefined} />)}</ul></>}
     </Band>}
     {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
-    {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /></Band>}
+    {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /><WhoButton items={shots} /></Band>}
 
     {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
 
