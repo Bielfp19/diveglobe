@@ -90,7 +90,7 @@ export function App() {
     {s.boat && <Boat />}
     {s.reef && <ReefView key={s.reef.title} />}
     {again && <Replay key={again.id} dive={again} />}
-    {s.reel && <Reel key={s.reel.join()} dives={s.dives.filter(d => s.reel!.includes(d.id))} />}
+    {s.reel && <Reel key={JSON.stringify(s.reel)} of={s.reel} />}
     {s.who && <Who key={s.who[0]?.id} items={s.who} />}
     {s.card && <CardView key={s.card.sp.sci} />}
     {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}

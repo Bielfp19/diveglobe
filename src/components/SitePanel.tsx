@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Clapperboard } from 'lucide-react'
 import { country, mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
 import { siteStats } from '../lib/trips'
@@ -101,7 +101,7 @@ export function SitePanel({ site }: { site: Site }) {
       <div className="hist"><h3>{t('yourStory')}</h3><Stamp key={mine.length} name={site.name} place={country(site.cc, s.lang)} date={inkDate(mine[0].date, s.lang)} depth={st.deepest !== undefined ? `${st.deepest.toLocaleString(s.lang)} m` : undefined} type={site.type} /></div>
       <p className="say"><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{st.minutes > 0 && <>, <b>{st.minutes} min</b>{'\u00a0'}{t('hours')}</>}{st.temps && <>, {t('water').toLowerCase()} <b>{st.temps[0] === st.temps[1] ? dec(st.temps[0]) : `${st.temps[0].toLocaleString(s.lang)}–${st.temps[1].toLocaleString(s.lang)}`} °C</b></>}{ever.size > 0 && <>, <b>{ever.size}</b>{'\u00a0'}{t(ever.size === 1 ? 'speciesOne' : 'species')}</>}.</p>
       <ol className="mine">{mine.map(d => <li key={d.id}><button onClick={() => s.openDive(d.id)}><b className="deep">{d.maxDepth ? `${Math.round(d.maxDepth)} m` : '–'}</b><span><b>{day(d.date)}</b>{[d.duration && `${d.duration} min`, d.species.length && `${d.species.length} ${t(d.species.length === 1 ? 'speciesOne' : 'species')}`].filter(Boolean).map(x => `, ${x}`).join('')}</span><ChevronRight strokeWidth={3} aria-label={t('diveDetail')} /></button></li>)}</ol>
-      {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} /></>}
+      {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} />{shots.length > 1 && <button className="btn" onClick={() => s.set({ reel: { dives: mine.map(d => d.id), loose: [site.id], title: site.name } })}><Clapperboard />{t('filmSite')}</button>}</>}
       {ever.size > 0 && <><h4>{t('seenBy')}</h4><ul className="fauna">{[...ever].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, c]) => <Animal key={k} sp={find(st.seen.find(([n]) => norm(find(n).sci) === k)![0])} note={mine.length > 1 ? `${c} / ${mine.length}` : undefined} />)}</ul></>}
     </Band>}
     {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}

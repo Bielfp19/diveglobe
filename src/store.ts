@@ -8,6 +8,7 @@ import { rpc, type Errand } from './lib/cloud'
 import type { Profile } from './lib/sync'
 import type { Guide, Sent } from './account'
 import { collect } from './lib/cards'
+import type { Cut } from './lib/cuts'
 import type { Friend, Me } from './lib/friends'
 
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -27,7 +28,7 @@ export interface Incoming { files: File[]; urls?: string[]; siteId?: string; div
 interface S {
   lang: Lang; status: 'loading' | 'ready' | 'error'; sites: Site[]; custom: Site[]; byId: Map<string, Site>; search: (q: string, max?: number) => Site[]
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
-  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: string[] | null; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
+  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
   /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
   acct: (Profile & { email?: string }) | null; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]

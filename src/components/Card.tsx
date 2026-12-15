@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { Check, MapPin, X } from 'lucide-react'
+import { Check, Clapperboard, MapPin, X } from 'lucide-react'
+import { animalCut } from '../lib/cuts'
 import { useStore, useT } from '../store'
 import { collect, hash, keyOf, pack, RARE, rarity } from '../lib/cards'
 import { commonName, type Fauna, type Species } from '../lib/data'
@@ -79,7 +80,8 @@ export function CardView() {
       {got ? <p className="say">{t('timesSeen')} <b>{got.n}</b> {t(got.n === 1 ? 'time1' : 'times')}. {t('firstAt')}: <button className="link" onClick={() => { shut(); s.set({ reef: null }); s.openDive(got.first.id) }}>{[got.first.name || undefined, day(got.first.date)].filter(Boolean).join(', ')}</button></p> : <p className="say">{t('notYet')}</p>}
       {pals.length > 0 && <p>{t('alsoHas')}: <b>{pals.join(', ')}</b>.</p>}
       <div className="row">{onMark && <button className={`btn ${marked ? '' : 'primary'}`} onClick={() => { onMark(); ref.current?.close() }}>{marked ? <Check /> : <Hand sign="ok" />}{t(marked ? 'remove' : 'addSeen')}</button>}
-        {sp.id > 0 && <button className="btn" onClick={seek}><MapPin />{t('whereSeen')}</button>}</div>
+        {sp.id > 0 && <button className="btn" onClick={seek}><MapPin />{t('whereSeen')}</button>}
+        {s.media.some(m => m.seen?.includes(sp.sci)) && <button className="btn" onClick={() => { shut(); s.set({ reef: null, reel: animalCut(s.dives, sp.sci) }) }}><Clapperboard />{t('filmAnimal')}</button>}</div>
       <p className="by">{sp.by && <>{t('byPhoto')}: {sp.by}. </>}{sp.id > 0 && <a href={`https://www.inaturalist.org/taxa/${sp.id}`} target="_blank" rel="noreferrer">iNaturalist</a>}{site ? `. ${t('wildlifeNote')}` : ''}</p>
     </div>
   </dialog>

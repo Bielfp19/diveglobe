@@ -89,7 +89,7 @@ export function MediaReview() {
     }
     if (fail.length) return setBad(fail)
     // con dos tomas o un vídeo ya hay película: se monta sola
-    const film = [...new Set(keep.map(m => m.diveId))].filter((x): x is string => !!x).slice(0, 20); if (film.length && !s.guide && keep.filter(m => m.diveId).length + keep.filter(m => m.diveId && m.kind === 'video').length > 1) { close(); s.openDive(film[0]); return s.set({ reel: film }) }
+    const film = [...new Set(keep.map(m => m.diveId))].filter((x): x is string => !!x).slice(0, 20); if (film.length && !s.guide && keep.filter(m => m.diveId).length + keep.filter(m => m.diveId && m.kind === 'video').length > 1) { close(); s.openDive(film[0]); return s.set({ reel: { dives: film } }) }
     s.set({ ok: Date.now() }); close(); if (!inc.siteId && !inc.diveId) { const n = new Map<string, number>(); for (const m of keep) if (m.siteId) n.set(m.siteId, (n.get(m.siteId) ?? 0) + 1); const x = s.byId.get([...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''); if (x) s.select(x) }
   }
   const close = () => ref.current?.close(), total = groups.filter(g => !g.skip && (g.siteId || g.diveId)).reduce((a, g) => a + g.idx.length, 0), waiting = groups.some(g => !g.skip && !g.siteId && !g.diveId)

@@ -21,12 +21,19 @@ const gap = (a: number[], b: number[]) => a.length && a.length === b.length ? a.
 /** Cuánto vale un instante: nítido, ni negro ni quemado, y con algo de movimiento pero sin sacudidas. */
 export const worth = (l: Look) => Math.min(1, l.sharp) * (l.light < .06 ? .1 : l.light < .14 ? .6 : l.light > .9 ? .4 : 1) * (l.move > .3 ? .45 : l.move > .16 ? .8 : 1)
 
-/** Los mejores trozos de un vídeo, sin solaparse ni parecerse. */
-export function windows(s: Source, dur: number, max: number): { from: number; score: number }[] {
+/** Los mejores trozos de un vídeo, sin solaparse ni parecerse. `hot` son los segundos donde se apuntó un animal: valen más,
+ *  y con `only` solo cuentan ellos (la peli de un animal enseña el animal, no el arrecife de al lado). */
+export function windows(s: Source, dur: number, max: number, hot: number[] = [], only = false): { from: number; score: number }[] {
   if (!s.moving || s.len <= dur + .4) return [{ from: 0, score: s.looks.length ? Math.max(...s.looks.map(worth)) : .5 }]
-  const last = s.len - dur - .1, out: { from: number; score: number; sig: number[] }[] = []
+  const last = s.len - dur - .1, out: { from: number; score: number; sig: number[] }[] = [], at = (t: number) => Math.max(0, Math.min(last, t - dur / 2))
+  const near = (t: number) => s.looks.reduce<Look | null>((b, l) => !b || Math.abs(l.t - t) < Math.abs(b.t - t) ? l : b, null)
+  if (only && hot.length) {
+    const all = hot.map(t => ({ from: at(t), score: .4 + .6 * (near(t) ? worth(near(t)!) : .5) })).sort((a, b) => b.score - a.score), got: typeof all = []
+    for (const w of all) if (got.length < max && got.every(o => Math.abs(o.from - w.from) > dur * .8)) got.push(w)
+    return got
+  }
   // el principio y el final suelen ser el dedo en el botón
-  const edge = Math.min(1.5, s.len * .08), all = s.looks.map(l => ({ from: Math.max(0, Math.min(last, l.t - dur / 2)), score: worth(l) * (l.t < edge || l.t > s.len - edge ? .5 : 1), sig: l.sig })).sort((a, b) => b.score - a.score)
+  const edge = Math.min(1.5, s.len * .08), all = s.looks.map(l => ({ from: at(l.t), score: worth(l) * (l.t < edge || l.t > s.len - edge ? .5 : 1) * (hot.some(h => Math.abs(h - l.t) < dur * .6) ? 1.8 : 1), sig: l.sig })).sort((a, b) => b.score - a.score)
   for (const w of all) { if (out.length >= max) break; if (out.every(o => Math.abs(o.from - w.from) > dur + .5 && gap(o.sig, w.sig) > .035)) out.push(w) }
   return (out.length ? out : [{ from: last / 2, score: .3, sig: [] }]).map(({ from, score }) => ({ from, score }))
 }
@@ -44,23 +51,24 @@ export function scenes(looks: Look[], max: number): number[] {
   return out.map(l => l.t).sort((a, b) => a - b)
 }
 
-export interface Story { title: string; place: string; date: string; facts: string[]; legs: (Leg & { dive: Dive })[]; seen: Being[]; words: Reel['words'] }
+export interface Story { title: string; place: string; date: string; facts: string[]; legs: (Leg & { dive: Dive })[]; seen: Being[]; words: Reel['words']; sp?: string }
 const MAX = 14
 /** El montaje. `cut` cambia la selección y el orden de los encuadres para quien quiera otra versión. */
 export function plan(src: Source[], st: Story, cut = 0): Reel {
   const seed = hash(st.legs.map(l => l.dive.id).join() + cut), roll = dice(seed), videos = src.filter(s => s.moving).length
   const each = Math.max(1, Math.min(6, Math.ceil(MAX / Math.max(1, src.length)))), pool = st.legs.flatMap((leg, i) => {
     const mine = src.filter(s => s.m.diveId === leg.dive.id), at = leg.end ? moments(mine.map(s => s.m), leg.dive, leg.end, leg.dive.shift ?? 0).list : []
-    return mine.flatMap(s => { const p = at.find(x => x.m.id === s.m.id); return windows(s, 3.6, s.moving ? Math.min(each, Math.max(1, Math.floor(s.len / 8))) : 1).map(w => ({ s, i, from: w.from, score: w.score * (cut ? .75 + roll() * .5 : 1) * (s.moving ? 1.15 : 1), sec: (p?.at ?? 0) + w.from, exact: !!p?.exact, sig: s.looks.reduce<Look | null>((b, l) => !b || Math.abs(l.t - w.from - 1.8) < Math.abs(b.t - w.from - 1.8) ? l : b, null)?.sig ?? [] })) })
+    return mine.flatMap(s => { const p = at.find(x => x.m.id === s.m.id), hot = (s.m.marks ?? []).filter(([, x]) => !st.sp || x === st.sp).map(([t]) => t); return windows(s, 3.6, s.moving ? Math.min(each, Math.max(1, Math.floor(s.len / 8))) : 1, hot, !!st.sp).map(w => ({ s, i, from: w.from, score: w.score * (cut ? .75 + roll() * .5 : 1) * (s.moving ? 1.15 : 1), sec: (p?.at ?? 0) + w.from, exact: !!p?.exact, sig: s.looks.reduce<Look | null>((b, l) => !b || Math.abs(l.t - w.from - 1.8) < Math.abs(b.t - w.from - 1.8) ? l : b, null)?.sig ?? [] })) })
   })
   // de una ráfaga, la mejor; y que todas las inmersiones salgan al menos una vez
   const best = [...pool].sort((a, b) => b.score - a.score), keep: typeof pool = []
   for (const x of best) if (!keep.some(k => k.i === x.i && !k.s.moving && !x.s.moving && Math.abs(k.sec - x.sec) < 45 && gap(k.sig, x.sig) < .05)) keep.push(x)
-  const must = st.legs.flatMap((_, i) => keep.filter(x => x.i === i).slice(0, 1)), max = Math.max(MAX, must.length), chosen = [...new Set([...must, ...keep])].slice(0, max).sort((a, b) => a.i - b.i || a.sec - b.sec)
-  const scenes: Scene[] = []; let t = 0, leg = -1, was: number | undefined; const add = (s: any, beats: number) => { scenes.push({ ...s, t0: t, dur: beats * BEAT }); t += beats * BEAT }
+  const must = st.legs.length > MAX ? [] : st.legs.flatMap((_, i) => keep.filter(x => x.i === i).slice(0, 1)), max = Math.max(MAX, must.length), chosen = [...new Set([...must, ...keep])].slice(0, max).sort((a, b) => a.i - b.i || a.sec - b.sec)
+  const scenes: Scene[] = []; let t = 0, leg = -1, named = '', was: number | undefined; const add = (s: any, beats: number) => { scenes.push({ ...s, t0: t, dur: beats * BEAT }); t += beats * BEAT }
   add({ kind: 'cover' }, 5); const half = Math.ceil(chosen.length * .6)
   chosen.forEach((x, n) => {
-    const l = st.legs[x.i]; if (st.legs.length > 1 && x.i !== leg) add({ kind: 'title', dive: x.i }, 3)
+    // con muchas inmersiones (la peli de un país), un rótulo por punto y no por inmersión
+    const l = st.legs[x.i]; if (st.legs.length > 1 && x.i !== leg && (st.legs.length <= 6 || l.name !== named)) { add({ kind: 'title', dive: x.i }, 3); named = l.name }
     const depth = l.track ? depthAt(l.track, x.sec) : undefined, wipe = n === 0 || x.i !== leg || (depth !== undefined && was !== undefined && Math.abs(depth - was) > 4); leg = x.i; was = depth
     add({ kind: 'shot', m: x.s.m, from: x.from, moving: x.s.moving, dive: x.i, sec: x.sec, depth, minute: x.exact && l.end ? Math.floor(x.sec / 60) : undefined, side: roll() < .5 ? 1 : -1, wipe }, x.s.moving ? (videos < 3 && x.s.len > 6 ? 7 : 6) : chosen.length > 9 ? 3 : 4)
     if (n + 1 === half && st.seen.length) add({ kind: 'seen', list: st.seen.slice(0, 5), depth: was ?? 12 }, 6)

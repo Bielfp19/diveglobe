@@ -9,10 +9,11 @@ import { score } from '../lib/score'
 import { thumbUrl } from '../lib/media'
 import { useSpecies } from './Species'
 import { Hand } from './Gear'
+import { gather, type Cut } from '../lib/cuts'
 import type { Dive } from '../types'
 
 /** Lo que cuenta la peli: sale del diario, sin escribir nada. */
-function useStory(dives: Dive[]): Story {
+function useStory(dives: Dive[], cut?: Cut): Story {
   const s = useStore(), t = useT(), { ready, find } = useSpecies()
   return useMemo(() => {
     const num = (v: number) => v.toLocaleString(s.lang, { maximumFractionDigits: 1 }), list = [...dives].sort((a, b) => a.date.localeCompare(b.date)), day = (d: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, o)
@@ -20,8 +21,10 @@ function useStory(dives: Dive[]): Story {
     const sp = ready ? [...new Map(list.flatMap(d => d.species).map(n => { const x = find(n); return [keyOf(x), x] as const })).values()].sort(byRarity) : []
     const facts = [many && `${list.length} ${t('dives')}`, deep && `${num(deep)} m`, mins && (mins > 99 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`), !many && one?.temp !== undefined && `${num(one.temp)} °C`, sp.length && `${sp.length} ${t(sp.length === 1 ? 'speciesOne' : 'species')}`].filter(Boolean) as string[]
     const a = one?.date.slice(0, 10) ?? '', b = list.at(-1)?.date.slice(0, 10) ?? '', span = many && a !== b ? new Intl.DateTimeFormat(s.lang, { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(new Date(a + 'T12:00'), new Date(b + 'T12:00')) : a && day(a)
-    return { title: many ? cc.slice(0, 2).join(', ') || legs[0].name : legs[0]?.name ?? '', place: many ? '' : legs[0]?.place ?? '', date: span, facts, legs, seen: sp.slice(0, 5).map(x => being(x, commonName(x, s.lang) ?? x.sci)), words: { min: 'min', seen: t('reelSeen') } }
-  }, [dives, s.lang, s.byId, ready])
+    // la peli de un animal lo tiene a él de protagonista; la de un sitio, el nombre del sitio
+    const star = cut?.sp ? sp.find(x => x.sci === cut.sp) ?? (ready ? find(cut.sp) : undefined) : undefined, seen = star ? [star] : sp.slice(0, 5)
+    return { title: star ? commonName(star, s.lang) ?? star.sci : cut?.title ?? (many ? cc.slice(0, 2).join(', ') || legs[0].name : legs[0]?.name ?? ''), place: star ? cut?.title ?? cc.slice(0, 2).join(', ') : many ? '' : legs[0]?.place ?? '', date: span, facts: star ? facts.filter((_, i) => i < 1) : facts, legs, seen: seen.map(x => being(x, commonName(x, s.lang) ?? x.sci)), words: { min: 'min', seen: t('reelSeen') }, sp: cut?.sp }
+  }, [dives, cut, s.lang, s.byId, ready])
 }
 
 /** Un fotograma de la peli, hecho con las miniaturas. Al tocarlo, empieza. */
@@ -32,11 +35,11 @@ export function ReelPoster({ dives }: { dives: Dive[] }) {
     void (async () => { await fonts(); const r = plan(pics.map((m): Source => ({ m, len: 0, looks: [], w: 1, h: 1, moving: false })), story), x = r.scenes.find(a => a.kind === 'shot'); if (!x || x.kind !== 'shot') return; await still.load({ ...x.m, full: false }); const c = ref.current?.getContext('2d'); if (ok && c) paintReel(c, 960, 600, r, x.t0 + 1.5, a => still.get(a.m)) })()
     return () => { ok = false; still.close() }
   }, [key, story])
-  return key ? <button className="poster" onClick={() => s.set({ reel: dives.map(d => d.id) })}><canvas ref={ref} width={960} height={600} aria-hidden="true" /><span><Play fill="currentColor" />{t('reelPlay')}</span></button> : null
+  return key ? <button className="poster" onClick={() => s.set({ reel: { dives: dives.map(d => d.id) } })}><canvas ref={ref} width={960} height={600} aria-hidden="true" /><span><Play fill="currentColor" />{t('reelPlay')}</span></button> : null
 }
 
-export function Reel({ dives }: { dives: Dive[] }) {
-  const s = useStore(), t = useT(), dlg = useRef<HTMLDialogElement>(null), cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLElement>(null), story = useStory(dives), ids = new Set(dives.map(d => d.id)), pics = useMemo(() => s.media.filter(m => m.diveId && ids.has(m.diveId)), [])
+export function Reel({ of }: { of: Cut }) {
+  const s = useStore(), t = useT(), dlg = useRef<HTMLDialogElement>(null), cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLElement>(null), { dives, media: pics } = useMemo(() => gather(of, s.dives, s.media, s.byId), []), story = useStory(dives, of)
   const [src, setSrc] = useState<Source[] | null>(null), [n, setN] = useState(0), [cut, setCut] = useState(0), [shape, setShape] = useState<keyof typeof SIZE>(innerHeight > innerWidth ? 'tall' : 'wide'), [tune, setTune] = useState(true), [play, setPlay] = useState(false), [over, setOver] = useState(false)
   const [save, setSave] = useState<number | null>(null), [out, setOut] = useState<Film | null>(null), [bad, setBad] = useState(false), stop = useRef<AbortController | null>(null), song = useRef<Promise<AudioBuffer> | null>(null), at = useRef(0), live = useRef({ play: false, tune: true })
   const { ready } = useSpecies(), reel = useMemo<R | null>(() => src?.length ? plan(src, story, cut) : null, [src, story, cut]); live.current = { play, tune }
