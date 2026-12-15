@@ -112,6 +112,27 @@ describe('regalos', () => {
   it('no se regalan inmersiones de otro', async () => { const { code } = await d.rpc(pau, 'gift_make', { to_name: 'X', from_name: 'Pau', dives: ['a'] }); expect((await d.rpc(null, 'gift_peek', { code })).dives).toEqual([]) })
 })
 
+describe('combate', () => {
+  let mar: string, joan: string, id: string; const site = { id: 'on1', name: 'Dolfi Nord', lat: 42.05, lon: 3.22, cc: 'ES' }, fauna = [['Mola mola', 2], ['Chromis chromis', 900]], A = [{ sci: 'Mola mola', photo: true }], B = [{ sci: 'Chromis chromis' }]
+  beforeAll(async () => { [mar, joan] = await Promise.all(['Mar', 'Joan'].map(n => d.user(n))); for (const [u, name] of [[mar, 'Mar'], [joan, 'Joan']]) await d.rpc(u, 'profile_save', { name }) })
+  it('solo se reta a un amigo', async () => {
+    await fails(d.rpc(mar, 'duel_make', { rival: joan, site, fauna, team: A }), /not-friend/)
+    await d.rpc(joan, 'invite_accept', { code: await d.rpc(mar, 'invite_mine') })
+  })
+  it('nadie ve el equipo del otro hasta que los dos han elegido', async () => {
+    const x = await d.rpc(mar, 'duel_make', { rival: joan, site, fauna, team: A }); id = x.id; expect(x).toMatchObject({ mine: true, a: A, b: null, rival: { name: 'Joan' }, done: null })
+    const [y] = await d.rpc(joan, 'duels_mine'); expect(y).toMatchObject({ id, mine: false, a: null, b: null, site, fauna }); expect(JSON.stringify(y)).not.toMatch(/Mola mola", "photo|photo/)
+    await fails(d.rpc(mar, 'duel_pick', { id, team: B }), /gone/)
+    const z = await d.rpc(joan, 'duel_pick', { id, team: B }); expect(z).toMatchObject({ a: A, b: B, done: expect.any(String) }); expect((await d.rpc(mar, 'duels_mine'))[0]).toMatchObject({ a: A, b: B })
+    await fails(d.rpc(joan, 'duel_pick', { id, team: A }), /gone/); await d.rpc(joan, 'duel_drop', { id }); expect(await d.rpc(mar, 'duels_mine')).toHaveLength(1)
+  })
+  it('un reto sin jugar se puede rechazar; equipos imposibles no entran', async () => {
+    const x = await d.rpc(mar, 'duel_make', { rival: joan, site, fauna, team: A }); await d.rpc(joan, 'duel_drop', { id: x.id }); expect(await d.rpc(mar, 'duels_mine')).toHaveLength(1)
+    await fails(d.rpc(mar, 'duel_make', { rival: joan, site, fauna, team: Array(6).fill(A[0]) }), /check/); await fails(d.rpc(mar, 'duel_make', { rival: joan, site, fauna: [], team: A }), /check/)
+    await fails(d.as(joan, q => q('select * from public.duels')), /permission denied/)
+  })
+})
+
 it('borrar la cuenta lo borra todo y a los demás no les falta nada suyo', async () => {
   await d.rpc(biel, 'account_delete'); for (const t of ['dives', 'sites', 'media', 'dive_species', 'invites', 'friends']) expect((await d.db.query<any>(`select count(*)::int n from ${t} where owner = $1`, [biel])).rows[0].n).toBe(0)
   expect((await push(ona, {})).dives).toHaveLength(2); expect(await d.rpc(ona, 'friends_pull')).toEqual([]); await fails(push(biel, {}), /no-profile/)

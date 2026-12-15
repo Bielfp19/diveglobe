@@ -27,11 +27,12 @@ import { Present } from './components/Present'
 import { Guide } from './components/Guide'
 import { Reel } from './components/Reel'
 import { Who } from './components/Who'
+import { DuelBox, useDuelWatch } from './components/Duel'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
-  const s = useStore(), t = useT()
+  const s = useStore(), t = useT(); useDuelWatch()
   useEffect(() => { let off = () => {}; const gone = arrive(); void s.init().then(() => { off = boot() }); return () => { off(); gone() } }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -91,6 +92,7 @@ export function App() {
     {s.reef && <ReefView key={s.reef.title} />}
     {again && <Replay key={again.id} dive={again} />}
     {s.reel && <Reel key={JSON.stringify(s.reel)} of={s.reel} />}
+    {s.duel && <DuelBox key={s.duel.id ?? s.duel.rival} />}
     {s.who && <Who key={s.who[0]?.id} items={s.who} />}
     {s.card && <CardView key={s.card.sp.sci} />}
     {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}

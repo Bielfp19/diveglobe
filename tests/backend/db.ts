@@ -30,7 +30,7 @@ export async function database(dir?: string) {
   /** Igual que POST /rest/v1/rpc/<fn>. */
   const rpc = (uid: string | null, fn: string, args: Record<string, unknown> = {}) => {
     if (!/^[a-z_]+$/.test(fn) || !Object.keys(args).every(k => /^[a-z_]+$/.test(k))) throw Object.assign(new Error('bad name'), { code: 'PGRST202' })
-    const keys = Object.keys(args), cast = (k: string) => k === 'changes' || k === 'known' ? '::jsonb' : k === 'dives' ? '::text[]' : ''
+    const keys = Object.keys(args), cast = (k: string) => ['changes', 'known', 'site', 'fauna', 'team'].includes(k) ? '::jsonb' : k === 'dives' ? '::text[]' : ''
     return as(uid, async q => (await q(`select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${cast(k)}`).join(', ')}) as r`, keys.map(k => cast(k) === '::jsonb' ? JSON.stringify(args[k]) : args[k])))[0]?.r ?? null)
   }
   const user = async (name: string, email = `${name.toLowerCase()}@example.com`) => {
