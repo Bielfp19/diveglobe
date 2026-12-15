@@ -63,6 +63,7 @@ export function Who({ items }: { items: Media[] }) {
     setShots(o => { const keep = new Set([i - 1, i, i + 1].map(n => items[n]?.id)), out = { ...o }; for (const id of Object.keys(out)) if (!keep.has(id)) { delete out[id]; asked.current.delete(id) } return out })
   }, [i, step])
   const list = shots[m.id], n = Math.min(at[m.id] ?? 0, (list?.length ?? 1) - 1), shot = list?.[n], typed = q.trim().length > 2
+  useEffect(() => { if (shot) setScrub(Math.round(shot.t * 2) / 2) }, [m.id, shot?.t])
   /** Con una pista («mero») solo hay que decidir cuál: la foto y el sitio ordenan los que se llaman así. */
   const hinted = () => { const l = searchSpecies(all, q, s.lang, 400), v = shot?.list?.score; return (v?.size ? l.map(x => [v.get(x.id) ?? -99, x] as const).sort((a, b) => b[0] - a[0]).map(x => x[1]) : l).slice(0, 9) }
   const have = new Set(mine(m).map(key)), faces = useMemo(() => {
@@ -93,7 +94,7 @@ export function Who({ items }: { items: Media[] }) {
       : <><div className="beam">{shot ? <Torch pic={shot.pic} ring={shot.ring} onRing={ring} /> : list ? <p className="say">{t('onlyThumb')}</p> : m.thumb && <img src={thumbUrl(m.thumb)} alt="" />}
           {!list && m.kind === 'video' && scan[m.id] !== undefined && <p role="status" className="scan">{t('whoScan')} {Math.round(scan[m.id] * 100)} %<progress max={1} value={scan[m.id]} /></p>}
           {shot && (shot.ring ? <button className="btn" onClick={() => ring(null)}><RotateCcw />{t('whoWhole')}</button> : <p>{t('whoRing')}</p>)}
-          {m.kind === 'video' && (lens[m.id] ?? 0) > 1 && <div className="scrub"><input type="range" min={0} max={lens[m.id]} step={.5} value={scrub} onChange={e => setScrub(+e.target.value)} aria-label={t('whoSecond')} /><button className="btn" onClick={() => void peek(scrub)}>{t('whoSecond')} {clock(scrub)}</button></div>}</div>
+          {m.kind === 'video' && (lens[m.id] ?? 0) > 1 && <div className="sec"><input type="range" min={0} max={lens[m.id]} step={.5} value={scrub} onChange={e => setScrub(+e.target.value)} aria-label={t('whoSecond')} /><button className="btn" onClick={() => void peek(scrub)}>{t('whoSecond')} {clock(scrub)}</button></div>}</div>
         <div className="ids">
           {seenHere.length > 0 && <div className="spots" role="group" aria-label={t('whoSeenVid')}><b>{t('whoSeenVid')}</b>{seenHere.map(x => { const sp = book?.get(x.id); return sp && <button key={`${x.id}-${x.from}`} className={x.here === false ? 'away' : ''} aria-pressed={have.has(keyOf(sp))} onClick={() => { setAt({ ...at, [m.id]: x.at[0] }); if (!have.has(keyOf(sp))) toggle(sp, list![x.at[0]].t) }}>{have.has(keyOf(sp)) && <Hand sign="ok" size={26} />}{label(sp)} <small>{clock(x.from)}{x.to > x.from ? `–${clock(x.to)}` : ''}</small></button> })}</div>}
           {list && list.length > 1 && <div className="film" role="group" aria-label={t('whoMoment')}>{list.map((x, j) => { const g = x.list?.top[0], sp = g && g.p >= .25 ? book?.get(g.id) : undefined; return <Still key={j} pic={x.pic} on={j === n} label={`${t('whoMoment')} ${m.kind === 'video' ? clock(x.t) : j + 1}${sp ? `, ${label(sp)}` : ''}`} time={m.kind === 'video' ? clock(x.t) : undefined} name={sp && label(sp)} onClick={() => setAt({ ...at, [m.id]: j })} /> })}</div>}

@@ -147,7 +147,7 @@
 
 /* vídeo segundo a segundo */
 .who .scan { display: grid; gap: 6px } .who .scan progress { width: 100% }
-.beam > .scrub { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; background: rgba(11, 26, 32, .72); border-radius: 16px; padding: 6px 6px 6px 14px } .beam > .scrub input { flex: 1; min-width: 0; accent-color: var(--tank) } .beam > .scrub .btn { white-space: nowrap }
+.beam > .sec { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; background: rgba(11, 26, 32, .72); border-radius: 16px; padding: 6px 6px 6px 14px } .beam > .sec input { flex: 1; min-width: 0; accent-color: var(--tank) } .beam > .sec .btn { white-space: nowrap }
 .beam > p.scan { min-width: min(320px, 80%) }
 .who .spots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .who .spots b { margin-right: 4px }
 .who .spots button { display: inline-flex; gap: 4px; align-items: center; border: 3px solid var(--ink); border-radius: 999px; background: var(--foam); color: var(--ink); font: inherit; font-weight: 700; padding: 4px 12px; cursor: pointer }
