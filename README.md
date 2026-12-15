@@ -102,6 +102,7 @@ G=<álbum de Google Fotos> P=<colección de GoPro> SHOT=carpeta node tests/brows
 G=<álbum> P=<colección> SHOT=carpeta [WAIT=ms] node tests/browser/keep.mjs   # copias en la nube, espacio usado y visor con los enlaces rotos
 SHOT=carpeta [MOBILE=1] node tests/browser/asks.mjs   # dos personas: buscar, pedir amistad, aceptar
 URL=http://localhost:4179/diveglobe/ node tests/browser/pals.mjs   # marcar amigos en una inmersión (versión sin nube)
+URL=http://localhost:4179/diveglobe/ node tests/browser/nav.mjs    # volver atrás (botón y gesto) y Guardar siempre a la vista
 SHOT=carpeta node tests/browser/gate.mjs   # sin cuenta no se apunta nada nuevo; el enlace compartido va antes que los archivos del aparato
 ```
 

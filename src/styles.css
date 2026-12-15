@@ -104,6 +104,7 @@ img.gone { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
 .panel h2 { font-size: 40px; letter-spacing: -.025em; outline: none; white-space: normal; overflow-wrap: break-word; margin-right: -4px } .panel h2.two { font-size: 33px; line-height: 1 }
 .icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; flex: none; transition: transform .14s var(--out) } .icon:active { transform: scale(.92) }
 .shut { position: absolute; z-index: 6; right: 16px; top: -38px; border: 3px solid var(--foam); background: var(--ink); color: #fff } .shut:hover { background: var(--smb); color: var(--ink) } .shut svg { stroke-width: 3.4 }
+.backp { right: 76px }
 .panel h3 { font-size: 24px; font-stretch: 112%; letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px } .panel h3 small { font: 600 15px 'Archivo Variable', sans-serif; letter-spacing: 0 }
 h4 { font-size: 19px; font-stretch: 108%; margin-top: 6px }
 .lead { font-weight: 700; font-size: 18px; line-height: 1.25 } .coords, .lead2 { font-weight: 500; font-variant-numeric: tabular-nums }

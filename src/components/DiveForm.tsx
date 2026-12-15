@@ -56,7 +56,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
       {linksOn && s.acct && <small>{t('deviceOnly')}</small>}
       <small>{t('diveMediaHint')}</small></fieldset>
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
-    <div className="row wide">
+    <div className="row wide stick">
       <button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={onClose}>{t('cancel')}</button>
       {initial.id && <button type="button" className="btn danger" onClick={() => { if (!sure) return setSure(true); void s.removeDive(initial.id!); onClose() }}>{t(sure ? 'removeSure' : 'remove')}</button>}
     </div>

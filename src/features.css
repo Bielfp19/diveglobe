@@ -167,7 +167,7 @@
 .duelbox h3 small { font-weight: 800; opacity: .6 } .duelbox .pills small { font-weight: 800; opacity: .65 } .duelbox .pills + .find2 { margin-top: 14px }
 .duelbox .find2 { display: flex; align-items: center; gap: 10px } .duelbox .find2 .field { flex: 1 }
 .duelbox .cbtn .away { z-index: 2 } .duelbox .cbtn .away.home { background: var(--tank); color: var(--ink); border: 2px solid var(--ink) }
-.duelbox .stick { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 14px 24px 20px; background: var(--foam); border-top: 3px solid var(--ink) }
+.slate .stick { position: sticky; z-index: 4; bottom: -24px; margin: 0 -24px -24px; padding: 14px 24px 20px; background: var(--foam); border-top: 3px solid var(--ink) } .slate .stick.wide { grid-column: 1 / -1 }
 .tally { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px } .tally li { display: flex; align-items: center; gap: 12px } .tally img, .tally .noimg { flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover; border: 3px solid var(--ink); background: var(--w1) }
 .tally span { flex: 1; display: grid; min-width: 0 } .tally small { color: var(--ink2) } .tally em { font: 900 34px/1 var(--disp); font-style: normal; min-width: 40px; text-align: right } .tally em.ours { color: var(--w3) } .tally .eaten { opacity: .5 } .tally .eaten b { text-decoration: line-through 3px }
 .duelbox .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 26px } .duelbox .sides h3 { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px solid var(--ink); padding-bottom: 6px } .duelbox .sides h3 b { font: 900 40px/1 var(--disp) }
@@ -190,7 +190,7 @@
 .pickhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap } .pickhead h3 { margin: 0 } .duelbox .auto { background: var(--tank); color: var(--ink) }
 .duelnews .duo { display: flex; align-items: center; gap: 6px; min-height: 136px } .duelnews h2 { font-size: 38px } .duelnews .duo .x { width: 44px; height: 44px; stroke-width: 2.6 }
 @media (max-width: 719px) { .acts .duelbtn .ping { top: -6px; right: -6px } }
-@media (max-width: 700px) { .duelbox .sides { grid-template-columns: 1fr } .verdict { font-size: 34px } .duelbox .vs2 h2 { font-size: 24px } .duelbox .stick { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
+@media (max-width: 700px) { .duelbox .sides { grid-template-columns: 1fr } .verdict { font-size: 34px } .duelbox .vs2 h2 { font-size: 24px } .slate .stick { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
 .score2 { width: 100%; border-collapse: collapse; margin-top: 12px } .score2 th, .score2 td { padding: 6px 4px; text-align: left; border-bottom: 2px solid rgba(11, 26, 32, .2) } .score2 thead th { font: 900 20px/1 var(--disp) } .score2 thead td { font-weight: 700; text-align: center } .score2 tbody td { font: 900 26px/1 var(--disp); text-align: center; width: 60px } .score2 td.win { color: var(--smb) }
 /* añadir fotos: un botón que abre las dos vías, y en la revisión la inmersión de cada rato */
 .addm { display: contents } .addm-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border: 3px dashed var(--ink); border-radius: 22px; animation: rise .3s var(--out) } .addm-menu > .note { margin: 0; flex-basis: 100% }
