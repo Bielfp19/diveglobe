@@ -8,7 +8,7 @@ import { del, loadAll, putAll, putMe } from './lib/db'
 import { rpc, type Errand } from './lib/cloud'
 import type { Profile } from './lib/sync'
 import type { Guide, Sent } from './account'
-import { collect } from './lib/cards'
+import { collect, proof, tell, type Told, type Won } from './lib/cards'
 import type { Cut } from './lib/cuts'
 import type { Duel } from './components/Duel'
 import type { Friend, Me } from './lib/friends'
@@ -30,7 +30,7 @@ export interface Incoming { files: File[]; urls?: string[]; siteId?: string; div
 interface S {
   lang: Lang; status: 'loading' | 'ready' | 'error'; sites: Site[]; custom: Site[]; byId: Map<string, Site>; search: (q: string, max?: number) => Site[]
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
-  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; duelSeen: string[]; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
+  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Won[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; duelSeen: string[]; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
   /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
   acct: (Profile & { email?: string }) | null; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]
@@ -51,9 +51,10 @@ export const useStore = create<S>((set, get) => ({
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })
     try { const sites = await loadSites(); set({ sites, ...own, ...index(sites, own.custom), status: 'ready' }) } catch { set({ ...own, status: 'error' }) }
+    void news(true)
   },
   /** Vuelve a leer el diario del dispositivo: cambio de persona o novedades de la nube. */
-  async reload() { try { const own = await loadAll(); set({ ...own, friends: own.friends.sort((a, b) => a.name.localeCompare(b.name)), ...index(get().sites, own.custom) }) } catch { set({ saveError: true }) } },
+  async reload() { try { const own = await loadAll(); set({ ...own, friends: own.friends.sort((a, b) => a.name.localeCompare(b.name)), ...index(get().sites, own.custom) }); void news(true) } catch { set({ saveError: true }) } },
   setLang(lang) { setLs('lang', lang); document.documentElement.lang = lang; set({ lang }) },
   open: panel => set({ panel, ...(panel === 'site' ? {} : { site: null }) }),
   select(site, fly = true) { set({ site, panel: site ? 'site' : null }); if (site && fly) get().go(site.lat, site.lon, 13.6, 58) },
@@ -62,18 +63,25 @@ export const useStore = create<S>((set, get) => ({
   patch: f => set({ filters: { ...get().filters, ...f } }), clearFilters: () => set({ filters: noFilters() }),
   async seek(species) { if (!species) return get().patch({ species: null, cells: null }); const cells = await cellsWith(species.id); get().patch({ species, cells: cells as Set<string> })
     const seen = visible(get().sites, get().filters, new Set()); if (seen.length) { const h = heart(seen); get().go(h.lat, h.lon, 2.4) } },
-  async saveDives(d) { const was = get().dives, ids = new Set(d.map(x => x.id)); set({ dives: [...get().dives.filter(x => !ids.has(x.id)), ...d] }); void won(was, get().dives).then(fresh => fresh.length && set({ fresh, ok: 0 })); try { await putAll('dives', d); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
+  async saveDives(d) { const ids = new Set(d.map(x => x.id)); set({ dives: [...get().dives.filter(x => !ids.has(x.id)), ...d] }); void news(); try { await putAll('dives', d); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeDive(id) { const loose = get().media.filter(m => m.diveId === id).map(m => ({ ...m, diveId: undefined })); set({ dives: get().dives.filter(d => d.id !== id) }); if (loose.length) void get().saveMedia(loose); try { await del('dives', id) } catch { set({ saveError: true }) } },
   async addSite(s) { const custom = [...get().custom, s]; set({ custom, ...index(get().sites, custom) }); try { await putAll('custom', [s]) } catch { set({ saveError: true }) } },
-  async saveMedia(m) { const ids = new Set(m.map(x => x.id)); set({ media: [...get().media.filter(x => !ids.has(x.id)), ...m] }); try { await putAll('media', m); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
+  async saveMedia(m) { const ids = new Set(m.map(x => x.id)); set({ media: [...get().media.filter(x => !ids.has(x.id)), ...m] }); void news(); try { await putAll('media', m); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeMedia(id) { set({ media: get().media.filter(x => x.id !== id) }); try { await del('media', id) } catch { set({ saveError: true }) } },
   async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); if (f.live) void rpc('friend_set', { friend: f.id, shown: f.shown }).catch(() => {}); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeFriend(id) { const gone = get().friends.find(x => x.id === id); set({ friends: get().friends.filter(x => x.id !== id) }); try { if (gone?.live) await rpc('friend_remove', { friend: id }); await del('friends', id) } catch { set({ saveError: true }) } },
   async setMe(name) { const me = { id: get().me?.id ?? crypto.randomUUID(), name }; set({ me }); try { await putMe(me) } catch { set({ saveError: true }) } return me },
   set: p => set(p),
 }))
-/** Cromos que no tenías y que trae este cambio en el diario. */
-async function won(was: Dive[], now: Dive[]) { try { await speciesIndex() } catch { return [] } const had = collect(was, findSpecies); return [...collect(now, findSpecies)].filter(([k, g]) => !had.has(k) && g.sp.id).map(([, g]) => g.sp) }
+/** Lo ya avisado de cada cromo, en este aparato. Sin nada guardado (la primera vez, o antes de existir esto) se apunta lo que hay sin avisar. */
+let told: Told | null = (() => { try { const v = JSON.parse(ls('cardsTold') ?? 'null'); return v && typeof v === 'object' ? v as Told : null } catch { return null } })()
+/** Cromos nuevos o recién verificados tras un cambio en el diario o en las fotos. `quiet`: lo que llega de la nube o al abrir, que ya se avisó donde se hizo. */
+async function news(quiet = false) {
+  try { await speciesIndex() } catch { return }
+  const st = useStore.getState(), first = told === null, now = collect(st.dives, findSpecies, proof(st.media, findSpecies)), won = tell(told ??= {}, now); setLs('cardsTold', JSON.stringify(told))
+  if (quiet || first || !won.length) return
+  const keep = st.fresh.filter(x => !won.some(w => w.sp.sci === x.sp.sci)); st.set({ fresh: [...keep, ...won], ok: 0 })
+}
 export const useT = () => { const l = useStore(s => s.lang); return (k: Key) => tr(l, k) }
 const names = new Map<Lang, Intl.DisplayNames>()
 export const country = (cc: string, l: Lang) => { if (!cc) return ''; if (!names.has(l)) names.set(l, new Intl.DisplayNames([l], { type: 'region' })); try { return names.get(l)!.of(cc) ?? cc } catch { return cc } }

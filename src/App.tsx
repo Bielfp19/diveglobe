@@ -96,7 +96,7 @@ export function App() {
     {s.duel && <DuelBox key={s.duel.id ?? s.duel.rival ?? 'new'} />}
     {s.who && <Who key={s.who[0]?.id} items={s.who} />}
     {s.card && <CardView key={s.card.sp.sci} />}
-    {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}
+    {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.sp.id + (x.up ? 'v' : '')).join()} />}
     {s.errand?.kind === 'gift' && <Present key={s.errand.code} job={s.errand} />}
     {s.errand?.kind === 'friend' && <HelloLive key={s.errand.code} job={s.errand} />}
     {s.guide && !s.errand && s.status === 'ready' && <Guide />}

@@ -9,7 +9,7 @@ import { COLORS, compare, decodeDiary, encodeDiary, inviteUrl, LINK_MAX, type Fr
 import { heart } from '../lib/geo'
 import { Band, Panel } from './Panel'
 import { LogNav } from './Album'
-import { CardButton, useCards } from './Card'
+import { CardButton, useCards, useMine } from './Card'
 import { Hand } from './Gear'
 import { Reef, useReef } from './MyReef'
 
@@ -67,7 +67,7 @@ export function FriendsPanel() {
 }
 
 export function FriendPanel({ friend: f }: { friend: Friend }) {
-  const s = useStore(), t = useT(), mine = useCards(s.dives) as Map<string, Got>, theirs = useCards(f.dives) as Map<string, Got>, [sure, setSure] = useState(false), [more, setMore] = useState<Record<string, number>>({})
+  const s = useStore(), t = useT(), mine = useMine(), theirs = useCards(f.dives) as Map<string, Got>, [sure, setSure] = useState(false), [more, setMore] = useState<Record<string, number>>({})
   const c = useMemo(() => compare(s.dives, f.dives, s.byId), [s.dives, f.dives, s.byId]), day = (d: string) => new Date(d + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' })
   const sort = (m: Map<string, Got>, ok: (k: string) => boolean) => [...m].filter(([k]) => ok(k)).map(([, g]) => g).sort((a, b) => byRarity(a.sp, b.sp)), lack = useMemo(() => sort(theirs, k => !mine.has(k)), [mine, theirs]), extra = useMemo(() => sort(mine, k => !theirs.has(k)), [mine, theirs]), both = useMemo(() => sort(mine, k => theirs.has(k)), [mine, theirs])
   const tally = (m: Map<string, Got>) => RARE.map((_, r) => [...m.values()].filter(g => rarity(g.sp) === r).length), a = tally(mine), b = tally(theirs), reef = useReef(f.dives), lands = new Set(f.dives.map(d => d.siteId && s.byId.get(d.siteId)?.cc).filter(Boolean)).size, mins = f.dives.reduce((x, d) => x + (d.duration ?? 0), 0)
@@ -76,7 +76,7 @@ export function FriendPanel({ friend: f }: { friend: Friend }) {
   const visit = (p: Spot) => p.site ? s.set({ site: p.site, panel: 'site' }) : undefined, fly = (p: Spot) => { visit(p); if (p.lat !== undefined) s.go(p.lat, p.lon!, 13.6, 58) }
   const place = (p: Spot, side?: 'theirs' | 'mine') => <li key={p.key}><button className="go" onClick={() => fly(p)}><span><b>{p.name || t('undated')}</b><small>{[country(p.site?.cc ?? '', s.lang), side ? `${p[side].length} ${t(p[side].length === 1 ? 'dive1' : 'dives')}` : `${t('you')} ${p.mine.length}, ${f.name} ${p.theirs.length}`].filter(Boolean).join('. ')}</small></span>{'same' in p && (p as any).same.length > 0 && <i className="same">{t('sameDay')}<br />{day((p as any).same.at(-1))}</i>}<ChevronRight strokeWidth={3} /></button></li>
   const group = (id: string, l: Spot[], side?: 'theirs' | 'mine') => { const n = more[id] ?? 6; return <><ul className="spots">{l.slice(0, n).map(p => place(p, side))}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 20 })}>{t('more')}</button>}</> }
-  const deal = (id: string, l: Got[], own: boolean) => { const n = more[id] ?? 6; return <><ul className="cards">{l.slice(0, n).map(g => <CardButton key={keyOf(g.sp)} sp={g.sp} n={own ? g.n : undefined} />)}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 30 })}>{t('more')}</button>}</> }
+  const deal = (id: string, l: Got[], own: boolean) => { const n = more[id] ?? 6; return <><ul className="cards">{l.slice(0, n).map(g => <CardButton key={keyOf(g.sp)} sp={g.sp} n={own ? g.n : undefined} raw={own && !g.ok} />)}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 30 })}>{t('more')}</button>}</> }
   return <Panel title={f.name} className="friend" sub={<><LogNav at="friends" /><p className="lead2">{f.live ? t('liveNow') : <>{t('asOf')} {day(f.at)}</>}</p></>}>
     <Band k={1}><div className="vs"><Pal color={f.color} size={92} /><p className="say"><b>{f.dives.length}</b>{' '}{t(f.dives.length === 1 ? 'dive1' : 'dives')}{mins > 59 && <>, <b>{Math.round(mins / 60)} h</b>{' '}{t('hours')}</>}{lands > 1 && <>, <b>{lands}</b>{' '}{t('countriesN')}</>}, <b>{theirs.size}</b>{' '}{t(theirs.size === 1 ? 'card1' : 'cardsN')}.</p></div></Band>
     {f.live && s.acct && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.set({ duel: { rival: f.id } })}><Swords />{t('duelGo')} {f.name}</button></Band>}

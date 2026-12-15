@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Check, MapPin, Search, Send, Sparkles, Swords, X } from 'lucide-react'
 import { country, placeLine, useStore, useT } from '../store'
 import { commonName, faunaFor, type Species } from '../lib/data'
-import { collect, keyOf, rarity } from '../lib/cards'
+import { collect, keyOf, proof, rarity } from '../lib/cards'
 import { autoTeam, broken, fight, homePoints, TEAM, type Broken, type Fauna, type Pick, type Piece } from '../lib/duel'
 import { rpc } from '../lib/cloud'
 import { useSpecies } from './Species'
@@ -76,15 +76,16 @@ export function DuelBox() {
     const logged = [...s.dives, ...s.friends.find(f => f.id === rival?.id)?.dives ?? []].filter(d => d.siteId === x.id).flatMap(d => d.species.map(n => find(n).sci))
     faunaFor(x, s.lang, ac.signal).then(f => { const l: Fauna = [...f.list].sort((a, b) => b.n - a.n).slice(0, 500).map(e => [e.sp.sci, e.n]), has = new Set(l.map(([n]) => keyOf({ sci: n } as Species))); for (const n of new Set(logged)) if (!has.has(keyOf({ sci: n } as Species))) l.push([n, 1]); if (l.length) setFauna(l); else setBad(true) }, () => setBad(true))
   }
-  const mine = useMemo(() => ready ? [...collect(s.dives, find).values()].map(g => g.sp) : [], [ready, s.dives])
-  const pics = useMemo(() => new Set(s.media.flatMap(m => m.seen ?? [])), [s.media]), worth = (sp: Species) => here ? homePoints(sp.sci, here) : 0, value = (sp: Species) => worth(sp) + (pics.has(sp.sci) ? 1 : 0)
+  // solo combaten los cromos verificados: los que salen en una foto o un vídeo tuyo
+  const mine = useMemo(() => ready ? [...collect(s.dives, find, proof(s.media, find)).values()].filter(g => g.ok).map(g => g.sp) : [], [ready, s.dives, s.media])
+  const worth = (sp: Species) => here ? homePoints(sp.sci, here) : 0
   const deck = useMemo(() => [...mine].sort((a, b) => worth(b) - worth(a) || rarity(b) - rarity(a) || a.sci.localeCompare(b.sci)), [mine, here])
   // cuántos caben como mucho: con pocos cromos, o todos del mismo grupo, pueden ser menos de 5
-  const most = useMemo(() => Math.min(TEAM, autoTeam(deck, value).length), [deck, pics])
+  const most = useMemo(() => Math.min(TEAM, autoTeam(deck, worth).length), [deck])
   const why: Record<Broken, string> = { dup: t('duelDup'), legend: t('duelLegend'), epic: t('duelEpic'), group: t('duelGroup'), many: t('duelMany') }
   const flip = (sp: Species) => { setErr(''); if (team.some(x => keyOf(x) === keyOf(sp))) return setTeam(team.filter(x => keyOf(x) !== keyOf(sp))); const next = [...team, sp], no = broken(next); if (no) return setErr(why[no]); setTeam(next) }
   const send = async () => {
-    setBusy(true); setErr(''); const picks: Pick[] = team.map(sp => ({ sci: sp.sci, ...(pics.has(sp.sci) && { photo: true }) }))
+    setBusy(true); setErr(''); const picks: Pick[] = team.map(sp => ({ sci: sp.sci }))
     try {
       const x = d ? await rpc<Duel>('duel_pick', { id: d.id, team: picks }) : await rpc<Duel>('duel_make', { rival: rival!.id, site: { id: site!.id, name: site!.name, lat: site!.lat, lon: site!.lon, cc: site!.cc }, fauna, team: picks })
       s.set({ duels: [x, ...useStore.getState().duels.filter(y => y.id !== x.id)], duel: { id: x.id } })
@@ -121,9 +122,9 @@ export function DuelBox() {
       {hits.length > 0 && <div className="pills">{hits.map(x => <button key={x.id} onClick={() => choose(x)}>{x.name}<small>{placeLine(x, s.lang)}</small></button>)}</div>}</>}
     {step === 'team' && <>{!here ? <p className="msg" role="status">{bad ? t('duelNoFauna') : t('duelFauna')}</p> : <>
       {d && <p className="say">{d.rival.name} {t('duelTurn')}</p>}
-      <div className="pickhead"><h3>{t('duelPick')} <small>{team.length}/{most}</small></h3>{deck.length > 0 && <button className="btn auto" onClick={() => { setErr(''); setTeam(autoTeam(deck, value)) }}><Sparkles />{t('duelAuto')}</button>}</div>
+      <div className="pickhead"><h3>{t('duelPick')} <small>{team.length}/{most}</small></h3>{deck.length > 0 && <button className="btn auto" onClick={() => { setErr(''); setTeam(autoTeam(deck, worth)) }}><Sparkles />{t('duelAuto')}</button>}</div>
       <p className="note">{t('duelRules')}</p>
-      {!deck.length ? <p className="msg">{t('duelFew')}</p> : <ul className="cards pickc">{deck.map(sp => { const on = team.some(x => keyOf(x) === keyOf(sp)), h = worth(sp); return <li key={keyOf(sp)}><button className="cbtn" aria-pressed={on} onClick={() => flip(sp)}><Face sp={sp} plain />{on && <Hand sign="ok" size={70} />}<span className={`away ${h ? 'home' : ''}`}>{h ? `+${h} ${t('duelHere')}` : t('duelAway')}{pics.has(sp.sci) ? ' · +1' : ''}</span></button></li> })}</ul>}
+      {!deck.length ? <p className="msg">{t('duelFew')}</p> : <ul className="cards pickc">{deck.map(sp => { const on = team.some(x => keyOf(x) === keyOf(sp)), h = worth(sp); return <li key={keyOf(sp)}><button className="cbtn" aria-pressed={on} onClick={() => flip(sp)}><Face sp={sp} plain />{on && <Hand sign="ok" size={70} />}<span className={`away ${h ? 'home' : ''}`}>{h ? `+${h} ${t('duelHere')}` : t('duelAway')}</span></button></li> })}</ul>}
       {err && <p className="msg" role="alert">{err}</p>}
       <div className="row stick"><button className="btn primary" disabled={busy || !team.length || team.length < most} onClick={() => void send()}><Swords />{t(d ? 'duelPlay' : 'duelSend')}</button>{d && <button className="btn" disabled={busy} onClick={() => void drop()}>{t('duelNo')}</button>}</div></>}</>}
     {step === 'wait' && d && <><p className="say big">{t('duelWait')} {d.rival.name}.</p><p className="note">{t('duelTellHint')}</p>

@@ -1,4 +1,4 @@
-import type { Dive } from '../types'
+import type { Dive, Media } from '../types'
 import type { Fauna, Species } from './data'
 import { norm } from './geo'
 
@@ -8,13 +8,35 @@ export const tally = (sp: Species[], t: (k: 'r_ultra' | 'r_epic' | 'r_legend' | 
 export const RARE = ['r_common', 'r_rare', 'r_ultra', 'r_epic', 'r_legend'] as const
 export const rarity = (s: Species) => s.r ?? 0
 export const keyOf = (s: Species) => norm(s.sci)
-export interface Got { sp: Species; n: number; first: Dive; last: Dive }
+/** `ok`: verificado, porque sale en una foto o un vídeo tuyo. Sin verificar se ve en blanco y negro y no combate. */
+export interface Got { sp: Species; n: number; first: Dive; last: Dive; ok: boolean }
 
-/** Los cromos que tienes: uno por animal visto, con las veces que lo has visto y la primera. */
-export function collect(dives: Dive[], find: (n: string) => Species): Map<string, Got> {
+/** Los animales que salen en tus fotos o vídeos: reconocidos en ellos o marcados por ti en un momento. */
+export function proof(media: Media[], find: (n: string) => Species): Set<string> {
+  const out = new Set<string>(); for (const m of media) { for (const n of m.seen ?? []) out.add(keyOf(find(n))); for (const [, n] of m.marks ?? []) out.add(keyOf(find(n))) } return out
+}
+
+/** Los cromos que tienes: uno por animal visto, con las veces que lo has visto y la primera.
+ *  Con `proven` se sabe cuáles están verificados; sin él (el diario de un amigo, que no trae fotos) cuentan todos como verificados. */
+export function collect(dives: Dive[], find: (n: string) => Species, proven?: Set<string>): Map<string, Got> {
   const out = new Map<string, Got>()
   for (const d of [...dives].sort((a, b) => a.date.localeCompare(b.date))) for (const [k, sp] of new Map(d.species.map(n => { const s = find(n); return [keyOf(s), s] as const }))) {
-    const g = out.get(k); if (g) { g.n++; g.last = d } else out.set(k, { sp, n: 1, first: d, last: d })
+    const g = out.get(k); if (g) { g.n++; g.last = d } else out.set(k, { sp, n: 1, first: d, last: d, ok: proven ? proven.has(k) : true })
+  }
+  return out
+}
+
+/** Lo ya avisado de cada cromo: 'u' conseguido sin verificar, 'v' verificado. */
+export type Told = Record<string, 'u' | 'v'>
+/** Cromo que hay que enseñar: nuevo (verificado o no) o que acaba de verificarse (`up`). */
+export interface Won { sp: Species; ok: boolean; up?: boolean }
+/** Qué avisar. Cada cromo se avisa una vez al conseguirlo y otra, como mucho, al verificarse; nunca más.
+ *  Borrar la foto o la inmersión no hace olvidar lo avisado. `told` se actualiza aquí mismo. */
+export function tell(told: Told, now: Map<string, Got>): Won[] {
+  const out: Won[] = []
+  for (const [k, g] of now) {
+    const was = told[k]; if (was === 'v' || (was === 'u' && !g.ok)) continue
+    told[k] = g.ok ? 'v' : 'u'; if (g.sp.id) out.push({ sp: g.sp, ok: g.ok, ...(was === 'u' && { up: true }) })
   }
   return out
 }

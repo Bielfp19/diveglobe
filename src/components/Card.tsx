@@ -2,16 +2,18 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { Check, Clapperboard, MapPin, X } from 'lucide-react'
 import { animalCut } from '../lib/cuts'
 import { useStore, useT } from '../store'
-import { collect, hash, keyOf, pack, RARE, rarity } from '../lib/cards'
+import { collect, hash, keyOf, pack, proof, RARE, rarity, type Got } from '../lib/cards'
 import { commonName, type Fauna, type Species } from '../lib/data'
-import type { Dive, Site } from '../types'
+import type { Dive, Media, Site } from '../types'
 import { Hand } from './Gear'
 import { useSpecies } from './Species'
 import { kind, kindOf, paint, palette } from '../lib/critters'
 
 const large = (u: string, s: 'small' | 'medium') => u.replace(/square\./, s + '.')
-/** Lo que tienes, por animal. Vacío hasta que carga el índice de especies. */
-export function useCards(dives: Dive[]) { const { ready, find } = useSpecies(); return useMemo(() => ready ? collect(dives, find) : new Map(), [dives, ready]) }
+/** Lo que tienes, por animal. Vacío hasta que carga el índice de especies. Con `media` (las tuyas) se sabe cuáles están verificados. */
+export function useCards(dives: Dive[], media?: Media[]): Map<string, Got> { const { ready, find } = useSpecies(); return useMemo(() => ready ? collect(dives, find, media && proof(media, find)) : new Map(), [dives, media, ready]) }
+/** Tus cromos, con los verificados a color. */
+export const useMine = () => { const dives = useStore(s => s.dives), media = useStore(s => s.media); return useCards(dives, media) }
 
 /** Sin foto de uso libre, el animal va dibujado. */
 function Sketch({ sp }: { sp: Species }) {
@@ -20,10 +22,12 @@ function Sketch({ sp }: { sp: Species }) {
   return <canvas ref={ref} width={240} height={300} />
 }
 
-/** La cara del cromo. Sin ver, en los azules del fondo; visto, a todo color. La rareza cambia el marco: cuanto más raro, más se nota. */
-export function Face({ sp, n = 0, big, plain }: { sp: Species; n?: number; big?: boolean; plain?: boolean }) {
+/** La cara del cromo. Sin ver, en los azules del fondo; visto, a todo color; visto sin foto ni vídeo tuyo (`raw`), en blanco y negro.
+ *  La rareza cambia el marco: cuanto más raro, más se nota. */
+export function Face({ sp, n = 0, big, plain, raw }: { sp: Species; n?: number; big?: boolean; plain?: boolean; raw?: boolean }) {
   const lang = useStore(s => s.lang), t = useT(), c = commonName(sp, lang), name = c ?? sp.sci, [bad, setBad] = useState(false)
-  return <span className={`cromo r${rarity(sp)} ${n || plain ? 'got' : 'miss'} ${big ? 'big' : ''}`}>
+  return <span className={`cromo r${rarity(sp)} ${n || plain ? 'got' : 'miss'} ${big ? 'big' : ''} ${raw ? 'raw' : ''}`}>
+    {raw && <span className="rawtag">{t('rawTag')}</span>}
     <span className="ph">{sp.photo && !bad ? <><img className="bg" src={large(sp.photo, big ? 'medium' : 'small')} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} aria-hidden="true" /><img className="whole" src={large(sp.photo, big ? 'medium' : 'small')} onError={() => setBad(true)} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} /></> : <Sketch sp={sp} />}</span>
     {rarity(sp) === 4 && <i className="foil" aria-hidden="true" />}
     <span className="nm"><span className="rk">{t(RARE[rarity(sp)])}</span><b style={{ '--l': Math.max(...name.split(/[\s-]/).map(w => w.length)) } as CSSProperties}>{name}</b>{big && c && <em>{sp.sci}</em>}</span>
@@ -31,10 +35,10 @@ export function Face({ sp, n = 0, big, plain }: { sp: Species; n?: number; big?:
   </span>
 }
 
-export function CardButton({ sp, n, site, marked, onMark, delay }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number }) {
+export function CardButton({ sp, n, site, marked, onMark, delay, raw }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number; raw?: boolean }) {
   const set = useStore(s => s.set), lang = useStore(s => s.lang), t = useT()
   return <li className={delay === undefined ? '' : 'deal'} style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}>
-    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} /></button></li>
+    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? raw ? `. ${t('rawTag')}` : '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} raw={raw} /></button></li>
 }
 
 /** El sobre de un punto: cerrado, con su ola y su tira para rasgar. */
@@ -46,7 +50,7 @@ const Envelope = ({ name }: { name: string }) => <svg className="env" viewBox="0
   <text x="110" y="198" textAnchor="middle" textLength={Math.min(168, name.length * 13)} lengthAdjust="spacingAndGlyphs">{name.length > 24 ? name.slice(0, 23) + '…' : name}</text></svg>
 
 export function Pack({ site, fauna, have, marked, onMark }: { site: Site; fauna: Fauna; have: Map<string, unknown>; marked: Set<string>; onMark: (s: Species) => void }) {
-  const t = useT(), lang = useStore(s => s.lang), dives = useStore(s => s.dives), got = useCards(dives)
+  const t = useT(), lang = useStore(s => s.lang), got = useMine()
   const mem = `pack:${site.id}`, [seed, setSeed] = useState<number | null>(() => { const v = sessionStorage.getItem(mem); return v ? +v : null }), [frozen, setFrozen] = useState(have)
   const list = useMemo(() => seed === null ? [] : pack(fauna.list, frozen, seed), [fauna, seed, frozen])
   const open = () => { const v = seed === null ? hash(site.id + new Date().toISOString().slice(0, 10)) : seed + 1; try { sessionStorage.setItem(mem, String(v)) } catch { /* modo privado */ } setFrozen(have); setSeed(v); dispatchEvent(new Event('dg-pack')) }
@@ -54,29 +58,30 @@ export function Pack({ site, fauna, have, marked, onMark }: { site: Site; fauna:
   return <>
     <h3>{t('packT')}</h3>
     {seed === null ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
-      : <ul className="cards" key={seed}>{list.map((sp, i) => <CardButton key={sp.id} sp={sp} n={got.get(keyOf(sp))?.n} site={site} marked={marked.has(keyOf(sp))} onMark={() => onMark(sp)} delay={i * 70} />)}</ul>}
+      : <ul className="cards" key={seed}>{list.map((sp, i) => <CardButton key={sp.id} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={marked.has(keyOf(sp))} onMark={() => onMark(sp)} delay={i * 70} />)}</ul>}
     <p>{t('packHint')}</p>
     <div className="row bar"><p className="say">{t('packHave')} <b>{mine.toLocaleString(lang)}</b> {t('packOf')} {fauna.list.length.toLocaleString(lang)} {t('packHere')}.</p>{seed !== null && fauna.list.length > 9 && <button className="btn" onClick={open}>{t('packNew')}</button>}</div>
   </>
 }
 
 /** Un cromo en la mano: se inclina con el dedo o el ratón y el brillo lo sigue. */
-function Held({ sp, n, plain }: { sp: Species; n?: number; plain?: boolean }) {
+function Held({ sp, n, plain, raw }: { sp: Species; n?: number; plain?: boolean; raw?: boolean }) {
   const ref = useRef<HTMLDivElement>(null), tilt = (x: number, y: number) => { const e = ref.current; if (!e) return; e.style.setProperty('--rx', `${(.5 - y) * 22}deg`); e.style.setProperty('--ry', `${(x - .5) * 26}deg`); e.style.setProperty('--fx', `${x * 100}%`); e.style.setProperty('--fy', `${y * 100}%`) }
   const move = (e: PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); tilt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) }
-  return <div className="held" ref={ref} onPointerMove={move} onPointerLeave={() => tilt(.5, .5)}><Face sp={sp} n={n} big plain={plain} /></div>
+  return <div className="held" ref={ref} onPointerMove={move} onPointerLeave={() => tilt(.5, .5)}><Face sp={sp} n={n} big plain={plain} raw={raw} /></div>
 }
 
 export function CardView() {
-  const s = useStore(), t = useT(), { sp, site, marked, onMark } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useCards(s.dives).get(keyOf(sp)), { find } = useSpecies()
+  const s = useStore(), t = useT(), { sp, site, marked, onMark } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useMine().get(keyOf(sp)), { find } = useSpecies()
   useEffect(() => { ref.current?.showModal() }, [])
   const shut = () => s.set({ card: null }), day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'long', year: 'numeric' })
   const pals = useMemo(() => s.friends.filter(f => f.dives.some(d => d.species.some(n => keyOf(find(n)) === keyOf(sp)))).map(f => f.name), [s.friends, sp])
   const seek = () => { shut(); s.set({ reef: null }); s.open(null); void s.seek(sp).catch(() => {}) }
   return <dialog ref={ref} className="hand-card" onClose={shut} onClick={e => { if (e.target === ref.current) ref.current?.close() }} aria-label={commonName(sp, s.lang) ?? sp.sci}>
     <button className="icon shut2" onClick={() => ref.current?.close()} aria-label={t('close')}><X /></button>
-    <Held sp={sp} n={got?.n} />
+    <Held sp={sp} n={got?.n} raw={got?.ok === false} />
     <div className="tell">
+      {got?.ok === false && <p className="msg rawmsg">{t('rawHint')}</p>}
       {got ? <p className="say">{t('timesSeen')} <b>{got.n}</b> {t(got.n === 1 ? 'time1' : 'times')}. {t('firstAt')}: <button className="link" onClick={() => { shut(); s.set({ reef: null }); s.openDive(got.first.id) }}>{[got.first.name || undefined, day(got.first.date)].filter(Boolean).join(', ')}</button></p> : <p className="say">{t('notYet')}</p>}
       {pals.length > 0 && <p>{t('alsoHas')}: <b>{pals.join(', ')}</b>.</p>}
       <div className="row">{onMark && <button className={`btn ${marked ? '' : 'primary'}`} onClick={() => { onMark(); ref.current?.close() }}>{marked ? <Check /> : <Hand sign="ok" />}{t(marked ? 'remove' : 'addSeen')}</button>}
@@ -87,15 +92,17 @@ export function CardView() {
   </dialog>
 }
 
-/** Al apuntar un animal por primera vez: el cromo sale del agua y se da la vuelta. Si son muchos, en abanico y el más raro delante. */
+/** Al conseguir un cromo, o al verificarlo: sale del agua y se da la vuelta. Si son muchos, en abanico y el más raro delante.
+ *  Los sin verificar salen en blanco y negro y dicen cómo verificarlos. */
 export function NewCards() {
-  const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), all = useMemo(() => [...s.fresh].sort((a, b) => rarity(b) - rarity(a)), [s.fresh]), top = all.slice(0, 5), rest = all.length - top.length, best = rarity(all[0])
+  const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), all = useMemo(() => [...s.fresh].sort((a, b) => +b.ok - +a.ok || rarity(b.sp) - rarity(a.sp)), [s.fresh]), top = all.slice(0, 5), rest = all.length - top.length, best = rarity(all[0].sp)
   useEffect(() => { ref.current?.showModal() }, [])
-  const mid = (top.length - 1) / 2, order = [...top].sort((a, b) => top.indexOf(a) - top.indexOf(b))
+  const mid = (top.length - 1) / 2, ups = all.every(w => w.up), raw = all.some(w => !w.ok)
   return <dialog ref={ref} className={`won w${best}`} onClose={() => s.set({ fresh: [] })} onClick={e => { if (e.target === ref.current) ref.current?.close() }} aria-labelledby="won-t">
-    <h2 id="won-t">{all.length === 1 ? t('newCard') : <>{all.length.toLocaleString(s.lang)} {t('newCards')}</>}</h2>
-    <ol className={`hand5 n${top.length}`}>{order.map((sp, i) => <li key={sp.id} style={{ '--i': i - mid, '--z': top.length - i, animationDelay: `${.12 + i * .11}s` } as CSSProperties}><span className="flip"><span className="back" aria-hidden="true" /><Face sp={sp} plain big={top.length < 3} /></span></li>)}</ol>
+    <h2 id="won-t">{all.length === 1 ? t(ups ? 'cardUp' : 'newCard') : <>{all.length.toLocaleString(s.lang)} {t(ups ? 'cardsUp' : 'newCards')}</>}</h2>
+    <ol className={`hand5 n${top.length}`}>{top.map((w, i) => <li key={w.sp.id} style={{ '--i': i - mid, '--z': top.length - i, animationDelay: `${.12 + i * .11}s` } as CSSProperties}><span className="flip"><span className="back" aria-hidden="true" /><Face sp={w.sp} plain big={top.length < 3} raw={!w.ok} />{w.up && <Check className="upmark" aria-label={t('cardUp')} />}</span></li>)}</ol>
     {rest > 0 && <p className="say">{t('andMore')} {rest.toLocaleString(s.lang)} {t('moreWord')}</p>}
+    {raw && <p className="note rawnote">{t('rawNew')}</p>}
     <div className="row"><button className="btn primary" autoFocus onClick={() => ref.current?.close()}><Hand sign="ok" />{t('okSaved')}</button><button className="btn" onClick={() => { ref.current?.close(); s.open('album') }}>{t('keep')}</button></div>
   </dialog>
 }
