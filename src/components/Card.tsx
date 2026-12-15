@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { Check, Clapperboard, MapPin, X } from 'lucide-react'
+import { Check, Clapperboard, MapPin, RotateCw, X } from 'lucide-react'
+import { factsOf, size, tipsAbout, weight, wikiOf, type Facts, type Wiki } from '../lib/about'
 import { animalCut } from '../lib/cuts'
 import { useStore, useT } from '../store'
 import { collect, hash, keyOf, mission, proof, QUEST, questy, RARE, rarity, type Got } from '../lib/cards'
@@ -91,16 +92,44 @@ function Held({ sp, n, plain, raw }: { sp: Species; n?: number; plain?: boolean;
   return <div className="held" ref={ref} onPointerMove={move} onPointerLeave={() => tilt(.5, .5)}><Face sp={sp} n={n} big plain={plain} raw={raw} /></div>
 }
 
+const clip = (s: string, n = 560) => { if (s.length <= n) return s; const cut = s.slice(0, n), dot = cut.lastIndexOf('. '); return (dot > n * .5 ? cut.slice(0, dot + 1) : cut.replace(/\s+\S*$/, '') + '…') }
+const LANGS = { ca: ['en català', 'en catalán', 'in Catalan'], es: ['en castellà', 'en castellano', 'in Spanish'], en: ['en anglès', 'en inglés', 'in English'] } as const
+
+/** El dorso: qué es, cómo es y alguna curiosidad. La descripción de la Wikipedia y la ficha de FishBase se guardan al verlas. */
+function Back({ sp }: { sp: Species }) {
+  const t = useT(), lang = useStore(s => s.lang), [f, setF] = useState<Facts | null | undefined>(), [w, setW] = useState<Wiki | null | undefined>()
+  useEffect(() => {
+    let on = true; const c = new AbortController(); setF(undefined); setW(undefined)
+    void factsOf(sp).then(x => { if (on) setF(x) }); wikiOf(sp, lang, c.signal).then(x => { if (on) setW(x) }, () => { if (on) setW(null) })
+    return () => { on = false; c.abort() }
+  }, [sp.sci, lang])
+  const rows: [string, string][] = [], li = lang === 'ca' ? 0 : lang === 'es' ? 1 : 2
+  if (f?.len) rows.push([t('fLen'), size(f.len, lang)]); if (f?.kg) rows.push([t('fKg'), weight(f.kg, lang)])
+  if (f?.depth) rows.push([t('fDepth'), f.depth[0] === f.depth[1] ? `${f.depth[1]} m` : `${f.depth[0]}–${f.depth[1].toLocaleString(lang)} m`]); if (f?.age) rows.push([t('fAge'), `${f.age} ${t('fYears')}`])
+  if (f?.zone) rows.push([t('fZone'), t(`z_${f.zone}`)]); if (f?.water && f.water !== 's') rows.push([t('fWater'), [...f.water].map(c => t(`w_${c as 's' | 'b' | 'f'}`)).join(', ')])
+  const tips = tipsAbout(sp), name = commonName(sp, lang) ?? sp.sci
+  return <div className={`cback r${rarity(sp)}`}><div className="in">
+    <h3>{name}</h3><em className="sci">{sp.sci}</em>
+    {w === undefined ? <p className="note" role="status">{t('loading')}</p> : w ? <p className="wk">{clip(w.text)}{w.lang !== lang && <small> ({LANGS[w.lang][li]})</small>}</p> : <p className="note">{t('noWiki')}</p>}
+    {rows.length > 0 && <dl className="facts2">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    {(f?.iucn || f?.risk) && <p className="chips">{f?.iucn && <span className={`iucn ${f.iucn}`}>{t('iucnT')}: {t(`iucn_${f.iucn as 'LC'}`)}</span>}{f?.risk && <span className="risk">{t(`risk_${f.risk}`)}</span>}</p>}
+    {tips.map(x => <p key={x[1]} className={`tip ${x[0]}`}><b>{t(x[0] === 'r' ? 'tipRespect' : 'tipFact')}</b> {x[li + 1]}</p>)}
+    <p className="by">{w && <><a href={w.url} target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA)</>}{w && f && ' · '}{f?.id && <><a href={`https://www.${f.db === 'slb' ? 'sealifebase' : 'fishbase'}.se/summary/${f.id}`} target="_blank" rel="noreferrer">{f.db === 'slb' ? 'SeaLifeBase' : 'FishBase'}</a> (CC BY-NC)</>}</p>
+  </div></div>
+}
+
 export function CardView() {
-  const s = useStore(), t = useT(), { sp, site, marked, onMark } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useMine().get(keyOf(sp)), { find } = useSpecies()
+  const s = useStore(), t = useT(), { sp, site, marked, onMark } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useMine().get(keyOf(sp)), { find } = useSpecies(), [back, setBack] = useState(false)
   useEffect(() => { ref.current?.showModal() }, [])
+  useEffect(() => { setBack(false) }, [sp.sci])
   const shut = () => s.set({ card: null }), day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'long', year: 'numeric' })
   const pals = useMemo(() => s.friends.filter(f => f.dives.some(d => d.species.some(n => keyOf(find(n)) === keyOf(sp)))).map(f => f.name), [s.friends, sp])
   const seek = () => { shut(); s.set({ reef: null }); s.open(null); void s.seek(sp).catch(() => {}) }
   return <dialog ref={ref} className="hand-card" onClose={shut} onClick={e => { if (e.target === ref.current) ref.current?.close() }} aria-label={commonName(sp, s.lang) ?? sp.sci}>
     <button className="icon shut2" onClick={() => ref.current?.close()} aria-label={t('close')}><X /></button>
-    <Held sp={sp} n={got?.n} raw={got?.ok === false} />
+    {back ? <Back sp={sp} /> : <Held sp={sp} n={got?.n} raw={got?.ok === false} />}
     <div className="tell">
+      <button className="btn flipb" onClick={() => setBack(!back)} aria-pressed={back}><RotateCw />{t(back ? 'cardFront' : 'cardFlip')}</button>
       {got?.ok === false && <p className="msg rawmsg">{t('rawHint')}</p>}
       {got ? <p className="say">{t('timesSeen')} <b>{got.n}</b> {t(got.n === 1 ? 'time1' : 'times')}. {t('firstAt')}: <button className="link" onClick={() => { shut(); s.set({ reef: null }); s.openDive(got.first.id) }}>{[got.first.name || undefined, day(got.first.date)].filter(Boolean).join(', ')}</button></p> : <p className="say">{t('notYet')}</p>}
       {pals.length > 0 && <p>{t('alsoHas')}: <b>{pals.join(', ')}</b>.</p>}

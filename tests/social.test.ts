@@ -3,6 +3,7 @@ import type { Dive, Media, Site } from '../src/types'
 import type { Species } from '../src/lib/data'
 import { collect, mission, pack, rarity } from '../src/lib/cards'
 import { TIPS, tipFor } from '../src/lib/tips'
+import { size, tipsAbout, weight } from '../src/lib/about'
 import { compare, decodeDiary, encodeDiary } from '../src/lib/friends'
 import { depthAt, moments, trackOf } from '../src/lib/replay'
 import { around, bearing, compass, tilesAround } from '../src/lib/boat'
@@ -32,6 +33,13 @@ describe('cromos', () => {
   it('las frases están en los tres idiomas y la misma semilla dice la misma', () => {
     for (const [k, ...l] of TIPS) { expect(['r', 'f']).toContain(k); for (const x of l) expect(x.length).toBeGreaterThan(15) }
     expect(tipFor(5)).toBe(tipFor(5)); expect(tipFor(5, 'r')[0]).toBe('r'); expect(tipFor(9, 'f')[0]).toBe('f')
+  })
+  it('el dorso: curiosidades que hablan de ese animal y no de su vecino', () => {
+    const en = (sp: Species) => tipsAbout(sp).map(x => x[3]).join(' ')
+    expect(en({ id: 1, sci: 'Mola mola', group: 'fish', en: 'Ocean Sunfish' })).toMatch(/sunfish/i)
+    const manta = en({ id: 2, sci: 'Mobula alfredi', group: 'ray', en: 'Reef Manta Ray' }); expect(manta).toMatch(/shark and ray/i); expect(manta).not.toMatch(/whale shark/i)
+    expect(en({ id: 3, sci: 'Muraena helena', group: 'fish', en: 'Mediterranean Moray' })).toMatch(/moray/i); expect(tipsAbout({ id: 4, sci: 'Chromis chromis', group: 'fish', en: 'Damselfish' })).toEqual([])
+    expect(size(230, 'ca')).toBe('2,3 m'); expect(size(23, 'es')).toBe('23 cm'); expect(weight(1300, 'en')).toBe('1.3 t'); expect(weight(.4, 'ca')).toBe('400 g')
   })
   it('con poca fauna no se cuelga ni repite', () => { expect(pack([{ n: 1, sp: { ...SP[0], photo: 'x' } }], new Set(), 1)).toHaveLength(1); expect(pack([], new Set(), 1)).toEqual([]) })
 })
