@@ -28,16 +28,16 @@ await p.keyboard.press('Escape')
 
 // 2. sin entrar: el botón ofrece el enlace y explica que cal compte
 await find('ras mohammed'); await p.locator('.results button, .finder button').filter({ hasText: /^Ras Mohammed/ }).first().click(); await p.locator('.site').waitFor(); await p.waitForTimeout(1200)
-await p.locator('.site .addm > .btn').click(); await p.locator('.site .addm-menu .btn:has(.lucide-link-2)').click(); await shot('menu-sense-compte')
-ok('sense compte: ho explica', /entrar amb el teu compte/.test(await p.locator('.site .addm-menu').textContent()))
+await p.locator('.site .addm > .btn').click(); await shot('menu-sense-compte')
+ok('sense compte: ho explica', /Entra per guardar/.test(await p.locator('.site .addm-menu').textContent()) && await p.locator('.site .addm-menu .google').count() === 1)
 
 // entrar con la entrada de prueba
-await shut(); await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google').click(); await p.getByText('Entrada de prueba').waitFor()
+await shut(); await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
 const u = new URL(p.url()); u.searchParams.set('as', `Germana ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000)
 
 // 3. desde la ficha del punto, el álbum de Google: va a la inmersión de aquel día
 await find('ras mohammed'); await p.locator('.results button, .finder button').filter({ hasText: /^Ras Mohammed/ }).first().click(); await p.locator('.site').waitFor(); await p.waitForTimeout(1200)
-await p.locator('.site .addm > .btn').click(); await shot('menu'); await p.locator('.site .addm-menu .btn:has(.lucide-link-2)').click(); await p.locator('.linkin input').fill(G); await p.locator('.linkin .btn.primary').click()
+await p.locator('.site .addm > .btn').click(); await shot('menu'); await p.locator('.addm-menu .linkin input').fill(G); await p.locator('.addm-menu .linkin .btn.primary').click()
 await p.locator('.review2 .btn.primary').waitFor({ timeout: 90000 }); await p.waitForTimeout(1500); await shot('punt-revisar')
 const picked = await p.locator('.pickdive input[type=radio]:checked + span').allTextContents()
 ok('cada estona amb la immersió de Ras Mohammed marcada i recomanada', picked.length >= 1 && picked.every(x => /Ras Mohammed/.test(x) && /Recomanada/.test(x)), picked.join(' | '))
@@ -46,7 +46,7 @@ let d = await diary(); const gm = d.media.filter(m => m.link?.from === 'gphotos'
 await shut()
 
 // 4. des del diari, GoPro del 6 de gener: dues immersions noves, en dos punts diferents
-await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .addm > .btn').click(); await p.locator('.log .addm-menu .btn:has(.lucide-link-2)').click(); await p.locator('.linkin input').fill(P); await p.locator('.linkin .btn.primary').click()
+await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .addm > .btn').click(); await p.locator('.addm-menu .linkin input').fill(P); await p.locator('.addm-menu .linkin .btn.primary').click()
 await p.locator('.review2 .btn.primary').waitFor({ timeout: 180000 }); await p.waitForTimeout(1500); await shot('gopro-revisar')
 const secs = p.locator('.review2 section'); ok('la finestra cap a la pantalla', await p.locator('dialog.modal').evaluate(d => d.scrollWidth <= d.clientWidth + 1)); ok('franja de la primera immersió', /09:26–09:5\d/.test(await secs.first().textContent()), (await secs.first().locator('p').first().textContent()))
  ok('dues estones separades (immersions del matí)', await secs.count() === 2, await secs.count())

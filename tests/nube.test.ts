@@ -26,6 +26,8 @@ describe('enlaces compartidos', () => {
   it('lee un elemento de GoPro con su zona horaria', () => {
     expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-09T11:44:13Z', captured_at_timezone: '+02:00', width: 3840, height: 2160, source_duration: '61000', token: 'eyJ.abc.def-ghijklmnopqrstu' }))
       .toEqual({ id: 'abc1234', kind: 'video', taken: '2026-01-09T13:44:13', w: 3840, h: 2160, dur: 61, pic: 'https://images-01.gopro.com/resize/1280w/eyJ.abc.def-ghijklmnopqrstu' })
+    expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-09T11:44:13Z', source_duration: '61000', token: 'eyJ.abc.def-ghijklmnopqrstu', filename: 'GX010008.MP4', file_size: 81138002 })).toMatchObject({ file: 'GX010008.MP4', bytes: 81138002 })
+    expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-09T11:44:13Z', source_duration: '61000', token: 'eyJ.abc.def-ghijklmnopqrstu', filename: '../x<y>', file_size: 'n' })).not.toHaveProperty('file')
     expect(goproItem({ id: 'x', token: 'y' })).toBeNull()
     expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-06T08:43:04Z', source_duration: '13480', token: 'eyJ.abc.def-ghijklmnopqrstu' })?.dur).toBe(13.48) // corto: también en milésimas
     expect(goproItem({ id: 'abc1234', type: 'MultiClipEdit', file_extension: 'json', captured_at: '2026-01-06T08:26:20Z', token: 'eyJ.abc.def-ghijklmnopqrstu' })).toBeNull() // un montaje de la app, no un archivo

@@ -22,8 +22,8 @@ function seafloor(pts: Track, end: number, deep: number) {
 }
 
 function Clip({ m, done }: { m: Moment; done: () => void }) {
-  const { url, bad, setBad } = useOriginal(m.m), cover = m.m.thumb && thumbUrl(m.m.thumb), video = m.m.kind === 'video' && !bad
-  return video ? <video src={url} poster={cover} autoPlay muted playsInline onEnded={done} onError={() => setBad(true)} /> : <img src={m.m.kind === 'photo' ? url ?? cover : cover} alt="" />
+  const { url, bad, fail } = useOriginal(m.m), cover = m.m.thumb && thumbUrl(m.m.thumb), video = m.m.kind === 'video' && !bad
+  return video ? <video src={url} poster={cover} autoPlay muted playsInline onEnded={done} onError={fail} /> : <img src={m.m.kind === 'photo' && !bad ? url ?? cover : cover} onError={url ? fail : undefined} alt="" />
 }
 
 /** Toda la inmersión en un minuto: baja el buceador, pasan los animales que viste y saltan las fotos en su momento. */

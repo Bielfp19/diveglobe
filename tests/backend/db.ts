@@ -21,7 +21,11 @@ alter default privileges in schema public grant all on sequences to anon, authen
 export async function database(dir?: string) {
   const db = new PGlite(dir), folder = fileURLToPath(new URL('../../supabase/migrations/', import.meta.url))
   const { rows } = await db.query<{ n: number }>(`select count(*)::int n from pg_namespace where nspname = 'auth'`)
-  if (!rows[0].n) { await db.exec(STAGE); for (const f of readdirSync(folder).sort()) await db.exec(readFileSync(folder + f, 'utf8')) }
+  // se apunta qué migraciones ya están, para que una base guardada en disco reciba las nuevas; las de antes de apuntarlo se dan por hechas
+  const files = readdirSync(folder).sort(), fresh = !rows[0].n; if (fresh) await db.exec(STAGE)
+  await db.exec(`create schema if not exists toy; create table if not exists toy.done (name text primary key)`)
+  if (!fresh && !(await db.query('select 1 from toy.done limit 1')).rows.length) for (const f of files.filter(f => f < '20261216120000')) await db.query('insert into toy.done values ($1)', [f])
+  for (const f of files) if (!(await db.query('select 1 from toy.done where name = $1', [f])).rows.length) { await db.exec(readFileSync(folder + f, 'utf8')); await db.query('insert into toy.done values ($1)', [f]) }
   /** Ejecuta algo como lo haría la API: con el rol y la identidad de quien llama, en su transacción. */
   const as = <T>(uid: string | null, run: (q: (sql: string, p?: unknown[]) => Promise<any[]>) => Promise<T>) => db.transaction(async tx => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [uid ? JSON.stringify({ sub: uid, role: 'authenticated' }) : '{}']); await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`)

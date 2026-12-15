@@ -12,7 +12,7 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - Al acercarte, relieve en 3D y ortofotos oficiales de España, Francia y Estados Unidos; y una vista a pantalla completa con tus fotos y las de Wikimedia Commons.
 - Ficha de cada punto: tipo, profundidad y dificultad si se conocen, temperatura del agua y oleaje actuales, y especies observadas cerca, con foto.
 - Búsqueda por punto, población, región, zona, país o animal, y filtro «¿dónde se ha visto…?». Cada punto dice de qué población es («Canyon · Dahab, Egipto»), para distinguir los que se llaman igual. Los animales se encuentran escritos en cualquier idioma, juntos o con alguna falta («whaleshark»), y salen en el idioma de la web; si no hay nombre en ese idioma, en inglés.
-- Importa inmersiones de Garmin (FIT), Subsurface, UDDF, CSV o ZIP, y las exporta en UDDF, CSV o copia completa.
+- Importa inmersiones de Garmin y Suunto (FIT o JSON), Mares Dive Organizer (XML), Subsurface, UDDF, CSV o ZIP, y las exporta en UDDF, CSV o copia completa.
 - Fotos y vídeos, también de GoPro, desde el diario, un punto o una inmersión: un solo botón, del aparato o de un enlace. Separa los archivos por ratos (más de una hora sin grabar es otra inmersión) y a cada rato le propone su inmersión: la de esa hora, la de ese punto ese día o la única del día. Se puede elegir otra o crear una nueva, que se abre después para completarla. Lee la posición y la hora de cada archivo, también la del GPS de las GoPro que lo llevan dentro del vídeo. Con cuenta, también desde un enlace compartido de Google Fotos o de la nube de GoPro: se guarda el enlace, no el archivo, y si el reloj de la cámara iba con otra hora, se corrige solo.
 - Estadísticas, perfil y animales vistos en cada inmersión y en cada punto; y «Reviure», un vuelo por tus viajes.
 - **Cromos**: cada animal que apuntas es un cromo, de común a legendario. Cada punto tiene su sobre con nueve animales que buscar allí.
@@ -25,7 +25,8 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - **Cuenta opcional** con Google: el diario en todos tus aparatos y los amigos en directo.
 - **Combate** entre amigos con cuenta: en un punto, cada uno elige cinco cromos sin ver los del otro. Suma lo que vive allí (más cuanto menos se ve), las fotos propias y lo que se come al equipo contrario. Todo sale del botón «Combat» de la barra de arriba, con un globo cuando te toca: retar en tres pasos (amigo, punto propuesto y equipo, con «Tria per mi»), avisar por WhatsApp o mensaje con un enlace que abre el combate directamente (`?duel=<id>`) y, al abrir la web, un aviso cuando te retan o hay resultado.
 - **Regalar DiveGlobe**: un paquete con carta, e inmersiones compartidas si quieres, que se abre desatando el lazo y sigue con una guía.
-- Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos.
+- Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos del aparato.
+- **Copias de los enlaces**: de lo que viene de un enlace de GoPro o de Google Fotos se guarda en la nube una copia de poca calidad (la foto a 1.600 px, el vídeo a 360p, unos 4 MB por minuto), hecha en el propio navegador. Si el enlace se rompe (se deja de pagar GoPro, se borra el álbum), el visor enseña esa copia con la marca «Còpia de poca qualitat». Cada cuenta tiene 150 MB (el plan gratuito de Supabase da 1 GB para todo el proyecto); los vídeos pueden usar 125 y el resto queda para las fotos. La cuenta enseña lo que se ha gastado y, cuando algo deja de caber, avisa una vez: qué se sigue guardando y qué habría que volver a subir si el enlace cae.
 
 La parte de cuentas está en la rama de desarrollo hasta completar la [puesta en marcha](docs/puesta-en-marcha.md).
 
@@ -98,6 +99,8 @@ SHOT=carpeta node tests/browser/cloud.mjs   # alta, regalo, guía, amigos y borr
 SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
 SHOT=carpeta node tests/browser/duel.mjs    # dos personas se hacen amigas, se retan con aviso y enlace, y ven el mismo resultado
 G=<álbum de Google Fotos> P=<colección de GoPro> SHOT=carpeta node tests/browser/links.mjs   # enlaces de verdad
+G=<álbum> P=<colección> SHOT=carpeta [WAIT=ms] node tests/browser/keep.mjs   # copias en la nube, espacio usado y visor con los enlaces rotos
+SHOT=carpeta node tests/browser/gate.mjs   # sin cuenta no se apunta nada nuevo; el enlace compartido va antes que los archivos del aparato
 ```
 
 Para jugar a mano con dos personas en un ordenador, `npm run dos` arranca ese servidor, compila la web contra él y abre dos ventanas de Edge con perfiles separados (`-- --ya` para no volver a compilar). Las cuentas son de mentira y se guardan en `data/cache/dos/`.

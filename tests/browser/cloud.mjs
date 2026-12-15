@@ -17,7 +17,7 @@ const tag = Date.now().toString(36), as = async (q, who) => { const u = new URL(
 const A = await open(), p = A.p
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 60000 }); await seed(p); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1500)
 await p.locator('.mylog').click(); await p.waitForTimeout(900); await shot('entrar', p)
-await p.locator('.log .google').click(); await p.getByText('Entrada de prueba').waitFor(); await as(p, 'Biel'); await p.locator('.count').waitFor(); await p.waitForTimeout(6000)
+await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor(); await as(p, 'Biel'); await p.locator('.count').waitFor(); await p.waitForTimeout(6000)
 ok('la dirección vuelve limpia', !p.url().includes('code='), p.url()); ok('con diario propio no salta la guía', await p.locator('.stepd').count() === 0)
 await p.locator('.mylog').click(); await p.waitForTimeout(800); ok('franja con su nombre', (await p.locator('.me b').textContent()) === 'Biel', await p.locator('.me small').textContent()); await shot('diario-dentro', p)
 await p.locator('.me').click(); await p.waitForTimeout(700); await shot('cuenta', p); await wide('cuenta', p); await p.locator('.masks button').nth(3).click(); await p.waitForTimeout(700)
@@ -59,7 +59,7 @@ await r.goto('about:blank'); await r.goto(hola); await r.locator('.hello .google
 await C.ctx.close()
 
 // ── mismo Biel en otro aparato: diario y fotos
-const D = await open(), s = D.p; await s.goto(url); await s.locator('.count').waitFor({ timeout: 60000 }); await s.locator('.mylog').click(); await s.locator('.log .google').click(); await s.getByText('Entrada de prueba').waitFor(); await as(s, 'Biel'); await s.locator('.count').waitFor({ timeout: 60000 }); const t0 = Date.now(); let got
+const D = await open(), s = D.p; await s.goto(url); await s.locator('.count').waitFor({ timeout: 60000 }); await s.locator('.mylog').click(); await s.locator('.log .google >> nth=0').click(); await s.getByText('Entrada de prueba').waitFor(); await as(s, 'Biel'); await s.locator('.count').waitFor({ timeout: 60000 }); const t0 = Date.now(); let got
 const count = () => s.evaluate(async () => { const n = localStorage.getItem('db') ?? 'diveglobe', d = await new Promise(r => { const o = indexedDB.open(n); o.onsuccess = () => r(o.result) }), all = k => new Promise(r => { const q = d.transaction(k).objectStore(k).getAll(); q.onsuccess = () => r(q.result) }); const m = await all('media'); return { dives: (await all('dives')).length, media: m.length, thumbs: m.filter(x => x.thumb).length } })
 do { await s.waitForTimeout(1500); got = await count() } while (got.thumbs < 5 && Date.now() - t0 < 45000)
 ok('diario y fotos en el segundo aparato', got.dives > 5 && got.thumbs === 5, JSON.stringify(got) + ` en ${Math.round((Date.now() - t0) / 1000)} s`); await s.locator('.mylog').click(); await s.waitForTimeout(1200); await shot('segon', s)

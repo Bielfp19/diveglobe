@@ -6,22 +6,33 @@ import { clockShift, nearest, placeAll, sessions, shifted, suggest, tripSites, t
 import { linkMeta, linkPreview, linksOn, readShare, storeLink, type Item, type Shared } from '../lib/remote'
 import { CloudError } from '../lib/cloud'
 import { storeFile, thumbUrl } from '../lib/media'
+import { twinOf } from '../lib/twins'
+import { GoogleButton, useGate } from './Account'
 import type { Dive, Media, Site } from '../types'
 
 /** Añadir fotos y vídeos: del aparato o de un enlace compartido. Sea desde donde sea, luego se elige (o se reconoce) la inmersión. */
 export function MediaButton({ siteId, diveId, primary }: { siteId?: string; diveId?: string; primary?: boolean }) {
-  const s = useStore(), t = useT(), [open, setOpen] = useState(false), [link, setLink] = useState(false), [u, setU] = useState('')
-  const go = (e: FormEvent) => { e.preventDefault(); const x = u.trim(); if (!x) return; setOpen(false); setLink(false); setU(''); s.set({ incoming: { files: [], urls: [x], siteId, diveId } }) }
+  const s = useStore(), t = useT(), [open, setOpen] = useState(false), gate = useGate(), cloud = linksOn && s.net !== 'off'
+  const device = <label className="btn"><Smartphone />{t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => { const files = [...e.target.files ?? []]; e.target.value = ''; if (files.length) { setOpen(false); s.set({ incoming: { files, siteId, diveId } }) } }} /></label>
   return <div className="addm">
-    <button className={`btn ${primary ? 'primary' : ''}`} aria-expanded={open} onClick={() => { setOpen(!open); setLink(false) }} title={t('addMedia')}><Camera />{t('mediaS')}</button>
+    <button className={`btn ${primary ? 'primary' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)} title={t('addMedia')}><Camera />{t('mediaS')}</button>
     {open && <div className="addm-menu">
-      <label className="btn"><Smartphone />{t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => { const files = [...e.target.files ?? []]; e.target.value = ''; if (files.length) { setOpen(false); s.set({ incoming: { files, siteId, diveId } }) } }} /></label>
-      {!link ? <button className="btn" onClick={() => setLink(true)}><Link2 />{t('linkBtn')}</button>
-        : !linksOn ? <p className="note">{t('linkNoServer')}</p>
-        : !s.acct ? <p className="note">{t('linkOut')} <button className="link" onClick={() => { setOpen(false); s.open('account') }}>{t('signInGo')}</button></p>
-        : <form className="linkin" onSubmit={go}><input className="field" type="url" inputMode="url" value={u} onChange={e => setU(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} autoFocus required /><button className="btn primary">{t('linkGo')}</button><button type="button" className="icon" onClick={() => setLink(false)} aria-label={t('close')}><X /></button><p className="note">{t('linkAsk')}</p></form>}
+      {gate ? <><p className="note">{t('mediaIn')}</p><GoogleButton /></>
+        : !cloud ? device
+        : <><div className="pick best"><h4><Link2 aria-hidden="true" />{t('linkBtn')}<em className="rec">{t('recT')}</em></h4><p className="note">{t('linkBest')}</p><LinkForm siteId={siteId} diveId={diveId} onDone={() => setOpen(false)} /></div>
+          <div className="pick">{device}<p className="note">{t('deviceOnly')}</p></div></>}
     </div>}
   </div>
+}
+
+/** Cómo sacar el enlace en cada app: lo justo para no tener que buscarlo. */
+const LinkHow = () => { const t = useT(); return <details className="linkhow"><summary>{t('linkHow')}</summary><p>{t('linkHowGp')}</p><p>{t('linkHowGg')}</p></details> }
+
+/** Pegar el enlace compartido de un álbum de Google Fotos o de GoPro. Lo que traiga se revisa como cualquier otra foto. */
+export function LinkForm({ siteId, diveId, onDone }: { siteId?: string; diveId?: string; onDone?: () => void }) {
+  const s = useStore(), t = useT(), [u, setU] = useState('')
+  const go = (e: FormEvent) => { e.preventDefault(); const x = u.trim(); if (!x) return; setU(''); onDone?.(); s.set({ incoming: { files: [], urls: [x], siteId, diveId } }) }
+  return <form className="linkin" onSubmit={go}><input className="field" type="url" inputMode="url" value={u} onChange={e => setU(e.target.value)} placeholder="https://gopro.com/v/…" aria-label={t('linkAsk')} required /><button className="btn primary">{t('linkGo')}</button><LinkHow /></form>
 }
 
 export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
@@ -49,7 +60,7 @@ const later = (t: string, sec: number) => sec && t.length > 10 ? new Date(Date.p
 export function MediaReview() {
   const s = useStore(), t = useT(), inc = s.incoming!, ref = useRef<HTMLDialogElement>(null)
   const files = useMemo(() => inc.files.filter(f => isVideo(f) || isPhoto(f)), [inc]), [entries, setEntries] = useState<Entry[] | null>(inc.urls?.length ? null : files.map(f => ({ f, video: isVideo(f) })))
-  const [metas, setMetas] = useState<Meta[]>([]), [groups, setGroups] = useState<Group[]>([]), [read, setRead] = useState(0), [done, setDone] = useState<number | null>(null), [edit, setEdit] = useState(''), [bad, setBad] = useState<string[]>([]), [fail, setFail] = useState(''), [had, setHad] = useState(0), [shift, setShift] = useState(0)
+  const [metas, setMetas] = useState<Meta[]>([]), [groups, setGroups] = useState<Group[]>([]), [read, setRead] = useState(0), [done, setDone] = useState<number | null>(null), [edit, setEdit] = useState(''), [bad, setBad] = useState<string[]>([]), [fail, setFail] = useState(''), [had, setHad] = useState(0), [joined, setJoined] = useState(0), [shift, setShift] = useState(0)
   const urls = useMemo(() => (entries ?? []).map(e => 'f' in e ? e.video ? '' : URL.createObjectURL(e.f) : linkPreview(e.s.from, e.it)), [entries])
   useEffect(() => { ref.current?.showModal() }, [])
   useEffect(() => () => urls.forEach(u => u.startsWith('blob:') && URL.revokeObjectURL(u)), [urls])
@@ -57,9 +68,17 @@ export function MediaReview() {
   useEffect(() => {
     if (entries) return; let ok = true
     void (async () => {
-      const out: Entry[] = files.map(f => ({ f, video: isVideo(f) })), have = new Set(useStore.getState().media.flatMap(m => m.link ? [m.link.share + ' ' + m.link.item] : [])); let old = 0
-      for (const u of inc.urls ?? []) try { const sh = await readShare(u); for (const it of sh.items) { if (have.has(sh.share + ' ' + it.id)) old++; else out.push({ s: sh, it, video: it.kind === 'video' }) } } catch (e) { if (ok) setFail(e instanceof CloudError ? e.code === 'signed-out' ? 'linkOut' : e.code === 'link' ? 'linkBad' : 'linkFail' : 'linkFail'); return }
-      if (ok) { setHad(old); setEntries(out) }
+      const mine = useStore.getState().media, out: Entry[] = files.map(f => ({ f, video: isVideo(f) })), have = new Set(mine.flatMap(m => m.link ? [m.link.share + ' ' + m.link.item] : [])), joins: Media[] = []; let old = 0
+      for (const u of inc.urls ?? []) try {
+        const sh = await readShare(u)
+        for (const it of sh.items) {
+          if (have.has(sh.share + ' ' + it.id)) { old++; continue }
+          // ya subido desde el aparato: se le pone el enlace y desde ahora se ve en todas partes
+          const twin = twinOf(mine.filter(m => !joins.includes(m)), it); if (twin) { joins.push(twin); const l = await storeLink(sh, it, twin.taken, {}); await useStore.getState().saveMedia([{ ...twin, link: l.link, thumb: twin.thumb ?? l.thumb }]); continue }
+          out.push({ s: sh, it, video: it.kind === 'video' })
+        }
+      } catch (e) { if (ok) setFail(e instanceof CloudError ? e.code === 'signed-out' ? 'linkOut' : e.code === 'link' ? 'linkBad' : 'linkFail' : 'linkFail'); return }
+      if (ok) { setHad(old); setJoined(joins.length); setEntries(out) }
     })()
     return () => { ok = false }
   }, [])
@@ -119,10 +138,10 @@ export function MediaReview() {
     {bad.length > 0 ? <div className="msg"><p>{t('badMedia')}:</p><p>{bad.join(', ')}</p></div>
       : fail ? <p className="msg">{t(fail as 'linkBad')}</p>
       : !entries ? <p role="status">{t('linkReading')}</p>
-      : !entries.length ? <p className="msg">{t(had ? 'linkAll' : 'badMedia')}</p>
+      : !entries.length ? <p className="msg">{joined ? `${joined} ${t('linkJoined')}` : t(had ? 'linkAll' : 'badMedia')}</p>
       : !groups.length ? <p role="status">{t('reading')} {read} / {entries.length}</p>
       : done !== null ? <p role="status">{t('saving')} {done} / {total}<progress max={total} value={done} /></p>
-      : <>{(shift !== 0 || had > 0) && <p className="note">{[shift ? `${t('clockFix')} (${shift > 0 ? '+' : ''}${shift} h)` : '', had ? `${had} ${t('skipped')}` : ''].filter(Boolean).join('. ')}</p>}{groups.map(g => {
+      : <>{(shift !== 0 || had > 0 || joined > 0) && <p className="note">{[shift ? `${t('clockFix')} (${shift > 0 ? '+' : ''}${shift} h)` : '', had ? `${had} ${t('skipped')}` : '', joined ? `${joined} ${t('linkJoined')}` : ''].filter(Boolean).join('. ')}</p>}{groups.map(g => {
         const x = g.siteId ? s.byId.get(g.siteId) : undefined, same = g.day ? s.dives.filter(v => v.date.slice(0, 10) === g.day).sort((a, b) => a.date.localeCompare(b.date)) : []
         const d = g.diveId ? s.dives.find(v => v.id === g.diveId) : undefined, shown = d && !same.includes(d) ? [...same, d] : same, others = s.dives.filter(v => !shown.includes(v)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300), why = note(g)
         return <section key={g.key} className={g.skip ? 'off' : ''}>

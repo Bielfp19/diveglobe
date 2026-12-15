@@ -3,6 +3,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { useStore, useT } from '../store'
 import { Buoy, Diver, Seabed } from './Gear'
 
+/** Cuenta las ventanas que se cierran: un aviso que esperaba a que no hubiera ninguna abierta vuelve a mirar. */
+export function useCalm() { const [n, setN] = useState(0); useEffect(() => { const h = () => setTimeout(() => setN(x => x + 1), 250); document.addEventListener('close', h, true); return () => document.removeEventListener('close', h, true) }, []); return n }
+
 /** Una franja de agua. `k` es el color, de la superficie (1) al fondo (6). */
 export const Band = ({ k, className = '', children }: { k: 1 | 2 | 3 | 4 | 5 | 6 | 'note' | 'mine'; className?: string; children: ReactNode }) => <div className={`band b-${k} ${className}`}>{children}</div>
 

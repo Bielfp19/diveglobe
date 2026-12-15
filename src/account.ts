@@ -11,10 +11,10 @@ interface Won { giver: string; from: string; dives: string[] }
 export interface Hello { name: string; color: string; dives: number; self: boolean; friend: boolean }
 const st = () => useStore.getState(), set = (p: Parameters<ReturnType<typeof st>['set']>[0]) => st().set(p)
 
-let busy: Promise<void> | null = null, starting: Promise<void> | null = null, again = false, shut = false, timer = 0
+let cut = new AbortController(), busy: Promise<void> | null = null, starting: Promise<void> | null = null, again = false, shut = false, timer = 0
 /** Para del todo antes de salir: una vuelta que acabase tarde escribiría el diario de esta cuenta donde ya no toca. */
 async function still<T>(f: () => Promise<T>): Promise<T> {
-  shut = true; again = false; clearTimeout(timer); hold(); await Promise.allSettled([busy, starting]); release(); try { return await f() } finally { shut = false }
+  shut = true; again = false; clearTimeout(timer); hold(); cut.abort(); await Promise.allSettled([busy, starting]); release(); cut = new AbortController(); try { return await f() } finally { shut = false }
 }
 /** Sincroniza ahora. Si ya está en ello, da otra vuelta al acabar. */
 export function sync(): Promise<void> {
@@ -25,13 +25,13 @@ export function sync(): Promise<void> {
       do {
         again = false; const id = st().acct!.id, r = await syncAll(id, false); if (st().acct?.id !== id) return
         await putKv('profile', r.profile); set({ acct: { ...st().acct!, ...r.profile } }); await st().reload(); set({ net: 'ok', syncedAt: Date.now() })
-        await photos(id, (m: Media) => { if (st().acct?.id === id) set({ media: [...st().media.filter(x => x.id !== m.id), m] }) })
+        await photos(id, (l: Media[]) => { if (st().acct?.id !== id) return; const k = new Set(l.map(m => m.id)); set({ media: [...st().media.filter(x => !k.has(x.id)), ...l] }) }, cut.signal, (sp, full) => { if (st().acct?.id === id) set({ space: { ...sp, full } }) })
       } while (again)
       void gifts()
     } catch (e) {
       if (shut) return; console.warn('sync', e)
       // la cuenta se borró desde otro aparato: aquí se sale, sin tocar lo que hay guardado
-      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload(); return }
+      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload(); return }
       set({ net: navigator.onLine && (e as { code?: string }).code !== 'offline' ? 'fail' : 'offline' }) } finally { busy = null }
   })()
 }
@@ -72,8 +72,8 @@ export function boot() {
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
-export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }) }
-export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null }); await st().reload() }) }
+export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload() }) }
+export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
 }

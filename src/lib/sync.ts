@@ -2,7 +2,8 @@ import type { Dive, Media, Site } from '../types'
 import type { Friend } from './friends'
 import { isDuplicate } from './logbook'
 import { validCoord } from './geo'
-import { CloudError, dropPhotos, getPhoto, putPhoto, rpc } from './cloud'
+import { CloudError, dropPhotos, getPhoto, putClip, putPhoto, rpc, space, type Space } from './cloud'
+import { clipGuess, photoCopy, videoCopy } from './copies'
 import { del, enqueue, getBlob, getKv, loadAll, outbox, putAll, putBlob, putKv, settle, tick, type Out, type Store } from './db'
 import { light, thumbOf } from './media'
 
@@ -65,15 +66,48 @@ async function adopt() {
   const pics = new Set(r.media.map(x => x.id)); await enqueue([...keys, ...mine.custom.map(s => 'custom/' + s.id), ...mine.media.filter(m => !pics.has(m.id)).flatMap(m => ['media/' + m.id, 'blob/' + m.id])]); await putKv('rev', r.rev)
 }
 
-/** Copias ligeras: sube las que faltan en la nube y baja las que faltan aquí. Una a una y sin prisa. */
-export async function photos(uid: string, onNew: (m: Media) => void) {
+/** `clips`: los vídeos ya no caben, las fotos sí; `all`: no cabe nada más. */
+export type Full = 'clips' | 'all' | null
+const tried = new Set<string>()
+const isFull = (e: unknown) => e instanceof CloudError && e.code === 'full'
+/** Copias ligeras: sube las que faltan en la nube y baja las que faltan aquí. Luego, las copias de lo que vive en enlaces.
+ *  Una a una y sin prisa. Lo que no cabe se queda en la cola para la próxima vuelta. */
+export async function photos(uid: string, onNew: (l: Media[]) => void, stop?: AbortSignal, onSpace?: (s: Space, full: Full) => void) {
+  let full: Full = null; const on = () => !stop?.aborted
+  const save = async (id: string, change: (m: Media) => Media) => { const now = (await loadAll()).media.find(x => x.id === id); if (now) { const n = change(now); await putAll('media', [n]); onNew([n]) } }
+  const kept = (own: boolean) => (n: Media): Media => ({ ...n, ...(own && n.link && { link: { ...n.link, kept: true } }) })
   for (const o of (await outbox()).filter(o => o.key.startsWith('blob/'))) {
-    const id = o.key.slice(5), m = (await loadAll()).media.find(x => x.id === id); if (m) { const b = await light(m, m.kind === 'photo' ? await getBlob(id) : undefined).catch(() => undefined); if (b) { await putPhoto(uid, id, b); const now = (await loadAll()).media.find(x => x.id === id); if (now) { const n = { ...now, small: true }; await putAll('media', [n]); onNew(n) } } } await settle([o])
+    if (!on()) return; if (full === 'all') break
+    const id = o.key.slice(5), m = (await loadAll()).media.find(x => x.id === id)
+    if (m) {
+      // la foto de un enlace se guarda desde el original; si el enlace ya no responde, desde la miniatura
+      const own = m.link && m.kind === 'photo' && !m.link.kept ? await photoCopy(m).catch(() => undefined) : undefined, b = own ?? await light(m, m.kind === 'photo' ? await getBlob(id) : undefined).catch(() => undefined)
+      if (b) { try { await putPhoto(uid, id, b) } catch (e) { if (isFull(e)) { full = 'all'; break } throw e } await save(id, n => ({ ...kept(!!own)(n), small: true })) }
+    }
+    await settle([o])
   }
-  for (const m of (await loadAll()).media.filter(m => m.small && !m.thumb)) {
-    const b = await getPhoto(uid, m.id).catch(() => undefined); if (!b) continue; const thumb = await thumbOf(b).catch(() => b), full = m.full || m.kind === 'photo'; if (full && !m.full) await putBlob(m.id, b)
-    const now = (await loadAll()).media.find(x => x.id === m.id); if (now) { const n = { ...now, thumb, full }; await putAll('media', [n], true); onNew(n) }
+  // en un aparato nuevo: las copias que faltan, de cuatro en cuatro, y la pantalla se pone al día por tandas
+  const miss = (await loadAll()).media.filter(m => m.small && !m.thumb)
+  for (let i = 0; i < miss.length; i += 4) {
+    if (!on()) return
+    const got = (await Promise.all(miss.slice(i, i + 4).map(async m => { const b = await getPhoto(uid, m.id).catch(() => undefined); if (!b) return null; const thumb = await thumbOf(b).catch(() => b), whole = m.full || m.kind === 'photo'; if (whole && !m.full) await putBlob(m.id, b); return { id: m.id, thumb, whole } }))).filter(x => !!x)
+    const now = new Map((await loadAll()).media.map(x => [x.id, x])), done = got.flatMap(g => { const x = now.get(g.id); return x ? [{ ...x, thumb: g.thumb, full: g.whole }] : [] })
+    if (done.length) { await putAll('media', done, true); onNew(done) }
   }
+  // lo que vive en un enlace y aún no tiene copia (lo guardado antes de existir las copias, o lo que no cupo)
+  for (const m of (await loadAll()).media.filter(m => m.link && !m.link.kept && !tried.has(m.id))) {
+    if (!on() || full === 'all') break
+    if (m.kind === 'photo') { tried.add(m.id); const b = await photoCopy(m).catch(() => undefined); if (!b) continue; try { await putPhoto(uid, m.id, b) } catch (e) { if (isFull(e)) { full = 'all'; tried.delete(m.id); break } throw e } await save(m.id, n => ({ ...kept(true)(n), small: true })); continue }
+    if (full === 'clips') continue
+    const sp = await space(); if (m.link?.dur && sp.used + clipGuess(m.link.dur) > sp.clips) { full = 'clips'; continue }
+    tried.add(m.id); const b = await videoCopy(m, stop); if (!b || !on()) continue
+    try { await putClip(uid, m.id, b) } catch (e) { if (isFull(e)) { full = 'clips'; tried.delete(m.id); continue } throw e } await save(m.id, kept(true))
+  }
+  if (!onSpace || !on()) return
+  const sp = await space().catch(() => null); if (!sp) return
+  // en una vuelta sin nada que probar, sigue lleno si lo que queda por copiar no cabe: el aviso no parpadea
+  if (!full) { const wait = (await loadAll()).media.filter(m => m.link && !m.link.kept && m.kind === 'video' && m.link.dur); if (wait.some(m => sp.used + clipGuess(m.link!.dur!) > sp.clips)) full = 'clips' }
+  onSpace(sp, full)
 }
 
 const PAGE = 150

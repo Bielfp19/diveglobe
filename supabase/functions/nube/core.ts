@@ -2,8 +2,9 @@
    Solo usa `fetch`, `Request` y `Response`, así sirve igual en Supabase (Deno) y en el servidor de juguete (Node). */
 
 export type From = 'gphotos' | 'gopro'
-/** Un elemento del enlace. `taken`: hora local de la cámara, sin zona. `pic`: imagen para ver (puede no dejar leer sus píxeles). */
-export interface Item { id: string; kind: 'photo' | 'video'; taken?: string; w?: number; h?: number; dur?: number; pic: string }
+/** Un elemento del enlace. `taken`: hora local de la cámara, sin zona. `pic`: imagen para ver (puede no dejar leer sus píxeles).
+ *  `file` y `bytes`: nombre y tamaño del archivo de la cámara (solo GoPro), para reconocerlo si ya se subió desde el aparato. */
+export interface Item { id: string; kind: 'photo' | 'video'; taken?: string; w?: number; h?: number; dur?: number; pic: string; file?: string; bytes?: number }
 export interface Shared { from: From; share: string; title: string; items: Item[] }
 
 const UA = 'Mozilla/5.0 (compatible; DiveGlobe)', GOPRO = 'https://api.gopro.com', MEDIA = 'application/vnd.gopro.jk.media+json; version=2.0.0'
@@ -47,7 +48,8 @@ export function goproItem(x: any): Item | null {
   if (/edit/i.test(String(x.type)) || /^json$/i.test(String(x.file_extension ?? ''))) return null
   // la duración llega como texto y siempre en milésimas (un vídeo de 13 s: «13480»)
   const t = Date.parse(x.captured_at ?? ''), len = num(Number(x.source_duration)), video = /video|timelapse|looped/i.test(String(x.type)) && len !== undefined
-  return { id: x.id, kind: video ? 'video' : 'photo', taken: Number.isNaN(t) ? undefined : iso(t + zone(x.captured_at_timezone) * 6e4), w: num(x.width), h: num(x.height), dur: video ? len! / 1000 : undefined, pic: `https://images-01.gopro.com/resize/1280w/${x.token}` }
+  const file = typeof x.filename === 'string' && /^[\w.-]{1,80}$/.test(x.filename) ? x.filename : undefined, bytes = num(Number(x.file_size))
+  return { id: x.id, kind: video ? 'video' : 'photo', taken: Number.isNaN(t) ? undefined : iso(t + zone(x.captured_at_timezone) * 6e4), w: num(x.width), h: num(x.height), dur: video ? len! / 1000 : undefined, pic: `https://images-01.gopro.com/resize/1280w/${x.token}`, ...(file && { file }), ...(bytes && { bytes }) }
 }
 
 const ask = async (f: typeof fetch, url: string, init: RequestInit = {}) => { const r = await f(url, { ...init, headers: { 'user-agent': UA, ...init.headers as Record<string, string> } }); if (!r.ok) throw Object.assign(new Error(`${new URL(url).hostname} ${r.status}`), { status: r.status }); return r }
@@ -55,7 +57,7 @@ const ask = async (f: typeof fetch, url: string, init: RequestInit = {}) => { co
 export async function list(raw: string, f: typeof fetch = fetch): Promise<Shared> {
   const s = shareOf(raw); if (!s) throw Object.assign(new Error('link'), { status: 400 })
   if (s.from === 'gphotos') { const r = await ask(f, s.url, { redirect: 'follow' }), a = parseAlbum(await r.text()); return { from: s.from, share: s.url, ...a } }
-  const fields = 'id,type,captured_at,captured_at_timezone,width,height,source_duration,token,file_extension'
+  const fields = 'id,type,captured_at,captured_at_timezone,width,height,source_duration,token,file_extension,filename,file_size'
   const head = await (await ask(f, `${GOPRO}/collections/${s.id}?fields=title,media_count`, { headers: { accept: 'application/vnd.gopro.jk.collections+json; version=2.0.0' } })).json() as { title?: string }
   const items: Item[] = []
   for (let p = 1; p <= 20 && items.length < MAX; p++) {
@@ -66,8 +68,9 @@ export async function list(raw: string, f: typeof fetch = fetch): Promise<Shared
   return { from: 'gopro', share: s.url, title: String(head?.title ?? '').slice(0, 200), items }
 }
 
-/** Direcciones al día de un archivo de GoPro (caducan en unas horas): el original y las versiones más pequeñas. */
-export interface Fresh { url: string; w: number; h: number; label: string }
+/** Direcciones al día de un archivo de GoPro (caducan en unas horas): el original y las versiones más pequeñas.
+ *  `codec`: 'h264', 'hevc' o '' (fotos). Muchos navegadores no leen HEVC: la web elige según lo que sepa hacer. */
+export interface Fresh { url: string; w: number; h: number; label: string; codec: string }
 export async function fresh(raw: string, item: string, f: typeof fetch = fetch): Promise<Fresh[]> {
   const s = shareOf(raw); if (s?.from !== 'gopro' || !/^[\w-]{6,60}$/.test(item)) throw Object.assign(new Error('link'), { status: 400 })
   // solo se da si el archivo está de verdad en esa colección compartida
@@ -80,7 +83,7 @@ export async function fresh(raw: string, item: string, f: typeof fetch = fetch):
   const d = await (await ask(f, `${GOPRO}/media/${item}/download`, { headers: { accept: MEDIA } })).json() as any
   return [...(d?._embedded?.variations ?? []), ...(d?._embedded?.files ?? []).map((x: any) => ({ ...x, label: 'file' }))]
     .filter((x: any) => typeof x?.url === 'string' && x.url.startsWith('https://') && x.available !== false && !/gpr|raw|zip/i.test(String(x.type)))
-    .map((x: any) => ({ url: x.url, w: num(x.width) ?? 0, h: num(x.height) ?? 0, label: String(x.label ?? '') })).sort((a, b) => a.h - b.h)
+    .map((x: any) => ({ url: x.url, w: num(x.width) ?? 0, h: num(x.height) ?? 0, label: String(x.label ?? ''), codec: /^(h264|hevc)$/i.test(String(x.video_codec)) ? String(x.video_codec).toLowerCase() : '' })).sort((a, b) => a.h - b.h)
 }
 
 /** Hacia dónde se dejan pasar bytes: solo lo que sirven Google Fotos y las miniaturas de GoPro. */

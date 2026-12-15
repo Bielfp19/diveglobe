@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, MapPin, Play } from 'lucide-react'
+import { ChevronLeft, Link2, MapPin, Play } from 'lucide-react'
+import { linksOn } from '../lib/remote'
 import { placeLine, useStore, useT } from '../store'
 import { siteStats } from '../lib/trips'
 import { norm } from '../lib/geo'
 import { trackOf } from '../lib/replay'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
-import { MediaButton, MediaGrid } from './MediaBits'
+import { LinkForm, MediaButton, MediaGrid } from './MediaBits'
 import { Animal, useSpecies } from './Species'
 import { Profile } from './Profile'
 import { ReelPoster } from './Reel'
@@ -22,7 +23,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
   const diff: string[] = []
   if (d.maxDepth && avg.avgDepth) { const x = d.maxDepth - avg.avgDepth; if (Math.abs(x) >= 1) diff.push(`${num(Math.abs(x))} ${t(x > 0 ? 'vsDeeper' : 'vsShallower')}`) }
   if (d.duration && avg.avgMin) { const x = Math.round(d.duration - avg.avgMin); if (Math.abs(x) >= 2) diff.push(`${Math.abs(x)} ${t(x > 0 ? 'vsLonger' : 'vsShorter')}`) }
-  const before = new Set(rest.filter(x => x.date < d.date).flatMap(x => x.species.map(n => norm(find(n).sci)))), pics = s.media.filter(m => m.diveId === d.id), one = useMemo(() => [d], [d])
+  const before = new Set(rest.filter(x => x.date < d.date).flatMap(x => x.species.map(n => norm(find(n).sci)))), pics = s.media.filter(m => m.diveId === d.id), loose = linksOn && s.acct ? pics.filter(m => m.kind === 'video' && !m.link) : [], one = useMemo(() => [d], [d])
   const when = new Date(d.date.length > 10 ? d.date : d.date + 'T12:00').toLocaleString(s.lang, d.date.length > 10 ? { dateStyle: 'long', timeStyle: 'short' } : { dateStyle: 'long' })
   return <Panel className="dive" line depth={d.maxDepth} floor={d.maxDepth ? `${t('floorDive')}: ${num(d.maxDepth)} m` : undefined} title={d.name || t('undated')} sub={<><p className="lead">{when}</p>{site && <p className="lead2">{placeLine(site, s.lang)}</p>}
     {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.5} />}{t('back')}</button>}</>}>
@@ -30,6 +31,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}
       <div className="row">{trackOf(d) && <button className="btn primary" onClick={() => s.set({ replay: d.id })}><Play fill="currentColor" />{t('reliveOne')}</button>}<MediaButton siteId={d.siteId} diveId={d.id} primary={!trackOf(d)} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
     <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>
+    {loose.length > 0 && <Band k={4} className="loose"><h3><Link2 aria-hidden="true" />{t('looseT')}</h3><p>{t(loose.some(m => m.full) ? 'looseHere' : 'looseAway')}</p><LinkForm siteId={d.siteId} diveId={d.id} /></Band>}
     {(pics.length > 0 || d.buddy || d.notes) && <Band k="note">{pics.length > 0 && <><h3>{t('reelT')}</h3><ReelPoster dives={one} /></>}<MediaGrid items={pics} site={site} /><WhoButton items={pics} />{d.buddy && <p>{t('buddy')}: <b>{d.buddy}</b></p>}{d.notes && <p className="notes">{d.notes}</p>}</Band>}
     <Band k="mine"><h3>{t('seenBy')} {d.species.length > 0 && <small>{d.species.length} {t(d.species.length === 1 ? 'speciesOne' : 'species')}</small>}</h3>
       {d.species.length ? <ul className="fauna">{d.species.map(n => { const sp = find(n), fresh = rest.length > 0 && !before.has(norm(sp.sci)); return <Animal key={n} sp={sp} note={fresh ? t('first') : undefined} /> })}</ul> : <button className="btn" onClick={() => setEdit(true)}>{t('iSaw')}</button>}</Band>

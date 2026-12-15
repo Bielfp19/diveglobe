@@ -5,6 +5,7 @@ import { photosNear, type Photo } from '../lib/photos'
 import { commonName, faunaFor } from '../lib/data'
 import { useOriginal } from './useOriginal'
 import { thumbUrl } from '../lib/media'
+import { linksOn } from '../lib/remote'
 import { useSpecies } from './Species'
 import { WhoButton } from './Who'
 import type { Media } from '../types'
@@ -12,10 +13,11 @@ import type { Media } from '../types'
 interface Slide { key: string; src?: string; back?: string; media?: Media; caption: string; credit?: string; href?: string }
 
 function Own({ m }: { m: Media }) {
-  const t = useT(), { url, bad, setBad } = useOriginal(m), video = m.kind === 'video'
+  const t = useT(), { url, bad, fail, copy } = useOriginal(m), video = m.kind === 'video'
   const cover = m.thumb && thumbUrl(m.thumb)
-  return <>{video && !bad ? <video src={url} poster={cover} controls autoPlay muted loop playsInline onError={() => setBad(true)} /> : (video ? cover : cover || url) ? <img src={video ? cover : url ?? cover} alt="" /> : <div className="empty" />}
-    {bad && video && <p className="warnline">{t(m.full || m.link ? 'noPlay' : 'onlyThumb')}</p>}</>
+  return <>{video && !bad ? <video src={url} poster={cover} controls autoPlay muted loop playsInline onError={fail} /> : (video ? cover : cover || url) ? <img src={video || bad ? cover : url ?? cover} onError={!video && url ? fail : undefined} alt="" /> : <div className="empty" />}
+    {bad && video && <p className="warnline">{t(m.full || m.link ? 'noPlay' : linksOn ? 'noOrig' : 'onlyThumb')}</p>}
+    {copy && !bad && url && <p className="copyline" title={t('lowCopyHint')}>{t('lowCopy')}</p>}</>
 }
 
 export function Dip() {

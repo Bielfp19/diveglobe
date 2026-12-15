@@ -4,14 +4,17 @@ import { placeLine, useStore, useT } from '../store'
 import { SpeciesPicker } from './Species'
 import { Camera, Link2 } from 'lucide-react'
 import { linksOn } from '../lib/remote'
+import { SignInFirst, useGate } from './Account'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
 export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose: () => void }) {
-  const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null)
+  const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null), gate = useGate()
   const [name, setName] = useState(initial.name ?? ''), [site, setSite] = useState({ siteId: initial.siteId, lat: initial.lat, lon: initial.lon })
   const [typed, setTyped] = useState(false), [sure, setSure] = useState(false), [seen, setSeen] = useState(initial.species ?? []), [files, setFiles] = useState<File[]>([]), [link, setLink] = useState('')
   useEffect(() => { ref.current?.showModal() }, [])
+  // una inmersión nueva sin cuenta se perdería: primero, entrar (las que ya hay se pueden seguir editando)
+  if (gate && !initial.id) return <SignInFirst onClose={onClose} />
   const hints = !site.siteId && (typed || (initial.id && !initial.siteId)) ? s.search(name, 5) : []
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -40,8 +43,10 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label className="wide">{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <fieldset className="wide media-in"><legend>{t('diveMedia')}</legend>
-      <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('mediaS')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => setFiles([...e.target.files ?? []])} /></label>
-      {linksOn && s.acct ? <label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} /></label> : <small><Link2 size={15} aria-hidden="true" /> {t(linksOn ? 'linkOut' : 'linkNoServer')}</small>}
+      {linksOn && s.acct ? <><label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://gopro.com/v/…" aria-label={t('linkAsk')} /></label><small><em className="rec">{t('recT')}</em> {t('linkBest')}</small></>
+        : <small><Link2 size={15} aria-hidden="true" /> {t(linksOn ? 'linkOut' : 'linkNoServer')}</small>}
+      <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => setFiles([...e.target.files ?? []])} /></label>
+      {linksOn && s.acct && <small>{t('deviceOnly')}</small>}
       <small>{t('diveMediaHint')}</small></fieldset>
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
     <div className="row wide">

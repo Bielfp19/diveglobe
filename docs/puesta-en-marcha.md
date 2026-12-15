@@ -5,7 +5,7 @@ Unos diez minutos, una sola vez. Mientras no se haga, la web publicada funciona 
 ## 1. Base de datos (Supabase)
 
 1. En [supabase.com](https://supabase.com), crear una organización y un proyecto. Plan **Free**, región de la Unión Europea.
-2. En **SQL Editor**, ejecutar los archivos de `supabase/migrations/`, por orden de nombre.
+2. En **SQL Editor**, ejecutar los archivos de `supabase/migrations/`, por orden de nombre. Si el proyecto ya estaba en marcha, solo los nuevos (por ejemplo `20261216120000_espacio.sql`, que pone el tope de espacio por cuenta y el almacén `clips` de los vídeos pequeños).
 3. En **Authentication → URL Configuration**:
    - Site URL: `https://bielfp19.github.io/diveglobe/`
    - Redirect URLs: esa misma y `http://localhost:5173/diveglobe/`
@@ -62,9 +62,10 @@ Sin esa release la web se publica sin la función. Cada persona que la estrena s
 3. Crear un regalo, abrirlo con otra cuenta y seguir la guía.
 4. Pegar un enlace compartido de Google Fotos o de GoPro en una inmersión.
 5. Retar a un amigo a un combate y jugarlo desde la otra cuenta.
-6. Borrar la cuenta de prueba.
+6. Al rato de pegar el enlace, en la cuenta, «Espacio en la nube» tiene que marcar algo más que 0 MB: son las copias pequeñas de ese enlace.
+7. Borrar la cuenta de prueba.
 
 ## Mantenimiento
 
 - Supabase pausa los proyectos gratuitos tras una semana sin uso. `.github/workflows/despierta.yml` hace una consulta cada dos días. GitHub apaga las tareas programadas de los repositorios públicos tras 60 días sin cambios y avisa por correo: basta con volver a activarla.
-- El plan gratuito da 0,5 GB de base y 1 GB de archivos. Aquí solo se guardan copias ligeras, así que el archivo original nunca ocupa ese espacio.
+- El plan gratuito da 0,5 GB de base y 1 GB de archivos para todo el proyecto. Solo se guardan copias ligeras (fotos ≤ 800 kB, vídeos de los enlaces a 360p) y cada cuenta tiene un tope de 150 MB, así que caben unas seis personas que lo llenen del todo. Para cambiar el tope basta con reescribir la función `space_quota()` en el SQL Editor.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
-import { parseCSV, parseFile, parseSubsurface, parseUDDF, fitToDive } from '../src/lib/parsers'
+import { parseCSV, parseFile, parseMares, parseSubsurface, parseSuunto, parseUDDF, fitToDive } from '../src/lib/parsers'
 import { matchDive, splitNew, stats, toCSV, toUDDF } from '../src/lib/logbook'
 import { chartCoords, greatCircle, km } from '../src/lib/geo'
 import type { Dive, Site } from '../src/types'
@@ -9,6 +9,11 @@ const UDDF = `<?xml version="1.0"?><uddf xmlns="http://www.streit.cc/uddf/3.2/" 
 <profiledata><repetitiongroup id="r"><dive id="1"><informationbeforedive><link ref="buddy1"/><link ref="a"/><datetime>2024-07-14T10:30:00</datetime></informationbeforedive><samples><waypoint><depth>5</depth><divetime>60</divetime><temperature>294.15</temperature></waypoint><waypoint><depth>28.4</depth><divetime>2700</divetime><temperature>288.15</temperature></waypoint></samples><informationafterdive/></dive>
 <dive id="2"><informationbeforedive><datetime>2024-07-14T15:00:00</datetime></informationbeforedive><informationafterdive><greatestdepth>18.25</greatestdepth><diveduration>3000</diveduration></informationafterdive></dive></repetitiongroup></profiledata></uddf>`
 const SSRF = `<divelog program='subsurface' version='3'><divesites><site uuid='1a2b' name='El Dofí' gps='42.04850 3.22620'/></divesites><dives><trip date='2023-08-01'><dive number='1' divesiteid='1a2b' date='2023-08-01' time='09:15:00' duration='47:30 min'><buddy>Anna</buddy><notes>Meros &amp; corall</notes><divecomputer model='X'><depth max='31.2 m' mean='15 m'/><temperature water='17.0 C'/></divecomputer></dive></trip><dive number='2' date='2023-08-02' time='10:00:00' duration='40:00 min'><divecomputer><sample time='1:00 min' depth='12.0 m'/></divecomputer></dive></dives></divelog>`
+const MARES = `<?xml version="1.0" encoding="utf-8"?><exportTrak><locations><location id="1"><title>Dofí Nord</title><country>Spain</country></location></locations><logbooks><logbook>
+<dive id="1"><number>1</number><start>2025-06-14T10:20:00</start><maxDepth>24.6</maxDepth><avgDepth>17.2</avgDepth><minTemp>17</minTemp><weight>6,0</weight><comment>Mero &amp; corall</comment><diveProfiles>
+<diveProfile><diveProfileTime>0</diveProfileTime><diveProfileDepth>0</diveProfileDepth><diveProfileTemperature>21</diveProfileTemperature></diveProfile><diveProfile><diveProfileTime>60000</diveProfileTime><diveProfileDepth>12.5</diveProfileDepth><diveProfileTemperature>19</diveProfileTemperature></diveProfile>
+<diveProfile><diveProfileTime>1500000</diveProfileTime><diveProfileDepth>24.6</diveProfileDepth><diveProfileTemperature>17</diveProfileTemperature></diveProfile><diveProfile><diveProfileTime>2760000</diveProfileTime><diveProfileDepth>0</diveProfileDepth><diveProfileTemperature>18</diveProfileTemperature></diveProfile></diveProfiles></dive>
+<dive id="2"><number>2</number><start>2025-06-14T12:45:00</start><maxDepth>30,2</maxDepth><comment/></dive></logbook></logbooks></exportTrak>`
 const site = (id: string, name: string, lat: number, lon: number, tier: Site['tier'] = 'dive'): Site => ({ id, name, lat, lon, tier, type: null, cc: 'ES', depth: null, diff: 0, src: 'x', alt: [], also: [] })
 
 describe('importadores', () => {
@@ -33,6 +38,19 @@ describe('importadores', () => {
     expect(fitToDive({ sessions: [{ sport: 'diving', start_time: new Date(2024, 6, 14, 10, 30), start_position_lat: 42.05, start_position_long: 3.22, total_elapsed_time: 3100 }], dive_summaries: [{ reference_mesg: 'session', max_depth: 24.36, bottom_time: 2820 }], records: [{ depth: 3, temperature: 21 }, { depth: 24, temperature: 16 }] })[0])
       .toMatchObject({ date: '2024-07-14T10:30', maxDepth: 24.4, duration: 47, temp: 16, lat: 42.05 })
     expect(fitToDive({ sessions: [{ sport: 'running', start_time: new Date() }] })).toEqual([])
+  })
+  it('Mares Dive Organizer (exportTrak): perfil en milisegundos', async () => {
+    const r = parseMares(MARES); expect(r).toHaveLength(2)
+    expect(r[0]).toMatchObject({ date: '2025-06-14T10:20', name: 'Dofí Nord', maxDepth: 24.6, duration: 46, temp: 17, notes: 'Mero & corall', source: 'uddf' })
+    expect(r[0].profile).toEqual([[0, 0], [60, 12.5], [1500, 24.6], [2760, 0]])
+    expect(r[1]).toMatchObject({ date: '2025-06-14T12:45', name: '', maxDepth: 30.2 }); expect(r[1].duration).toBeUndefined()
+    expect(await parseFile('mares.xml', strToU8(MARES))).toHaveLength(2)
+  })
+  it('JSON de la app de Suunto', async () => {
+    const j = { DeviceLog: { Header: { DateTime: '2024-10-06T09:33:51.530+02:00', Depth: { Avg: 13.2, Max: 22.65 }, Duration: 3970 }, Samples: [{ Events: [], TimeISO8601: '2024-10-06T09:33:51.530+02:00' }, { Depth: 1.5, Temperature: 302.85, TimeISO8601: '2024-10-06T09:34:01.530+02:00' }, { Depth: 18, Temperature: 300, TimeISO8601: '2024-10-06T09:40:01.530+02:00' }, { Depth: 22, Temperature: 299.15, TimeISO8601: '2024-10-06T09:50:01.530+02:00' }, { Depth: 0, Temperature: 300, TimeISO8601: '2024-10-06T09:55:01.530+02:00' }] } }
+    const [d] = parseSuunto(j); expect(d).toMatchObject({ date: '2024-10-06T09:33', maxDepth: 22.7, duration: 66, temp: 26 }); expect(d.profile).toEqual([[10, 1.5], [370, 18], [970, 22], [1270, 0]])
+    expect(await parseFile('log.json', strToU8(JSON.stringify(j)))).toHaveLength(1)
+    await expect(parseFile('x.json', strToU8('{"otra":1}'))).rejects.toThrow('format')
   })
   it('detecta el formato y abre zip', async () => {
     expect(await parseFile('x.zip', zipSync({ 'a/b.uddf': strToU8(UDDF), 'foto.jpg': strToU8('x') }))).toHaveLength(2)

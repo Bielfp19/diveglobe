@@ -60,6 +60,34 @@ export function parseSubsurface(src: string): Dive[] {
   })
 }
 
+/** Mares Dive Organizer («exportTrak»): metros, °C y el perfil en milisegundos. El punto es la «location» con el mismo id que la inmersión (así lo lee Subsurface). */
+export function parseMares(src: string): Dive[] {
+  const x = xml().parse(src).exportTrak; if (!x) throw new Error('format')
+  const where = new Map(arr<any>(x.locations?.location).map(l => [String(l['@id']), text(l.title).trim()]))
+  return arr<any>(x.logbooks?.logbook).flatMap(b => arr<any>(b.dive)).flatMap(d => {
+    const date = String(d.start ?? '').slice(0, 16); if (!/^\d{4}-\d\d-\d\d/.test(date)) return []
+    const p = arr<any>(d.diveProfiles?.diveProfile).map(s => [(num(s.diveProfileTime) ?? NaN) / 1000, num(s.diveProfileDepth) ?? NaN, num(s.diveProfileTemperature)] as const).filter(s => Number.isFinite(s[0]) && Number.isFinite(s[1]))
+    const temps = p.map(s => s[2]).filter((k): k is number => k !== undefined && k > 0), last = p.length ? Math.max(...p.map(s => s[0])) : 0
+    return [clean({
+      id: uid(), date, name: where.get(String(d['@id'])) ?? '', maxDepth: r1(num(d.maxDepth) ?? (p.length ? Math.max(...p.map(s => s[1])) : undefined)),
+      duration: last ? Math.round(last / 60) : undefined, temp: r1(num(d.minTemp) ?? (temps.length ? Math.min(...temps) : undefined)), notes: text(d.comment).trim(), species: [], source: 'uddf',
+      profile: thin(p.map(s => [s[0], s[1]])),
+    })]
+  })
+}
+
+/** JSON de la app de Suunto («DeviceLog»): metros, segundos y kelvin; cada muestra lleva su hora. */
+export function parseSuunto(j: any): Dive[] {
+  const h = j?.DeviceLog?.Header; if (!h) throw new Error('format')
+  const date = String(h.DateTime ?? '').slice(0, 16); if (!/^\d{4}-\d\d-\d\d/.test(date)) return []
+  const t0 = Date.parse(h.DateTime), s = arr<any>(j.DeviceLog.Samples).filter(x => Number.isFinite(x.Depth))
+  const temps = s.map(x => x.Temperature).filter((k): k is number => Number.isFinite(k) && k > 200)
+  return [clean({
+    id: uid(), date, name: '', maxDepth: r1(num(h.Depth?.Max) ?? (s.length ? Math.max(...s.map(x => x.Depth)) : undefined)), duration: num(h.Duration) ? Math.round(num(h.Duration)! / 60) : undefined,
+    temp: temps.length ? r1(Math.min(...temps) - 273.15) : undefined, species: [], source: 'uddf', profile: thin(s.map(x => [(Date.parse(x.TimeISO8601) - t0) / 1000, x.Depth])),
+  })]
+}
+
 const COLS: Record<string, string[]> = {
   date: ['date', 'data', 'fecha', 'datum', 'dive date', 'start time', 'datetime', 'date time'], time: ['time', 'hora', 'entry time', 'time in', 'start'],
   name: ['site', 'dive site', 'sitename', 'site name', 'location', 'lloc', 'lugar', 'punto', 'punt', 'nombre', 'nom', 'name', 'dive spot', 'spot', 'punto de buceo', 'title'],
@@ -126,7 +154,7 @@ export async function parseFIT(buf: ArrayBuffer): Promise<Dive[]> {
 export async function parseFile(name: string, bytes: Uint8Array, onSkip?: () => void): Promise<Dive[]> {
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
     const out: Dive[] = []
-    for (const [n, b] of Object.entries(unzipSync(bytes))) if (b.length && /\.(fit|uddf|xml|ssrf|csv|gz|zip)$/i.test(n)) { try { out.push(...await parseFile(n, b, onSkip)) } catch { /* otros ficheros del zip */ } }
+    for (const [n, b] of Object.entries(unzipSync(bytes))) if (b.length && /\.(fit|uddf|xml|ssrf|csv|json|gz|zip)$/i.test(n)) { try { out.push(...await parseFile(n, b, onSkip)) } catch { /* otros ficheros del zip */ } }
     if (!out.length) throw new Error('empty'); return out
   }
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) return parseFile(name.replace(/\.gz$/i, ''), gunzipSync(bytes), onSkip)
@@ -134,6 +162,8 @@ export async function parseFile(name: string, bytes: Uint8Array, onSkip?: () => 
   let s = new TextDecoder().decode(bytes); if (s.includes('�')) s = new TextDecoder('windows-1252').decode(bytes)
   if (/<uddf[\s>]/i.test(s)) return parseUDDF(s)
   if (/<divelog[\s>]/i.test(s)) return parseSubsurface(s)
+  if (/<exportTrak[\s>]/.test(s)) return parseMares(s)
+  if (/^\s*\{/.test(s)) { let j: any; try { j = JSON.parse(s) } catch { throw new Error('format') } return parseSuunto(j) }
   if (/^\s*</.test(s)) throw new Error('format')
   return parseCSV(s, onSkip)
 }

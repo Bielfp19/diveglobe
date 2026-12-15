@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { ChevronRight, CloudOff, Gift as GiftIcon, RefreshCw } from 'lucide-react'
+import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, RefreshCw } from 'lucide-react'
 import { useStore, useT } from '../store'
 import { accept, forget, login, logout, saveProfile, startGuide, sync, type Hello } from '../account'
-import { rpc, type Errand } from '../lib/cloud'
+import { rpc, type Errand, type Space } from '../lib/cloud'
+import type { Full } from '../lib/sync'
 import { COLORS } from '../lib/friends'
-import { Band, Panel } from './Panel'
+import { Band, Panel, useCalm } from './Panel'
 import { Hand } from './Gear'
 import { Pal } from './Friends'
 
@@ -20,11 +21,24 @@ export function GoogleButton({ job, label }: { job?: Errand; label?: string }) {
 
 const useAgo = () => { const s = useStore(), t = useT(), [, tick] = useState(0); useEffect(() => { const h = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(h) }, []); const m = Math.round((Date.now() - s.syncedAt) / 6e4); return s.net === 'busy' ? t('syncing') : s.net === 'offline' ? t('syncOff') : s.net === 'fail' ? t('syncBad') : !s.syncedAt || m < 1 ? t('syncNow') : t('syncAt') + ' ' + new Intl.RelativeTimeFormat(s.lang, { numeric: 'auto' }).format(m < 60 ? -m : -Math.round(m / 60), m < 60 ? 'minute' : 'hour') }
 
+/** Con servidor y sin cuenta, no se apunta nada nuevo: se quedaría en este navegador y se perdería al cambiar de aparato. */
+export const useGate = () => useStore(s => s.net !== 'off' && !s.acct)
+
 /** Franja del diario: entrar, o quién eres y si está todo guardado. */
 export function AccountBand() {
   const s = useStore(), t = useT(), ago = useAgo(); if (s.net === 'off') return null
   return s.acct ? <Band k="mine" className="meband"><button className="go me" onClick={() => s.open('account')}><Pal color={s.acct.color} size={60} /><span><b>{s.acct.name}</b><small>{s.net === 'offline' && <CloudOff size={15} />} {ago}</small></span><ChevronRight strokeWidth={3} /></button></Band>
-    : <Band k="mine"><h3>{t('acctT')}</h3><p>{t('acctP')}</p><GoogleButton /></Band>
+    : <Band k="mine" className="inband"><h3>{t('acctT')}</h3><p className="say">{t('acctP')}</p><p>{t('inFirstP')}</p>{s.dives.length > 0 && <p><b>{t('inFirstHave')}</b></p>}<GoogleButton /></Band>
+}
+
+/** Lo que sale al intentar apuntar algo sin cuenta: por qué hace falta entrar, y el botón. */
+export function SignInFirst({ onClose }: { onClose: () => void }) {
+  const t = useT(), have = useStore(s => s.dives.length > 0), ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
+  return <dialog ref={ref} className="hello" onClose={onClose} aria-labelledby="inf">
+    <Hand sign="up" size={110} /><h2 id="inf">{t('inFirstT')}</h2><p className="say big">{t('acctP')}</p><p>{t('inFirstP')}</p>{have && <p><b>{t('inFirstHave')}</b></p>}
+    <GoogleButton /><button className="link" onClick={() => ref.current?.close()}>{t('later')}</button>
+  </dialog>
 }
 
 export function MaskPicker({ value, onPick }: { value: string; onPick: (c: string) => void }) {
@@ -39,12 +53,40 @@ export function AccountPanel() {
   const run = async (f: () => Promise<void>) => { setBusy(true); setBad(false); try { await f() } catch { setBad(true); setBusy(false) } }
   return <Panel title={a.name} className="account" sub={<p className="lead2">{a.email}</p>}>
     <Band k={1}><div className="vs"><Pal color={a.color} size={110} /><div className="col2"><p className="say">{ago}</p><button className="btn" disabled={s.net === 'busy'} onClick={() => void sync()}><RefreshCw className={s.net === 'busy' ? 'spin' : ''} />{t('syncDo')}</button></div></div>{bad && <p className="msg" role="alert">{t('netFail')}</p>}</Band>
+    {s.space && <SpaceBand sp={s.space} />}
     <Band k="note"><h3>{t('maskT')}</h3><MaskPicker value={a.color} onPick={color => save({ color })} />
       <form className="review" onSubmit={rename}><label><span>{t('yourName')}</span><input className="field" value={name} onChange={e => setName(e.target.value)} onBlur={() => rename()} required maxLength={40} autoComplete="given-name" /></label></form></Band>
     <Band k={2}><div className="row"><button className="btn primary" onClick={() => s.open('gift')}><GiftIcon />{t('giftMake')}</button><button className="btn" onClick={() => startGuide('', [])}>{t('guideAgain')}</button></div></Band>
     <Band k={4}><h3>{t('whoSees')}</h3><p>{t('whoSeesP')}</p><p>{t('privacyC')}</p></Band>
     <Band k={5}><div className="row"><button className="btn" disabled={busy} onClick={() => void run(logout)}>{t('signOut')}</button><button className="btn danger" disabled={busy} onBlur={() => setSure(0)} onClick={() => sure ? void run(forget) : setSure(1)}>{t(sure ? 'forgetSure' : 'forget')}</button></div>{sure > 0 && <p role="alert">{t('forgetP')}</p>}</Band>
   </Panel>
+}
+
+const mb = (b: number) => Math.round(b / 1e6)
+/** El espacio en la nube como una botella: lo gastado, y al fondo la reserva para las fotos. */
+function SpaceBand({ sp }: { sp: Space & { full: Full } }) {
+  const t = useT(), used = Math.min(100, sp.used / sp.quota * 100), res = (sp.quota - sp.clips) / sp.quota * 100
+  return <Band k={3}><h3>{t('space')}</h3>
+    <div className="tank" role="meter" aria-label={t('space')} aria-valuemin={0} aria-valuemax={mb(sp.quota)} aria-valuenow={mb(sp.used)} aria-valuetext={`${mb(sp.used)} MB ${t('spaceOf')} ${mb(sp.quota)} MB`} style={{ '--used': `${used}%`, '--res': `${res}%` } as CSSProperties}><i /></div>
+    <p className="say"><b>{mb(sp.used)} MB</b> {t('spaceOf')} {mb(sp.quota)} MB</p>
+    {sp.full ? <p className="msg" role="alert">{t(sp.full === 'all' ? 'fullAll' : 'fullClips')}</p> : <p>{t('spaceNote')}</p>}
+  </Band>
+}
+
+const told = () => { try { return localStorage.getItem('spaceTold') } catch { return null } }
+/** Una sola vez por cada paso (ya no caben vídeos; ya no cabe nada): qué pasa y qué hacer. */
+export function SpaceNews() {
+  const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), [shown, setShown] = useState<Full>(null), now = s.space?.full ?? null
+  const busy = !!s.duel || !!s.guide || !!s.errand || s.invite !== null || s.status !== 'ready' || !!s.card || s.fresh.length > 0
+  const due = !!now && told() !== now && !(now === 'clips' && told() === 'all'), calm = useCalm()
+  useEffect(() => { if (due && !busy && !ref.current?.open && !document.querySelector('dialog[open]')) { setShown(now); ref.current?.showModal() } }, [due, busy, calm])
+  // una vez abierto se queda hasta que lo cierren, aunque la nube cambie entretanto
+  const full = shown ?? now; if (!due && !shown) return null
+  const ok = () => { try { localStorage.setItem('spaceTold', full!) } catch { /* modo privado */ } setShown(null) }
+  return <dialog ref={ref} className="hello spacenews" onClose={ok} aria-labelledby="sn">
+    <HardDrive className="big" aria-hidden="true" /><h2 id="sn">{t('fullT')}</h2><p className="say big">{t(full === 'all' ? 'fullAll' : 'fullClips')}</p>
+    <div className="row"><button className="btn primary" autoFocus onClick={() => ref.current?.close()}>{t('gotIt')}</button><button className="btn" onClick={() => { ref.current?.close(); s.open('account') }}>{t('space')}</button></div>
+  </dialog>
 }
 
 /** Alguien con cuenta te invita. */

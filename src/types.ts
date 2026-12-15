@@ -30,5 +30,6 @@ export interface Media {
   /** El original vive en un enlace compartido de Google Fotos o de GoPro. */
   link?: Link
 }
-/** `share`: el enlace compartido; `item`: el elemento dentro; `pic`: su imagen en la nube. */
-export interface Link { from: 'gphotos' | 'gopro'; share: string; item: string; pic: string; dur?: number }
+/** `share`: el enlace compartido; `item`: el elemento dentro; `pic`: su imagen en la nube.
+ *  `kept`: hay copia de poca calidad en nuestra nube por si el enlace se rompe (la foto a 1.600 px en `media`, el vídeo a 360p en `clips`). */
+export interface Link { from: 'gphotos' | 'gopro'; share: string; item: string; pic: string; dur?: number; kept?: boolean }

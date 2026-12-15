@@ -15,12 +15,12 @@ p.on('console', m => { if (/error/.test(m.type()) && !/favicon|ERR_ABORTED|Faile
 const shot = n => p.screenshot({ path: `${dir}/${pre}-${n}.png` }), diary = () => p.evaluate(() => new Promise(r => { const o = indexedDB.open('diveglobe'); o.onsuccess = () => { const t = o.result.transaction(['dives', 'media']), d = t.objectStore('dives').getAll(), m = t.objectStore('media').getAll(); t.oncomplete = () => r({ dives: d.result, media: m.result.map(x => ({ ...x, thumb: x.thumb?.size })) }) } }))
 
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 60000 }); await seed(p, { photos: false }); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1200)
-await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google').click(); await p.getByText('Entrada de prueba').waitFor()
+await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
 const u = new URL(p.url()); u.searchParams.set('as', `Biel ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000)
 
 // 1. en una inmersión ya apuntada: pegar el álbum de Google
 await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700)
-await p.locator('.dive .addm > .btn').click(); await p.locator('.dive .addm-menu .btn:has(.lucide-link-2)').click(); await p.locator('.linkin input').fill(G); await shot('enlace-pegar'); await p.locator('.linkin .btn.primary').click()
+await p.locator('.dive .addm > .btn').click(); await p.locator('.addm-menu .linkin input').fill(G); await shot('enlace-pegar'); await p.locator('.addm-menu .linkin .btn.primary').click()
 await p.locator('.review2 .btn.primary').waitFor({ timeout: 60000 }); await p.waitForTimeout(1500); await shot('enlace-revisar'); ok('se ve la miniatura de la nube', await p.locator('.review2 .strip img').evaluate(i => i.complete && i.naturalWidth > 0))
 await p.locator('.review2 .btn.primary').click(); await p.locator('.review2').waitFor({ state: 'detached', timeout: 60000 }); await p.waitForTimeout(1500)
 let d = await diary(), g = d.media.find(m => m.link?.from === 'gphotos'); ok('queda guardado con su enlace y su miniatura', !!g && g.thumb > 2000 && g.kind === 'video' && !g.full, JSON.stringify(g && { ...g, link: { ...g.link, share: '…', pic: '…' } }))
@@ -29,7 +29,7 @@ while (await p.locator('dialog[open]').count()) { await p.keyboard.press('Escape
 await p.locator('.dive .shot').first().click(); await p.waitForTimeout(4000); await shot('enlace-visor'); ok('el visor reproduce el vídeo de la nube', await p.locator('.dip video').evaluate(v => v.readyState >= 2 && v.videoWidth > 0).catch(() => false))
 await p.keyboard.press('Escape'); await p.waitForTimeout(500)
 // pegarlo otra vez no lo repite
-await p.locator('.dive .addm > .btn').click(); await p.locator('.dive .addm-menu .btn:has(.lucide-link-2)').click(); await p.locator('.linkin input').fill(G); await p.locator('.linkin .btn.primary').click(); await p.waitForTimeout(4000); ok('el mismo enlace no se repite', /ya estaba/i.test(await p.locator('.review2').textContent())); await p.keyboard.press('Escape'); await p.waitForTimeout(500)
+await p.locator('.dive .addm > .btn').click(); await p.locator('.addm-menu .linkin input').fill(G); await p.locator('.addm-menu .linkin .btn.primary').click(); await p.waitForTimeout(4000); ok('el mismo enlace no se repite', /ya estaba/i.test(await p.locator('.review2').textContent())); await p.keyboard.press('Escape'); await p.waitForTimeout(500)
 // reconocer el vídeo de la nube: se mira segundo a segundo
 const go = p.locator('.dive .btn:has(.lucide-flashlight)'); await go.click(); await p.locator('.who .cut .btn.primary').click(); await p.locator('.who.on').waitFor({ timeout: 240000 })
 await p.locator('.pickw .cbtn').first().waitFor({ timeout: 180000 }); await p.waitForTimeout(3000); await shot('enlace-reconocer'); ok('el vídeo de la nube se mira por instantes', await p.locator('.film button').count() > 1, await p.locator('.film button').count())

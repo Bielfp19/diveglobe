@@ -9,7 +9,7 @@ import { useSpecies } from './Species'
 import { Face } from './Card'
 import { Pal } from './Friends'
 import { Hand } from './Gear'
-import { Band, Panel } from './Panel'
+import { Band, Panel, useCalm } from './Panel'
 import { GoogleButton } from './Account'
 import type { Site } from '../types'
 
@@ -142,7 +142,8 @@ export function DuelNews() {
   const s = useStore(), t = useT(), { ready, find } = useSpecies(), ref = useRef<HTMLDialogElement>(null)
   const d = s.duels.find(x => turn(x) && !s.duelSeen.includes(x.id + ':t')) ?? (ready ? s.duels.find(x => fresh(x, s.duelSeen)) : undefined), end = d && ready ? outcome(d, find) : null
   const busy = !!s.duel || !!s.guide || !!s.errand || s.invite !== null || s.status !== 'ready' || !!s.card || s.fresh.length > 0
-  useEffect(() => { if (d && !busy && !ref.current?.open && !document.querySelector('dialog[open]')) ref.current?.showModal() }, [d?.id, busy])
+  const calm = useCalm()
+  useEffect(() => { if (d && !busy && !ref.current?.open && !document.querySelector('dialog[open]')) ref.current?.showModal() }, [d?.id, busy, calm])
   if (!d) return null
   const dare = turn(d), k = d.id + (dare ? ':t' : ':r'), go = () => { seeDuel(k); ref.current?.close(); s.set({ duel: { id: d.id } }) }
   return <dialog ref={ref} className="hello duelnews" style={{ '--pal': d.rival.color } as CSSProperties} onClose={() => seeDuel(k)} aria-labelledby="dn">

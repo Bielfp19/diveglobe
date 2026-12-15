@@ -1,6 +1,6 @@
 import type { Link, Media } from '../types'
 import type { Fresh, Item, Shared } from '../../supabase/functions/nube/core'
-import { CloudError, cloudBase, cloudKey, cloudOn, sessionToken } from './cloud'
+import { CloudError, clipUrl, cloudBase, cloudKey, cloudOn, getPhoto, myId, sessionToken } from './cloud'
 import { getBlob } from './db'
 import { fromUrl, photoMeta, videoMeta, type Meta } from './mediaMeta'
 
@@ -22,26 +22,55 @@ const via = async (u: string) => `${NUBE()}?${new URLSearchParams({ do: 'get', u
 const fresh = new Map<string, { at: number; list: Promise<Fresh[]> }>()
 /** Las direcciones de GoPro caducan en un par de horas: se piden al usarlas y se guardan una hora. */
 function goproFiles(l: Link) { const k = l.share + l.item, o = fresh.get(k); if (o && Date.now() - o.at < 36e5) return o.list; const list = call<Fresh[]>({ do: 'fresh', u: l.share, i: l.item }); list.catch(() => fresh.delete(k)); fresh.set(k, { at: Date.now(), list }); return list }
-const fit = (l: Fresh[], h: number) => l.find(x => x.h >= h) ?? l.at(-1)
+/* Las GoPro recientes dan su versión de 720p en HEVC, que muchos navegadores (Edge y Chrome en bastantes Windows) no saben leer.
+   Si es así, se usa la de 1080p en H.264, que va en todas partes: más pesada, pero se ve. */
+const HEVC = 'hvc1.1.6.L93.B0'
+/** ¿Lo reproduce un <video>? */
+export const playsHevc = () => { try { return !!document.createElement('video').canPlayType(`video/mp4; codecs="${HEVC}"`) } catch { return false } }
+let dec: Promise<boolean> | undefined
+/** ¿Lo descodifica WebCodecs, para leer sus fotogramas? */
+export const decodesHevc = () => dec ??= typeof VideoDecoder === 'undefined' ? Promise.resolve(false) : VideoDecoder.isConfigSupported({ codec: HEVC }).then(r => !!r.supported, () => false)
+/** La versión más pequeña que llegue a `h` de alto, entre las que este navegador sabe leer. */
+export const fit = (l: Fresh[], h: number, hevc = true) => { const ok = hevc ? l : l.filter(x => x.codec !== 'hevc'), p = ok.length ? ok : l; return p.find(x => x.h >= h) ?? p.at(-1) }
+
+/* Si el enlace se rompe (dejan de pagar GoPro, borran el álbum), se tira de la copia de poca calidad guardada en nuestra nube. */
+const lost = new Set<string>(), copies = new Map<string, Promise<Blob | string | undefined>>()
+/** ¿Se sabe ya que su enlace no funciona? */
+export const isLost = (m: Media) => lost.has(m.id)
+/** Apunta que el enlace no funciona. Devuelve true si hay copia con la que seguir. */
+export function markLost(m: Media) { if (!lost.has(m.id)) { lost.add(m.id); dispatchEvent(new CustomEvent('link-lost', { detail: m.id })) } return !!m.link?.kept }
+/** La copia: la foto (Blob, ya bajada) o una dirección para el vídeo. */
+export function copyOf(m: Media): Promise<Blob | string | undefined> {
+  if (!m.link?.kept) return Promise.resolve(undefined); let p = copies.get(m.id); if (p) return p
+  p = (async () => { const uid = await myId(); if (!uid) return undefined; return m.kind === 'video' ? clipUrl(uid, m.id) : getPhoto(uid, m.id) })().catch(() => undefined)
+  copies.set(m.id, p); void p.then(x => { if (!x || typeof x === 'string') copies.delete(m.id) }); return p // las direcciones caducan: se piden cada vez
+}
+const dead = (e: unknown) => e instanceof CloudError && (e.code === 'link' || e.code === '404')
+/** Google no avisa al pedir la dirección: se prueba un byte. Solo vale la pena si hay copia a la que pasar. */
+const probed = new Map<string, Promise<boolean>>()
+const alive = (m: Media, u: string) => { let p = probed.get(m.id); if (!p) { p = fetch(u, { headers: { range: 'bytes=0-0' } }).then(r => r.ok || ![403, 404, 410].includes(r.status), () => true); probed.set(m.id, p) } return p }
 
 /** Para enseñar: una dirección que funciona en <img> o <video>, sin leer píxeles. */
 export async function viewUrl(m: Media): Promise<string | undefined> {
-  const l = m.link; if (!l) return undefined
+  const l = m.link; if (!l || lost.has(m.id)) return undefined
   if (l.from === 'gphotos') return l.pic + (m.kind === 'video' ? '=m22' : '=w2048-h2048')
-  return fit(await goproFiles(l), m.kind === 'video' ? 720 : 1600)?.url
+  try { return fit(await goproFiles(l), m.kind === 'video' ? 720 : 1600, playsHevc())?.url } catch (e) { if (dead(e)) markLost(m); throw e }
 }
 /** Para mirar los píxeles. `low`: basta con poco (reconocer, medir); si no, buena calidad (la peli). */
 export async function pixelUrl(m: Media, low = false): Promise<string | undefined> {
   const l = m.link; if (!l) return undefined
   if (l.from === 'gphotos') return via(l.pic + (m.kind === 'video' ? low ? '=m18' : '=m22' : low ? '=w1600-h1600' : '=w2560-h2560'))
-  return fit(await goproFiles(l), m.kind === 'video' ? low ? 360 : 720 : 1600)?.url // el CDN de GoPro sí deja leer
+  try { return fit(await goproFiles(l), m.kind === 'video' ? low ? 360 : 720 : 1600, await decodesHevc())?.url } catch (e) { if (dead(e)) markLost(m); throw e } // el CDN de GoPro sí deja leer
 }
 /** ¿Hay de dónde sacar el original? */
 export const hasOriginal = (m: Media) => m.full || !!m.link
-/** El original: el archivo guardado aquí o, si no, la dirección en la nube. */
+/** El original: el archivo guardado aquí, la dirección en la nube o, si el enlace se rompió, la copia. */
 export async function original(m: Media, low = false): Promise<Blob | string | undefined> {
   if (m.full) { const b = await getBlob(m.id).catch(() => undefined); if (b) return b }
-  return pixelUrl(m, low).catch(() => undefined)
+  if (!m.link) return undefined; if (lost.has(m.id)) return copyOf(m)
+  const u = await pixelUrl(m, low).catch(() => undefined)
+  if (u && (m.link.from !== 'gphotos' || !m.link.kept || await alive(m, u))) return u
+  return lost.has(m.id) || (u && markLost(m)) ? copyOf(m) : undefined
 }
 /** Una foto entera como Blob, venga de donde venga. */
 export async function photoBlob(m: Media, low = false): Promise<Blob | undefined> {

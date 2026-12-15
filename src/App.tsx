@@ -21,7 +21,7 @@ import { Replay } from './components/Replay'
 import { Boat } from './components/Boat'
 import { inviteIn } from './lib/friends'
 import { arrive, boot } from './account'
-import { AccountPanel, HelloLive } from './components/Account'
+import { AccountPanel, HelloLive, SpaceNews } from './components/Account'
 import { GiftNews, GiftPanel } from './components/GiftPanel'
 import { Present } from './components/Present'
 import { Guide } from './components/Guide'
@@ -102,6 +102,7 @@ export function App() {
     {s.guide && !s.errand && s.status === 'ready' && <Guide />}
     {!s.guide && !s.errand && <GiftNews />}
     {s.acct && <DuelNews />}
+    {s.acct && <SpaceNews />}
     {s.invite !== null && s.status === 'ready' && <Incoming key={s.invite.length} />}
   </div>
 }

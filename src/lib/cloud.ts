@@ -35,11 +35,26 @@ export async function signIn() {
 export const signOut = async () => { await (await client()).auth.signOut({ scope: 'local' }).catch(() => {}) }
 export const firstName = (u: User) => String(u.user_metadata?.given_name ?? u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email?.split('@')[0] ?? 'Bus').trim().split(/\s+/)[0].slice(0, 40)
 
-const folder = async () => (await client()).storage.from('media')
-export const putPhoto = async (uid: string, id: string, b: Blob) => { const { error } = await (await folder()).upload(`${uid}/${id}.jpg`, b, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' }); if (error) throw error }
+/* Archivos en la nube. Cada persona tiene un tope (ver la migración `espacio`): antes de subir se aparta el sitio y, si no cabe, `full`. */
+export interface Space { used: number; quota: number; clips: number }
+export const space = () => rpc<Space>('space')
+/** Quién ha entrado, sin preguntar a la red. */
+export const myId = async () => (await (await client()).auth.getSession()).data.session?.user.id ?? null
+const folder = async (b: 'media' | 'clips' = 'media') => (await client()).storage.from(b)
+async function put(b: 'media' | 'clips', name: string, blob: Blob, type: string) {
+  if (!await rpc<boolean>('space_take', { bucket: b, name, bytes: blob.size })) throw new CloudError('full', b)
+  const { error } = await (await folder(b)).upload(name, blob, { contentType: type, upsert: true, cacheControl: '31536000' }); if (error) throw error
+}
+export const putPhoto = (uid: string, id: string, b: Blob) => put('media', `${uid}/${id}.jpg`, b, 'image/jpeg')
 export const getPhoto = async (uid: string, id: string) => { const { data, error } = await (await folder()).download(`${uid}/${id}.jpg`); if (error) throw error; return data }
-export const dropPhotos = async (uid: string, ids: string[]) => { if (ids.length) await (await folder()).remove(ids.map(i => `${uid}/${i}.jpg`)) }
-export async function dropAllPhotos(uid: string) { const f = await folder(); for (let k = 0; k < 60; k++) { const { data, error } = await f.list(uid, { limit: 100 }); if (error) throw error; if (!data?.length) return; const r = await f.remove(data.map(x => `${uid}/${x.name}`)); if (r.error) throw r.error } }
+/** El vídeo pequeño: 360p, unos 4 MB por minuto. */
+export const putClip = (uid: string, id: string, b: Blob) => put('clips', `${uid}/${id}.mp4`, b, 'video/mp4')
+/** Una dirección para ver el vídeo pequeño, válida una hora: <video> no manda la sesión. */
+export const clipUrl = async (uid: string, id: string) => { const { data, error } = await (await folder('clips')).createSignedUrl(`${uid}/${id}.mp4`, 3600); if (error) throw error; return data.signedUrl }
+export const dropPhotos = async (uid: string, ids: string[]) => { if (!ids.length) return; await (await folder()).remove(ids.map(i => `${uid}/${i}.jpg`)); await (await folder('clips')).remove(ids.map(i => `${uid}/${i}.mp4`)) }
+export async function dropAllPhotos(uid: string) {
+  for (const b of ['media', 'clips'] as const) { const f = await folder(b); for (let k = 0; k < 60; k++) { const { data, error } = await f.list(uid, { limit: 100 }); if (error) throw error; if (!data?.length) break; const r = await f.remove(data.map(x => `${uid}/${x.name}`)); if (r.error) throw r.error } }
+}
 
 /* Lo que se estaba haciendo antes de ir a Google (abrir un regalo, aceptar a un amigo) espera aquí la vuelta. */
 /** `wait`: ya se ha vuelto de Google y se está resolviendo. */

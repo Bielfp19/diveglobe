@@ -13,7 +13,7 @@ import { Band, Panel } from './Panel'
 import { Drops } from './Drops'
 import { Stamp, inkDate } from './Gear'
 import { LogNav, ReefFloor } from './Album'
-import { AccountBand } from './Account'
+import { AccountBand, GoogleButton, useGate } from './Account'
 
 function saveFile(name: string, body: string, type: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click()
@@ -25,7 +25,7 @@ const newSite = (name: string, lat: number, lon: number, id = 'u' + crypto.rando
 interface Doubt { d: Dive; c: Site[]; pick: string }
 
 export function LogPanel() {
-  const s = useStore(), t = useT()
+  const s = useStore(), t = useT(), gate = useGate()
   const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
@@ -37,8 +37,10 @@ export function LogPanel() {
     for (const f of files) {
       try {
         const b = new Uint8Array(await f.arrayBuffer())
-        if (/\.json$/i.test(f.name)) {
-          const j = JSON.parse(new TextDecoder().decode(b)); if (j?.app === 'diveglobe-amic' && typeof j.code === 'string') { s.set({ invite: j.code }); continue } if (j?.app !== 'diveglobe' || !Array.isArray(j.dives)) throw new Error('format')
+        const j = /\.json$/i.test(f.name) ? (() => { try { return JSON.parse(new TextDecoder().decode(b)) } catch { return null } })() : null
+        if (j?.app === 'diveglobe-amic' && typeof j.code === 'string') { s.set({ invite: j.code }); continue }
+        if (j?.app === 'diveglobe') {
+          if (!Array.isArray(j.dives)) throw new Error('format')
           for (const c of j.custom ?? []) if (okSite(c) && !useStore.getState().byId.has(c.id)) await s.addSite(newSite(c.name, c.lat, c.lon, c.id))
           incoming.push(...j.dives.filter(okDive))
         } else {
@@ -77,11 +79,12 @@ export function LogPanel() {
   const deep = st.deep?.maxDepth, most = (l: Dive[]) => { const x = Math.max(0, ...l.map(d => d.maxDepth ?? 0)); return x ? `${x.toLocaleString(s.lang)} m` : undefined }
 
   return <Panel title={t('logbook')} sub={<LogNav at="log" />} bed={<ReefFloor />} className="log" line={s.dives.length > 0} depth={deep} floor={deep ? `${t('floorLog')}: ${deep.toLocaleString(s.lang)} m` : undefined}>
+    {gate && <AccountBand />}
     <Band k={1} className="sum">
-      <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t('emptyLog')}</p>
-      <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}<MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></div>
+      <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}.</> : t(gate ? 'emptyIn' : 'emptyLog')}</p>
+      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
     </Band>
-    <AccountBand />
+    {!gate && <AccountBand />}
     <Films />
     {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
 
@@ -101,6 +104,7 @@ export function LogPanel() {
             <select className="field" value={r.pick} onChange={e => setReview(review.map((x, j) => j === i ? { ...x, pick: e.target.value } : x))}>
               <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`)].filter(Boolean).join(', ')}</option>)}</select></label>)}
           <button className="btn primary" onClick={saveReview}>{t('saveN')}</button></div>
+      : gate ? <div className="drop"><h3>{t('importTitle')}</h3><p>{t('importHint')} {t('importIn')}</p><GoogleButton /></div>
       : <div className={`drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
           <h3>{t('importTitle')}</h3><p>{t('importHint')} {!s.acct && t('importStay')}</p>
           <div className="row">
