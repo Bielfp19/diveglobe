@@ -52,13 +52,26 @@ export const knownIndex = () => index
 /** Traduce lo apuntado en una inmersión (nombre científico o común, en cualquier idioma) a una especie conocida. */
 export const findSpecies = (n: string): Species => index?.by.get(norm(n)) ?? { id: 0, sci: n, group: 'other' }
 /** En el idioma de la persona; si no lo hay, en inglés (y solo si tampoco, en el otro). */
-export const commonName = (s: Species, l: Lang) => s[l] ?? s.en ?? (l === 'ca' ? s.es : s.ca)
+/** En catalán, si no lo hay, el castellano antes que el inglés: se entiende mejor. */
+export const commonName = (s: Species, l: Lang) => s[l] ?? (l === 'ca' ? s.es ?? s.en : l === 'es' ? s.en ?? s.ca : s.es ?? s.ca)
 let cellsP: Promise<{ cells: string[]; sp: Record<string, number[]> }> | undefined
 export async function cellsWith(id: number) {
   const d = await (cellsP ??= json<any>('species-cells.json').catch(e => { cellsP = undefined; throw e })); let n = 0
   return new Set((d.sp[id] ?? []).map((x: number) => d.cells[n += x]))
 }
 export const cellOf = (lat: number, lon: number) => `${Math.floor(lat * 10)}_${Math.floor(lon * 10)}`
+/** Cuántas especies se han visto en cada celda: para sortear puntos con vida de sobra. */
+let richP: Promise<Map<string, number>> | undefined
+export const richCells = () => richP ??= (cellsP ??= json<any>('species-cells.json').catch(e => { cellsP = undefined; throw e })).then(d => {
+  const n = new Array<number>(d.cells.length).fill(0)
+  for (const v of Object.values(d.sp) as number[][]) { let i = 0; for (const k of v) { i += k; n[i]++ } }
+  return new Map<string, number>(d.cells.map((c: string, i: number) => [c, n[i]]))
+}).catch(e => { richP = undefined; throw e })
+/** Un punto de mar al azar con al menos `min` especies vistas alrededor (para los combates: así se descubren sitios nuevos). */
+export function drawSite(sites: Site[], rich: Map<string, number>, min = 40, rnd = Math.random, not?: string) {
+  const pool = sites.filter(s => s.tier === 'dive' && s.type !== 'lake' && s.type !== 'cave' && s.id !== not && (rich.get(cellOf(s.lat, s.lon)) ?? 0) >= min)
+  return pool.length ? pool[Math.floor(rnd() * pool.length)] : null
+}
 
 /** Lo observado alrededor de una coordenada, sumando las casillas vecinas: especie y veces. Vacío si no hay nada guardado. */
 export async function seenAround(lat: number, lon: number): Promise<Map<number, number>> {

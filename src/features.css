@@ -164,9 +164,10 @@
 /* combate */
 .slate.duelbox { width: min(960px, calc(100vw - 20px)); position: relative } .duelbox .shut2 { position: absolute; top: 16px; right: 16px }
 .duelbox .vs2 { display: flex; align-items: center; gap: 8px; padding-right: 56px; margin-bottom: 10px; flex-wrap: wrap } .duelbox .vs2 > svg { width: 30px; height: 30px } .duelbox .vs2 div { flex: 1 1 220px } .duelbox .vs2 h2 { margin: 0; font: 900 30px/1.05 var(--disp); font-stretch: 112% } .duelbox .vs2 p { margin: 3px 0 0 }
-.duelbox h3 small { font-weight: 800; opacity: .6 } .duelbox .pills small { font-weight: 800; opacity: .65 } .duelbox .pills + .find2 { margin-top: 14px }
-.duelbox .find2 { display: flex; align-items: center; gap: 10px } .duelbox .find2 .field { flex: 1 }
-.duelbox .cbtn .away { z-index: 2 } .duelbox .cbtn .away.home { background: var(--tank); color: var(--ink); border: 2px solid var(--ink) }
+.duelbox h3 small { font-weight: 800; opacity: .6 }
+.duelbox .drawsite { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; padding: 14px 18px; background: var(--tank); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; animation: reveal .45s cubic-bezier(.2, 1.6, .4, 1) }
+@keyframes reveal { from { transform: scale(.85); opacity: 0 } }
+.duelbox .drawsite > svg { width: 38px; height: 38px; flex: none } .duelbox .drawsite p { margin: 0 } .duelbox .drawsite b { display: block; font: 900 30px/1.05 var(--disp); font-stretch: 112% } .duelbox .drawsite small { display: block; margin-top: 4px; font-weight: 700; opacity: .75 }
 .slate .stick { position: sticky; z-index: 4; bottom: -24px; margin: 0 -24px -24px; padding: 14px 24px 20px; background: var(--foam); border-top: 3px solid var(--ink) } .slate .stick.wide { grid-column: 1 / -1 }
 .tally { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px } .tally li { display: flex; align-items: center; gap: 12px } .tally img, .tally .noimg { flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover; border: 3px solid var(--ink); background: var(--w1) }
 .tally span { flex: 1; display: grid; min-width: 0 } .tally small { color: var(--ink2) } .tally em { font: 900 34px/1 var(--disp); font-style: normal; min-width: 40px; text-align: right } .tally em.ours { color: var(--w3) } .tally .eaten { opacity: .5 } .tally .eaten b { text-decoration: line-through 3px }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Check, MapPin, Search, Send, Sparkles, Swords, X } from 'lucide-react'
+import { Check, MapPin, Send, Shuffle, Sparkles, Swords, X } from 'lucide-react'
 import { country, placeLine, useStore, useT } from '../store'
-import { commonName, faunaFor, type Species } from '../lib/data'
+import { commonName, drawSite, faunaFor, richCells, type Species } from '../lib/data'
 import { collect, keyOf, proof, rarity } from '../lib/cards'
 import { autoTeam, broken, fight, homePoints, TEAM, type Broken, type Fauna, type Pick, type Piece } from '../lib/duel'
 import { rpc } from '../lib/cloud'
@@ -60,28 +60,29 @@ const How = () => { const t = useT(); return <ol className="how3"><li>{t('duelHo
 export function DuelBox() {
   const s = useStore(), t = useT(), { ready, find } = useSpecies(), ref = useRef<HTMLDialogElement>(null), ask = s.duel!, d = s.duels.find(x => x.id === ask.id)
   const [rid, setRid] = useState(ask.rival), rival = d?.rival ?? s.friends.find(f => f.id === rid && f.live), live = s.friends.filter(f => f.live)
-  const [site, setSite] = useState<Site | null>(null), [fauna, setFauna] = useState<Fauna | null>(null), [q, setQ] = useState('')
+  const [site, setSite] = useState<Site | null>(null), [fauna, setFauna] = useState<Fauna | null>(null), [go, setGo] = useState(false), [tries, setTries] = useState(0)
   const [team, setTeam] = useState<Species[]>([]), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [bad, setBad] = useState(false), [note, setNote] = useState('')
   useEffect(() => { ref.current?.showModal() }, [])
+  // al cambiar de punto deprisa, la respuesta de uno anterior no debe colarse en el nuevo
+  const now = useRef('')
   const shut = () => ref.current?.close(), here = d?.fauna ?? fauna
-  // los puntos propuestos: donde habéis buceado los dos, luego los tuyos y luego los suyos
-  const spots = useMemo(() => {
-    const theirs = s.friends.find(f => f.id === rival?.id)?.dives ?? [], n = (l: { siteId?: string }[], id: string) => l.filter(x => x.siteId === id).length
-    const ids = [...new Set([...s.dives, ...theirs].flatMap(x => x.siteId && s.byId.has(x.siteId) ? [x.siteId] : []))]
-    return ids.map(id => ({ x: s.byId.get(id)!, both: n(s.dives, id) > 0 && n(theirs, id) > 0, k: n(s.dives, id) + n(theirs, id) })).sort((a, b) => +b.both - +a.both || b.k - a.k).slice(0, 10)
-  }, [rival?.id])
   const choose = (x: Site) => {
-    setSite(x); setFauna(null); setBad(false); setTeam([]); const ac = new AbortController()
+    setSite(x); setFauna(null); setBad(false); setTeam([]); now.current = x.id; const ac = new AbortController()
     // lo que los dos habéis apuntado allí también vive allí, aunque iNaturalist no lo tenga: cuenta como lo más raro
     const logged = [...s.dives, ...s.friends.find(f => f.id === rival?.id)?.dives ?? []].filter(d => d.siteId === x.id).flatMap(d => d.species.map(n => find(n).sci))
-    faunaFor(x, s.lang, ac.signal).then(f => { const l: Fauna = [...f.list].sort((a, b) => b.n - a.n).slice(0, 500).map(e => [e.sp.sci, e.n]), has = new Set(l.map(([n]) => keyOf({ sci: n } as Species))); for (const n of new Set(logged)) if (!has.has(keyOf({ sci: n } as Species))) l.push([n, 1]); if (l.length) setFauna(l); else setBad(true) }, () => setBad(true))
+    faunaFor(x, s.lang, ac.signal).then(f => { if (now.current !== x.id) return; if (f.list.length < 15) return setBad(true); const l: Fauna = [...f.list].sort((a, b) => b.n - a.n).slice(0, 500).map(e => [e.sp.sci, e.n]), has = new Set(l.map(([n]) => keyOf({ sci: n } as Species))); for (const n of new Set(logged)) if (!has.has(keyOf({ sci: n } as Species))) l.push([n, 1]); if (l.length) setFauna(l); else setBad(true) }, () => { if (now.current === x.id) setBad(true) })
   }
+  // el punto sale al azar, entre los de mar con vida de sobra: el combate es también una manera de descubrir sitios
+  const draw = () => { setBad(false); setTries(n => n + 1); void richCells().then(r => { const x = drawSite(s.sites, r, 40, Math.random, site?.id); if (x) choose(x); else setBad(true) }, () => setBad(true)) }
+  useEffect(() => { if (rival && !d && !site) draw() }, [rival?.id])
+  // un punto sin bastante vida conocida se cambia solo, unas cuantas veces
+  useEffect(() => { if (bad && !d && site && tries < 5) draw() }, [bad])
   // solo combaten los cromos verificados: los que salen en una foto o un vídeo tuyo
   const mine = useMemo(() => ready ? [...collect(s.dives, find, proof(s.media, find)).values()].filter(g => g.ok).map(g => g.sp) : [], [ready, s.dives, s.media])
-  const worth = (sp: Species) => here ? homePoints(sp.sci, here) : 0
-  const deck = useMemo(() => [...mine].sort((a, b) => worth(b) - worth(a) || rarity(b) - rarity(a) || a.sci.localeCompare(b.sci)), [mine, here])
+  // no se dice qué vive allí: cuenta lo que sepas del sitio. Los cromos, de más raro a menos
+  const none = () => 0, deck = useMemo(() => [...mine].sort((a, b) => rarity(b) - rarity(a) || a.sci.localeCompare(b.sci)), [mine])
   // cuántos caben como mucho: con pocos cromos, o todos del mismo grupo, pueden ser menos de 5
-  const most = useMemo(() => Math.min(TEAM, autoTeam(deck, worth).length), [deck])
+  const most = useMemo(() => Math.min(TEAM, autoTeam(deck, none).length), [deck])
   const why: Record<Broken, string> = { dup: t('duelDup'), legend: t('duelLegend'), epic: t('duelEpic'), group: t('duelGroup'), many: t('duelMany') }
   const flip = (sp: Species) => { setErr(''); if (team.some(x => keyOf(x) === keyOf(sp))) return setTeam(team.filter(x => keyOf(x) !== keyOf(sp))); const next = [...team, sp], no = broken(next); if (no) return setErr(why[no]); setTeam(next) }
   const send = async () => {
@@ -99,11 +100,11 @@ export function DuelBox() {
     await navigator.clipboard.writeText(`${text}: ${u.href}`).then(() => setNote(t('copied')), () => setNote(u.href))
   }
   const where = d?.site ?? site, name = (n: string) => { const x = find(n); return commonName(x, s.lang) ?? x.sci }, end = d && ready ? outcome(d, find) : null
-  const step = ask.id && !d ? (pulled ? 'gone' : 'load') : d?.done ? (end ? 'end' : 'load') : d ? (d.mine ? 'wait' : 'team') : !rival ? 'friend' : !site ? 'site' : 'team'
-  const hits = q.trim().length > 1 ? s.search(q, 6) : [], top = spots[0]?.both ? spots[0] : null, rest = top ? spots.slice(1) : spots
+  const step = ask.id && !d ? (pulled ? 'gone' : 'load') : d?.done ? (end ? 'end' : 'load') : d ? (d.mine ? 'wait' : 'team') : !rival ? 'friend' : !go ? 'site' : 'team'
+  const spot = s.byId.get(d?.site.id ?? site?.id ?? ''), discover = () => { if (!spot) return; shut(); s.select(spot) }
   // el reto ya visto, y el resultado en cuanto se ve aquí
   useEffect(() => { if (!d) return; if (turn(d)) seeDuel(d.id + ':t'); if (step === 'end') seeDuel(d.id + ':r') }, [d?.id, step])
-  const at = step === 'friend' ? 0 : step === 'site' ? 1 : 2, back = (i: number) => { setErr(''); setTeam([]); if (i < 2) { setSite(null); setFauna(null); setQ('') } if (i < 1) setRid(undefined) }
+  const at = step === 'friend' ? 0 : step === 'site' ? 1 : 2, back = (i: number) => { setErr(''); setTeam([]); if (i < 2) setGo(false); if (i < 1) { setSite(null); setFauna(null); setTries(0); setRid(undefined) } }
 
   const line = (p: Piece, mineSide: boolean) => { const sp = find(p.sci); return <li key={p.sci} className={p.eatenBy ? 'eaten' : ''}>{sp.photo ? <img src={sp.photo} alt="" /> : <i className="noimg" />}<span><b>{name(p.sci)}</b><small>{[p.here ? `+${p.here} ${t('duelHere')}` : t('duelAway'), p.photo && `+1 ${t('duelPhoto')}`, p.ate && `+2: ${t('duelEats')} ${name(p.ate)}`, p.eatenBy && `${t('duelEaten')} ${name(p.eatenBy)}`].filter(Boolean).join(' · ')}</small></span><em className={mineSide ? 'ours' : ''}>{p.pts}</em></li> }
 
@@ -115,16 +116,16 @@ export function DuelBox() {
     {step === 'gone' && <p className="msg">{t('duelGone')}</p>}
     {step === 'friend' && <><h3>{t('duelWho')}</h3>{live.length ? <ul className="duels">{live.map(f => <li key={f.id}><button className="go" onClick={() => setRid(f.id)}><Pal color={f.color} size={44} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><Swords /></button></li>)}</ul>
       : <><p>{t('duelNoFriends')}</p><button className="btn primary" onClick={() => { shut(); s.open('friends') }}><Send />{t('duelInvite')}</button></>}</>}
-    {step === 'site' && <><h3>{t('duelWhere')}</h3><p className="note">{t('duelWhereHint')}</p>
-      {top && <button className="btn primary pro" onClick={() => choose(top.x)}><MapPin /><span><b>{top.x.name}</b><small>{t('duelProposed')}: {t('duelBoth')}</small></span></button>}
-      {rest.length > 0 && <div className="pills">{rest.map(({ x, both }) => <button key={x.id} onClick={() => choose(x)}>{x.name}{both && <small>{t('duelBoth')}</small>}</button>)}</div>}
-      <label className="find2"><Search aria-hidden="true" /><input className="field" value={q} onChange={e => setQ(e.target.value)} placeholder={t('duelSearch')} aria-label={t('duelSearch')} /></label>
-      {hits.length > 0 && <div className="pills">{hits.map(x => <button key={x.id} onClick={() => choose(x)}>{x.name}<small>{placeLine(x, s.lang)}</small></button>)}</div>}</>}
+    {step === 'site' && <><h3>{t('duelWhere')}</h3>
+      {!site || (!here && !bad) ? <p className="msg" role="status">{t('duelDrawing')}</p> : bad ? <p className="msg">{t('duelNoFauna')}</p>
+        : <div className="drawsite"><MapPin aria-hidden="true" /><p><b>{site.name}</b><small>{placeLine(site, s.lang)}</small></p></div>}
+      <p className="note">{t('duelWhereHint')}</p>
+      <div className="row"><button className="btn primary" disabled={!here} onClick={() => setGo(true)}><Swords />{t('duelStart')}</button><button className="btn" onClick={() => { setTries(0); draw() }}><Shuffle />{t('duelReroll')}</button></div></>}
     {step === 'team' && <>{!here ? <p className="msg" role="status">{bad ? t('duelNoFauna') : t('duelFauna')}</p> : <>
       {d && <p className="say">{d.rival.name} {t('duelTurn')}</p>}
-      <div className="pickhead"><h3>{t('duelPick')} <small>{team.length}/{most}</small></h3>{deck.length > 0 && <button className="btn auto" onClick={() => { setErr(''); setTeam(autoTeam(deck, worth)) }}><Sparkles />{t('duelAuto')}</button>}</div>
+      <div className="pickhead"><h3>{t('duelPick')} <small>{team.length}/{most}</small></h3>{deck.length > 0 && <button className="btn auto" onClick={() => { setErr(''); setTeam(autoTeam(deck, none)) }}><Sparkles />{t('duelAuto')}</button>}</div>
       <p className="note">{t('duelRules')}</p>
-      {!deck.length ? <p className="msg">{t('duelFew')}</p> : <ul className="cards pickc">{deck.map(sp => { const on = team.some(x => keyOf(x) === keyOf(sp)), h = worth(sp); return <li key={keyOf(sp)}><button className="cbtn" aria-pressed={on} onClick={() => flip(sp)}><Face sp={sp} plain />{on && <Hand sign="ok" size={70} />}<span className={`away ${h ? 'home' : ''}`}>{h ? `+${h} ${t('duelHere')}` : t('duelAway')}</span></button></li> })}</ul>}
+      {!deck.length ? <p className="msg">{t('duelFew')}</p> : <ul className="cards pickc">{deck.map(sp => { const on = team.some(x => keyOf(x) === keyOf(sp)); return <li key={keyOf(sp)}><button className="cbtn" aria-pressed={on} onClick={() => flip(sp)}><Face sp={sp} plain />{on && <Hand sign="ok" size={70} />}</button></li> })}</ul>}
       {err && <p className="msg" role="alert">{err}</p>}
       <div className="row stick"><button className="btn primary" disabled={busy || !team.length || team.length < most} onClick={() => void send()}><Swords />{t(d ? 'duelPlay' : 'duelSend')}</button>{d && <button className="btn" disabled={busy} onClick={() => void drop()}>{t('duelNo')}</button>}</div></>}</>}
     {step === 'wait' && d && <><p className="say big">{t('duelWait')} {d.rival.name}.</p><p className="note">{t('duelTellHint')}</p>
@@ -133,7 +134,7 @@ export function DuelBox() {
       <div className="row"><button className="btn" disabled={busy} onClick={() => void drop()}>{t('duelDrop')}</button></div></>}
     {step === 'end' && end && d && <><p className={`say big verdict ${end.end}`}>{end.end === 'win' ? t('duelWin') : end.end === 'lose' ? `${t('duelLose')} ${d.rival.name}` : t('duelDraw')} <b>{end.me.total}–{end.them.total}</b></p>
       <div className="sides"><section><h3>{t('you')} <b>{end.me.total}</b></h3><ul className="tally">{end.me.pieces.map(p => line(p, true))}</ul></section><section><h3>{d.rival.name} <b>{end.them.total}</b></h3><ul className="tally">{end.them.pieces.map(p => line(p, false))}</ul></section></div>
-      <div className="row"><button className="btn primary" onClick={() => s.set({ duel: { rival: d.rival.id } })}><Swords />{t('duelAgain')}</button></div></>}
+      <div className="row"><button className="btn primary" onClick={() => s.set({ duel: { rival: d.rival.id } })}><Swords />{t('duelAgain')}</button>{spot && <button className="btn" onClick={discover}><MapPin />{t('duelDiscover')} {spot.name}</button>}</div></>}
   </dialog>
 }
 

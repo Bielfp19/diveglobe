@@ -2,7 +2,7 @@ import type { Site } from '../src/types'
 import { describe, expect, it } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { aliases, attachDiveboard, buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -45,5 +45,19 @@ describe('Diveboard', () => {
     const base = [{ id: 'o1', name: 'Jackson reef', lat: 28.006, lon: 34.47, tier: 'dive', alt: [], also: [], src: 'openstreetmap' }] as unknown as Site[]
     attachDiveboard(base, [['d1', 'Jackson Reef', 28.0058, 34.4713, 'EG', 4, [['Chelonia mydas', 2]]], ['d9', 'Jackson Reef', 27.85, 34.39, 'EG', 3, [['Chelonia mydas', 1], ['Mola mola', 1]], 'o1']])
     expect(base).toHaveLength(1); expect(base[0]).toMatchObject({ days: 7, sp: [['Chelonia mydas', 3], ['Mola mola', 1]] }); expect(aliases.get('d9')).toBe('o1')
+  })
+})
+
+describe('drawSite', () => {
+  const at = (id: string, lat: number, lon: number, extra: Partial<Site> = {}) => ({ id, name: id, lat, lon, tier: 'dive', type: 'reef', ...extra }) as Site
+  const sites = [at('a', 27.81, 33.92), at('b', 10.05, 10.05), at('lake', 27.81, 33.92, { type: 'lake' }), at('cave', 27.81, 33.92, { type: 'cave' }), at('f', 27.81, 33.92, { tier: 'feature' } as Partial<Site>), at('c', 5, 5)]
+  const rich = new Map([[cellOf(27.81, 33.92), 120], [cellOf(10.05, 10.05), 60], [cellOf(5, 5), 3]])
+  it('solo sortea puntos de mar con vida de sobra', () => {
+    const got = new Set([0, .2, .4, .6, .8, .99].map(r => drawSite(sites, rich, 40, () => r)?.id))
+    expect([...got].sort()).toEqual(['a', 'b'])
+  })
+  it('otro punto no repite el actual, y sin candidatos no hay punto', () => {
+    expect(drawSite(sites, rich, 40, () => 0, 'a')?.id).toBe('b')
+    expect(drawSite(sites, rich, 500)).toBeNull()
   })
 })
