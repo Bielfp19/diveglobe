@@ -3,6 +3,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import { database } from './db.ts'
+import { handle } from '../../supabase/functions/nube/core.ts'
 
 const port = Number(process.argv[2] ?? 54321), d = await database(process.argv[3]), KEY = 'solo-para-pruebas'
 const codes = new Map<string, { uid: string; challenge: string }>(), fresh = new Map<string, string>(), files = new Map<string, Buffer>()
@@ -29,6 +30,10 @@ createServer(async (req, res) => {
     const uid = who(req)
     if (path === '/auth/v1/user') { const p = uid && await person(uid); return p ? send(200, p) : send(403, { code: 403, error_code: 'user_not_found', msg: 'no' }) }
     if (path === '/auth/v1/logout') return send(204)
+    if (path === '/functions/v1/nube') { // la misma función que en Supabase, con la sesión de aquí
+      const r = await handle(new Request(url, { method: req.method, headers: req.headers as Record<string, string> }), async tk => !!who({ headers: { authorization: `Bearer ${tk}` } } as IncomingMessage))
+      const h: Record<string, string> = {}; r.headers.forEach((v, k) => { h[k] = v }); res.writeHead(r.status, h); if (r.body) for await (const c of r.body as any) res.write(c); return res.end()
+    }
     const fn = /^\/rest\/v1\/rpc\/(\w+)$/.exec(path); if (fn) { const r = await d.rpc(uid, fn[1], json()); return r === null && /told|cancel|open|remove|set|delete/.test(fn[1]) ? send(204) : send(200, r) }
     const one = /^\/storage\/v1\/object\/(?:authenticated\/)?media\/(.+)$/.exec(path)
     if (one || path === '/storage/v1/object/media') {

@@ -1,0 +1,3 @@
+# Solo lo que difiere de lo normal. La función `nube` comprueba la sesión ella misma (ver su index.ts).
+[functions.nube]
+verify_jwt = false

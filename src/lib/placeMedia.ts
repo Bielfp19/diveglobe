@@ -40,3 +40,27 @@ export function placeAll(metas: Meta[], dives: Dive[], sites: Site[]): Placed[] 
     return near ? { siteId: near.q.siteId, how: 'near', diveId: p.diveId } : p
   })
 }
+
+const iso = (n: number) => new Date(n).toISOString().slice(0, 19)
+/** Corre una hora de cámara `h` horas. */
+export const shifted = (t: string, h: number) => h && t.length > 10 ? iso(ms(t) + h * 36e5) : t
+/** El reloj de la cámara suele ir con otra hora (la de casa, o UTC). Prueba horas enteras y se queda con la que mete más archivos
+ *  dentro de inmersiones apuntadas, solo si gana con claridad. */
+export function clockShift(metas: Meta[], dives: Dive[]): number {
+  const timed = dives.filter(d => d.date.length > 10), when = metas.flatMap(m => m.taken && m.taken.length > 10 ? [m.taken] : []); if (!timed.length || !when.length) return 0
+  const hits = (h: number) => when.filter(t => diveAt(shifted(t, h), timed).how === 'time').length, base = hits(0); let best = 0, top = base
+  for (let h = -12; h <= 14; h++) { const n = hits(h); if (n > top || (n === top && n > base && Math.abs(h) < Math.abs(best))) { best = h; top = n } }
+  return top >= Math.max(2, base + 1) || (when.length === 1 && top === 1 && base === 0) ? best : 0
+}
+/** Ratos de un mismo día: un hueco de más de dos horas es otra inmersión. Devuelve un número por archivo (0 si no tiene hora). */
+export function sessions(taken: (string | undefined)[]): number[] {
+  const out = taken.map(() => 0), by = new Map<string, number[]>()
+  taken.forEach((t, i) => { if (t && t.length > 10) { const k = t.slice(0, 10), a = by.get(k); if (a) a.push(i); else by.set(k, [i]) } })
+  for (const l of by.values()) { l.sort((a, b) => ms(taken[a]!) - ms(taken[b]!)); let n = 1; l.forEach((i, j) => { if (j && ms(taken[i]!) - ms(taken[l[j - 1]]!) > 72e5) n++; out[i] = n }) }
+  return out
+}
+/** Sin GPS: los puntos donde se buceó en el mismo viaje (cuatro días antes o después), del más cercano en el tiempo. */
+export function tripSites(day: string | undefined, dives: Dive[]): string[] {
+  if (!day) return []; const d = ms(day.slice(0, 10)), near = dives.filter(x => x.siteId && Math.abs(ms(x.date.slice(0, 10)) - d) <= 4 * 864e5).sort((a, b) => Math.abs(ms(a.date.slice(0, 10)) - d) - Math.abs(ms(b.date.slice(0, 10)) - d))
+  return [...new Set(near.map(x => x.siteId!))]
+}

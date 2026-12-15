@@ -21,6 +21,13 @@ describe('sincronizar', () => {
     const { edited, ...got } = r.dives[0], { edited: _, ...sent } = dive('a'); expect(got).toEqual(sent); expect(Date.parse(edited)).toBe(Date.parse(T(1)))
     expect(r.sites[0]).toMatchObject({ id: 'u1', name: 'La meva cala' }); expect(r.media[0]).toMatchObject({ taken: '2026-08-02T10:31:00', diveId: 'a', small: false })
   })
+  it('guarda el enlace de la nube y los segundos de cada animal; un enlace ajeno no entra', async () => {
+    const link = { from: 'gopro', share: 'https://gopro.com/v/1a2b3c4d-0000-4000-8000-00000000abcd', item: 'f00dcafe0001', pic: 'https://images-01.gopro.com/resize/1280w/x', dur: 61 }
+    const lia = await d.user('Lia'); await d.rpc(lia, 'profile_save', { name: 'Lia' })
+    await push(lia, { media: [{ id: 'l1', kind: 'video', name: 'GoPro', size: 0, taken: '2026-01-09T13:44:13', link, marks: [[12.5, 'Mola mola'], [40, 'Octopus vulgaris']], seen: ['Mola mola', 'Octopus vulgaris'], edited: T(1) }] })
+    expect((await push(lia, {})).media[0]).toMatchObject({ link, marks: [[12.5, 'Mola mola'], [40, 'Octopus vulgaris']] })
+    await fails(push(lia, { media: [{ id: 'l2', kind: 'photo', link: { ...link, share: 'https://evil.com/v/x' }, edited: T(2) }] }), /check/)
+  })
   it('solo manda lo nuevo', async () => {
     const { rev } = await push(biel, {}); expect((await push(biel, {}, rev)).dives).toHaveLength(0)
     await push(biel, { dives: [dive('b', { date: '2026-08-03', species: [] })] }); const r = await push(biel, {}, rev); expect(r.dives.map((x: any) => x.id)).toEqual(['b']); expect(r.dives[0].date).toBe('2026-08-03')

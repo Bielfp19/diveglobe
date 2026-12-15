@@ -2,24 +2,29 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Dive } from '../types'
 import { country, useStore, useT } from '../store'
 import { SpeciesPicker } from './Species'
+import { Camera, Link2 } from 'lucide-react'
+import { linksOn } from '../lib/remote'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
 export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose: () => void }) {
   const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState(initial.name ?? ''), [site, setSite] = useState({ siteId: initial.siteId, lat: initial.lat, lon: initial.lon })
-  const [typed, setTyped] = useState(false), [sure, setSure] = useState(false), [seen, setSeen] = useState(initial.species ?? [])
+  const [typed, setTyped] = useState(false), [sure, setSure] = useState(false), [seen, setSeen] = useState(initial.species ?? []), [files, setFiles] = useState<File[]>([]), [link, setLink] = useState('')
   useEffect(() => { ref.current?.showModal() }, [])
   const hints = !site.siteId && (typed || (initial.id && !initial.siteId)) ? s.search(name, 5) : []
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k))
+    const id = initial.id ?? crypto.randomUUID()
     void s.saveDives([{
-      ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id: initial.id ?? crypto.randomUUID(), source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
+      ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id, source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
       maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: seen,
     }])
     s.set({ ok: Date.now() }); onClose()
+    // las fotos se revisan con la inmersión ya guardada, que es a la que van
+    if (files.length || link.trim()) s.set({ incoming: { files, urls: link.trim() ? [link.trim()] : [], diveId: id, siteId: site.siteId } })
   }
   return <dialog ref={ref} className="modal slate" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
     <i className="cord" aria-hidden="true" />
@@ -34,6 +39,10 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label className="num">{t('tempC')}<input className="field" type="number" placeholder="–" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
     <label className="wide">{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
+    <fieldset className="wide media-in"><legend>{t('diveMedia')}</legend>
+      <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('mediaS')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => setFiles([...e.target.files ?? []])} /></label>
+      {linksOn && <label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} /></label>}
+      <small>{t('diveMediaHint')}</small></fieldset>
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
     <div className="row wide">
       <button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={onClose}>{t('cancel')}</button>

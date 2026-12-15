@@ -2,6 +2,9 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 /* Sin estas dos variables la web funciona igual que siempre, toda en el dispositivo, y no enseña nada de cuentas. */
 const URL_ = import.meta.env?.VITE_SUPABASE_URL as string | undefined, KEY = import.meta.env?.VITE_SUPABASE_KEY as string | undefined
 export const cloudOn = !!URL_ && !!KEY
+export const cloudBase = URL_ ?? '', cloudKey = KEY ?? ''
+/** El token de la sesión abierta, o null. */
+export const sessionToken = async () => (await (await client()).auth.getSession()).data.session?.access_token ?? null
 const SLOT = 'dg-auth'
 
 let c: Promise<SupabaseClient> | undefined, cord = new AbortController()

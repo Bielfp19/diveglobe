@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { photoMeta, videoMeta } from '../src/lib/mediaMeta'
-import { diveAt, nearest, placeAll } from '../src/lib/placeMedia'
+import { clockShift, diveAt, nearest, placeAll, sessions, shifted, tripSites } from '../src/lib/placeMedia'
 import { siteStats, spotsOf, tripsOf } from '../src/lib/trips'
 import type { Dive, Site } from '../src/types'
 import { exifJpeg, goproMp4 } from './fixtures'
@@ -38,6 +38,23 @@ describe('asignar al punto', () => {
   it('un solo lugar ese día; otro día no se inventa nada', () => { expect(diveAt('2025-06-14T20:00:00', [dive('a', '2025-06-14T10:20', 'medes')]).how).toBe('day'); expect(placeAll([{ taken: '2025-06-20T20:00:00' }], [dive('a', '2025-06-14T10:20', 'medes')], sites)[0].how).toBe('none') })
   it('clip sumergido sin GPS hereda el sitio del clip de superficie', () => { expect(placeAll([{ taken: '2025-06-14T10:00:00', lat: 42.0427, lon: 3.2264 }, { taken: '2025-06-14T10:25:00' }], [], sites)[1]).toMatchObject({ siteId: 'medes', how: 'near' }) })
   it('GPS en medio de tierra no se asigna', () => { expect(placeAll([{ lat: 41.6, lon: -4.7 }], [], sites)[0].how).toBe('none') })
+})
+
+describe('carga masiva', () => {
+  const d = [dive('a', '2025-06-14T10:20', 'medes', { duration: 45 }), dive('b', '2025-06-14T15:00', 'vaca', { duration: 50 }), dive('c', '2025-06-16T09:00', 'yongala')]
+  it('descubre que la cámara iba dos horas atrasada', () => {
+    const m = ['2025-06-14T08:30:00', '2025-06-14T08:50:00', '2025-06-14T13:10:00'].map(taken => ({ taken }))
+    expect(clockShift(m, d)).toBe(2); expect(shifted('2025-06-14T23:30:00', 2)).toBe('2025-06-15T01:30:00')
+    expect(clockShift([{ taken: '2025-06-14T10:30:00' }, { taken: '2025-06-14T15:20:00' }], d)).toBe(0)
+    expect(clockShift(m, [dive('x', '2025-06-14', 'medes')])).toBe(0) // sin horas apuntadas no se toca nada
+    expect(clockShift([{ taken: '2025-06-14T08:30:00' }, { taken: '2025-06-20T03:00:00' }], d)).toBe(0) // con un solo acierto no basta
+  })
+  it('separa los ratos de un mismo día', () => {
+    expect(sessions(['2025-06-14T10:00:00', '2025-06-14T10:40:00', '2025-06-14T15:10:00', undefined, '2025-06-15T09:00:00', '2025-06-14T09:30:00'])).toEqual([1, 1, 2, 0, 1, 1])
+  })
+  it('sin GPS propone los puntos del mismo viaje, del día más cercano primero', () => {
+    expect(tripSites('2025-06-15', d)).toEqual(['medes', 'vaca', 'yongala']); expect(tripSites('2025-06-17', d)).toEqual(['yongala', 'medes', 'vaca']); expect(tripSites('2025-08-01', d)).toEqual([]); expect(tripSites(undefined, d)).toEqual([])
+  })
 })
 
 describe('viajes y estadísticas', () => {

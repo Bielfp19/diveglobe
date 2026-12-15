@@ -20,7 +20,7 @@ export function diveRow(d: Dive): Omit<Row, 'edited'> | null {
   if (!day(d.date)) return null
   return { id: d.id.slice(0, 80), date: /T([01]\d|2[0-3]):[0-5]\d/.test(d.date) ? d.date.slice(0, 16) : d.date.slice(0, 10), name: (d.name ?? '').slice(0, 200), siteId: d.siteId, ...spot(d), maxDepth: num(d.maxDepth, 0, 400), duration: num(d.duration, 0, 2000), temp: num(d.temp, -5, 50), buddy: d.buddy || undefined, notes: d.notes || undefined, source: d.source, profile: thin(d.profile), shift: d.shift ? Math.round(d.shift) : undefined, species: d.species }
 }
-const mediaRow = (m: Media): Omit<Row, 'edited'> => ({ id: m.id, kind: m.kind, name: m.name.slice(0, 200), size: Math.round(m.size), siteId: m.siteId, diveId: m.diveId, ...spot(m), taken: m.taken && day(m.taken) ? m.taken.slice(0, 19) : undefined, small: m.small, driveId: m.driveId, seen: m.seen?.slice(0, 40).map(n => n.slice(0, 120)) })
+const mediaRow = (m: Media): Omit<Row, 'edited'> => ({ id: m.id, kind: m.kind, name: m.name.slice(0, 200), size: Math.round(m.size), siteId: m.siteId, diveId: m.diveId, ...spot(m), taken: m.taken && day(m.taken) ? m.taken.slice(0, 19) : undefined, small: m.small, driveId: m.driveId, seen: m.seen?.slice(0, 40).map(n => n.slice(0, 120)), marks: m.marks?.slice(0, 400).map(([t, n]) => [Math.round(t * 10) / 10, n.slice(0, 120)]), link: m.link })
 const siteRow = (s: Site): Omit<Row, 'edited'> => ({ id: s.id, name: s.name.slice(0, 120), lat: s.lat, lon: s.lon })
 const bare = ({ edited, gone, ...r }: Row) => r
 export const asSite = (r: Row): Site => ({ id: r.id, name: r.name, lat: r.lat, lon: r.lon, tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [] })

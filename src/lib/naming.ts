@@ -5,7 +5,8 @@ import type { Look } from './reel'
 export const SIDE = 224, DIM = 768
 /** A partir de aquí se propone sin dudar. Medido: cuando llega, acierta 95 de cada 100. */
 export const SURE = .8
-export interface Guess { id: number; p: number }
+/** `here`: consta en el punto (sin datos del punto, no se sabe y no viene). */
+export interface Guess { id: number; p: number; here?: boolean }
 /** Los más probables, y la nota de cada especie del catálogo para poder afinar si la persona da una pista. */
 export interface Verdict { top: Guess[]; score: Map<number, number> }
 export interface Book { ids: Int32Array; v: Int8Array; len: Float32Array }
@@ -15,12 +16,14 @@ export function openBook(b: ArrayBuffer): Book {
   for (let i = 0; i < n; i++) { let s = 0; for (let j = i * DIM, e = j + DIM; j < e; j++) s += v[j] * v[j]; len[i] = Math.sqrt(s) || 1 }
   return { ids, v, len }
 }
-/** Los más parecidos. Lo que se ha visto cerca del punto empuja, pero no decide: si la foto es clara, gana la foto. */
+/** Los más parecidos. Lo más probable va primero aunque no conste en el punto (y se dice); detrás, siempre antes lo que sí consta.
+ *  Medido con 300 fotos: la primera acierta igual que ordenando solo por parecido. */
 export function rank(x: Float32Array, { ids, v, len }: Book, near: ReadonlyMap<number, number>, k = 12): Verdict {
   let l = 0; for (const a of x) l += a * a; l = Math.sqrt(l) || 1; const n = ids.length, s = new Float32Array(n)
   for (let i = 0; i < n; i++) { let d = 0; for (let j = 0, o = i * DIM; j < DIM; j++) d += x[j] * v[o + j]; const c = near.get(ids[i]); s[i] = 100 * d / (l * len[i]) + (c === undefined ? 0 : 2 + .25 * Math.log(c + 1)) }
   const top = Array.from(s.keys()).sort((a, b) => s[b] - s[a]).slice(0, 50), max = s[top[0]], sum = top.reduce((a, i) => a + Math.exp(s[i] - max), 0)
-  return { top: top.slice(0, k).map(i => ({ id: ids[i], p: Math.exp(s[i] - max) / sum })), score: new Map(Array.from(ids, (id, i) => [id, s[i]])) }
+  const g = top.map((i): Guess => ({ id: ids[i], p: Math.exp(s[i] - max) / sum, ...(near.size ? { here: near.has(ids[i]) } : {}) })), rest = g.slice(1)
+  return { top: (near.size ? [g[0], ...rest.filter(x => x.here), ...rest.filter(x => !x.here)] : g).slice(0, k), score: new Map(Array.from(ids, (id, i) => [id, s[i]])) }
 }
 
 /** Lo rodeado con el dedo, en píxeles de la imagen. */
@@ -58,3 +61,18 @@ export function note(looked: { m: Media; seen: string[] }[], dives: Dive[], medi
   for (const [id, k] of gone) { const d = all.get(id)!; if ([...now.values()].some(m => m.diveId === id && m.seen?.some(n => key(n) === k))) continue; all.set(id, { ...d, species: d.species.filter(n => key(n) !== k) }); hit.add(id) }
   return { dives: [...hit].map(id => all.get(id)!), media: out }
 }
+
+/** Una aparición: el mismo animal en instantes seguidos de un vídeo. */
+export interface Sighting { id: number; from: number; to: number; at: number[]; p: number; here?: boolean }
+/** Junta lo que ve el ojo en cada instante: un animal que sale en varios seguidos es una sola aparición. Solo cuenta lo que tiene cierta seguridad. */
+export function sightings(seen: { t: number; top?: Guess }[], min = .25, join = 20): Sighting[] {
+  const out: Sighting[] = []
+  for (const [i, x] of seen.entries()) {
+    const g = x.top; if (!g || g.p < min) continue
+    const last = out.findLast(o => o.id === g.id)
+    if (last && x.t - last.to <= join) { last.to = x.t; last.at.push(i); last.p = Math.max(last.p, g.p) } else out.push({ id: g.id, from: x.t, to: x.t, at: [i], p: g.p, here: g.here })
+  }
+  return out
+}
+/** «1:05». */
+export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`

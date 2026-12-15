@@ -22,7 +22,8 @@ export interface FlyTo { lat: number; lon: number; zoom: number; pitch?: number;
 export interface Dip { site?: Site; media?: Media[]; start: number }
 /** Cromo en grande. `onMark` solo si se abre desde un punto, para apuntarlo allí. */
 export interface Shown { sp: Species; site?: Site; marked?: boolean; onMark?: () => void }
-export interface Incoming { files: File[]; siteId?: string; diveId?: string }
+/** Lo que se va a guardar: archivos del aparato y enlaces compartidos (`urls`) aún sin leer. */
+export interface Incoming { files: File[]; urls?: string[]; siteId?: string; diveId?: string }
 interface S {
   lang: Lang; status: 'loading' | 'ready' | 'error'; sites: Site[]; custom: Site[]; byId: Map<string, Site>; search: (q: string, max?: number) => Site[]
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number

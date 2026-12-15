@@ -31,6 +31,19 @@ export function windows(s: Source, dur: number, max: number): { from: number; sc
   return (out.length ? out : [{ from: last / 2, score: .3, sig: [] }]).map(({ from, score }) => ({ from, score }))
 }
 
+/** Un vídeo mirado segundo a segundo: lo corta en escenas (cuando cambia la imagen, y al menos cada 6 s, porque un pez que cruza el azul
+ *  apenas cambia la huella) y de cada una se queda el instante que más vale. Si salen demasiados, los mejores sin amontonarse. */
+export function scenes(looks: Look[], max: number): number[] {
+  const parts: Look[][] = []; let cur: Look[] = []
+  for (const l of looks) { if (cur.length && (gap(l.sig, cur[0].sig) > .05 || l.t - cur[0].t >= 6)) { parts.push(cur); cur = [] } cur.push(l) }
+  if (cur.length) parts.push(cur)
+  const best = parts.map(p => p.reduce((a, b) => worth(b) > worth(a) ? b : a)).filter(l => worth(l) > .15)
+  if (best.length <= max) return best.map(l => l.t)
+  const span = (looks.at(-1)!.t - looks[0].t) / (max * 2), out: Look[] = []
+  for (const l of [...best].sort((a, b) => worth(b) - worth(a))) if (out.length < max && out.every(o => Math.abs(o.t - l.t) >= span)) out.push(l)
+  return out.map(l => l.t).sort((a, b) => a - b)
+}
+
 export interface Story { title: string; place: string; date: string; facts: string[]; legs: (Leg & { dive: Dive })[]; seen: Being[]; words: Reel['words'] }
 const MAX = 14
 /** El montaje. `cut` cambia la selección y el orden de los encuadres para quien quiera otra versión. */

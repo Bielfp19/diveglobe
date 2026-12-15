@@ -11,6 +11,8 @@
 .cromo.r3 { --c: #ff5aa8; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cpath d='M0 10C7 2 13 2 20 10S33 18 40 10' fill='none' stroke='%23ffc0dd' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 40px 20px, #f5398f }
 .cromo.r4 { --c: #ffd426; background: conic-gradient(from 40deg at 50% 45%, #ffd426, #fff3a8, #ff9d2e, #ff7fb8, #a9a4ff, #79e6ff, #9dffcb, #fff3a8, #ffd426) }
 .cromo .ph { position: relative; flex: 1; min-height: 0; display: block; border: 3.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--w4) } .cromo .ph :is(img, canvas) { width: 100%; height: 100%; object-fit: cover; display: block }
+/* la foto entera, para que no se pierda la cabeza; lo que sobra lo llena la misma foto, borrosa */
+.cromo .ph img.bg { position: absolute; inset: -12%; width: 124%; height: 124%; filter: blur(14px) saturate(1.2) brightness(.8) } .cromo .ph img.whole { position: relative; object-fit: contain }
 .cromo .nm { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 33cqw; margin-top: -9cqw; position: relative; background: var(--foam); border: 3.5px solid var(--ink); border-radius: 10px; padding: 8cqw 2cqw 2.5cqw } .cromo .nm b { font: 900 min(12.5cqw, calc(138cqw / var(--l, 9)))/1.02 var(--disp) !important; font-stretch: 84% !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-wrap: balance } .cromo .nm em { font-size: 5.4cqw; line-height: 1.15; margin-top: 1cqw }
 .cromo .rk { position: absolute; left: 50%; top: 0; translate: -50% -58%; background: var(--ink); color: var(--c); border-radius: 8px; padding: .8cqw 4.5cqw 1.2cqw; font: 900 8.6cqw/1.25 var(--disp); white-space: nowrap } .cromo.r0 .rk { color: #fff }
 .cromo .xn { position: absolute; z-index: 2; right: 3cqw; top: 3cqw; background: var(--tank); border: 3px solid var(--ink); border-radius: 12px; font: 900 11cqw/1.35 var(--disp); padding: 0 4cqw }
@@ -137,3 +139,19 @@
   .cine.who.on { grid: minmax(0, 42fr) minmax(0, 58fr) auto / minmax(0, 1fr) } .beam { grid-row: auto } .beam > :is(p, .btn):not(.say) { bottom: 10px } .ids { padding: 16px 14px; gap: 12px; border-top: 4px solid var(--ink) } .ids h2, .film { padding-right: 0 } .pickw { gap: 8px } .cine.who.on footer { padding: 10px 14px max(10px, env(safe-area-inset-bottom)) }
 }
 @media (min-width: 720px) and (max-aspect-ratio: 1) { .pickw { grid-template-columns: repeat(6, minmax(0, 1fr)) } }
+
+/* enlaces de la nube */
+.linkin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100% } .linkin .field { flex: 1 1 220px; min-width: 0 } .linkin .note { flex-basis: 100%; margin: 0 }
+.strip .vid2 { position: relative; display: block } .strip .vid2 svg { position: absolute; inset: 0; margin: auto; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)) }
+.media-in { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 0; padding: 0; margin: 0 } .media-in legend { padding: 0; margin-bottom: 6px } .media-in .lnk { display: flex; gap: 8px; align-items: center; flex: 1 1 220px } .media-in .lnk .field { flex: 1; min-width: 0 } .media-in small { flex-basis: 100%; opacity: .75 }
+
+/* vídeo segundo a segundo */
+.who .scan { display: grid; gap: 6px } .who .scan progress { width: 100% }
+.beam > .scrub { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; background: rgba(11, 26, 32, .72); border-radius: 16px; padding: 6px 6px 6px 14px } .beam > .scrub input { flex: 1; min-width: 0; accent-color: var(--tank) } .beam > .scrub .btn { white-space: nowrap }
+.beam > p.scan { min-width: min(320px, 80%) }
+.who .spots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .who .spots b { margin-right: 4px }
+.who .spots button { display: inline-flex; gap: 4px; align-items: center; border: 3px solid var(--ink); border-radius: 999px; background: var(--foam); color: var(--ink); font: inherit; font-weight: 700; padding: 4px 12px; cursor: pointer }
+.who .spots button[aria-pressed=true] { background: var(--tank) } .who .spots button.away { border-style: dashed } .who .spots small { font-weight: 500; opacity: .8 }
+.who .film button { position: relative } .who .film button i { position: absolute; left: 4px; top: 4px; background: var(--ink); color: #fff; font: 700 11px/1 sans-serif; font-style: normal; padding: 3px 5px; border-radius: 6px }
+.who .film button span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(11, 26, 32, .78); color: #fff; font-size: 11px; line-height: 1.2; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cbtn { position: relative } .cbtn .away { position: absolute; left: 50%; top: 6px; translate: -50% 0; background: var(--ink); color: var(--tank); font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 999px; white-space: nowrap; border: 2px dashed var(--tank) }

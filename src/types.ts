@@ -23,4 +23,10 @@ export interface Media {
   small?: boolean; driveId?: string
   /** Animales reconocidos en ella. Vacío: ya se ha mirado y no sale ninguno. */
   seen?: string[]
+  /** En qué segundo sale cada animal marcado (en las fotos, 0). */
+  marks?: [number, string][]
+  /** El original vive en un enlace compartido de Google Fotos o de GoPro. */
+  link?: Link
 }
+/** `share`: el enlace compartido; `item`: el elemento dentro; `pic`: su imagen en la nube. */
+export interface Link { from: 'gphotos' | 'gopro'; share: string; item: string; pic: string; dur?: number }

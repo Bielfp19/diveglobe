@@ -5,7 +5,7 @@ import { boatAt, diver, INK, kind, kindOf, pace, paint, palette, tint, type Pal 
 import { byRarity, dice, hash } from '../lib/cards'
 import { commonName, type Species } from '../lib/data'
 import { depthAt, hue, moments, trackOf, type Moment, type Track } from '../lib/replay'
-import { getBlob } from '../lib/db'
+import { useOriginal } from './useOriginal'
 import { thumbUrl } from '../lib/media'
 import { useSpecies } from './Species'
 import { Face } from './Card'
@@ -22,8 +22,7 @@ function seafloor(pts: Track, end: number, deep: number) {
 }
 
 function Clip({ m, done }: { m: Moment; done: () => void }) {
-  const [url, setUrl] = useState<string>(), [bad, setBad] = useState(!m.m.full), cover = m.m.thumb && thumbUrl(m.m.thumb), video = m.m.kind === 'video' && !bad
-  useEffect(() => { let u: string | undefined, ok = true; if (m.m.full) getBlob(m.m.id).then(b => { if (!ok) return; if (b) setUrl(u = URL.createObjectURL(b)); else setBad(true) }, () => ok && setBad(true)); return () => { ok = false; if (u) URL.revokeObjectURL(u) } }, [m.m.id])
+  const { url, bad, setBad } = useOriginal(m.m), cover = m.m.thumb && thumbUrl(m.m.thumb), video = m.m.kind === 'video' && !bad
   return video ? <video src={url} poster={cover} autoPlay muted playsInline onEnded={done} onError={() => setBad(true)} /> : <img src={m.m.kind === 'photo' ? url ?? cover : cover} alt="" />
 }
 

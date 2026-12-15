@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canName, DIM, homeOf, moments, note, openBook, rank, ringOf, square, SURE } from '../src/lib/naming'
+import { canName, clock, DIM, homeOf, moments, note, openBook, rank, ringOf, sightings, square, SURE } from '../src/lib/naming'
 import type { Dive, Media, Site } from '../src/types'
 
 const book = (rows: [number, number[]][]) => { const b = new ArrayBuffer(4 + rows.length * (4 + DIM)), d = new DataView(b); d.setInt32(0, rows.length, true); rows.forEach(([id, v], i) => { d.setInt32(4 + i * 4, id, true); v.forEach((x, j) => d.setInt8(4 + rows.length * 4 + i * DIM + j, x)) }); return openBook(b) }
@@ -9,6 +9,11 @@ describe('reconocer', () => {
   it('gana el más parecido, sea cual sea el tamaño del vector', () => { const r = rank(see(8, .5), b, new Map()).top; expect(r[0].id).toBe(11); expect(r[0].p).toBeGreaterThan(SURE); expect(r.reduce((a, g) => a + g.p, 0)).toBeCloseTo(1) })
   it('da nota a todas, para afinar con una pista', () => { const { score } = rank(see(1, .2), b, new Map()); expect(score.size).toBe(3); expect(score.get(33)!).toBeGreaterThan(score.get(22)!) })
   it('en la duda decide lo visto en la zona; con la foto clara, la foto', () => { expect(rank(see(1, 1.01), book([[11, [127, 0]], [22, [0, 127]]]), new Map([[11, 400]])).top[0].id).toBe(11); expect(rank(see(1, 0), b, new Map([[22, 5000]])).top[0].id).toBe(11) })
+  it('lo más probable va primero aunque no conste aquí, y lo dice; detrás, primero lo que sí consta', () => {
+    const r = rank(see(127, 0), book([[11, [127, 0]], [22, [0, 127]], [33, [90, 90]], [44, [127, 40]]]), new Map([[22, 3], [33, 1]])).top
+    expect(r.map(g => [g.id, g.here])).toEqual([[11, false], [33, true], [22, true], [44, false]])
+    expect(rank(see(1), b, new Map()).top.every(g => g.here === undefined)).toBe(true)
+  })
 })
 describe('la linterna', () => {
   it('el recorte no se sale de la imagen', () => { for (const g of [{ x: 0, y: 0, r: 100 }, { x: 1600, y: 900, r: 5000 }, { x: 800, y: 450, r: 1 }]) { const [x, y, a] = square(1600, 900, g); expect(x).toBeGreaterThanOrEqual(0); expect(y).toBeGreaterThanOrEqual(0); expect(x + a).toBeLessThanOrEqual(1600); expect(y + a).toBeLessThanOrEqual(900); expect(a).toBeGreaterThanOrEqual(24) } })
@@ -27,5 +32,14 @@ describe('pasarlo al diario', () => {
     const m = pic('a', { siteId: 's', taken: '2026-08-02T11:20:00' }); expect(homeOf(m, [dive('x', { date: '2026-08-01' }), dive('y')])?.id).toBe('y')
     const r = go([{ m, seen: ['Mola mola'] }, { m: { ...m, id: 'b' }, seen: ['Conger conger'] }], []); expect(r.dives).toHaveLength(1); expect(r.dives[0]).toMatchObject({ date: '2026-08-02T11:20', siteId: 's', species: ['Mola mola', 'Conger conger'] }); expect(r.media.every(x => x.diveId === r.dives[0].id)).toBe(true)
     expect(go([{ m, seen: [] }], []).dives).toEqual([]); expect(canName(pic('z', { siteId: 's' }), [])).toBe(false); expect(canName(pic('z'), [dive('y')])).toBe(false); expect(canName(m, [])).toBe(true)
+  })
+})
+
+describe('vídeo segundo a segundo', () => {
+  it('junta las apariciones seguidas de un mismo animal y descarta lo dudoso', () => {
+    const g = (id: number, p: number, here?: boolean) => ({ id, p, here })
+    expect(sightings([{ t: 3, top: g(1, .6, true) }, { t: 9, top: g(1, .4, true) }, { t: 15, top: g(2, .1) }, { t: 21, top: g(2, .5, false) }, { t: 70, top: g(1, .9, true) }, { t: 75 }]))
+      .toEqual([{ id: 1, from: 3, to: 9, at: [0, 1], p: .6, here: true }, { id: 2, from: 21, to: 21, at: [3], p: .5, here: false }, { id: 1, from: 70, to: 70, at: [4], p: .9, here: true }])
+    expect(clock(65.7)).toBe('1:05'); expect(clock(5)).toBe('0:05')
   })
 })

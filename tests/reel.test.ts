@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BEAT, legOf, plan, sceneAt, windows, worth, type Look, type Shot, type Source, type Story } from '../src/lib/reel'
+import { BEAT, legOf, plan, sceneAt, scenes, windows, worth, type Look, type Shot, type Source, type Story } from '../src/lib/reel'
 import type { Dive, Media } from '../src/types'
 
 const look = (t: number, p: Partial<Look> = {}): Look => ({ t, sharp: .6, light: .4, move: 0, sig: Array.from({ length: 64 }, (_, i) => (i * 7 + t * 13) % 11 / 11), ...p })
@@ -27,4 +27,18 @@ describe('la película', () => {
   })
   it('sin profundidad, sin hora o sin animales también sale', () => { const s = story(dive('a', '2026-06-01', { maxDepth: undefined, duration: undefined })); s.seen = []; const r = plan([photo('p1', 'a', '')], s); expect(shots(r)).toHaveLength(1); expect(shots(r)[0].depth).toBeUndefined() })
   it('otro montaje es otro y el mismo se repite igual', () => { const src = Array.from({ length: 30 }, (_, i) => photo('p' + String.fromCharCode(48 + i), 'a', `2026-06-01T10:${10 + i}:00`)), st = story(dive('a', '2026-06-01T10:00')), ids = (c: number) => shots(plan(src, st, c)).map(s => s.m.id + s.side).join(); expect(ids(0)).toBe(ids(0)); expect(ids(1)).not.toBe(ids(0)) })
+})
+
+describe('vídeo segundo a segundo', () => {
+  const flat = (t: number, p: Partial<Look> = {}): Look => ({ t, sharp: .6, light: .4, move: 0, sig: Array(64).fill(.3), ...p })
+  it('una toma quieta en el azul se mira al menos cada 6 s, y de cada escena el instante más nítido', () => {
+    const l = Array.from({ length: 20 }, (_, t) => flat(t, { sharp: t === 4 ? .9 : .5 })); expect(scenes(l, 50)).toEqual([4, 6, 12, 18])
+  })
+  it('un cambio de imagen abre escena; lo negro no se mira', () => {
+    const l = [flat(0), flat(1), flat(2, { sig: Array(64).fill(.8) }), flat(3, { sig: Array(64).fill(.8), sharp: .9 }), flat(4, { sig: Array(64).fill(.1), light: .01 })]; expect(scenes(l, 50)).toEqual([0, 3])
+  })
+  it('si hay demasiadas, las mejores repartidas', () => {
+    const l = Array.from({ length: 600 }, (_, t) => flat(t, { sharp: .3 + (t * 37 % 100) / 140, sig: Array(64).fill((t % 7) / 7) })), a = scenes(l, 40)
+    expect(a).toHaveLength(40); expect(a).toEqual([...a].sort((x, y) => x - y)); for (let i = 1; i < a.length; i++) expect(a[i] - a[i - 1]).toBeGreaterThanOrEqual(599 / 80)
+  })
 })

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
 import { commonName, faunaFor } from '../lib/data'
-import { getBlob } from '../lib/db'
+import { useOriginal } from './useOriginal'
 import { thumbUrl } from '../lib/media'
 import { useSpecies } from './Species'
 import { WhoButton } from './Who'
@@ -11,17 +11,11 @@ import type { Media } from '../types'
 
 interface Slide { key: string; src?: string; back?: string; media?: Media; caption: string; credit?: string; href?: string }
 
-/** El archivo original se lee de IndexedDB solo mientras está en pantalla. */
 function Own({ m }: { m: Media }) {
-  const t = useT(), [url, setUrl] = useState<string>(), [bad, setBad] = useState(!m.full), video = m.kind === 'video'
-  useEffect(() => {
-    let u: string | undefined, ok = true
-    if (m.full) getBlob(m.id).then(b => { if (b && ok) setUrl(u = URL.createObjectURL(b)); else if (ok) setBad(true) }).catch(() => ok && setBad(true))
-    return () => { ok = false; if (u) URL.revokeObjectURL(u) }
-  }, [m.id])
+  const t = useT(), { url, bad, setBad } = useOriginal(m), video = m.kind === 'video'
   const cover = m.thumb && thumbUrl(m.thumb)
   return <>{video && !bad ? <video src={url} poster={cover} controls autoPlay muted loop playsInline onError={() => setBad(true)} /> : (video ? cover : cover || url) ? <img src={video ? cover : url ?? cover} alt="" /> : <div className="empty" />}
-    {bad && video && <p className="warnline">{t(m.full ? 'noPlay' : 'onlyThumb')}</p>}</>
+    {bad && video && <p className="warnline">{t(m.full || m.link ? 'noPlay' : 'onlyThumb')}</p>}</>
 }
 
 export function Dip() {
