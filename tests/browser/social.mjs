@@ -28,7 +28,11 @@ const before = await p.locator('.quest .foundst').count(), miss = p.locator('.qu
 ok('el visto queda sellado y cuenta', await p.locator('.quest .foundst').count() === before + 1 && new RegExp(`${before + 1}/6`).test(await p.locator('.quest h3').textContent()), await p.locator('.quest h3').textContent())
 // y desde el punto: «Buceo aquí hoy» crea la inmersión de hoy con su sobre
 await p.locator('.dive .link').first().click(); await p.locator('.gohere .btn').waitFor({ timeout: 20000 }); await p.locator('.gohere').scrollIntoViewIfNeeded(); await wait(500); await shot('bussejo-aqui'); const n0 = await p.evaluate(() => document.querySelectorAll('.log .dives li').length)
-await p.locator('.gohere .btn').click(); await p.locator('.panel.dive .quest .sealed').waitFor({ timeout: 20000 }); ok('crea la inmersión de hoy y abre su sobre', true); await p.locator('.panel.dive .shut:not(.backp) >> visible=true').click().catch(() => {})
+await p.locator('.gohere .btn').click(); await p.locator('.panel.dive .quest .sealed').waitFor({ timeout: 20000 }); ok('crea la inmersión de hoy y abre su sobre', true)
+// antes de bajar se puede abrir el sobre, pero no marcar nada: primero se sube la inmersión hecha
+await p.locator('.panel.dive .quest .sealed').click(); await wait(1500); await p.locator('.panel.dive .quest .cbtn').first().click(); await p.locator('.hand-card[open]').waitFor({ timeout: 5000 }); await wait(500); await shot('cromo-sin-subir')
+ok('hasta subir la inmersión no se puede marcar', await p.locator('.hand-card[open] .btn.primary').count() === 0 && await p.locator('.panel.dive .quest .foundst').count() === 0); await p.keyboard.press('Escape'); await wait(300)
+await p.locator('.panel.dive .shut:not(.backp) >> visible=true').click().catch(() => {})
 
 // invitación entre dos navegadores
 await p.locator('.mylog').click(); await wait(300); if (!await p.locator('.leaves:visible').count()) await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(2).click(); await wait(500); await shot('amigos-vacio'); await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }) })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Dive, Media, Site } from '../src/types'
 import type { Species } from '../src/lib/data'
-import { collect, mission, pack, rarity } from '../src/lib/cards'
+import { collect, logged, mission, pack, rarity } from '../src/lib/cards'
+import { edgeFill, readable } from '../src/lib/edges'
 import { TIPS, tipFor } from '../src/lib/tips'
 import { size, tipsAbout, weight } from '../src/lib/about'
 import { compare, decodeDiary, encodeDiary } from '../src/lib/friends'
@@ -92,4 +93,24 @@ describe('modo barco', () => {
     const l = around([site('lejos', 45, 3), site('b', 42.1, 3), site('a', 42.01, 3), site('pecio', 42, 3, { tier: 'feature' })], 42, 3); expect(l.map(x => x.s.id)).toEqual(['a', 'b']); expect(l[0].d).toBeCloseTo(1.11, 1)
   })
   it('una zona de 10 km son unos cientos de teselas, también en el antimeridiano', () => { const t = tilesAround(42.05, 3.2, 10, 6, 14); expect(t.length).toBeGreaterThan(150); expect(t.length).toBeLessThan(420); for (const [z, x] of tilesAround(-17, 179.99, 10, 6, 14)) expect(x >= 0 && x < 2 ** z).toBe(true) })
+})
+
+describe('cromos y misión', () => {
+  it('el relleno del cromo sale de los colores de los bordes de la foto', () => {
+    // 4×4: fila de arriba roja, de abajo azul, columna izquierda verde
+    const w = 4, h = 4, px = new Uint8ClampedArray(w * h * 4)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; px[i + 3] = 255; if (y === 0) px[i] = 255; else if (y === h - 1) px[i + 2] = 255; else if (x === 0) px[i + 1] = 255 }
+    const wide = edgeFill(px, w, h, true, 2)
+    expect(wide).toMatch(/linear-gradient\(to right, #ff0000, #ff0000\) top/); expect(wide).toMatch(/linear-gradient\(to right, #0000ff, #0000ff\) bottom/); expect(wide).toMatch(/^linear-gradient\(to bottom, #d10000, #d1000000 92%\) top/)
+    const tall = edgeFill(px, w, h, false, 4)
+    expect(tall).toMatch(/linear-gradient\(to bottom, #ff0000, #00ff00, #00ff00, #0000ff\) left/)
+    expect(readable('https://inaturalist-open-data.s3.amazonaws.com/photos/1/small.jpg')).toBe(true); expect(readable('https://static.inaturalist.org/photos/1/small.jpg')).toBe(false)
+  })
+  it('los cromos del sobre solo se marcan cuando la inmersión está subida', () => {
+    const plan = dive({ id: 'hoy' })
+    expect(logged(plan)).toBe(false)
+    expect(logged({ ...plan, maxDepth: 18 })).toBe(true); expect(logged({ ...plan, duration: 45 })).toBe(true); expect(logged({ ...plan, source: 'fit' })).toBe(true)
+    expect(logged(plan, [{ id: 'm', kind: 'photo', name: 'a.jpg', size: 1, full: true, diveId: 'hoy' }])).toBe(true)
+    expect(logged(plan, [{ id: 'm', kind: 'photo', name: 'a.jpg', size: 1, full: true, diveId: 'otra' }])).toBe(false)
+  })
 })

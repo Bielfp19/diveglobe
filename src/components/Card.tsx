@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react'
 import { Check, Clapperboard, MapPin, RotateCw, X } from 'lucide-react'
 import { factsOf, size, tipsAbout, weight, wikiOf, type Facts, type Wiki } from '../lib/about'
 import { animalCut } from '../lib/cuts'
+import { edgesOf, readable } from '../lib/edges'
 import { useStore, useT } from '../store'
-import { collect, hash, keyOf, mission, proof, QUEST, questy, RARE, rarity, type Got } from '../lib/cards'
+import { collect, hash, keyOf, logged, mission, proof, QUEST, questy, RARE, rarity, type Got } from '../lib/cards'
 import { commonName, faunaFor, type Fauna, type Species } from '../lib/data'
 import { tipFor } from '../lib/tips'
 import { Band } from './Panel'
@@ -25,13 +26,32 @@ function Sketch({ sp }: { sp: Species }) {
   return <canvas ref={ref} width={240} height={300} />
 }
 
+/** La foto entera, para que no se pierda ni la cabeza ni la cola. Lo que sobra alrededor se pinta con los colores
+ *  de sus propios bordes, y los bordes de la foto se funden con ellos: parece que el fondo sigue. */
+function Photo({ src, eager, onBad }: { src: string; eager: boolean; onBad: () => void }) {
+  const [cors, setCors] = useState(() => readable(src)), [fit, setFit] = useState<{ wide: boolean; fill: string | null } | null>(null), ref = useRef<HTMLImageElement>(null)
+  const fill = (img: HTMLImageElement) => {
+    if (!img.naturalWidth) return
+    const box = img.parentElement?.getBoundingClientRect(), hole = box && box.height ? box.width / box.height : .9, wide = img.naturalWidth / img.naturalHeight >= hole
+    setFit({ wide, fill: cors ? edgesOf(img, wide) : null })
+  }
+  // de la caché puede llegar ya cargada, antes de escuchar
+  useEffect(() => { const i = ref.current; if (i?.complete) fill(i) }, [cors])
+  return <>
+    <i className="phfill" style={fit?.fill ? { background: fit.fill } : undefined} aria-hidden="true" />
+    <img ref={ref} key={cors ? 'c' : 'n'} className={`whole ${fit ? fit.wide ? 'w' : 't' : ''}`} src={src} crossOrigin={cors ? 'anonymous' : undefined} onLoad={(e: SyntheticEvent<HTMLImageElement>) => fill(e.currentTarget)}
+      onError={() => { if (cors) setCors(false); else onBad() }} alt="" loading={eager ? 'eager' : 'lazy'} draggable={false} />
+  </>
+}
+
 /** La cara del cromo. Sin ver, en los azules del fondo; visto, a todo color; visto sin foto ni vídeo tuyo (`raw`), en blanco y negro.
  *  La rareza cambia el marco: cuanto más raro, más se nota. */
 export function Face({ sp, n = 0, big, plain, raw }: { sp: Species; n?: number; big?: boolean; plain?: boolean; raw?: boolean }) {
   const lang = useStore(s => s.lang), t = useT(), c = commonName(sp, lang), name = c ?? sp.sci, [bad, setBad] = useState(false)
+  const src = sp.photo && large(sp.photo, big ? 'medium' : 'small')
   return <span className={`cromo r${rarity(sp)} ${n || plain ? 'got' : 'miss'} ${big ? 'big' : ''} ${raw ? 'raw' : ''}`}>
     {raw && <span className="rawtag">{t('rawTag')}</span>}
-    <span className="ph">{sp.photo && !bad ? <><img className="bg" src={large(sp.photo, big ? 'medium' : 'small')} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} aria-hidden="true" /><img className="whole" src={large(sp.photo, big ? 'medium' : 'small')} onError={() => setBad(true)} alt="" loading={big ? 'eager' : 'lazy'} draggable={false} /></> : <Sketch sp={sp} />}</span>
+    <span className="ph">{src && !bad ? <Photo key={src} src={src} eager={!!big} onBad={() => setBad(true)} /> : <Sketch sp={sp} />}</span>
     {rarity(sp) === 4 && <i className="foil" aria-hidden="true" />}
     <span className="nm"><span className="rk">{t(RARE[rarity(sp)])}</span><b style={{ '--l': Math.max(...name.split(/[\s-]/).map(w => w.length)) } as CSSProperties}>{name}</b>{big && c && <em>{sp.sci}</em>}</span>
     {n > 1 && <span className="xn">×{n}</span>}
@@ -71,7 +91,7 @@ export function Mission({ dive, site }: { dive: Dive; site: Site }) {
   useEffect(() => { setList(questOf(dive.id)) }, [dive.id])
   useEffect(() => { const c = new AbortController(); faunaFor(site, s.lang, c.signal).then(setFauna).catch(() => {}); return () => c.abort() }, [site.id, s.lang])
   const deck = useMemo(() => fauna ? mission(fauna.list, hash(dive.id)) : [], [fauna, dive.id])
-  const cards = list && ready ? list.map(n => find(n)) : deck, seen = new Set(dive.species.map(n => keyOf(find(n)))), found = cards.filter(sp => seen.has(keyOf(sp)))
+  const done = logged(dive, s.media), cards = list && ready ? list.map(n => find(n)) : deck, seen = new Set(done ? dive.species.map(n => keyOf(find(n))) : []), found = cards.filter(sp => seen.has(keyOf(sp)))
   if (!list && (deck.length < QUEST || !questy(site))) return null
   const open = () => { const l = deck.map(x => x.sci); try { localStorage.setItem(QK(dive.id), JSON.stringify(l)) } catch { /* modo privado: se ve igual, solo que no se recuerda */ } setList(l); dispatchEvent(new Event('dg-pack')) }
   const mark = (sp: Species) => { const k = keyOf(sp); void s.saveDives([{ ...dive, species: seen.has(k) ? dive.species.filter(n => keyOf(find(n)) !== k) : [...dive.species, sp.sci] }]) }
@@ -79,8 +99,8 @@ export function Mission({ dive, site }: { dive: Dive; site: Site }) {
   return <Band k={3} className={`packb quest ${full ? 'full' : ''}`}>
     <h3>{t('questT')} {list && <small>{found.length}/{cards.length}</small>}</h3>
     {!list ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
-      : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={() => mark(sp)} delay={i * 70} found={seen.has(keyOf(sp))} />)}</ul>}
-    <p className={full ? 'say' : ''}>{!list ? t(now ? 'questHint' : 'questPast') : full ? t('questFull') : t(now ? 'questGo' : found.length ? 'questLeft' : 'questNone')}</p>
+      : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={done ? () => mark(sp) : undefined} delay={i * 70} found={seen.has(keyOf(sp))} />)}</ul>}
+    <p className={full ? 'say' : ''}>{!list ? t(now ? 'questHint' : 'questPast') : full ? t('questFull') : !done ? t('questLock') : t(found.length ? 'questLeft' : 'questNone')}</p>
     <Tip seed={hash(dive.id)} />
   </Band>
 }

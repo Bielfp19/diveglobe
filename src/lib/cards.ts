@@ -67,6 +67,9 @@ export function pack(list: Fauna['list'], have: { has(k: string): boolean }, see
 /** La misión de una inmersión: seis animales del punto para buscar bajo el agua, 3 comunes, 2 raros y 1 de los más raros.
  *  No depende de lo que ya tienes, así que es siempre la misma para la misma inmersión, en cualquier aparato. */
 export const QUEST = 6
+/** La inmersión ya está hecha y subida: viene de un ordenador de buceo, lleva profundidad, tiempo o perfil, o tiene fotos o vídeos.
+ *  Hasta entonces los cromos de su sobre no se pueden marcar como encontrados: primero se baja, después se cuenta. */
+export const logged = (d: Dive, media: Media[] = []) => d.source !== 'manual' || !!d.maxDepth || !!d.duration || !!d.profile?.length || media.some(m => m.diveId === d.id)
 /** Sin sobre en cuevas, cenotes y lagos: la fauna de alrededor es la del mar de al lado y engañaría. */
 export const questy = (site: { type: string | null; name: string }) => site.type !== 'cave' && site.type !== 'lake' && !/cenote|cueva|cave|grotta|lago|lake|quarry|cantera/i.test(site.name)
 export function mission(list: Fauna['list'], seed: number): Species[] {
