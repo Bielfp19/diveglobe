@@ -1,26 +1,27 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Camera, Link2, Play, Trash2, X } from 'lucide-react'
-import { useStore, useT } from '../store'
+import { Camera, Link2, MapPin, Play, Smartphone, Trash2, X } from 'lucide-react'
+import { placeLine, useStore, useT } from '../store'
 import { isPhoto, isVideo, readMeta, type Meta } from '../lib/mediaMeta'
-import { clockShift, nearest, placeAll, sessions, shifted, tripSites, type How } from '../lib/placeMedia'
-import { linkPreview, linksOn, readShare, storeLink, type Item, type Shared } from '../lib/remote'
+import { clockShift, nearest, placeAll, sessions, shifted, suggest, tripSites, type Why } from '../lib/placeMedia'
+import { linkMeta, linkPreview, linksOn, readShare, storeLink, type Item, type Shared } from '../lib/remote'
 import { CloudError } from '../lib/cloud'
 import { storeFile, thumbUrl } from '../lib/media'
-import { km } from '../lib/geo'
 import type { Dive, Media, Site } from '../types'
 
+/** Añadir fotos y vídeos: del aparato o de un enlace compartido. Sea desde donde sea, luego se elige (o se reconoce) la inmersión. */
 export function MediaButton({ siteId, diveId, primary }: { siteId?: string; diveId?: string; primary?: boolean }) {
-  const t = useT(), set = useStore(s => s.set)
-  return <><label className={`btn ${primary ? 'primary' : ''}`} title={t('addMedia')}><Camera />{t('mediaS')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => { const files = [...e.target.files ?? []]; e.target.value = ''; if (files.length) set({ incoming: { files, siteId, diveId } }) }} /></label>
-    {linksOn && <LinkButton siteId={siteId} diveId={diveId} />}</>
-}
-
-/** Pegar el enlace de un álbum compartido de Google Fotos o de GoPro. */
-export function LinkButton({ siteId, diveId }: { siteId?: string; diveId?: string }) {
-  const t = useT(), set = useStore(s => s.set), [open, setOpen] = useState(false), [u, setU] = useState('')
-  const go = (e: FormEvent) => { e.preventDefault(); const x = u.trim(); if (!x) return; setOpen(false); setU(''); set({ incoming: { files: [], urls: [x], siteId, diveId } }) }
-  return open ? <form className="linkin" onSubmit={go}><input className="field" type="url" inputMode="url" value={u} onChange={e => setU(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} autoFocus required /><button className="btn primary">{t('linkGo')}</button><button type="button" className="icon" onClick={() => setOpen(false)} aria-label={t('close')}><X /></button><p className="note">{t('linkAsk')}</p></form>
-    : <button className="btn" onClick={() => setOpen(true)} title={t('linkAsk')}><Link2 />{t('linkBtn')}</button>
+  const s = useStore(), t = useT(), [open, setOpen] = useState(false), [link, setLink] = useState(false), [u, setU] = useState('')
+  const go = (e: FormEvent) => { e.preventDefault(); const x = u.trim(); if (!x) return; setOpen(false); setLink(false); setU(''); s.set({ incoming: { files: [], urls: [x], siteId, diveId } }) }
+  return <div className="addm">
+    <button className={`btn ${primary ? 'primary' : ''}`} aria-expanded={open} onClick={() => { setOpen(!open); setLink(false) }} title={t('addMedia')}><Camera />{t('mediaS')}</button>
+    {open && <div className="addm-menu">
+      <label className="btn"><Smartphone />{t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => { const files = [...e.target.files ?? []]; e.target.value = ''; if (files.length) { setOpen(false); s.set({ incoming: { files, siteId, diveId } }) } }} /></label>
+      {!link ? <button className="btn" onClick={() => setLink(true)}><Link2 />{t('linkBtn')}</button>
+        : !linksOn ? <p className="note">{t('linkNoServer')}</p>
+        : !s.acct ? <p className="note">{t('linkOut')} <button className="link" onClick={() => { setOpen(false); s.open('account') }}>{t('signInGo')}</button></p>
+        : <form className="linkin" onSubmit={go}><input className="field" type="url" inputMode="url" value={u} onChange={e => setU(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} autoFocus required /><button className="btn primary">{t('linkGo')}</button><button type="button" className="icon" onClick={() => setLink(false)} aria-label={t('close')}><X /></button><p className="note">{t('linkAsk')}</p></form>}
+    </div>}
+  </div>
 }
 
 export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
@@ -32,16 +33,19 @@ export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
 }
 
 function SitePick({ near, onPick }: { near: Site[]; onPick: (s: Site) => void }) {
-  const s = useStore(), t = useT(), [q, setQ] = useState(''), list = q.trim().length > 1 ? s.search(q, 6) : near
+  const s = useStore(), t = useT(), [q, setQ] = useState(''), list = q.trim().length > 1 ? s.search(q, 30) : near
   return <div className="sitepick"><input className="field" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('pickSite')} aria-label={t('pickSite')} />
-    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}</button>)}</div>}</div>
+    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}<small>{placeLine(x, s.lang)}</small></button>)}</div>}</div>
 }
 
-interface Group { key: string; siteId?: string; diveId?: string; how: How | 'set'; day?: string; idx: number[]; lat?: number; lon?: number; make: boolean; skip: boolean }
+/** Un rato de archivos que van juntos: el mismo día, sin huecos de más de una hora y, si hay GPS, del mismo punto.
+ *  `diveId`: la inmersión a la que van; si no hay, `make` la crea al guardar en `siteId`. `rec`: la que propone el sistema. */
+interface Group { key: string; idx: number[]; day?: string; from?: string; to?: string; lat?: number; lon?: number; siteId?: string; diveId?: string; make: boolean; skip: boolean; why: Why | 'set'; rec?: string; gps: boolean }
 /** Lo que llega: un archivo del aparato o un elemento de un enlace compartido. */
 type Entry = { f: File; video: boolean } | { s: Shared; it: Item; video: boolean }
+const later = (t: string, sec: number) => sec && t.length > 10 ? new Date(Date.parse(t.slice(0, 19) + 'Z') + sec * 1000).toISOString().slice(0, 19) : t
 
-/** Revisión antes de guardar: muestra dónde cree que se hizo cada foto y por qué. Nada se asigna a ciegas. */
+/** Revisión antes de guardar: cada rato de archivos con la inmersión que le toca (propuesta, y se puede cambiar) o una nueva. */
 export function MediaReview() {
   const s = useStore(), t = useT(), inc = s.incoming!, ref = useRef<HTMLDialogElement>(null)
   const files = useMemo(() => inc.files.filter(f => isVideo(f) || isPhoto(f)), [inc]), [entries, setEntries] = useState<Entry[] | null>(inc.urls?.length ? null : files.map(f => ({ f, video: isVideo(f) })))
@@ -62,38 +66,54 @@ export function MediaReview() {
   useEffect(() => {
     if (!entries) return; let ok = true
     void (async () => {
-      let ms: Meta[] = []; for (const e of entries) { ms.push('f' in e ? await readMeta(e.f) : { taken: e.it.taken }); if (!ok) return; setRead(ms.length) }
-      const st = useStore.getState(), all = [...st.custom, ...st.sites], g = new Map<string, Group>(), set = !!(inc.siteId || inc.diveId)
+      let ms: Meta[] = new Array(entries.length), n = 0
+      // de cuatro en cuatro: los de GoPro leen su lugar del original, en la nube
+      for (let i = 0; i < entries.length; i += 4) await Promise.all(entries.slice(i, i + 4).map(async (e, j) => { ms[i + j] = 'f' in e ? await readMeta(e.f) : await linkMeta(e.s, e.it); if (ok) setRead(++n) }))
+      if (!ok) return
+      const st = useStore.getState(), all = [...st.custom, ...st.sites], fixed = inc.diveId ? st.dives.find(d => d.id === inc.diveId) : undefined
       // la cámara con la hora de casa: se corrige si así casan más archivos con las inmersiones apuntadas
-      const h = set ? 0 : clockShift(ms, st.dives); if (h) ms = ms.map(m => m.taken ? { ...m, taken: shifted(m.taken, h) } : m); setShift(h)
-      const placed = set ? ms.map(() => ({ siteId: inc.siteId, diveId: inc.diveId, how: 'set' as const })) : placeAll(ms, st.dives, all), part = sessions(ms.map(m => m.taken))
-      placed.forEach((p, i) => {
-        const m = ms[i], day = m.taken?.slice(0, 10), spot = p.siteId || p.diveId ? '' : m.lat !== undefined ? `${m.lat.toFixed(2)},${m.lon!.toFixed(2)}` : '', k = [p.siteId, p.diveId, set ? '' : day, spot, p.diveId || set ? '' : part[i]].join('|'), o = g.get(k)
-        if (o) o.idx.push(i); else g.set(k, { key: k, ...p, day, idx: [i], lat: m.lat, lon: m.lon, make: false, skip: false })
-      })
-      const list = [...g.values()].sort((a, b) => (a.how === 'none' ? 0 : 1) - (b.how === 'none' ? 0 : 1) || (a.day ?? '').localeCompare(b.day ?? ''))
-      for (const x of list) x.make = !!x.siteId && !x.diveId && !!x.day && !st.dives.some(d => d.siteId === x.siteId && d.date.slice(0, 10) === x.day)
+      const h = fixed ? 0 : clockShift(ms, st.dives); if (h) ms = ms.map(m => m.taken ? { ...m, taken: shifted(m.taken, h) } : m); setShift(h)
+      const dur = (i: number) => { const e = entries[i]; return 'it' in e ? e.it.dur ?? 0 : 0 }
+      let list: Group[]
+      if (fixed) list = [{ key: 'set', idx: entries.map((_, i) => i), day: fixed.date.slice(0, 10), siteId: fixed.siteId, diveId: fixed.id, make: false, skip: false, why: 'set', gps: false }]
+      else {
+        const placed = placeAll(ms, st.dives, all), part = sessions(ms.map(m => m.taken)), g = new Map<string, Group>()
+        ms.forEach((m, i) => {
+          const p = placed[i], day = m.taken?.slice(0, 10), gps = p.how === 'gps' || p.how === 'near' ? p.siteId : undefined
+          const k = [day ?? '', part[i], p.how === 'time' ? p.diveId : '', gps ?? ''].join('|'), o = g.get(k), end = m.taken && later(m.taken, dur(i))
+          if (!o) { g.set(k, { key: k, idx: [i], day, from: m.taken, to: end, lat: m.lat, lon: m.lon, siteId: gps ?? inc.siteId, make: false, skip: false, why: 'new', gps: !!gps }); return }
+          o.idx.push(i); if (m.taken && (!o.from || m.taken < o.from)) o.from = m.taken; if (end && (!o.to || end > o.to)) o.to = end; if (o.lat === undefined && m.lat !== undefined) { o.lat = m.lat; o.lon = m.lon }
+        })
+        list = [...g.values()].sort((a, b) => (a.from ?? '~').localeCompare(b.from ?? '~'))
+        for (const x of list) { const r = suggest(x.from, x.to, x.siteId, st.dives); x.why = r.why; x.rec = r.dive?.id; if (r.dive) { x.diveId = r.dive.id; x.siteId = r.dive.siteId ?? x.siteId } else x.make = !!x.day }
+      }
       setMetas(ms); setGroups(list)
     })()
     return () => { ok = false }
   }, [entries])
-  const up = (k: string, p: Partial<Group>) => setGroups(groups.map(g => g.key === k ? { ...g, ...p } : g))
-  const choose = (g: Group, x: Site) => { setEdit(''); const d = s.dives.filter(d => d.siteId === x.id && d.date.slice(0, 10) === g.day); up(g.key, { siteId: x.id, diveId: d.length === 1 ? d[0].id : undefined, make: !!g.day && !d.length }) }
+  const up = (k: string, p: Partial<Group>) => setGroups(gs => gs.map(g => g.key === k ? { ...g, ...p } : g))
+  const pickDive = (g: Group, id: string) => { const d = s.dives.find(x => x.id === id); if (d) up(g.key, { diveId: d.id, siteId: d.siteId ?? g.siteId, make: false }) }
   async function save() {
-    let n = 0; setDone(0); const fail: string[] = [], keep: Media[] = []
+    let n = 0; setDone(0); const fail: string[] = [], keep: Media[] = [], made: string[] = []
     for (const g of groups) {
-      if (g.skip || (!g.siteId && !g.diveId)) continue
+      if (g.skip) continue
       let diveId = g.diveId; const site = g.siteId ? s.byId.get(g.siteId) : undefined
-      if (g.make && site && g.day) { const first = g.idx.map(i => metas[i].taken).filter(Boolean).sort()[0], d: Dive = { id: crypto.randomUUID(), date: first!.slice(0, 16), name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }; await s.saveDives([d]); diveId = d.id }
+      if (!diveId && g.make) { if (!site || !g.day) continue; const d: Dive = { id: crypto.randomUUID(), date: (g.from ?? g.day).slice(0, 16), name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }; await s.saveDives([d]); diveId = d.id; made.push(d.id) }
+      if (!diveId && !site) continue
       for (const i of g.idx) { const e = entries![i]; try { const m = 'f' in e ? await storeFile(e.f, metas[i], { siteId: g.siteId, diveId }) : await storeLink(e.s, e.it, metas[i].taken, { siteId: g.siteId, diveId }); keep.push(m); await useStore.getState().saveMedia([m]) } catch { fail.push('f' in e ? e.f.name : e.s.title || e.it.id) } setDone(++n) }
     }
     if (fail.length) return setBad(fail)
+    // inmersión nueva: se abre para completarla (profundidad, compañero…)
+    if (made.length) { s.set({ ok: Date.now() }); close(); return s.openDive(made[0], true) }
     // con dos tomas o un vídeo ya hay película: se monta sola
     const film = [...new Set(keep.map(m => m.diveId))].filter((x): x is string => !!x).slice(0, 20); if (film.length && !s.guide && keep.filter(m => m.diveId).length + keep.filter(m => m.diveId && m.kind === 'video').length > 1) { close(); s.openDive(film[0]); return s.set({ reel: { dives: film } }) }
     s.set({ ok: Date.now() }); close(); if (!inc.siteId && !inc.diveId) { const n = new Map<string, number>(); for (const m of keep) if (m.siteId) n.set(m.siteId, (n.get(m.siteId) ?? 0) + 1); const x = s.byId.get([...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''); if (x) s.select(x) }
   }
-  const close = () => ref.current?.close(), total = groups.filter(g => !g.skip && (g.siteId || g.diveId)).reduce((a, g) => a + g.idx.length, 0), waiting = groups.some(g => !g.skip && !g.siteId && !g.diveId)
-  const nearTo = (g: Group) => g.lat === undefined ? tripSites(g.day, s.dives).slice(0, 5).flatMap(id => s.byId.get(id) ?? []) : nearest(g.lat, g.lon!, [...s.custom, ...s.sites], new Set(), 25).slice(0, 5).map(x => x.s)
+  const close = () => ref.current?.close(), live = groups.filter(g => !g.skip), total = live.filter(g => g.diveId || g.siteId).reduce((a, g) => a + g.idx.length, 0), waiting = live.some(g => !g.diveId && !g.siteId)
+  const nearTo = (g: Group): Site[] => g.lat !== undefined ? nearest(g.lat, g.lon!, [...s.custom, ...s.sites], new Set(), 25).slice(0, 6).map(x => x.s)
+    : [...new Set([inc.siteId, ...tripSites(g.day, s.dives)].filter((x): x is string => !!x))].slice(0, 6).flatMap(id => s.byId.get(id) ?? [])
+  const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' }), hm = (x?: string) => x && x.length > 10 ? x.slice(11, 16) : ''
+  const note = (g: Group) => g.diveId ? g.diveId === g.rec ? t(`why_${g.why}` as 'why_time') : '' : !g.day ? t('why_nodate') : !g.make ? '' : !g.siteId ? t('why_pick') : g.gps ? t('why_gps') : t('why_new')
   return <dialog ref={ref} className="modal slate" onClose={() => s.set({ incoming: null })} aria-label={t('addMedia')}><div className="review2">
     <header className="mh"><h2>{t('addMedia')}</h2><button className="icon" onClick={close} aria-label={t('close')}><X /></button></header>
     {bad.length > 0 ? <div className="msg"><p>{t('badMedia')}:</p><p>{bad.join(', ')}</p></div>
@@ -102,14 +122,21 @@ export function MediaReview() {
       : !entries.length ? <p className="msg">{t(had ? 'linkAll' : 'badMedia')}</p>
       : !groups.length ? <p role="status">{t('reading')} {read} / {entries.length}</p>
       : done !== null ? <p role="status">{t('saving')} {done} / {total}<progress max={total} value={done} /></p>
-      : <>{(shift !== 0 || had > 0) && <p className="note">{[shift ? `${t('clockFix')} (${shift > 0 ? '+' : ''}${shift} h)` : '', had ? `${had} ${t('skipped')}` : ''].filter(Boolean).join('. ')}</p>}{groups.map(g => { const d = g.diveId ? s.dives.find(x => x.id === g.diveId) : undefined, x = g.siteId ? s.byId.get(g.siteId) : undefined, place = x?.name ?? d?.name
+      : <>{(shift !== 0 || had > 0) && <p className="note">{[shift ? `${t('clockFix')} (${shift > 0 ? '+' : ''}${shift} h)` : '', had ? `${had} ${t('skipped')}` : ''].filter(Boolean).join('. ')}</p>}{groups.map(g => {
+        const x = g.siteId ? s.byId.get(g.siteId) : undefined, same = g.day ? s.dives.filter(v => v.date.slice(0, 10) === g.day).sort((a, b) => a.date.localeCompare(b.date)) : []
+        const d = g.diveId ? s.dives.find(v => v.id === g.diveId) : undefined, shown = d && !same.includes(d) ? [...same, d] : same, others = s.dives.filter(v => !shown.includes(v)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300), why = note(g)
         return <section key={g.key} className={g.skip ? 'off' : ''}>
           <div className="strip">{g.idx.slice(0, 6).map(i => urls[i] ? <span key={i} className={entries![i].video ? 'vid2' : undefined}><img src={urls[i]} alt="" referrerPolicy="no-referrer" />{entries![i].video && <Play />}</span> : <i key={i} className="vid"><Play /></i>)}{g.idx.length > 6 && <b>+{g.idx.length - 6}</b>}</div>
-          <p><b>{place ?? t('whereT')}</b> <span>{[g.idx.length + ' ' + t(g.idx.length === 1 ? 'file1' : 'files'), g.day ? new Date(g.day + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' }) : t('noDate')].join(', ')}</span></p>
-          <p className="note">{t(`how_${g.siteId && g.how === 'none' ? 'set' : g.how}`)}{x && g.lat !== undefined && g.how === 'gps' ? ` (${Math.round(km(g.lat, g.lon!, x.lat, x.lon) * 1000)} m)` : ''}</p>
-          {!g.skip && (!place || edit === g.key) && <SitePick near={nearTo(g)} onPick={p => choose(g, p)} />}
-          {!g.skip && x && !g.diveId && g.day && !s.dives.some(d => d.siteId === x.id && d.date.slice(0, 10) === g.day) && <label className="check"><input type="checkbox" checked={g.make} onChange={e => up(g.key, { make: e.target.checked })} /><span>{t('alsoDive')}</span></label>}
-          {g.how !== 'set' && <div className="row">{place && edit !== g.key && <button className="link" onClick={() => setEdit(g.key)}>{t('change')}</button>}<label className="check"><input type="checkbox" checked={g.skip} onChange={e => up(g.key, { skip: e.target.checked })} /><span>{t('skip')}</span></label></div>}
+          <p><b>{g.day ? day(g.day) : t('noDate')}</b> <span>{[g.idx.length + ' ' + t(g.idx.length === 1 ? 'file1' : 'files'), hm(g.from) && (hm(g.to) && hm(g.to) !== hm(g.from) ? `${hm(g.from)}–${hm(g.to)}` : hm(g.from))].filter(Boolean).join(', ')}</span></p>
+          {g.why === 'set' ? <p className="note">{t('why_set')} <b>{d?.name}</b></p> : !g.skip && <fieldset className="pickdive"><legend>{t('whichDive')}</legend>
+            {shown.map(v => <label key={v.id} className="check"><input type="radio" name={'d' + g.key} checked={g.diveId === v.id} onChange={() => pickDive(g, v.id)} /><span><b>{v.name || t('undated')}</b>{[same.includes(v) ? '' : day(v.date), hm(v.date)].filter(Boolean).map(y => ` · ${y}`).join('')}{g.rec === v.id && <em className="rec">{t('suggested')}</em>}</span></label>)}
+            {g.day ? <label className="check"><input type="radio" name={'d' + g.key} checked={!g.diveId && g.make} onChange={() => up(g.key, { diveId: undefined, make: true })} /><span><b>{t('newDive')}</b>{!g.rec && <em className="rec">{t('suggested')}</em>}</span></label>
+              : <label className="check"><input type="radio" name={'d' + g.key} checked={!g.diveId} onChange={() => up(g.key, { diveId: undefined, make: false })} /><span><b>{t('onlySite')}</b></span></label>}
+            {others.length > 0 && <select className="field" value="" onChange={e => e.target.value && pickDive(g, e.target.value)} aria-label={t('otherDive')}><option value="">{t('otherDive')}</option>{others.map(v => <option key={v.id} value={v.id}>{day(v.date)} · {v.name}</option>)}</select>}
+          </fieldset>}
+          {why && <p className="note">{why}</p>}
+          {!g.skip && !g.diveId && (x && edit !== g.key ? <p className="where"><MapPin aria-hidden="true" /><b>{x.name}</b><span>{placeLine(x, s.lang)}</span><button className="link" onClick={() => setEdit(g.key)}>{t('change')}</button></p> : <SitePick near={nearTo(g)} onPick={p => { setEdit(''); up(g.key, { siteId: p.id }) }} />)}
+          {g.why !== 'set' && <label className="check"><input type="checkbox" checked={g.skip} onChange={e => up(g.key, { skip: e.target.checked })} /><span>{t('skip')}</span></label>}
         </section> })}
         <div className="row"><button className="btn primary" disabled={!total || waiting} onClick={save}>{t('keepN')} ({total})</button><button className="btn" onClick={close}>{t('cancel')}</button></div></>}
   </div></dialog>

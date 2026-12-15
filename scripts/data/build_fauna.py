@@ -34,11 +34,15 @@ for k in range(0, len(todo), 30):
 NAMES.write_text(json.dumps(names, ensure_ascii=False), encoding="utf8")
 # nombres revisados a mano para los cromos que más se miran: iNaturalist no siempre los tiene en catalán o están mal
 own = json.loads((ROOT / "data/raw/card-names.json").read_text(encoding="utf8"))
+# de Wikidata (CC0), para lo que iNaturalist no tiene: fetch_names_wikidata.py
+from fetch_names_wikidata import latin
+WD = ROOT / "data/cache/wd-names.json"; wd = json.loads(WD.read_text(encoding="utf8")) if WD.exists() else {}
+wd = {i: {l: x for l, x in o.items() if not latin(x, sp[int(i)][0] if int(i) in sp else "")} for i, o in wd.items()}
 cap = lambda s: re.sub(r"(\w)- ?(del?|d') ?", r"\1 \2 ", (s[:1].upper() + s[1:]).replace("\xad", "")).replace("d' ", "d'") if s else 0
 species = {}
 rare = tiers({c: [(x[0], x[1]) for x in d["sp"]] for c, d in cells.items()}, {i: (v[0], v[1]) for i, v in sp.items()})
 for i, (sci, g, photo, lic, by) in sp.items():
-    n = names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
+    n = wd.get(str(i), {}) | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
     species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]]
 (OUT / "species.json").write_text(json.dumps(species, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 (OUT / "fauna").mkdir(exist_ok=True)

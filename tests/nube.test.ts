@@ -27,6 +27,8 @@ describe('enlaces compartidos', () => {
     expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-09T11:44:13Z', captured_at_timezone: '+02:00', width: 3840, height: 2160, source_duration: '61000', token: 'eyJ.abc.def-ghijklmnopqrstu' }))
       .toEqual({ id: 'abc1234', kind: 'video', taken: '2026-01-09T13:44:13', w: 3840, h: 2160, dur: 61, pic: 'https://images-01.gopro.com/resize/1280w/eyJ.abc.def-ghijklmnopqrstu' })
     expect(goproItem({ id: 'x', token: 'y' })).toBeNull()
+    expect(goproItem({ id: 'abc1234', type: 'Video', captured_at: '2026-01-06T08:43:04Z', source_duration: '13480', token: 'eyJ.abc.def-ghijklmnopqrstu' })?.dur).toBe(13.48) // corto: también en milésimas
+    expect(goproItem({ id: 'abc1234', type: 'MultiClipEdit', file_extension: 'json', captured_at: '2026-01-06T08:26:20Z', token: 'eyJ.abc.def-ghijklmnopqrstu' })).toBeNull() // un montaje de la app, no un archivo
     expect(goproItem({ id: 'abc1234', type: 'Photo', captured_at: '2026-01-09T11:44:13Z', captured_at_timezone: '-05:30', token: 'eyJ.abc.def-ghijklmnopqrstu' })?.taken).toBe('2026-01-09T06:14:13')
   })
   it('lista una colección de GoPro página a página', async () => {

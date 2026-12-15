@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Dive } from '../types'
-import { country, useStore, useT } from '../store'
+import { placeLine, useStore, useT } from '../store'
 import { SpeciesPicker } from './Species'
 import { Camera, Link2 } from 'lucide-react'
 import { linksOn } from '../lib/remote'
@@ -31,7 +31,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <h2>{t('editDive')}</h2>
     <label className="wide">{t('place')}<input className="field" value={name} required autoComplete="off"
       onChange={e => { setName(e.target.value); setTyped(true); if (site.siteId) setSite({ siteId: undefined, lat: undefined, lon: undefined }) }} /></label>
-    {hints.length > 0 && <div className="hints wide">{hints.map(h => <button type="button" key={h.id} onClick={() => { setName(h.name); setSite({ siteId: h.id, lat: h.lat, lon: h.lon }) }}><i className={`dot ${h.tier}`} />{h.name}<small>{country(h.cc, s.lang)}</small></button>)}</div>}
+    {hints.length > 0 && <div className="hints wide">{hints.map(h => <button type="button" key={h.id} onClick={() => { setName(h.name); setSite({ siteId: h.id, lat: h.lat, lon: h.lon }) }}><i className={`dot ${h.tier}`} />{h.name}<small>{placeLine(h, s.lang)}</small></button>)}</div>}
     <label className="half">{t('date')}<input className="field" type="date" name="date" required max={today()} defaultValue={initial.date?.slice(0, 10) ?? today()} /></label>
     <label className="half">{t('time')}<input className="field" type="time" name="time" defaultValue={initial.date?.slice(11, 16)} /></label>
     <label className="num">{t('depthM')}<input className="field" type="number" placeholder="–" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
@@ -41,7 +41,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <fieldset className="wide media-in"><legend>{t('diveMedia')}</legend>
       <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('mediaS')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => setFiles([...e.target.files ?? []])} /></label>
-      {linksOn && <label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} /></label>}
+      {linksOn && s.acct ? <label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://photos.app.goo.gl/…" aria-label={t('linkAsk')} /></label> : <small><Link2 size={15} aria-hidden="true" /> {t(linksOn ? 'linkOut' : 'linkNoServer')}</small>}
       <small>{t('diveMediaHint')}</small></fieldset>
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
     <div className="row wide">

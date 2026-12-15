@@ -43,9 +43,11 @@ const zone = (z: unknown) => { const m = typeof z === 'string' ? /^([+-])(\d\d):
 /** Un elemento de una colección de GoPro. La hora viene en UTC y la zona aparte. */
 export function goproItem(x: any): Item | null {
   if (!x || typeof x.id !== 'string' || !/^[\w-]{6,60}$/.test(x.id) || typeof x.token !== 'string' || !/^[\w.-]{20,2000}$/.test(x.token)) return null
-  // la duración llega a veces como texto y en milésimas
+  // los montajes de la app de GoPro (MultiClipEdit) no son un archivo de la cámara: un .json con la hora mal
+  if (/edit/i.test(String(x.type)) || /^json$/i.test(String(x.file_extension ?? ''))) return null
+  // la duración llega como texto y siempre en milésimas (un vídeo de 13 s: «13480»)
   const t = Date.parse(x.captured_at ?? ''), len = num(Number(x.source_duration)), video = /video|timelapse|looped/i.test(String(x.type)) && len !== undefined
-  return { id: x.id, kind: video ? 'video' : 'photo', taken: Number.isNaN(t) ? undefined : iso(t + zone(x.captured_at_timezone) * 6e4), w: num(x.width), h: num(x.height), dur: video ? len! / (len! > 3600 * 6 ? 1000 : 1) : undefined, pic: `https://images-01.gopro.com/resize/1280w/${x.token}` }
+  return { id: x.id, kind: video ? 'video' : 'photo', taken: Number.isNaN(t) ? undefined : iso(t + zone(x.captured_at_timezone) * 6e4), w: num(x.width), h: num(x.height), dur: video ? len! / 1000 : undefined, pic: `https://images-01.gopro.com/resize/1280w/${x.token}` }
 }
 
 const ask = async (f: typeof fetch, url: string, init: RequestInit = {}) => { const r = await f(url, { ...init, headers: { 'user-agent': UA, ...init.headers as Record<string, string> } }); if (!r.ok) throw Object.assign(new Error(`${new URL(url).hostname} ${r.status}`), { status: r.status }); return r }
@@ -53,7 +55,7 @@ const ask = async (f: typeof fetch, url: string, init: RequestInit = {}) => { co
 export async function list(raw: string, f: typeof fetch = fetch): Promise<Shared> {
   const s = shareOf(raw); if (!s) throw Object.assign(new Error('link'), { status: 400 })
   if (s.from === 'gphotos') { const r = await ask(f, s.url, { redirect: 'follow' }), a = parseAlbum(await r.text()); return { from: s.from, share: s.url, ...a } }
-  const fields = 'id,type,captured_at,captured_at_timezone,width,height,source_duration,token'
+  const fields = 'id,type,captured_at,captured_at_timezone,width,height,source_duration,token,file_extension'
   const head = await (await ask(f, `${GOPRO}/collections/${s.id}?fields=title,media_count`, { headers: { accept: 'application/vnd.gopro.jk.collections+json; version=2.0.0' } })).json() as { title?: string }
   const items: Item[] = []
   for (let p = 1; p <= 20 && items.length < MAX; p++) {

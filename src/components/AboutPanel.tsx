@@ -22,6 +22,7 @@ const DATA: Credit[] = [
   ['Diveboard', 'https://www.gbif.org/dataset/66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2', 'CC BY-NC 4.0'],
   ['iNaturalist', 'https://www.inaturalist.org', 'CC'],
   ['Natural Earth', 'https://www.naturalearthdata.com', 'Public domain'],
+  ['GeoNames', 'https://www.geonames.org', 'CC BY 4.0'],
 ]
 const MAPS: Credit[] = [
   ['Sentinel-2 cloudless 2024, EOX', 'https://cloudless.eox.at', 'CC BY-NC-SA 4.0'],

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, MapPin, Play } from 'lucide-react'
-import { country, useStore, useT } from '../store'
+import { placeLine, useStore, useT } from '../store'
 import { siteStats } from '../lib/trips'
 import { norm } from '../lib/geo'
 import { trackOf } from '../lib/replay'
@@ -15,6 +15,7 @@ import type { Dive } from '../types'
 
 export function DivePanel({ dive: d }: { dive: Dive }) {
   const s = useStore(), t = useT(), [edit, setEdit] = useState(false), { find } = useSpecies()
+  useEffect(() => { if (s.fill === d.id) { setEdit(true); s.set({ fill: null }) } }, [s.fill, d.id])
   const site = d.siteId ? s.byId.get(d.siteId) : undefined, here = site ? s.dives.filter(x => x.siteId === site.id) : [d], rest = here.filter(x => x.id !== d.id), avg = siteStats(rest)
   const num = (x: number) => x.toLocaleString(s.lang, { maximumFractionDigits: 1 }), facts: [string, string][] = []
   if (d.maxDepth) facts.push([t('depth'), `${num(d.maxDepth)} m`]); if (d.duration) facts.push([t('hours'), `${d.duration} min`]); if (d.temp !== undefined) facts.push([t('water'), `${num(d.temp)} °C`])
@@ -23,7 +24,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
   if (d.duration && avg.avgMin) { const x = Math.round(d.duration - avg.avgMin); if (Math.abs(x) >= 2) diff.push(`${Math.abs(x)} ${t(x > 0 ? 'vsLonger' : 'vsShorter')}`) }
   const before = new Set(rest.filter(x => x.date < d.date).flatMap(x => x.species.map(n => norm(find(n).sci)))), pics = s.media.filter(m => m.diveId === d.id), one = useMemo(() => [d], [d])
   const when = new Date(d.date.length > 10 ? d.date : d.date + 'T12:00').toLocaleString(s.lang, d.date.length > 10 ? { dateStyle: 'long', timeStyle: 'short' } : { dateStyle: 'long' })
-  return <Panel className="dive" line depth={d.maxDepth} floor={d.maxDepth ? `${t('floorDive')}: ${num(d.maxDepth)} m` : undefined} title={d.name || t('undated')} sub={<><p className="lead">{when}</p>{site && <p className="lead2">{country(site.cc, s.lang)}</p>}
+  return <Panel className="dive" line depth={d.maxDepth} floor={d.maxDepth ? `${t('floorDive')}: ${num(d.maxDepth)} m` : undefined} title={d.name || t('undated')} sub={<><p className="lead">{when}</p>{site && <p className="lead2">{placeLine(site, s.lang)}</p>}
     {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.5} />}{t('back')}</button>}</>}>
     <Band k={2}>{facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}

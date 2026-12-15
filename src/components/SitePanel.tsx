@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight, Clapperboard } from 'lucide-react'
-import { country, mediaOf, useStore, useT } from '../store'
+import { country, placeLine, mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
 import { siteStats } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
@@ -86,7 +86,7 @@ export function SitePanel({ site }: { site: Site }) {
   const coverSrc = cover?.thumb ? thumbUrl(cover.thumb) : wide?.src ?? [beast?.photo?.replace(/square\./, 'medium.'), beast?.photo?.replace(/square\./, 'small.'), beast?.photo].find(u => u && !lost.includes(u)), coverBy = cover || !coverSrc ? '' : wide ? `${wide.by}, ${wide.lic}` : beast ? `${commonName(beast, s.lang) ?? beast.sci}, ${t('seenNear')}` : ''
 
   return <Panel className="site" line depth={site.depth} floor={site.depth ? `${t('floorAt')} ${site.depth.toLocaleString(s.lang)} m` : t('floorNo')} title={site.name} sub={<>
-    <p className="lead">{[site.type && has(site.type) ? t(site.type) : '', country(site.cc, s.lang)].filter(Boolean).join(', ')}</p>
+    <p className="lead">{[site.type && has(site.type) ? t(site.type) : '', placeLine(site, s.lang)].filter(Boolean).join(', ')}</p>
     <p className="coords">{chartCoords(site.lat, site.lon)}</p></>}>
     <Band k={2} className="look">
       <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}><Mask src={coverSrc} onBad={() => coverSrc && setLost(l => [...l, coverSrc])} /><span><Hand sign="down" />{t('dipIn')}</span></button>

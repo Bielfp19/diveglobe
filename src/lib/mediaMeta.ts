@@ -15,7 +15,12 @@ export async function photoMeta(f: Blob): Promise<Meta> {
 }
 
 interface Box { type: string; start: number; body: number; end: number }
-const view = async (f: Blob, a: number, b: number) => new DataView(await f.slice(a, b).arrayBuffer())
+/** De dónde se leen los bytes: un archivo del aparato o uno en la nube, a trozos. `size` puede no saberse (Infinity). */
+export interface Src { size: number; get(a: number, b: number): Promise<ArrayBuffer> }
+const fromBlob = (f: Blob): Src => ({ size: f.size, get: (a, b) => f.slice(a, b).arrayBuffer() })
+/** Un archivo en la nube que deja pedir trozos (`Range`). */
+export const fromUrl = (u: string): Src => ({ size: Infinity, get: async (a, b) => { const r = await fetch(u, { headers: { range: `bytes=${a}-${b - 1}` } }); if (r.status !== 206 && r.status !== 200) throw new Error('range'); const x = await r.arrayBuffer(); return r.status === 200 ? x.slice(a, b) : x } })
+const view = async (f: Src, a: number, b: number) => new DataView(await f.get(a, Math.min(b, f.size)))
 const four = (d: DataView, o: number) => String.fromCharCode(d.getUint8(o), d.getUint8(o + 1), d.getUint8(o + 2), d.getUint8(o + 3))
 function boxes(d: DataView, from: number, to: number): Box[] {
   const out: Box[] = []
@@ -53,12 +58,12 @@ export function gpmfGps(d: DataView): { lat?: number; lon?: number; utc?: string
   walk(0, d.byteLength); return { lat, lon }
 }
 
-export async function videoMeta(f: Blob): Promise<Meta> {
-  let moov: DataView | undefined
-  for (let o = 0; o + 8 <= f.size;) { // recorre las cajas de primer nivel; `moov` puede ir al final
-    const h = await view(f, o, Math.min(o + 16, f.size)); let n = h.getUint32(0); if (n === 1 && h.byteLength >= 16) n = Number(h.getBigUint64(8)); else if (n === 0) n = f.size - o
+export async function videoMeta(file: Blob | Src): Promise<Meta> {
+  const f = file instanceof Blob ? fromBlob(file) : file; let moov: DataView | undefined
+  for (let o = 0, k = 0; o + 8 <= f.size && k < 64; k++) { // recorre las cajas de primer nivel; `moov` puede ir al final
+    const h = await view(f, o, o + 16); if (h.byteLength < 8) break; let n = h.getUint32(0); if (n === 1 && h.byteLength >= 16) n = Number(h.getBigUint64(8)); else if (n === 0) { if (!Number.isFinite(f.size)) break; n = f.size - o }
     if (n < 8) break
-    if (four(h, 4) === 'moov') { if (n < 2e8) moov = await view(f, o, Math.min(o + n, f.size)); break }
+    if (four(h, 4) === 'moov') { if (n < 2e8) moov = await view(f, o, o + n); break }
     o += n
   }
   if (!moov) return {}
@@ -75,8 +80,9 @@ export async function videoMeta(f: Blob): Promise<Meta> {
     const st = find(d, gpmd, 'mdia', 'minf', 'stbl')!, sz = find(d, st, 'stsz'), co = find(d, st, 'stco'), c64 = find(d, st, 'co64'), sc = find(d, st, 'stsc')
     if (sz && (co || c64)) {
       const fixed = d.getUint32(sz.body + 4), chunks = d.getUint32((co ?? c64)!.body + 4), per = sc ? d.getUint32(sc.body + 12) || 1 : 1
-      const step = Math.max(1, Math.floor(chunks / 80))
-      for (let i = 0; i < chunks; i += i < 20 ? 1 : step) {
+      // en la nube cada trozo es una petición: se miran menos
+      const far = !(file instanceof Blob), step = Math.max(1, Math.floor(chunks / (far ? 6 : 80))), first = far ? 4 : 20
+      for (let i = 0; i < chunks; i += i < first ? 1 : step) {
         const at = co ? d.getUint32(co.body + 8 + i * 4) : Number(d.getBigUint64(c64!.body + 8 + i * 8)), n = fixed || d.getUint32(sz.body + 12 + Math.min(i * per, d.getUint32(sz.body + 8) - 1) * 4)
         if (!n || n > 5e6) continue
         const g = gpmfGps(await view(f, at, at + n)); if (g.lat !== undefined) { out.lat = g.lat; out.lon = g.lon; break }

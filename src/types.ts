@@ -3,6 +3,8 @@ export interface Site {
   id: string; name: string; lat: number; lon: number; tier: Tier; type: string | null; cc: string
   depth: number | null; diff: number; src: string; alt: string[]; web?: string; wiki?: string
   surveys?: number; approx?: boolean; also: string[]; days?: number; sp?: [string, number][]
+  /** Población más cercana y su región (vacío: ninguna a menos de 30 km). Se calcula al cargar, no se guarda. */
+  town?: string; region?: string
 }
 export interface Dive {
   id: string; date: string; name: string; lat?: number; lon?: number; siteId?: string

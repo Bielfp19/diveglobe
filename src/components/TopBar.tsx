@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Info, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
-import { country, MINE, useStore, useT } from '../store'
+import { country, placeLine, MINE, useStore, useT } from '../store'
 import { commonName, loadSpecies, loadZones, searchSpecies, searchZones, zoneName, type Species, type Zone } from '../lib/data'
 import { heart, norm } from '../lib/geo'
 import { findPlaces, type Place } from '../lib/places'
@@ -38,7 +38,7 @@ export function TopBar() {
   const toggle = (p: 'filters' | 'log' | 'about') => s.open(s.panel === p || (p === 'log' && MINE.includes(s.panel)) ? null : p)
 
   const exact = found.some(x => x.tier !== 'feature' && norm(x.name) === norm(q)), siteList = found.length > 0 && <><h3>{t('sites')}</h3>{found.map(x =>
-    <button key={x.id} onClick={() => { s.select(x); done() }}><i className={`dot ${x.tier}`} /><b>{x.name}</b><small>{country(x.cc, s.lang)}</small></button>)}</>
+    <button key={x.id} onClick={() => { s.select(x); done() }}><i className={`dot ${x.tier}`} /><b>{x.name}</b><small>{placeLine(x, s.lang)}</small></button>)}</>
   const placeList = spots.length > 0 && <><h3>{t('places')}</h3>{spots.map(p =>
     <button key={p.name + p.lat} onClick={() => { s.open(null); s.go(p.lat, p.lon, p.zoom); done() }}><MapPin /><span><b>{p.name}</b><small>{p.detail}</small></span>{nearby(p) > 0 && <small>{nearby(p)} {t('sitesNear')}</small>}</button>)}</>
 

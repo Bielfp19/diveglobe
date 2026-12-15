@@ -11,9 +11,9 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - Globo con zoom continuo, del planeta a la cala, en vista de satélite o de carta.
 - Al acercarte, relieve en 3D y ortofotos oficiales de España, Francia y Estados Unidos; y una vista a pantalla completa con tus fotos y las de Wikimedia Commons.
 - Ficha de cada punto: tipo, profundidad y dificultad si se conocen, temperatura del agua y oleaje actuales, y especies observadas cerca, con foto.
-- Búsqueda por punto, lugar geográfico, zona, país o animal, y filtro «¿dónde se ha visto…?».
+- Búsqueda por punto, población, región, zona, país o animal, y filtro «¿dónde se ha visto…?». Cada punto dice de qué población es («Canyon · Dahab, Egipto»), para distinguir los que se llaman igual. Los animales se encuentran escritos en cualquier idioma, juntos o con alguna falta («whaleshark»), y salen en el idioma de la web; si no hay nombre en ese idioma, en inglés.
 - Importa inmersiones de Garmin (FIT), Subsurface, UDDF, CSV o ZIP, y las exporta en UDDF, CSV o copia completa.
-- Fotos y vídeos, también de GoPro: lee la posición y la hora de cada archivo y propone el punto y la inmersión. Antes de guardar te deja corregirlo. Con cuenta, también desde un enlace compartido de Google Fotos o de la nube de GoPro: se guarda el enlace, no el archivo, y si el reloj de la cámara iba con otra hora, se corrige solo.
+- Fotos y vídeos, también de GoPro, desde el diario, un punto o una inmersión: un solo botón, del aparato o de un enlace. Separa los archivos por ratos (más de una hora sin grabar es otra inmersión) y a cada rato le propone su inmersión: la de esa hora, la de ese punto ese día o la única del día. Se puede elegir otra o crear una nueva, que se abre después para completarla. Lee la posición y la hora de cada archivo, también la del GPS de las GoPro que lo llevan dentro del vídeo. Con cuenta, también desde un enlace compartido de Google Fotos o de la nube de GoPro: se guarda el enlace, no el archivo, y si el reloj de la cámara iba con otra hora, se corrige solo.
 - Estadísticas, perfil y animales vistos en cada inmersión y en cada punto; y «Reviure», un vuelo por tus viajes.
 - **Cromos**: cada animal que apuntas es un cromo, de común a legendario. Cada punto tiene su sobre con nueve animales que buscar allí.
 - **Tu arrecife**: los animales que has visto, vivos y dibujados, en un arrecife que se llena contigo.
@@ -128,7 +128,9 @@ python scripts/data/fetch_wikivoyage.py
 python scripts/data/build_extra.py    # fuentes con licencia propia
 python scripts/data/extract_diveboard.py
 python scripts/data/fetch_zones.py    # zonas, desde Wikidata
+python scripts/data/build_towns.py    # población de cada punto, de GeoNames (bajar antes cities1000 y admin1CodesASCII a data/cache/geonames)
 python scripts/data/fetch_fauna.py    # más de una hora; se puede reanudar
+python scripts/data/fetch_names_wikidata.py  # nombres en catalán, castellano e inglés que faltan, de Wikidata
 python scripts/data/build_fauna.py
 python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendarios que no la tienen; repetir build_fauna.py después
 ```
@@ -140,7 +142,8 @@ python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendar
 | [OpenStreetMap](https://www.openstreetmap.org/copyright), también a través de [Thermocline](https://github.com/616fun/thermocline-site-data) | ODbL 1.0 |
 | [dive-sites-open](https://github.com/AndreiC79/dive-sites-open) | ODbL 1.0 |
 | [OpenDiving Commons](https://github.com/opendiving/opendiving-commons) | ODbL 1.0 / CC0 |
-| [Wikidata](https://www.wikidata.org) | CC0 |
+| [Wikidata](https://www.wikidata.org), también nombres de animales | CC0 |
+| [GeoNames](https://www.geonames.org), poblaciones | CC BY 4.0 |
 | [Wikivoyage](https://en.wikivoyage.org) | CC BY-SA 4.0 |
 | [Columbia Británica](https://www2.gov.bc.ca/gov/content/data/open-data) | Open Government Licence – BC |
 | Gobierno de Bermudas | Datos públicos, sin garantía |

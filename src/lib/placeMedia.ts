@@ -52,11 +52,28 @@ export function clockShift(metas: Meta[], dives: Dive[]): number {
   for (let h = -12; h <= 14; h++) { const n = hits(h); if (n > top || (n === top && n > base && Math.abs(h) < Math.abs(best))) { best = h; top = n } }
   return top >= Math.max(2, base + 1) || (when.length === 1 && top === 1 && base === 0) ? best : 0
 }
-/** Ratos de un mismo día: un hueco de más de dos horas es otra inmersión. Devuelve un número por archivo (0 si no tiene hora). */
-export function sessions(taken: (string | undefined)[]): number[] {
+/** Por qué se propone una inmersión: dentro de su hora, la de ese punto ese día, la única del día, la más cercana en hora;
+ *  o ninguna (se propone crearla). */
+export type Why = 'time' | 'site' | 'day' | 'close' | 'new'
+/** La inmersión que mejor casa con un rato de archivos (`from`–`to`, hora de cámara ya corregida) y un punto probable. */
+export function suggest(from: string | undefined, to: string | undefined, siteId: string | undefined, dives: Dive[]): { dive?: Dive; why: Why } {
+  if (!from) return { why: 'new' }
+  const day = dives.filter(d => d.date.slice(0, 10) === from.slice(0, 10)), mid = (ms(from) + ms(to ?? from)) / 2
+  const gap = (d: Dive) => d.date.length > 10 ? Math.abs(ms(d.date) + (d.duration ?? 50) * 3e4 - mid) : 9e15, near = (l: Dive[]) => [...l].sort((a, b) => gap(a) - gap(b))[0]
+  const inside = day.filter(d => d.date.length > 10 && [from, to ?? from].some(t => ms(t) >= ms(d.date) - 12e5 && ms(t) <= ms(d.date) + ((d.duration ?? 60) + 20) * 6e4))
+  if (inside.length) return { dive: near(inside), why: 'time' }
+  const here = siteId ? day.filter(d => d.siteId === siteId) : []
+  if (here.length) return { dive: near(here), why: 'site' }
+  if (day.length === 1) return { dive: day[0], why: 'day' }
+  if (day.length > 1 && day.some(d => d.date.length > 10)) return { dive: near(day), why: 'close' }
+  return { why: 'new' }
+}
+
+/** Ratos de un mismo día: un hueco de más de una hora es otra inmersión (el intervalo en superficie). Devuelve un número por archivo (0 si no tiene hora). */
+export function sessions(taken: (string | undefined)[], gap = 36e5): number[] {
   const out = taken.map(() => 0), by = new Map<string, number[]>()
   taken.forEach((t, i) => { if (t && t.length > 10) { const k = t.slice(0, 10), a = by.get(k); if (a) a.push(i); else by.set(k, [i]) } })
-  for (const l of by.values()) { l.sort((a, b) => ms(taken[a]!) - ms(taken[b]!)); let n = 1; l.forEach((i, j) => { if (j && ms(taken[i]!) - ms(taken[l[j - 1]]!) > 72e5) n++; out[i] = n }) }
+  for (const l of by.values()) { l.sort((a, b) => ms(taken[a]!) - ms(taken[b]!)); let n = 1; l.forEach((i, j) => { if (j && ms(taken[i]!) - ms(taken[l[j - 1]]!) > gap) n++; out[i] = n }) }
   return out
 }
 /** Sin GPS: los puntos donde se buceó en el mismo viaje (cuatro días antes o después), del más cercano en el tiempo. */

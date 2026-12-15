@@ -1,6 +1,7 @@
 import type { Site, Tier } from '../types'
 import { km, norm } from './geo'
 import type { Lang } from '../i18n'
+import { placeTowns, setTowns, type Towns } from './towns'
 
 const url = (p: string) => `${import.meta.env.BASE_URL}data/${p}`
 async function json<T>(p: string): Promise<T> { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json() }
@@ -23,11 +24,13 @@ export function attachDiveboard(out: Site[], rows: DbRow[]) {
 interface File { sources: string[]; tiers: Tier[]; types: string[]; sites: Row[] }
 const read = (d: File) => d.sites.map(([id, name, lat, lon, t, ty, cc, depth, diff, src, x]): Site => ({ id, name, lat, lon, tier: d.tiers[t], type: d.types[ty] ?? null, cc, depth: depth || null, diff, src: d.sources[src], alt: x?.a ?? [], web: x?.w, wiki: x?.k, surveys: x?.n, approx: !!x?.x, also: (x?.o ?? []).map(i => d.sources[i]) }))
 export async function loadSites(): Promise<Site[]> {
-  const [main, extra] = await Promise.all([json<File>('sites.json'), json<File>('extra.json').catch(() => null)]), out = [...read(main), ...extra ? read(extra) : []] // `extra`: ya sin repetidos, con licencias propias
+  const [main, extra, towns] = await Promise.all([json<File>('sites.json'), json<File>('extra.json').catch(() => null), json<Towns>('towns.json').catch(() => null)]), out = [...read(main), ...extra ? read(extra) : []] // `extra`: ya sin repetidos, con licencias propias
   try { // capa independiente: licencia no comercial, sin mezclar con la base ODbL
     const b = await json<{ sites: DbRow[] }>('diveboard.json')
     attachDiveboard(out, b.sites)
   } catch { /* la capa es opcional */ }
+  if (towns) { setTowns(towns); placeTowns(out) }
+  void loadZones().then(z => { zonesNow = z }).catch(() => {})
   return out
 }
 
@@ -40,7 +43,8 @@ export const speciesIndex = () => loadSpecies().then(m => { if (!index) { const 
 export const knownIndex = () => index
 /** Traduce lo apuntado en una inmersión (nombre científico o común, en cualquier idioma) a una especie conocida. */
 export const findSpecies = (n: string): Species => index?.by.get(norm(n)) ?? { id: 0, sci: n, group: 'other' }
-export const commonName = (s: Species, l: Lang) => s[l] ?? (l === 'ca' ? s.es : l === 'es' ? s.ca : undefined) ?? s.en
+/** En el idioma de la persona; si no lo hay, en inglés (y solo si tampoco, en el otro). */
+export const commonName = (s: Species, l: Lang) => s[l] ?? s.en ?? (l === 'ca' ? s.es : s.ca)
 let cellsP: Promise<{ cells: string[]; sp: Record<string, number[]> }> | undefined
 export async function cellsWith(id: number) {
   const d = await (cellsP ??= json<any>('species-cells.json').catch(e => { cellsP = undefined; throw e })); let n = 0
@@ -89,12 +93,20 @@ export function typos(a: string, b: string, max: number): number {
   return Math.min(...row)
 }
 const RANK: Record<Tier, number> = { custom: 0, dive: 0, diveboard: 2, survey: 3, feature: 4 }
+/** Las zonas con nombre (islas, ciudades, mares), en cuanto se han cargado: sirven para buscar puntos por lugar. */
+let zonesNow: Zone[] = []
+/** Radio de una zona según el zoom con que se enseña. */
+const zoneKm = (z: Zone) => Math.min(400, 20000 / 2 ** z.z)
 export function buildSearch(sites: Site[]) {
   const ix = sites.map(s => ({ s, k: [s.name, ...s.alt].map(norm).filter(Boolean) }))
   return (q: string, max = 8): Site[] => {
     const n = norm(q); if (n.length < 2) return []
-    const hits: { s: Site; v: number }[] = []
-    for (const { s, k } of ix) { let v = 99; for (const x of k) { const w = x === n ? 0 : x.startsWith(n) ? 2 : x.includes(' ' + n) ? 4 : n.length > 2 && x.includes(n) ? 7 : 99; if (w < v) v = w } if (v < 99) hits.push({ s, v: v + RANK[s.tier] * .5 }) }
+    const hits: { s: Site; v: number }[] = [], got = new Set<Site>()
+    for (const { s, k } of ix) { let v = 99; for (const x of k) { const w = x === n ? 0 : x.startsWith(n) ? 2 : x.includes(' ' + n) ? 4 : n.length > 2 && x.includes(n) ? 7 : 99; if (w < v) v = w } if (v < 99) { hits.push({ s, v: v + RANK[s.tier] * .5 }); got.add(s) } }
+    // por población o región: «Dahab» da los puntos de Dahab, detrás de los que se llaman así
+    if (n.length > 2) for (const { s } of ix) { if (got.has(s)) continue; const town = norm(s.town ?? ''), reg = norm(s.region ?? ''); const w = town === n ? 5 : town.startsWith(n) ? 6 : reg === n || (n.length > 3 && reg.startsWith(n)) ? 8 : 99; if (w < 99) { hits.push({ s, v: w + RANK[s.tier] * .5 }); got.add(s) } }
+    // por zona con nombre (en cualquier idioma): los puntos dentro, del centro hacia fuera
+    if (n.length > 2) for (const z of zonesNow) { if (![z.ca, z.es, z.en, ...z.alt].some(x => x && norm(x).startsWith(n))) continue; const r = zoneKm(z); for (const { s } of ix) { if (got.has(s) || Math.abs(s.lat - z.lat) > r / 100) continue; const k = km(z.lat, z.lon, s.lat, s.lon); if (k <= r) { hits.push({ s, v: 9 + k / r + RANK[s.tier] * .5 }); got.add(s) } } }
     const slack = n.length < 4 ? 0 : n.length < 8 ? 1 : 2
     if (!hits.length && slack) for (const { s, k } of ix) { const v = Math.min(...k.map(x => typos(n, x, slack))); if (v <= slack) hits.push({ s, v: v * 5 + RANK[s.tier] * .5 }) }
     return hits.sort((a, b) => a.v - b.v || a.s.name.length - b.s.name.length).slice(0, max).map(h => h.s)
@@ -103,16 +115,21 @@ export function buildSearch(sites: Site[]) {
 
 export function searchSpecies(all: Species[], q: string, lang: Lang, max = 6): Species[] {
   const n = norm(q); if (n.length < 3) return []
-  const stem = n.length > 4 ? n.replace(/(es|s)$/, '') : n, hits: [number, Species][] = []
+  // se busca en todos los idiomas y se enseña en el de la persona: «whaleshark» con la web en catalán da «Tauró balena»
+  const stem = n.length > 4 ? n.replace(/(es|s)$/, '') : n, tight = stem.replace(/[\s-]/g, ''), hits: [number, Species][] = []
+  const names = (s: Species) => [commonName(s, lang), s.ca, s.es, s.en, s.sci]
   for (const s of all) {
     let v = 99
-    for (const [i, x] of [commonName(s, lang), s.ca, s.es, s.en, s.sci].entries()) {
+    for (const [i, x] of names(s).entries()) {
       if (!x) continue
-      const k = norm(x), w = k === n ? 0 : k.startsWith(stem) ? 1 : k.includes(' ' + stem) ? 2 : 99
+      const k = norm(x), kt = k.replace(/[\s-]/g, ''), w = k === n ? 0 : k.startsWith(stem) ? 1 : kt.startsWith(tight) ? 1.5 : k.includes(' ' + stem) ? 2 : 99
       v = Math.min(v, w + i * .2)
     }
     if (v < 90) hits.push([v, s])
   }
+  // nada: se perdona alguna letra («tiburon balena», «whale shrak»)
+  const slack = tight.length < 5 ? 0 : tight.length < 9 ? 1 : 2
+  if (!hits.length && slack) for (const s of all) { let v = 99; for (const [i, x] of names(s).entries()) if (x) { const d = typos(tight, norm(x).replace(/[\s-]/g, ''), slack); if (d <= slack) v = Math.min(v, 3 + d + i * .2) } if (v < 90) hits.push([v, s]) }
   return hits.sort((a, b) => a[0] - b[0]).slice(0, max).map(h => h[1])
 }
 

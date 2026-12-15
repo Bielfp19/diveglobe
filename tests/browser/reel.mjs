@@ -18,7 +18,7 @@ const made = await p.evaluate(async () => {
 })
 console.log('   archivos:', made.map(m => `${m.name} ${Math.round(m.data.length * .75 / 1024)} kB`).join(', '))
 await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').nth(+(process.env.N ?? 0)).click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(800)
-await p.locator('.dive input[type=file]').setInputFiles(made.map(m => ({ name: m.name, mimeType: m.type, buffer: Buffer.from(m.data, 'base64') }))); await p.locator('.review2 .btn.primary').waitFor({ timeout: 20000 }); await p.waitForTimeout(600); await p.locator('.review2 .btn.primary').click()
+await p.locator('.dive .addm > .btn').click(); await p.locator('.dive .addm-menu input[type=file]').setInputFiles(made.map(m => ({ name: m.name, mimeType: m.type, buffer: Buffer.from(m.data, 'base64') }))); await p.locator('.review2 .btn.primary').waitFor({ timeout: 20000 }); await p.waitForTimeout(600); await p.locator('.review2 .btn.primary').click()
 await p.locator('.cine[open]').waitFor({ timeout: 60000 }); ok('se monta sola al guardar', true); await p.waitForTimeout(250); await shot('peli-triant'); await p.locator('.screen canvas').waitFor({ timeout: 90000 }); await p.waitForTimeout(3500)
 // antes de leer ningún píxel: getImageData pasa el lienzo a la CPU y falsea la medida
 const fps = await p.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 < 2000 ? requestAnimationFrame(f) : r(Math.round(n / 2)) }; f() })); console.log('   fps:', fps)

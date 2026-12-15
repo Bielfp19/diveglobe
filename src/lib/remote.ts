@@ -2,6 +2,7 @@ import type { Link, Media } from '../types'
 import type { Fresh, Item, Shared } from '../../supabase/functions/nube/core'
 import { CloudError, cloudBase, cloudKey, cloudOn, sessionToken } from './cloud'
 import { getBlob } from './db'
+import { fromUrl, photoMeta, videoMeta, type Meta } from './mediaMeta'
 
 /* Fotos y vídeos que viven en un enlace de Google Fotos o de GoPro. Verlos no cuesta nada: van directos a <img> y <video>.
    Leer sus píxeles (reconocer, montar la peli) sí: Google no lo deja desde otra web y hay que pasar por nuestra función `nube`. */
@@ -52,6 +53,17 @@ export async function videoInput(m: Media, low = false) {
   const src = await original(m, low); if (!src) return null
   const { ALL_FORMATS, BlobSource, Input, UrlSource } = await import('mediabunny')
   return new Input({ formats: ALL_FORMATS, source: typeof src === 'string' ? new UrlSource(src, { getRetryDelay: n => n < 3 ? 800 * (n + 1) : null }) : new BlobSource(src) })
+}
+/** Cuándo y dónde se hizo un elemento de un enlace. La hora viene con la lista; el lugar, de GoPro, del original:
+ *  la telemetría del vídeo o el EXIF de la foto, leídos a trozos. Google no comparte la ubicación en los álbumes. */
+export async function linkMeta(s: Shared, it: Item): Promise<Meta> {
+  const base: Meta = { taken: it.taken }; if (s.from !== 'gopro') return base
+  try {
+    const l = await call<Fresh[]>({ do: 'fresh', u: s.share, i: it.id }), src = l.find(x => x.label === 'source') ?? l.find(x => x.label === 'file') ?? l.at(-1); if (!src) return base
+    fresh.set(s.share + it.id, { at: Date.now(), list: Promise.resolve(l) })
+    const m = it.kind === 'video' ? await videoMeta(fromUrl(src.url)) : await photoMeta(new Blob([await fromUrl(src.url).get(0, 196608)]))
+    return m.lat !== undefined ? { ...base, lat: m.lat, lon: m.lon } : base
+  } catch { return base }
 }
 /** La miniatura de un elemento de un enlace, ya bajada para guardarla con la ficha. */
 export async function linkThumb(from: Link['from'], it: Item): Promise<Blob | undefined> {

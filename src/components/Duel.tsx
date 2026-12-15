@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Swords, X } from 'lucide-react'
-import { country, useStore, useT } from '../store'
+import { country, placeLine, useStore, useT } from '../store'
 import { commonName, faunaFor, type Species } from '../lib/data'
 import { collect, keyOf, rarity } from '../lib/cards'
 import { broken, fight, homePoints, TEAM, type Broken, type Fauna, type Pick, type Piece } from '../lib/duel'
@@ -74,7 +74,7 @@ export function DuelBox() {
     {step === 'site' && <><h3>{t('duelWhere')}</h3><p className="note">{t('duelWhereHint')}</p>
       <div className="pills">{spots.map(({ x, both }) => <button key={x.id} onClick={() => choose(x)}>{x.name}{both && <small>{t('duelBoth')}</small>}</button>)}</div>
       <label className="find2"><Search aria-hidden="true" /><input className="field" value={q} onChange={e => setQ(e.target.value)} placeholder={t('duelSearch')} aria-label={t('duelSearch')} /></label>
-      {hits.length > 0 && <div className="pills">{hits.map(x => <button key={x.id} onClick={() => choose(x)}>{x.name}<small>{country(x.cc, s.lang)}</small></button>)}</div>}</>}
+      {hits.length > 0 && <div className="pills">{hits.map(x => <button key={x.id} onClick={() => choose(x)}>{x.name}<small>{placeLine(x, s.lang)}</small></button>)}</div>}</>}
     {step === 'team' && <>{!here ? <p className="msg" role="status">{bad ? t('duelNoFauna') : t('duelFauna')}</p> : <>
       <h3>{t('duelPick')} <small>{team.length}/{Math.min(TEAM, deck.length)}</small></h3><p className="note">{t('duelRules')}</p>
       {!d && <button className="link" onClick={() => { setSite(null); setFauna(null); setTeam([]) }}>{t('duelOther')}</button>}
