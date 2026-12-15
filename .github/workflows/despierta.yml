@@ -9,5 +9,6 @@ jobs:
     if: vars.SUPABASE_URL != ''
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS --retry 3 -o /dev/null -X POST "$URL/rest/v1/rpc/gift_peek" -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"code":"00000000000000000000000000000000"}'
+      - run: |
+          curl -fsS --retry 3 -o /dev/null -X POST "$URL/rest/v1/rpc/gift_peek" -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"code":"00000000000000000000000000000000"}'
         env: { URL: '${{ vars.SUPABASE_URL }}', KEY: '${{ vars.SUPABASE_KEY }}' }
