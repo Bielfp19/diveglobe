@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Dive, Media, Site, Tier } from './types'
 import { tr, type Key, type Lang } from './i18n'
-import { loadSites, cellsWith, cellOf, buildSearch, findSpecies, speciesIndex, type Species } from './lib/data'
+import { aliases, loadSites, cellsWith, cellOf, buildSearch, findSpecies, speciesIndex, type Species } from './lib/data'
 import { heart } from './lib/geo'
 import { placeTowns } from './lib/towns'
 import { del, loadAll, putAll, putMe } from './lib/db'
@@ -51,7 +51,12 @@ interface S {
 /** Avisos de combate ya vistos en este aparato. */
 const seenDuels = (): string[] => { try { const v = JSON.parse(ls('duelSeen') ?? '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [] } catch { return [] } }
 const guess = (): Lang => { const s = ls('lang'); if (s === 'ca' || s === 'es' || s === 'en') return s; return 'ca' }
-const index = (sites: Site[], custom: Site[]) => { placeTowns(custom); const all = [...custom, ...sites]; return { byId: new Map(all.map(s => [s.id, s])), search: buildSearch(all) } }
+const index = (sites: Site[], custom: Site[]) => {
+  placeTowns(custom); const all = [...custom, ...sites], byId = new Map(all.map(s => [s.id, s]))
+  // un punto que se unió a otro (estaba repetido) sigue respondiendo con su identificador antiguo, sin salir dos veces en el mapa
+  for (const [old, now] of aliases) { const s = byId.get(aliases.get(now) ?? now); if (s && !byId.has(old)) byId.set(old, s) }
+  return { byId, search: buildSearch(all) }
+}
 
 export const useStore = create<S>((set, get) => ({
   asks: { got: [], sent: [] }, trail: [], lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,

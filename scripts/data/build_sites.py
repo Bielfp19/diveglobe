@@ -88,6 +88,34 @@ class Countries:
                 ring = poly[0]; xs = [q[0] for q in ring]; ys = [q[1] for q in ring]
                 self.polys.append((min(xs), min(ys), max(xs), max(ys), ring, cc))
                 for x, y in ring: self.grid[(math.floor(y), math.floor(x))].append((x, y, cc))
+    def inside(self, lat, lon):
+        """El país si el punto cae dentro de su silueta; si no (en el agua), cadena vacía."""
+        for x0, y0, x1, y1, ring, cc in self.polys:
+            if x0 <= lon <= x1 and y0 <= lat <= y1:
+                inside = False; j = len(ring) - 1
+                for i in range(len(ring)):
+                    xi, yi = ring[i]; xj, yj = ring[j]
+                    if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi: inside = not inside
+                    j = i
+                if inside: return cc or "?"
+        return ""
+    def inland_km(self, lat, lon):
+        """Cuánto tierra adentro está un punto (0 en el agua): distancia al borde de la silueta que lo contiene, en km."""
+        best = None; k = math.cos(math.radians(lat))
+        for x0, y0, x1, y1, ring, cc in self.polys:
+            if not (x0 <= lon <= x1 and y0 <= lat <= y1): continue
+            inside = False; j = len(ring) - 1
+            for i in range(len(ring)):
+                xi, yi = ring[i]; xj, yj = ring[j]
+                if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi: inside = not inside
+                j = i
+            if not inside: continue
+            for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+                ax, bx, px = (ax - lon) * k, (bx - lon) * k, 0.0; ay, by, py = ay - lat, by - lat, 0.0
+                dx, dy = bx - ax, by - ay; t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy or 1)))
+                d = math.hypot(ax + t * dx, ay + t * dy) * 111.2
+                if best is None or d < best: best = d
+        return best or 0
     def at(self, lat, lon):
         for x0, y0, x1, y1, ring, cc in self.polys:
             if x0 <= lon <= x1 and y0 <= lat <= y1:
@@ -189,9 +217,38 @@ def merge(S):
         else: grid[g].append(s); out.append(s)
     return out, merged
 
+# Wikidata, Wikivoyage y la colección común suelen dar la posición de un artículo, a veces a decenas de km; un pecio con nombre propio no está en dos sitios.
+VAGUE = {"wikidata", "wikivoyage", "commons"}; PRECISE = {"openstreetmap", "noaa-florida-keys", "noaa-thunder-bay", "fwc", "thermocline", "manual"}
+def own_words(n): return frozenset(w for w in words(n) if w not in GENERIC and not w.isdigit())
+def twins(sites, max_km=60):
+    """Mismo nombre propio (una palabra de 5 letras o más) con una posición vaga y otra precisa: se queda la precisa."""
+    by = collections.defaultdict(list); gone = set(); moved = []; alias = {}
+    for s in sites:
+        k = own_words(s["name"])
+        if k and max(map(len, k)) >= (4 if s["type"] == "wreck" else 5) and s["tier"] in ("dive", "feature"): by[k].append(s)
+    for k, group in by.items():
+        sure = [s for s in group if s["src"] in PRECISE]
+        for v in (s for s in group if s["src"] in VAGUE and s["tier"] == "dive"):
+            near = min(sure, key=lambda s: km(s, v), default=None)
+            if near and 1.5 < km(near, v) <= max_km:
+                moved.append((v["name"], v["src"], near["src"], near["tier"], round(km(near, v), 1)))
+                # si lo preciso es solo un accidente de la carta (un pecio o un bajo), el punto de buceo toma su posición
+                if near["tier"] == "feature": gone.add(id(near)); v["lat"], v["lon"] = near["lat"], near["lon"]; v.setdefault("also", set()).add(near["src"]); alias[near["id"]] = v["id"]; continue
+                gone.add(id(v)); alias[v["id"]] = near["id"]
+                near.setdefault("also", set()).add(v["src"])
+                for f in ("type", "depth", "wiki", "web"):
+                    if not near.get(f) and v.get(f): near[f] = v[f]
+                if v["name"] != near["name"] and v["name"] not in near["alt"]: near["alt"].append(v["name"])
+    return [s for s in sites if id(s) not in gone], moved, alias
+
 DIFF = {"beginner": 1, "easy": 1, "novice": 1, "1": 1, "intermediate": 2, "medium": 2, "moderate": 2, "2": 2, "advanced": 3, "difficult": 3, "hard": 3, "expert": 3, "3": 3}
 def main():
-    S, rej = load(); n = len(S); sites, merged = merge(S); C = Countries(); ids = collections.Counter(); rows = []
+    S, rej = load(); n = len(S); sites, merged = merge(S); sites, moved, alias = twins(sites); C = Countries(); ids = collections.Counter(); rows = []
+    for m in moved: print("gemelo lejano:", *m)
+    # varios pecios de un artículo con la misma coordenada exacta: es la de la isla o la bahía, no la de cada uno
+    same = collections.Counter((s["lat"], s["lon"]) for s in sites if s["src"] in VAGUE)
+    for s in sites:
+        if s["src"] in VAGUE and same[(s["lat"], s["lon"])] > 1: s["approx"] = 1
     for s in sites:
         ids[s["id"]] += 1
         if ids[s["id"]] > 1: s["id"] += f"_{ids[s['id']]}"
@@ -199,7 +256,7 @@ def main():
         x = {k: v for k, v in {"a": s["alt"][:4], "w": s["web"], "k": s["wiki"], "n": s.get("n"), "x": s.get("approx"), "o": sorted(SOURCES.index(a) for a in s.get("also", set()) - {s["src"]})}.items() if v}
         rows.append([s["id"], s["name"], s["lat"], s["lon"], TIERS.index(s["tier"]), TYPES.index(s["type"]) if s["type"] in TYPES else -1, s["cc"], s["depth"] or 0, DIFF.get(str(s["diff"]).lower(), 0), SOURCES.index(s["src"])] + ([x] if x else []))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "sites.json").write_text(json.dumps({"v": "2026-12-14", "sources": SOURCES, "tiers": TIERS, "types": TYPES, "sites": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-    rep = {"candidatos": n, "fusionados": merged, "total": len(rows), "por_nivel": collections.Counter(s["tier"] for s in sites), "por_fuente": collections.Counter(s["src"] for s in sites), "descartados": rej, "con_profundidad": sum(1 for r in rows if r[7]), "con_tipo": sum(1 for r in rows if r[5] >= 0), "paises": len({s["cc"] for s in sites}), "top_paises": collections.Counter(s["cc"] for s in sites if s["tier"] != "feature").most_common(25)}
+    (OUT / "sites.json").write_text(json.dumps({"v": "2026-12-14", "sources": SOURCES, "tiers": TIERS, "types": TYPES, "sites": rows, "alias": alias}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    rep = {"candidatos": n, "fusionados": merged, "gemelos_lejanos": len(moved), "total": len(rows), "por_nivel": collections.Counter(s["tier"] for s in sites), "por_fuente": collections.Counter(s["src"] for s in sites), "descartados": rej, "con_profundidad": sum(1 for r in rows if r[7]), "con_tipo": sum(1 for r in rows if r[5] >= 0), "paises": len({s["cc"] for s in sites}), "top_paises": collections.Counter(s["cc"] for s in sites if s["tier"] != "feature").most_common(25)}
     (ROOT / "data/report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf8"); print(json.dumps(rep, ensure_ascii=False, indent=1))
 if __name__ == "__main__": main()

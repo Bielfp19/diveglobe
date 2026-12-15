@@ -32,4 +32,16 @@ class T(unittest.TestCase):
     def test_tidy(self):
         from extract_diveboard import tidy
         self.assertEqual(tidy("Tracey’S Bommie"), "Tracey’s Bommie"); self.assertEqual(tidy("Bajo De Piles Ii"), "Bajo De Piles II"); self.assertEqual(tidy("L'Aquarium"), "L'Aquarium"); self.assertEqual(tidy("Phuket   Shark Point"), "Phuket Shark Point")
+    def test_twins(self):
+        from build_sites import twins
+        S = lambda name, src, lat, tier="dive", **k: {"id": src + name, "name": name, "lat": lat, "lon": 3.0, "tier": tier, "src": src, "type": "wreck", "alt": [], **k}
+        a, b, c = S("SS Mendi", "wikidata", 50.6), S("Mendi", "thermocline", 50.5, "feature"), S("Palancar Reef", "openstreetmap", 20.0)
+        out, moved, alias = twins([a, b, c, S("Palancar Reef", "wikidata", 20.04), S("Medes", "wikidata", 42.0)])
+        self.assertEqual([x["name"] for x in out], ["SS Mendi", "Palancar Reef", "Medes"]); self.assertEqual(a["lat"], 50.5); self.assertEqual(alias, {"thermoclineMendi": "wikidataSS Mendi", "wikidataPalancar Reef": "openstreetmapPalancar Reef"})
+    def test_inland(self):
+        c = Countries(); self.assertEqual(c.inland_km(42.047, 3.26), 0); self.assertGreater(c.inland_km(40.4, -3.7), 200)
+    def test_diveboard_names(self):
+        from extract_diveboard import own, strong, sides, full
+        self.assertFalse(strong(own("Black Rock"))); self.assertTrue(strong(own("Elphinstone Reef"))); self.assertTrue(strong(own("Typo"), wreck=True))
+        self.assertNotEqual(sides("East Tennants"), sides("West Tennants 4")); self.assertNotEqual(full("Cala Pedrosa"), full("la Pedrosa")); self.assertEqual(own("Cala Pedrosa"), own("la Pedrosa"))
 unittest.main()

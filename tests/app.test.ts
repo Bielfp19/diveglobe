@@ -2,7 +2,7 @@ import type { Site } from '../src/types'
 import { describe, expect, it } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { attachDiveboard, buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { aliases, attachDiveboard, buildSearch, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -40,5 +40,10 @@ describe('Diveboard', () => {
     const base = [{ id: 'o1', name: 'SS Thistlegorm', lat: 27.814, lon: 33.92, tier: 'dive', alt: ['Thistlegorm'], also: [], src: 'openstreetmap' }] as unknown as Site[]
     attachDiveboard(base, [['d1', 'Thistlegorm', 27.8145, 33.921, 'EG', 9, [['Chelonia mydas', 2]]], ['d2', 'Thistlegorm', 10, 10, 'XX', 1, []]])
     expect(base).toHaveLength(2); expect(base[0]).toMatchObject({ days: 9, tier: 'dive', also: ['diveboard'] }); expect(base[1].id).toBe('d2')
+  })
+  it('lo que Diveboard tenía mal situado se suma al punto bueno, sin alfiler propio, y su identificador lo sigue encontrando', () => {
+    const base = [{ id: 'o1', name: 'Jackson reef', lat: 28.006, lon: 34.47, tier: 'dive', alt: [], also: [], src: 'openstreetmap' }] as unknown as Site[]
+    attachDiveboard(base, [['d1', 'Jackson Reef', 28.0058, 34.4713, 'EG', 4, [['Chelonia mydas', 2]]], ['d9', 'Jackson Reef', 27.85, 34.39, 'EG', 3, [['Chelonia mydas', 1], ['Mola mola', 1]], 'o1']])
+    expect(base).toHaveLength(1); expect(base[0]).toMatchObject({ days: 7, sp: [['Chelonia mydas', 3], ['Mola mola', 1]] }); expect(aliases.get('d9')).toBe('o1')
   })
 })

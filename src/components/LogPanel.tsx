@@ -48,7 +48,7 @@ export function LogPanel() {
         }
       } catch (e) { out.push(`${t('badFile')} ${f.name}${(e as Error).message === 'csv-date' ? `: ${t('badCsv')}` : ''}`) }
     }
-    const now = useStore.getState(), { added, duplicates } = splitNew(now.dives, incoming), all = [...now.byId.values()], direct: Dive[] = [], ask: Doubt[] = []
+    const now = useStore.getState(), { added, duplicates } = splitNew(now.dives, incoming), all = [...new Set(now.byId.values())], direct: Dive[] = [], ask: Doubt[] = []
     for (const d of added) {
       if (d.siteId && now.byId.has(d.siteId)) { direct.push(d); continue }
       const m = matchDive(d, all)
