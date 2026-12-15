@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
 import { parseCSV, parseFile, parseMares, parseSubsurface, parseSuunto, parseUDDF, fitToDive } from '../src/lib/parsers'
-import { matchDive, splitNew, stats, toCSV, toUDDF } from '../src/lib/logbook'
+import { buddyJoin, buddySplit, matchDive, splitNew, stats, toCSV, toUDDF } from '../src/lib/logbook'
 import { chartCoords, greatCircle, km } from '../src/lib/geo'
 import type { Dive, Site } from '../src/types'
 
@@ -58,6 +58,12 @@ describe('importadores', () => {
   })
 })
 describe('diario', () => {
+  it('separa los amigos marcados de lo escrito a mano y los vuelve a juntar', () => {
+    expect(buddySplit('ona, Pau,  Marta', ['Ona', 'Biel'])).toEqual({ picked: ['Ona'], other: 'Pau, Marta' })
+    expect(buddySplit(undefined, ['Ona'])).toEqual({ picked: [], other: '' })
+    expect(buddyJoin(['Ona', 'Biel'], ' Pau ')).toBe('Ona, Biel, Pau')
+    expect(buddyJoin([], '  ')).toBeUndefined()
+  })
   const S = [site('a', 'Dofí Nord', 42.0486, 3.2263), site('f', 'Escull', 42.0485, 3.2262, 'feature'), site('b1', 'Blue Hole', 28.57, 34.54), site('b2', 'Blue Hole', 17.3, -87.5)]
   it('empareja por GPS y prefiere puntos confirmados', () => expect(matchDive({ ...parseUDDF(UDDF)[0], name: '' }, S)).toMatchObject({ how: 'gps', site: { id: 'a' } }))
   it('por nombre nunca asigna, solo propone', () => { const m = matchDive({ id: '1', date: '2024-01-01', name: 'blue hole', species: [], source: 'csv' }, S); expect(m.site).toBeUndefined(); expect(m.candidates).toHaveLength(2) })

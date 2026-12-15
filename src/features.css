@@ -147,6 +147,7 @@
 .linkin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100% } .linkin .field { flex: 1 1 220px; min-width: 0 } .linkin .note { flex-basis: 100%; margin: 0 }
 .strip .vid2 { position: relative; display: block } .strip .vid2 svg { position: absolute; inset: 0; margin: auto; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)) }
 .media-in { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 0; padding: 0; margin: 0 } .media-in legend { padding: 0; margin-bottom: 6px } .media-in .lnk { display: flex; gap: 8px; align-items: center; flex: 1 1 220px } .media-in .lnk .field { flex: 1; min-width: 0 } .media-in small { flex-basis: 100%; opacity: .75 }
+.pals-in { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0 } .pals-in legend { padding: 0; margin-bottom: 6px; font-weight: 700 } .pals-in .pills button { border-color: var(--ink); background: #fff; font-weight: 700 } .pals-in .pills button:hover { background: var(--w1) } .pals-in .pills [aria-pressed=true], .pals-in .pills [aria-pressed=true]:hover { background: var(--tank); color: var(--ink); border-color: var(--ink) } .pals-in small { opacity: .75 }
 
 /* vídeo segundo a segundo */
 .who .scan { display: grid; gap: 6px } .who .scan progress { width: 100% }

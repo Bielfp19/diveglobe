@@ -38,6 +38,13 @@ export function toUDDF(dives: Dive[]) {
   const body = dives.map((d, i) => `<repetitiongroup id="g${i}"><dive id="d${i}"><informationbeforedive><link ref="s${i}"/><datetime>${d.date.length > 10 ? d.date + ':00' : d.date}</datetime></informationbeforedive><samples>${(d.profile ?? []).map(([t, m]) => `<waypoint><depth>${m}</depth><divetime>${t}</divetime></waypoint>`).join('')}</samples><informationafterdive>${d.maxDepth !== undefined ? `<greatestdepth>${d.maxDepth}</greatestdepth>` : ''}${d.duration !== undefined ? `<diveduration>${d.duration * 60}</diveduration>` : ''}${d.temp !== undefined ? `<lowesttemperature>${(d.temp + 273.15).toFixed(2)}</lowesttemperature>` : ''}${d.notes ? `<notes><para>${esc(d.notes)}</para></notes>` : ''}</informationafterdive></dive></repetitiongroup>`).join('\n')
   return `<?xml version="1.0" encoding="utf-8"?>\n<uddf xmlns="http://www.streit.cc/uddf/3.2/" version="3.2.1">\n<generator><name>DiveGlobe</name></generator>\n<divesite>\n${sites}\n</divesite>\n<profiledata>\n${body}\n</profiledata>\n</uddf>`
 }
+// el campo «amigos» sigue siendo un texto: los amigos marcados van delante, separados por comas, y luego lo escrito a mano
+export function buddySplit(buddy: string | undefined, pals: string[]) {
+  const low = new Map(pals.map(p => [p.toLowerCase(), p])), picked: string[] = [], rest: string[] = []
+  for (const part of (buddy ?? '').split(/\s*,\s*/).filter(Boolean)) { const p = low.get(part.toLowerCase()); if (p && !picked.includes(p)) picked.push(p); else if (!p) rest.push(part) }
+  return { picked, other: rest.join(', ') }
+}
+export const buddyJoin = (picked: string[], other: string) => [...picked, other.trim()].filter(Boolean).join(', ').slice(0, 200) || undefined
 export const toCSV = (dives: Dive[]) => Papa.unparse(dives.map(d => ({ date: d.date.slice(0, 10), time: d.date.slice(11, 16), site: /^[=+\-@]/.test(d.name) ? `'${d.name}` : d.name, lat: d.lat ?? '', lon: d.lon ?? '', 'max depth [m]': d.maxDepth ?? '', 'duration [min]': d.duration ?? '', 'water temp [C]': d.temp ?? '', buddy: d.buddy ?? '', notes: d.notes ?? '', species: d.species.join('; ') })))
 
 export function stats(dives: Dive[], cc: (d: Dive) => string | undefined) {

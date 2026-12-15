@@ -5,6 +5,7 @@ import { SpeciesPicker } from './Species'
 import { Camera, Link2 } from 'lucide-react'
 import { linksOn } from '../lib/remote'
 import { SignInFirst, useGate } from './Account'
+import { buddyJoin, buddySplit } from '../lib/logbook'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
@@ -12,6 +13,9 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
   const t = useT(), s = useStore(), ref = useRef<HTMLDialogElement>(null), gate = useGate()
   const [name, setName] = useState(initial.name ?? ''), [site, setSite] = useState({ siteId: initial.siteId, lat: initial.lat, lon: initial.lon })
   const [typed, setTyped] = useState(false), [sure, setSure] = useState(false), [seen, setSeen] = useState(initial.species ?? []), [files, setFiles] = useState<File[]>([]), [link, setLink] = useState('')
+  // tus amigos, una vez cada nombre: se marcan con un toque y lo demás se escribe a mano
+  const pals = s.friends.filter((f, i, all) => all.findIndex(x => x.name === f.name) === i)
+  const [split] = useState(() => buddySplit(initial.buddy, pals.map(p => p.name))), [picked, setPicked] = useState(split.picked), [other, setOther] = useState(split.other)
   useEffect(() => { ref.current?.showModal() }, [])
   // una inmersión nueva sin cuenta se perdería: primero, entrar (las que ya hay se pueden seguir editando)
   if (gate && !initial.id) return <SignInFirst onClose={onClose} />
@@ -23,7 +27,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     const id = initial.id ?? crypto.randomUUID()
     void s.saveDives([{
       ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id, source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
-      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: v('buddy') || undefined, notes: v('notes') || undefined, species: seen,
+      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: buddyJoin(picked, other), notes: v('notes') || undefined, species: seen,
     }])
     s.set({ ok: Date.now() }); onClose()
     // las fotos se revisan con la inmersión ya guardada, que es a la que van
@@ -40,7 +44,10 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label className="num">{t('depthM')}<input className="field" type="number" placeholder="–" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
     <label className="num">{t('minutes')}<input className="field" type="number" placeholder="–" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
     <label className="num">{t('tempC')}<input className="field" type="number" placeholder="–" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
-    <label className="wide">{t('buddy')}<input className="field" name="buddy" defaultValue={initial.buddy} /></label>
+    <fieldset className="wide pals-in"><legend>{t('buddy')}</legend>
+      {pals.length > 0 ? <div className="pills" role="group" aria-label={t('buddy')}>{pals.map(p => <button type="button" key={p.id} aria-pressed={picked.includes(p.name)} onClick={() => setPicked(picked.includes(p.name) ? picked.filter(x => x !== p.name) : [...picked, p.name])}><i className="dot" style={{ background: p.color }} />{p.name}</button>)}</div>
+        : <small>{t('buddyNone')}</small>}
+      <input className="field" value={other} onChange={e => setOther(e.target.value)} placeholder={t('buddyOther')} aria-label={t('buddyOther')} maxLength={200} /></fieldset>
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <fieldset className="wide media-in"><legend>{t('diveMedia')}</legend>
       {linksOn && s.acct ? <><label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://gopro.com/v/…" aria-label={t('linkAsk')} /></label><small><em className="rec">{t('recT')}</em> {t('linkBest')}</small></>
