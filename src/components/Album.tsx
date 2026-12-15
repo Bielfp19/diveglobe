@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { turn } from './Duel'
 import { BookOpen, Layers2, Users } from 'lucide-react'
 import { useStore, useT, type Panel as P } from '../store'
 import { byRarity, keyOf, RARE, rarity, tally, type Got } from '../lib/cards'
@@ -12,7 +11,7 @@ import { useSpecies } from './Species'
 /** Las tres hojas del diario. */
 export function LogNav({ at }: { at: P }) {
   const s = useStore(), t = useT()
-  return <nav className="leaves" aria-label={t('logbook')}>{([['log', 'dives', BookOpen], ['album', 'cards', Layers2], ['friends', 'friends', Users]] as const).map(([p, k, Icon]) => <button key={p} aria-current={at === p ? 'page' : undefined} onClick={() => s.open(p)}><Icon /><span>{t(k)}</span>{p === 'friends' && s.duels.some(turn) && <i className="ping" aria-label={t('duelYours')}>{s.duels.filter(turn).length}</i>}</button>)}</nav>
+  return <nav className="leaves" aria-label={t('logbook')}>{([['log', 'dives', BookOpen], ['album', 'cards', Layers2], ['friends', 'friends', Users]] as const).map(([p, k, Icon]) => <button key={p} aria-current={at === p ? 'page' : undefined} onClick={() => s.open(p)}><Icon /><span>{t(k)}</span></button>)}</nav>
 }
 
 /** Trozo de arrecife que cierra el diario: de la arena vacía al escull lleno. */

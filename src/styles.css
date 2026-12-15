@@ -221,5 +221,8 @@ progress { appearance: none; display: block; width: 100%; height: 16px; border: 
   .slate h2 { font-size: 31px; font-stretch: 105% } .picker2 .animals { grid-template-columns: repeat(3, 1fr) }
   .slate { padding: 18px; border-radius: 28px } .slate .num .field { font-size: 28px; height: 68px } .journey { bottom: 44px } .journey .card { gap: 12px; padding: 10px 16px 10px 8px } .journey .stamp { width: 104px; height: 104px } .journey h2 { font-size: 24px } .journey .fan { display: none } .dip footer { flex-wrap: wrap } .dip nav { flex: 0 1 auto; flex-wrap: wrap }
 }
+/* con el botón «Combat» son cuatro: en móviles estrechos se aprietan para que el nombre y los botones quepan en una línea */
+@media (max-width: 440px) { .wm { font-size: 22px } .acts { gap: 5px } .acts button { padding: 0 9px } .mylog i { min-width: 24px; padding: 0 6px; margin-right: -3px } }
+@media (max-width: 380px) { .wm { font-size: 19px } .acts button { padding: 0 8px } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }
 .site .pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -22px 0 calc(var(--gut) * -1); padding: 3px 22px 6px var(--gut); scrollbar-width: none } .site .pills button { flex: none }

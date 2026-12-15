@@ -27,12 +27,12 @@ import { Present } from './components/Present'
 import { Guide } from './components/Guide'
 import { Reel } from './components/Reel'
 import { Who } from './components/Who'
-import { DuelBox, useDuelWatch } from './components/Duel'
+import { DuelBox, DuelNews, DuelsPanel, useDuelLink, useDuelWatch } from './components/Duel'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
-  const s = useStore(), t = useT(); useDuelWatch()
+  const s = useStore(), t = useT(); useDuelWatch(); useDuelLink()
   useEffect(() => { let off = () => {}; const gone = arrive(); void s.init().then(() => { off = boot() }); return () => { off(); gone() } }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -82,6 +82,7 @@ export function App() {
           {s.panel === 'friends' && <FriendsPanel />}
           {s.panel === 'account' && <AccountPanel />}
           {s.panel === 'gift' && <GiftPanel />}
+          {s.panel === 'duels' && <DuelsPanel />}
           {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
     <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>
@@ -92,7 +93,7 @@ export function App() {
     {s.reef && <ReefView key={s.reef.title} />}
     {again && <Replay key={again.id} dive={again} />}
     {s.reel && <Reel key={JSON.stringify(s.reel)} of={s.reel} />}
-    {s.duel && <DuelBox key={s.duel.id ?? s.duel.rival} />}
+    {s.duel && <DuelBox key={s.duel.id ?? s.duel.rival ?? 'new'} />}
     {s.who && <Who key={s.who[0]?.id} items={s.who} />}
     {s.card && <CardView key={s.card.sp.sci} />}
     {s.fresh.length > 0 && !s.replay && <NewCards key={s.fresh.map(x => x.id).join()} />}
@@ -100,6 +101,7 @@ export function App() {
     {s.errand?.kind === 'friend' && <HelloLive key={s.errand.code} job={s.errand} />}
     {s.guide && !s.errand && s.status === 'ready' && <Guide />}
     {!s.guide && !s.errand && <GiftNews />}
+    {s.acct && <DuelNews />}
     {s.invite !== null && s.status === 'ready' && <Incoming key={s.invite.length} />}
   </div>
 }

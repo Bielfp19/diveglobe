@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { DuelList } from './Duel'
+import { useDuelBadge } from './Duel'
 import { ChevronRight, FolderOpen, Gift as GiftIcon, RefreshCw, Send, Swords } from 'lucide-react'
 import { inviteLink } from '../account'
 import { country, useStore, useT } from '../store'
@@ -53,13 +53,13 @@ function InviteLive() {
 }
 
 export function FriendsPanel() {
-  const s = useStore(), t = useT(), [bad, setBad] = useState(false)
+  const s = useStore(), t = useT(), [bad, setBad] = useState(false), news = useDuelBadge()
   const read = async (f?: File) => { if (!f) return; setBad(false); try { const j = JSON.parse(await f.text()); if (j?.app !== 'diveglobe-amic' || typeof j.code !== 'string') throw 0; s.set({ invite: j.code }) } catch { setBad(true) } }
   return <Panel title={t('friends')} className="friends" sub={<LogNav at="friends" />}>
     {s.friends.length > 0 ? <Band k={1}><ul className="pals">{s.friends.map(f => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><ChevronRight strokeWidth={3} /></button>
       <label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span>{t('onGlobe')}</span></label></li>)}</ul></Band>
       : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t(s.acct ? 'friendsNoneC' : 'friendsNone')}</p></Band>}
-    {s.acct && <Band k={2} className="duels-b"><DuelList /></Band>}
+    {s.acct && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.open('duels')}><Swords />{t('duelList')}{news > 0 && <i className="ping">{news}</i>}</button></Band>}
     <Band k="mine">{s.acct ? <InviteLive /> : <><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></>}</Band>
     {s.net !== 'off' && <Band k={2}><h3>{t('giftMake')}</h3><p>{t('giftP')}</p><button className="btn" onClick={() => s.open('gift')}><GiftIcon />{t('giftGo')}</button></Band>}
     <Band k={3}><label className="btn"><FolderOpen />{t('openFile')}<input className="sr" type="file" accept=".json,application/json" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} /></label>{bad && <p className="msg" role="alert">{t('inBad')}</p>}</Band>

@@ -169,7 +169,23 @@
 .duelbox .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 26px } .duelbox .sides h3 { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px solid var(--ink); padding-bottom: 6px } .duelbox .sides h3 b { font: 900 40px/1 var(--disp) }
 .verdict { font: 900 44px/1 var(--disp); font-stretch: 115%; margin: 6px 0 14px } .verdict b { margin-left: 10px; color: var(--w3) } .verdict.win { color: var(--smb) }
 .duels { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px } .duels .go { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 12px; border-radius: 18px; border: 3px solid currentColor } .duels .go span { display: grid } .duels .go.turn { background: var(--tank); color: var(--ink); border-color: var(--ink) }
-.leaves .ping { font-style: normal; min-width: 22px; height: 22px; border-radius: 11px; background: var(--smb); color: #fff; font-size: 13px; font-weight: 800; display: inline-grid; place-items: center; padding: 0 5px }
+.ping { font-style: normal; min-width: 22px; height: 22px; border-radius: 11px; background: var(--smb); color: #fff; font-size: 13px; font-weight: 800; display: inline-grid; place-items: center; padding: 0 5px; border: 2px solid var(--ink) }
+/* botón «Combat»: el globo se monta en la esquina para no ensanchar la barra en el móvil */
+.acts .duelbtn { position: relative } .acts .duelbtn .ping { position: absolute; top: -8px; right: -8px; animation: ping 1.6s var(--out) infinite }
+@keyframes ping { 0%, 70%, 100% { transform: scale(1) } 80% { transform: scale(1.25) } }
+/* pantalla de combates */
+.how3 { margin: 6px 0 14px; padding-left: 0; list-style: none; counter-reset: h; display: grid; gap: 10px } .how3 li { counter-increment: h; display: flex; gap: 12px; align-items: baseline; font-weight: 600 } .how3 li::before { content: counter(h); flex: none; font: 900 26px/1 var(--disp); color: var(--smb) }
+.how summary { cursor: pointer; font-weight: 800 } .how[open] summary { margin-bottom: 8px }
+.duels .dare { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 18px; border: 3px solid var(--ink); background: var(--tank); color: var(--ink) } .duels .dare span { flex: 1 1 160px; font-size: 18px } .duels .dare .btn { flex: none }
+.duels .go > svg:last-child { margin-left: auto; flex: none } .duels .go.new { border-style: dashed }
+/* el reto en tres pasos */
+.steps3 { list-style: none; padding: 0; margin: 0 0 14px; display: flex; gap: 6px; flex-wrap: wrap } .steps3 button { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 3px solid var(--ink); background: transparent; color: var(--ink); font-weight: 800; opacity: .45 }
+.steps3 b, .steps3 svg { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--foam); font: 900 14px/1 var(--disp); padding: 3px } .steps3 .done button { opacity: 1; cursor: pointer } .steps3 [aria-current] button { opacity: 1; background: var(--tank) } .steps3 button:disabled { cursor: default }
+.duelbox .who { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 28px; border: 4px dashed var(--ink); font: 900 28px/1 var(--disp); font-style: normal }
+.duelbox .pro { display: flex; width: 100%; text-align: left; margin: 4px 0 14px; padding: 14px 18px } .duelbox .pro span { display: grid } .duelbox .pro b { font: 900 24px/1.1 var(--disp) } .duelbox .pro small { font-weight: 700; opacity: .8 }
+.pickhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap } .pickhead h3 { margin: 0 } .duelbox .auto { background: var(--tank); color: var(--ink) }
+.duelnews .duo { display: flex; align-items: center; gap: 6px; min-height: 136px } .duelnews h2 { font-size: 38px } .duelnews .duo .x { width: 44px; height: 44px; stroke-width: 2.6 }
+@media (max-width: 719px) { .acts .duelbtn .ping { top: -6px; right: -6px } }
 @media (max-width: 700px) { .duelbox .sides { grid-template-columns: 1fr } .verdict { font-size: 34px } .duelbox .vs2 h2 { font-size: 24px } .duelbox .stick { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
 .score2 { width: 100%; border-collapse: collapse; margin-top: 12px } .score2 th, .score2 td { padding: 6px 4px; text-align: left; border-bottom: 2px solid rgba(11, 26, 32, .2) } .score2 thead th { font: 900 20px/1 var(--disp) } .score2 thead td { font-weight: 700; text-align: center } .score2 tbody td { font: 900 26px/1 var(--disp); text-align: center; width: 60px } .score2 td.win { color: var(--smb) }
 /* añadir fotos: un botón que abre las dos vías, y en la revisión la inmersión de cada rato */

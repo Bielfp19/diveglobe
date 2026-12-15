@@ -18,7 +18,7 @@ for (const [k, o] of Object.entries({ escritorio: { viewport: { width: 1440, hei
   await step('diario', async () => { await p.locator('.mylog').click(); await shot('13-diario', 1500); await down(560); await shot('14-viajes'); await p.locator('.log summary').click(); await p.locator('.tools').evaluate(e => e.scrollIntoView()); await shot('15-copias'); await down(0) })
   await step('inmersion', async () => { await p.locator('.dives .go').last().click(); await shot('16-inmersion', 6000); await down(420); await shot('17-inmersion2') })
   await step('filtros', async () => { await p.locator('.acts button').nth(0).click(); await shot('18-filtros', 2500); await down(560); await shot('19-filtros2') })
-  await step('acerca', async () => { await p.locator('.acts button').nth(2).click(); await shot('20-acerca'); await down(430); await shot('21-acerca2') })
+  await step('acerca', async () => { await p.locator('.acts button[title]').last().click(); await shot('20-acerca'); await down(430); await shot('21-acerca2') })
   await step('revivir', async () => { await p.locator('.mylog').click(); await p.getByRole('button', { name: /Reviu|Reviv/ }).click(); await shot('22-revivir', 6500) })
   await step('regalo', async () => { await p.goto(url + gift); await p.reload(); await shot('23-regalo', 4000); await p.locator('.gift .btn').click(); await shot('24-hundirse', 620); await shot('25-dentro', 1500) })
   console.log(k, 'desborda:', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)); await c.close()

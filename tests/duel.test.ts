@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { broken, eats, fight, homePoints, type Fauna } from '../src/lib/duel'
+import { autoTeam, broken, eats, fight, homePoints, type Fauna } from '../src/lib/duel'
 import type { Species } from '../src/lib/data'
 
 const S: Record<string, Species> = Object.fromEntries(([
@@ -17,6 +17,15 @@ describe('el equipo', () => {
     expect(t('Rhincodon typus', 'Rhincodon typus')).toBe('dup'); expect(t('Rhincodon typus', 'Mola mola')).toBe('legend')
     expect(t('Rhincodon typus', 'Sphyrna lewini', 'Mobula alfredi')).toBe('epic'); expect(t('Epinephelus marginatus', 'Pterois volitans', 'Thalassoma pavo', 'Chromis chromis')).toBe('group')
     expect(t('Epinephelus marginatus', 'Octopus vulgaris', 'Chelonia mydas', 'Lysmata seticaudata', 'Aurelia aurita', 'Muraena helena')).toBe('many')
+  })
+  it('«Tria per mi» coge los que más suman aquí sin romper ninguna regla', () => {
+    const fauna: Fauna = [['Chromis chromis', 900], ['Diplodus vulgaris', 700], ['Thalassoma pavo', 400], ['Epinephelus marginatus', 60], ['Muraena helena', 30], ['Mola mola', 2], ['Lysmata seticaudata', 2]]
+    const team = autoTeam(Object.values(S), sp => homePoints(sp.sci, fauna)), names = team.map(x => x.sci)
+    expect(team).toHaveLength(5); expect(broken(team)).toBeNull()
+    // Mola mola es lo más raro de aquí: entra; luego no cabe otro legendario ni un cuarto pez
+    expect(names).toContain('Mola mola'); expect(names).toContain('Lysmata seticaudata'); expect(names).not.toContain('Rhincodon typus')
+    expect(team.filter(x => x.group === 'fish').length).toBeLessThanOrEqual(3)
+    expect(autoTeam([find('Chromis chromis'), find('Chromis chromis')], () => 1)).toHaveLength(1)
   })
 })
 

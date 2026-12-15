@@ -15,7 +15,7 @@ import type { Friend, Me } from './lib/friends'
 
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const setLs = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
-export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift'
+export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift' | 'duels'
 /** Las pantallas que cuelgan del diario. */
 export const MINE: Panel[] = ['log', 'album', 'friends', 'friend', 'account', 'gift']
 export interface Filters { tiers: Record<Tier, boolean>; type: string | null; depth: number; species: Species | null; cells: Set<string> | null; mine: boolean }
@@ -30,7 +30,7 @@ export interface Incoming { files: File[]; urls?: string[]; siteId?: string; div
 interface S {
   lang: Lang; status: 'loading' | 'ready' | 'error'; sites: Site[]; custom: Site[]; byId: Map<string, Site>; search: (q: string, max?: number) => Site[]
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
-  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
+  friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Species[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; duelSeen: string[]; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
   /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
   acct: (Profile & { email?: string }) | null; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]
@@ -40,11 +40,13 @@ interface S {
   patch(f: Partial<Filters>): void; clearFilters(): void; seek(s: Species | null): Promise<void>
   saveDives(d: Dive[]): Promise<void>; removeDive(id: string): Promise<void>; addSite(s: Site): Promise<void>; saveMedia(m: Media[]): Promise<void>; removeMedia(id: string): Promise<void>; saveFriend(f: Friend): Promise<void>; removeFriend(id: string): Promise<void>; setMe(name: string): Promise<Me>; set(p: Partial<S>): void
 }
+/** Avisos de combate ya vistos en este aparato. */
+const seenDuels = (): string[] => { try { const v = JSON.parse(ls('duelSeen') ?? '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [] } catch { return [] } }
 const guess = (): Lang => { const s = ls('lang'); if (s === 'ca' || s === 'es' || s === 'en') return s; return 'ca' }
 const index = (sites: Site[], custom: Site[]) => { placeTowns(custom); const all = [...custom, ...sites]; return { byId: new Map(all.map(s => [s.id, s])), search: buildSearch(all) } }
 
 export const useStore = create<S>((set, get) => ({
-  lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null,
+  lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null,
   async init() {
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })

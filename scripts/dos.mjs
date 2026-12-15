@@ -34,5 +34,6 @@ Listo: ${url}
   1. En cada ventana: Mi diario → «Entrar con Google» (es de mentira) y pon un nombre distinto, por ejemplo Ana y Bru.
   2. Apunta alguna inmersión con animales en cada una, o importa un diario.
   3. En la de Ana: Amigos → Invitar; copia el enlace y ábrelo en la de Bru.
-  4. En la ficha del amigo: «Retar a…». Elige punto y 5 cromos; en la otra ventana, Amigos → el combate marcado «Te toca».
+  4. Botón «Combate» de arriba → «Reta a un amigo»: amigo, punto y 5 cromos («Elige por mí» los pone solos). «Avisar a…» copia un enlace.
+  5. En la otra ventana: al recargar sale el aviso «… te reta en …», o abre el enlace. Elige y los dos veis el resultado.
 Ctrl+C para apagarlo todo.`)

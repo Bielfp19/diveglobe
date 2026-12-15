@@ -23,7 +23,7 @@ Los puntos de buceo del mundo en un globo 3D, con la fauna observada en cada uno
 - **La película**: con las fotos y los vídeos de una inmersión, un viaje, un punto, un país, una zona o de todo, se monta sola una película con música, la cota y el perfil. Puede ir de un solo animal: solo salen los trozos donde aparece. Se guarda en MP4, en vertical o en horizontal, sin que nada salga del dispositivo.
 - **Reconocer animales**: mira las fotos y los vídeos de una inmersión y propone qué especies salen; los vídeos, segundo a segundo, y apunta en qué segundo sale cada uno. Primero propone lo que se ha visto en ese punto y avisa si lo más probable no consta allí. Puedes rodear al animal con el dedo. Solo se apunta lo que elijas. Se baja una vez (unos 240 MB) y trabaja en el propio aparato, sin enviar las fotos.
 - **Cuenta opcional** con Google: el diario en todos tus aparatos y los amigos en directo.
-- **Combate** entre amigos con cuenta: en un punto, cada uno elige cinco cromos sin ver los del otro. Suma lo que vive allí (más cuanto menos se ve), las fotos propias y lo que se come al equipo contrario.
+- **Combate** entre amigos con cuenta: en un punto, cada uno elige cinco cromos sin ver los del otro. Suma lo que vive allí (más cuanto menos se ve), las fotos propias y lo que se come al equipo contrario. Todo sale del botón «Combat» de la barra de arriba, con un globo cuando te toca: retar en tres pasos (amigo, punto propuesto y equipo, con «Tria per mi»), avisar por WhatsApp o mensaje con un enlace que abre el combate directamente (`?duel=<id>`) y, al abrir la web, un aviso cuando te retan o hay resultado.
 - **Regalar DiveGlobe**: un paquete con carta, e inmersiones compartidas si quieres, que se abre desatando el lazo y sigue con una guía.
 - Sin cuenta, todo se queda en el navegador. Con cuenta, se suben el diario y una copia ligera de cada foto, nunca los originales ni los vídeos.
 
@@ -96,7 +96,7 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_KEY=x npm run build
 npx vite preview --port 4179
 SHOT=carpeta node tests/browser/cloud.mjs   # alta, regalo, guía, amigos y borrado
 SHOT=carpeta node tests/browser/reel.mjs    # la película, de las fotos al MP4
-SHOT=carpeta node tests/browser/duel.mjs    # dos personas se hacen amigas y combaten
+SHOT=carpeta node tests/browser/duel.mjs    # dos personas se hacen amigas, se retan con aviso y enlace, y ven el mismo resultado
 G=<álbum de Google Fotos> P=<colección de GoPro> SHOT=carpeta node tests/browser/links.mjs   # enlaces de verdad
 ```
 

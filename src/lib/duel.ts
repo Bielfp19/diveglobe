@@ -22,6 +22,13 @@ export function broken(team: Species[]): Broken | null {
   return [...g.values()].some(n => n > 3) ? 'group' : null
 }
 
+/** «Tria per mi»: los que más suman aquí, de más a menos, saltándose los que rompen una regla. */
+export function autoTeam(deck: Species[], worth: (sp: Species) => number): Species[] {
+  const out: Species[] = []
+  for (const sp of [...deck].sort((a, b) => worth(b) - worth(a) || rarity(b) - rarity(a) || a.sci.localeCompare(b.sci))) { if (out.length >= TEAM) break; if (!broken([...out, sp])) out.push(sp) }
+  return out
+}
+
 /** Vive aquí: de 1 (lo que más se ve) a 5 (lo que casi nunca se ve). Si no consta, 0. */
 export function homePoints(sci: string, fauna: Fauna): number {
   const k = keyOf({ sci } as Species), hit = fauna.find(([n]) => keyOf({ sci: n } as Species) === k); if (!hit) return 0

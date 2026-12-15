@@ -20,21 +20,30 @@ const B = await open(); await ready(B); await B.goto(hola); await B.locator('.he
 await A.reload(); await A.locator('.count').waitFor(); const told = await A.locator('.hello[open]').waitFor({ timeout: 20000 }).then(() => true, () => false); console.log('   aviso de amistad al recargar:', told)
 if (told) await A.locator('.hello .primary').click(); else { await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(2).click(); await A.locator('.pals .go', { hasText: 'Bru' }).click({ timeout: 30000 }) } await A.locator('.friend').waitFor(); await A.waitForTimeout(1200)
 
-// Ana reta a Bru en un punto
-const go = A.locator('.friend .duels-b .primary'); ok('en la ficha del amigo se le puede retar', await go.count() === 1); await go.click(); await A.locator('.duelbox').waitFor(); await A.waitForTimeout(600); await shot('combat-punt', A)
-const spots = A.locator('.duelbox .pills button'); ok('propone los puntos de los dos', await spots.count() > 2, (await spots.allTextContents()).slice(0, 4).join(' | ')); await spots.first().click()
-const a = await team(A); await A.waitForTimeout(500); await shot('combat-equip', A); ok('Ana elige 5 y las reglas avisan', a.n === 5, JSON.stringify(a))
-ok('cada cromo dice cuánto vale aquí', await A.locator('.duelbox .cbtn .away').count() > 5); await A.locator('.duelbox .stick .primary').click(); await A.locator('.duelbox .verdict, .duelbox .tally').first().waitFor({ timeout: 20000 }); await shot('combat-espera', A); ok('Ana espera a Bru', /Esperando/.test(await A.locator('.duelbox').textContent()))
+// Ana abre «Combate» en la barra de arriba, lee cómo se juega y reta a Bru en tres pasos
+if (phone) ok('la barra de arriba cabe en el móvil', await A.locator('.top .acts').evaluate(e => e.getBoundingClientRect().right <= innerWidth + 1))
+await A.locator('.shut').first().click().catch(() => {}); await A.locator('.top .duelbtn').click(); await A.locator('.duels-p').waitFor(); ok('cómo se juega, la primera vez', await A.locator('.duels-p .how3 li').count() === 3); await shot('combat-pantalla', A)
+await A.locator('.duels-p .b-1 .btn').click(); ok('y luego se esconde', await A.locator('.duels-p .b-1 .how3').count() === 0)
+await A.locator('.duels-p .dare-new .go', { hasText: 'Bru' }).click(); await A.locator('.duelbox').waitFor(); await A.waitForTimeout(600); await shot('combat-punt', A)
+ok('los tres pasos', await A.locator('.duelbox .steps3 li').count() === 3); const pro = A.locator('.duelbox .pro'); ok('propone un punto de los dos', await pro.count() === 1, await pro.textContent().catch(() => '')); await (await pro.count() ? pro : A.locator('.duelbox .pills button').first()).click()
+await A.locator('.duelbox .auto').click({ timeout: 60000 }); await A.waitForTimeout(300); ok('«Elige por mí» pone 5 que cumplen las reglas', await A.locator('.duelbox .cbtn[aria-pressed=true]').count() === 5 && !await A.locator('.duelbox .msg[role=alert]').count()); await shot('combat-equip', A)
+ok('cada cromo dice cuánto vale aquí', await A.locator('.duelbox .cbtn .away').count() > 5); await A.locator('.duelbox .stick .primary').click(); await A.locator('.duelbox .tally').first().waitFor({ timeout: 20000 }); ok('Ana espera a Bru', /Esperando/.test(await A.locator('.duelbox').textContent()))
+await A.locator('.duelbox .row .primary', { hasText: 'Bru' }).click(); await A.locator('.duelbox .msg[role=status]').waitFor(); const link = (await A.evaluate(() => navigator.clipboard.readText())).match(/https?:\S+/)?.[0] ?? ''; ok('«Avisar a Bru» copia un enlace al combate', /[?&]duel=/.test(link), link.replace(/duel=.*/, 'duel=…')); await shot('combat-espera', A)
+await A.locator('.duelbox .shut2').click()
 
-// a Bru le avisan y elige sin ver el equipo de Ana
-await B.reload(); await B.locator('.count').waitFor(); await B.locator('.mylog').click(); await B.waitForTimeout(800); const ping = B.locator('.leaves .ping'); await ping.waitFor({ timeout: 40000 }); ok('a Bru le avisan', (await ping.textContent()) === '1')
-await B.locator('.leaves:visible button').nth(2).click(); await B.waitForTimeout(600); await shot('combat-avis', B); await B.locator('.duels .go.turn').click(); await B.locator('.duelbox').waitFor(); ok('Bru no ve el equipo de Ana', await B.locator('.duelbox .tally').count() === 0)
-const bb = await team(B, true); ok('Bru elige', bb.n === 5, JSON.stringify(bb)); await B.locator('.duelbox .stick .primary').click(); await B.locator('.duelbox .verdict').waitFor({ timeout: 20000 }); await B.waitForTimeout(800); await shot('combat-final-bru', B)
+// a Bru le sale el aviso al abrir la web; dice «ahora no» y el botón de arriba se lo recuerda
+await B.reload(); await B.locator('.count, .panel').first().waitFor(); const news = B.locator('.duelnews[open]'); await news.waitFor({ timeout: 40000 }); await B.waitForTimeout(500); await shot('combat-avis', B); ok('el aviso dice quién y dónde', /Ana/.test(await news.textContent()))
+await news.locator('.btn:not(.primary)').click(); await B.waitForTimeout(300); ok('el botón Combate lleva la cuenta', (await B.locator('.top .duelbtn .ping').textContent()) === '1')
+// y abre el enlace de Ana: va directo a elegir, sin ver el equipo de Ana
+await B.goto(link); await B.locator('.duelbox').waitFor({ timeout: 40000 }); await B.locator('.duelbox .cards .cbtn').first().waitFor({ timeout: 60000 }); ok('el enlace abre el combate', /Ana/.test(await B.locator('.duelbox .say').textContent())); ok('Bru no ve el equipo de Ana', await B.locator('.duelbox .tally').count() === 0)
+const bb = await team(B, true); ok('Bru elige a mano', bb.n === 5, JSON.stringify(bb)); await B.locator('.duelbox .stick .primary').click(); await B.locator('.duelbox .verdict').waitFor({ timeout: 20000 }); await B.waitForTimeout(800); await shot('combat-final-bru', B)
 const vb = await B.locator('.duelbox .verdict').textContent()
 
-// Ana ve lo mismo sin tocar nada
-await A.locator('.duelbox .verdict').waitFor({ timeout: 20000 }); await A.waitForTimeout(800); await shot('combat-final-ana', A); const va = await A.locator('.duelbox .verdict').textContent()
-const score = v => (/(\d+)–(\d+)/.exec(v) ?? []).slice(1).map(Number); ok('los dos ven el mismo resultado', score(va).join() === score(vb).reverse().join(), `${va} / ${vb}`)
-ok('cada animal explica sus puntos', await A.locator('.duelbox .tally li').count() === 10)
-await A.locator('.duelbox .shut2').click(); await A.waitForTimeout(500); if (!await A.locator('.leaves:visible').count()) await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(2).click(); await A.waitForTimeout(800); await shot('combat-marcador', A); ok('el marcador cuenta el combate', await A.locator('.friends table.score2 tbody tr').count() === 1)
+// Ana vuelve: le sale el resultado, el mismo que ve Bru
+await A.reload(); await A.locator('.count, .panel').first().waitFor(); const res = A.locator('.duelnews[open]'); await res.waitFor({ timeout: 40000 }); await A.waitForTimeout(500); await shot('combat-resultat', A); const va = await res.locator('h2').textContent()
+const score = v => (/(\d+)–(\d+)/.exec(v) ?? []).slice(1).map(Number); ok('los dos ven el mismo resultado', score(va).length === 2 && score(va).join() === score(vb).reverse().join(), `${va} / ${vb}`)
+await res.locator('.primary').click(); await A.locator('.duelbox .verdict').waitFor({ timeout: 20000 }); ok('cada animal explica sus puntos', await A.locator('.duelbox .tally li').count() === 10); await shot('combat-final-ana', A)
+await A.locator('.duelbox .shut2').click(); await A.waitForTimeout(400); ok('ya no hay nada pendiente', await A.locator('.top .duelbtn .ping').count() === 0)
+await A.locator('.top .duelbtn').click(); await A.locator('.duels-p').waitFor(); await A.waitForTimeout(500); await shot('combat-marcador', A); ok('el marcador cuenta el combate', await A.locator('.duels-p table.score2 tbody tr').count() === 1)
+await A.reload(); await A.locator('.count').waitFor(); await A.waitForTimeout(6000); ok('el resultado visto no vuelve a avisar', await A.locator('.duelnews[open]').count() === 0)
 console.log(bad ? `${bad} FALLOS` : 'TODO BIEN'); await b.close()
