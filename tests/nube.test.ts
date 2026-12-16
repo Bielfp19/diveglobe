@@ -47,6 +47,8 @@ describe('enlaces compartidos', () => {
     const ok = (async (u: string, o: RequestInit) => u.startsWith(LH) ? new Response(null, { status: 302, headers: { location: 'https://rr1---sn-x.googlevideo.com/v' } }) : new Response('abc', { status: 206, headers: { 'content-type': 'video/mp4', 'content-range': `${(o.headers as any).range}/9`, 'set-cookie': 'no' } })) as typeof fetch
     const r = await pass(LH + '=m18', 'bytes=0-2', ok); expect(r.status).toBe(206); expect(r.headers.get('content-range')).toBe('bytes=0-2/9'); expect(r.headers.get('set-cookie')).toBeNull(); expect(await r.text()).toBe('abc')
     expect((await pass(LH, null, (async () => new Response('<html>', { headers: { 'content-type': 'text/html' } })) as typeof fetch)).status).toBe(415)
+    expect((await pass(LH, null, (async () => new Response('<svg onload="x()"/>', { headers: { 'content-type': 'image/svg+xml' } })) as typeof fetch)).status).toBe(415)
+    const jpg = await pass(LH, null, (async () => new Response('x', { headers: { 'content-type': 'image/jpeg' } })) as typeof fetch); expect(jpg.status).toBe(200); expect(jpg.headers.get('x-content-type-options')).toBe('nosniff')
   })
   it('sin sesión no hace nada', async () => {
     let called = false; const f = (async () => { called = true; return new Response('') }) as typeof fetch

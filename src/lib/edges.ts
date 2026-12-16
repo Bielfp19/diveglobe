@@ -4,6 +4,10 @@
 /** Servidores de fotos que dejan leer sus píxeles desde otra web. */
 export const readable = (u: string) => /^https:\/\/(inaturalist-open-data\.s3\.amazonaws\.com|upload\.wikimedia\.org)\//.test(u)
 
+/** La misma foto con otra dirección para leerla: si el navegador ya la tenía guardada de una carga normal (sin permiso de
+ *  lectura), esa copia haría fallar la lectura. El servidor no mira el parámetro. */
+export const corsUrl = (u: string) => u + (u.includes('?') ? '&' : '?') + 'dg=1'
+
 const hex = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')
 
 type RGB = [number, number, number]

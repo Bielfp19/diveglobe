@@ -2,7 +2,7 @@ import type { Site } from '../src/types'
 import { describe, expect, it } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, freshwater, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -59,5 +59,13 @@ describe('drawSite', () => {
   it('otro punto no repite el actual, y sin candidatos no hay punto', () => {
     expect(drawSite(sites, rich, 40, () => 0, 'a')?.id).toBe('b')
     expect(drawSite(sites, rich, 500)).toBeNull()
+  })
+})
+
+describe('agua dulce', () => {
+  it('cenotes, lagos y canteras son de agua dulce; los pecios y arrecifes con nombre de río, no', () => {
+    const f = (name: string, type: string | null = null) => freshwater({ name, type })
+    expect(f('Cenote Dos Ojos')).toBe(true); expect(f('Walchensee')).toBe(true); expect(f('Lago di Garda')).toBe(true); expect(f('Kreidesee Hemmoor')).toBe(true); expect(f('Vobster Quay', 'lake')).toBe(true)
+    expect(f('Ostsee Wrack')).toBe(false); expect(f('Grevelingenmeer')).toBe(false); expect(f('Rio de Janeiro Maru')).toBe(false); expect(f('Jellyfish Lake')).toBe(false); expect(f('Carall Bernat')).toBe(false)
   })
 })

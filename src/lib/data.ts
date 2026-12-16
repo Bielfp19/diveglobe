@@ -42,9 +42,10 @@ export async function loadSites(): Promise<Site[]> {
   return out
 }
 
-export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string; /** Rareza del cromo, de 0 (común) a 4 (legendario). */ r?: number }
+export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string; /** Rareza del cromo, de 0 (común) a 4 (legendario). */ r?: number
+  /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella. Sin dato, de mar. */ w?: 1 | 2 }
 let speciesP: Promise<Map<number, Species>> | undefined
-export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7] }]))).catch(e => { speciesP = undefined; throw e })
+export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined }]))).catch(e => { speciesP = undefined; throw e })
 /** Índice único de nombres (cualquier idioma y científico): son 18.000 especies, se construye una vez. */
 let index: { all: Species[]; by: Map<string, Species> } | undefined
 export const speciesIndex = () => loadSpecies().then(m => { if (!index) { const all = [...m.values()], by = new Map<string, Species>(); for (const s of all) for (const n of [s.en, s.es, s.ca, s.sci]) if (n) by.set(norm(n), s); index = { all, by } } return index })
@@ -82,13 +83,19 @@ export interface Fauna { total: number; list: { sp: Species; n: number }[] }
 const TAXA = '47178,47273,60450,152871,46306,372234,492346,47115,47534,47549,48824,130868,47186,49796,47490,51508,52318'
 const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark', 47273], ['turtle', 372234], ['mammal', 40151], ['snake', 492346], ['seahorse', 49106], ['octopus', 47459], ['slug', 47113], ['mollusc', 47115], ['jelly', 48332], ['jelly', 51508], ['coral', 47533], ['jelly', 47534], ['crab', 47187], ['star', 47549], ['sponge', 48824], ['tunicate', 130868], ['worm', 47490], ['worm', 52318], ['fish', 47178]]
 const cache = new Map<string, Fauna>()
+/** Un punto de agua dulce: lago, cantera, embalse, río o cenote. Ahí no se buscan animales de mar, aunque la costa quede cerca. */
+const FRESH = /\b(cenotes?|lagos?|lakes?|lac|laghi|lagoa|quarry|cantera|carri[eè]re|steinbruch|kiesgrube|baggersee|embalse|pantano|reservoir|barrage|stausee|talsperre|r[ií]o|river|rivi[eè]re|fluss|springs?|sinkhole|jezero|jezioro|järvi|sjön?)\b|\w{3,}(?<!(ost|nord|wadden))see\b/i
+export const freshwater = (s: { type: string | null; name: string }) => s.type === 'lake' || (FRESH.test(s.name) && !/reef|wreck|wrack|maru|arrecife|pecio|[ée]pave|jellyfish|marine/i.test(s.name))
+
 export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promise<Fauna> {
   const key = s.id + lang, hit = cache.get(key); if (hit) return hit
   let out: Fauna
   const r = await fetch(url(`fauna/${cellOf(s.lat, s.lon)}.json`), { signal }).catch(e => { if (signal.aborted) throw e; return null })
   if (r?.ok && r.headers.get('content-type')?.includes('json')) {
     const d = await r.json() as { t: number; s: [number, number][] }, sp = await loadSpecies()
-    out = { total: d.t, list: d.s.flatMap(([id, n]) => sp.has(id) ? [{ sp: sp.get(id)!, n }] : []) }
+    // en agua dulce, solo lo que vive en ella; en el mar, nada que viva solo en agua dulce
+    const fresh = freshwater(s), list = d.s.flatMap(([id, n]) => { const x = sp.get(id); return x && (fresh ? x.w : x.w !== 2) ? [{ sp: x, n }] : [] })
+    out = { total: fresh ? list.length : d.t, list }
   } else { // sin cálculo previo: consulta en vivo
     const q = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?lat=${s.lat}&lng=${s.lon}&radius=8&taxon_id=${TAXA}&without_taxon_id=47485&quality_grade=research&captive=false&hrank=species&per_page=200&locale=${lang}`, { signal })
     if (!q.ok) throw new Error('inat')

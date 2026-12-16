@@ -96,8 +96,9 @@ export async function pass(url: string, range: string | null, f: typeof fetch = 
     const r = await f(at, { redirect: 'manual', headers: { 'user-agent': UA, ...(range && /^bytes=\d*-\d*$/.test(range) ? { range } : {}) } })
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { at = new URL(r.headers.get('location')!, at).href; continue }
     const h = new Headers(); for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag']) { const v = r.headers.get(k); if (v) h.set(k, v) }
-    if (!/^(image|video)\//.test(h.get('content-type') ?? '') && r.ok) return new Response('no', { status: 415 })
-    h.set('cache-control', 'private, max-age=3600'); return new Response(r.body, { status: r.status, headers: h })
+    // solo fotos y vídeos de verdad: un SVG puede llevar código dentro
+    if (r.ok && !/^(image\/(jpeg|png|webp|gif|heic|heif|avif)|video\/[\w.+-]+)(;|$)/i.test(h.get('content-type') ?? '')) return new Response('no', { status: 415 })
+    h.set('cache-control', 'private, max-age=3600'); h.set('x-content-type-options', 'nosniff'); return new Response(r.body, { status: r.status, headers: h })
   }
   return new Response('no', { status: 508 })
 }

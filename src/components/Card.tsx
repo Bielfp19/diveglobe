@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { Check, Clapperboard, MapPin, RotateCw, X } from 'lucide-react'
 import { factsOf, size, tipsAbout, weight, wikiOf, type Facts, type Wiki } from '../lib/about'
 import { animalCut } from '../lib/cuts'
-import { edgesOf, readable } from '../lib/edges'
+import { corsUrl, edgesOf, readable } from '../lib/edges'
 import { useStore, useT } from '../store'
 import { collect, hash, keyOf, logged, mission, proof, QUEST, questy, RARE, rarity, type Got } from '../lib/cards'
 import { commonName, faunaFor, type Fauna, type Species } from '../lib/data'
@@ -39,7 +39,7 @@ function Photo({ src, eager, onBad }: { src: string; eager: boolean; onBad: () =
   useEffect(() => { const i = ref.current; if (i?.complete) fill(i) }, [cors])
   return <>
     <i className="phfill" style={fit?.fill ? { background: fit.fill } : undefined} aria-hidden="true" />
-    <img ref={ref} key={cors ? 'c' : 'n'} className={`whole ${fit ? fit.wide ? 'w' : 't' : ''}`} src={src} crossOrigin={cors ? 'anonymous' : undefined} onLoad={(e: SyntheticEvent<HTMLImageElement>) => fill(e.currentTarget)}
+    <img ref={ref} key={cors ? 'c' : 'n'} className={`whole ${fit ? fit.wide ? 'w' : 't' : ''}`} src={cors ? corsUrl(src) : src} crossOrigin={cors ? 'anonymous' : undefined} onLoad={(e: SyntheticEvent<HTMLImageElement>) => fill(e.currentTarget)}
       onError={() => { if (cors) setCors(false); else onBad() }} alt="" loading={eager ? 'eager' : 'lazy'} draggable={false} />
   </>
 }
