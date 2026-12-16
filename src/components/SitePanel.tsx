@@ -87,6 +87,9 @@ export function SitePanel({ site }: { site: Site }) {
   if (sea?.temp !== undefined) facts.push([t('seaNow'), `${dec(sea.temp)} °C`])
   if (sea?.wave !== undefined) facts.push([t('waves'), `${dec(sea.wave)} m`])
   if (site.diff) facts.push([t('level'), t(`l${site.diff}` as 'l1')])
+  const span = ([a, b]: [number, number]) => a === b ? `${a.toLocaleString(s.lang)} m` : `${a.toLocaleString(s.lang)}–${b.toLocaleString(s.lang)} m`
+  if (fauna?.census?.depth && !site.depth) facts.push([t('censusDepth'), span(fauna.census.depth)])
+  if (fauna?.census?.vis) facts.push([t('censusVis'), span(fauna.census.vis)])
   const [srcName, srcUrl] = SRC[site.src] ?? [t('t_custom'), '']
   const extra = [site.days && `${site.days} ${t(site.days === 1 ? 'loggedDay1' : 'loggedDays')}`, site.surveys && `${site.surveys} ${t(site.surveys === 1 ? 'survey1' : 'surveys')}`, site.approx && t('approx')].filter(Boolean)
 

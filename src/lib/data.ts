@@ -80,7 +80,7 @@ export async function seenAround(lat: number, lon: number): Promise<Map<number, 
 }
 
 export interface Fauna { total: number; list: { sp: Species; n: number }[]
-  /** Lo que contaron los censos de Reef Life Survey en este mismo punto (CC BY 4.0): fauna del punto, no de la zona. */ census?: { days: number; surveys: number; list: { sp: Species; n: number }[] } }
+  /** Lo que contaron los censos de Reef Life Survey en este mismo punto (CC BY 4.0): fauna del punto, no de la zona. */ census?: { days: number; surveys: number; list: { sp: Species; n: number }[]; /** De la menor a la mayor, en metros. */ depth?: [number, number]; /** La mitad central de los censos, en metros. */ vis?: [number, number] } }
 const TAXA = '47178,47273,60450,152871,46306,372234,492346,47115,47534,47549,48824,130868,47186,49796,47490,51508,52318'
 const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark', 47273], ['turtle', 372234], ['mammal', 40151], ['snake', 492346], ['seahorse', 49106], ['octopus', 47459], ['slug', 47113], ['mollusc', 47115], ['jelly', 48332], ['jelly', 51508], ['coral', 47533], ['jelly', 47534], ['crab', 47187], ['star', 47549], ['sponge', 48824], ['tunicate', 130868], ['worm', 47490], ['worm', 52318], ['fish', 47178]]
 const cache = new Map<string, Fauna>()
@@ -94,7 +94,7 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
   const key = s.id + lang, hit = cache.get(key); if (hit) return hit
   let out: Fauna
   const r = await fetch(url(`fauna/${cellOf(s.lat, s.lon)}.json`), { signal }).catch(e => { if (signal.aborted) throw e; return null })
-  const d = r?.ok && r.headers.get('content-type')?.includes('json') ? await r.json() as { t?: number; s?: [number, number][]; c?: Record<string, [number, number, [number, number][]]> } : null
+  const d = r?.ok && r.headers.get('content-type')?.includes('json') ? await r.json() as { t?: number; s?: [number, number][]; c?: Record<string, [number, number, [number, number][], ([number, number] | 0)?, [number, number]?]> } : null
   const counted = d?.c && Object.hasOwn(d.c, s.id) ? d.c[s.id] : undefined
   if (d?.s) {
     const sp = await loadSpecies()
@@ -107,7 +107,7 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
     const d = await q.json(), known = await loadSpecies().catch(() => new Map<number, Species>())
     out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; return { n: x.count, sp: known.get(t.id) ?? { r: 2, id: t.id, sci: t.name, group: GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other', [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
   }
-  if (counted) { const sp = await loadSpecies(); out.census = { days: counted[0], surveys: counted[1], list: counted[2].flatMap(([id, n]) => { const x = sp.get(id); return x ? [{ sp: x, n }] : [] }) } }
+  if (counted) { const sp = await loadSpecies(); out.census = { days: counted[0], surveys: counted[1], list: counted[2].flatMap(([id, n]) => { const x = sp.get(id); return x ? [{ sp: x, n }] : [] }), ...counted[3] && { depth: counted[3] }, ...counted[4] && { vis: counted[4] } } }
   cache.set(key, out); return out
 }
 

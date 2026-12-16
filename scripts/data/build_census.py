@@ -1,6 +1,6 @@
 """Une los censos de Reef Life Survey (data/cache/rls-fauna.json, de fetch_rls.py) con los puntos de la base.
 Cada censo va al punto de Reef Life Survey con su nombre (a menos de 3 km) y a los puntos de buceo con el mismo nombre
-o a menos de 300 m. Salida: data/cache/census-sites.json {id del punto: {"d": días de censo, "n": censos, "c": celda, "s": [[binomio, censos en que salió], …]}}.
+o a menos de 300 m. Salida: data/cache/census-sites.json {id del punto: {"d": días de censo, "n": censos, "c": celda, "s": [[binomio, censos en que salió], …], "dep": [mín, máx], "vis": [p25, p75]}}.
 Lee también extra.json. build_fauna.py lo mete en el archivo de fauna de la celda de cada punto."""
 import collections, json, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -28,10 +28,16 @@ def main():
             k = km(here, s)
             if (s["src"] == "reef-life-survey" and core(s["name"]) == n and k < 3) or (k < 1.5 and core(s["name"]) == n) or (s["tier"] == "dive" and k < .5): got.append(s["id"])
         for i in got:
-            o = out.setdefault(i, {"d": 0, "n": 0, "s": {}, "c": cell[i]}); o["d"] += c["days"]; o["n"] += c["n"]
+            o = out.setdefault(i, {"d": 0, "n": 0, "s": {}, "c": cell[i], "dep": [], "vis": []}); o["d"] += c["days"]; o["n"] += c["n"]; o["dep"] += c.get("dep", []); o["vis"] += c.get("vis", [])
             for x, m in sp: o["s"][x] = o["s"].get(x, 0) + m
         hits["con punto" if got else "sin punto"] += 1
-    for o in out.values(): o["s"] = sorted(o["s"].items(), key=lambda x: -x[1])[:TOP]
+    q = lambda l, f: sorted(l)[min(len(l) - 1, int(len(l) * f))]
+    for o in out.values():
+        o["s"] = sorted(o["s"].items(), key=lambda x: -x[1])[:TOP]
+        # profundidad de los censos (de la menor a la mayor) y visibilidad típica (la mitad central de los censos), en metros enteros
+        dep, vis = o.pop("dep"), o.pop("vis")
+        if dep: o["dep"] = [round(min(dep)), round(max(dep))]
+        if len(vis) >= 3: o["vis"] = [round(q(vis, .25)), round(q(vis, .75))]
     (ROOT / "data/cache/census-sites.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print(dict(hits), "puntos con censo", len(out), "de buceo", sum(1 for s in sites if s["id"] in out and s["tier"] == "dive"))
 

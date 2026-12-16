@@ -27,7 +27,7 @@ def rows(name, props, sort):
         start += PAGE
 
 def main():
-    surveys = {r["survey_id"]: r for r in rows("ep_survey_list_public_data", ["survey_id", "site_code", "site_name", "country", "latitude", "longitude", "survey_date"], "survey_id")}
+    surveys = {r["survey_id"]: r for r in rows("ep_survey_list_public_data", ["survey_id", "site_code", "site_name", "country", "latitude", "longitude", "survey_date", "depth", "visibility"], "survey_id")}
     names = {r["species_id"]: r["species_name"] for r in rows("ep_species_list_data", ["species_id", "species_name"], "species_id")}
     site = collections.defaultdict(lambda: {"sp": collections.defaultdict(set), "surveys": set(), "days": set()})  # una especie sale varias veces por censo (métodos, tramos): se cuentan censos distintos
     for r in rows("ep_species_survey_data", ["species_id", "survey_id"], "survey_id,species_id"):
@@ -35,7 +35,12 @@ def main():
         if not s or len(n) < 2 or not n[1].isalpha() or not n[1].islower(): continue  # solo especies con binomio (fuera «Pomacentrus sp.», grupos…)
         o = site[s["site_code"]]; o["sp"][f"{n[0]} {n[1]}"].add(r["survey_id"]); o["surveys"].add(r["survey_id"]); o["days"].add(s["survey_date"][:10]); o["s"] = s
     cc = json.loads((ROOT / "data/raw/country-codes.json").read_text(encoding="utf8")) if (ROOT / "data/raw/country-codes.json").exists() else {}
-    out = [{"name": o["s"]["site_name"], "lat": float(o["s"]["latitude"]), "lon": float(o["s"]["longitude"]), "cc": cc.get(o["s"]["country"]), "code": k, "n": len(o["surveys"]), "days": len(o["days"]), "sp": {x: len(v) for x, v in o["sp"].items()}} for k, o in site.items()]
+    num = lambda v: float(v) if v not in (None, "") else None
+    dep, vis = collections.defaultdict(list), collections.defaultdict(list)  # profundidad y visibilidad de cada censo, por punto
+    for x in surveys.values():
+        if (d := num(x.get("depth"))) and 0 < d < 60: dep[x["site_code"]].append(d)
+        if (v := num(x.get("visibility"))) and 0 < v < 60: vis[x["site_code"]].append(v)
+    out = [{"dep": dep[k], "vis": vis[k], "name": o["s"]["site_name"], "lat": float(o["s"]["latitude"]), "lon": float(o["s"]["longitude"]), "cc": cc.get(o["s"]["country"]), "code": k, "n": len(o["surveys"]), "days": len(o["days"]), "sp": {x: len(v) for x, v in o["sp"].items()}} for k, o in site.items()]
     # la lista de puntos para build_sites.py (antes salía de la copia de GBIF, solo australiana)
     per = collections.defaultdict(set); [per[x["site_code"]].add(x["survey_date"][:10]) for x in surveys.values()]
     first = {}; [first.setdefault(x["site_code"], x) for x in surveys.values()]

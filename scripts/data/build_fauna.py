@@ -31,7 +31,7 @@ for sid, o in census.items():
         i = by_sci.get(x)
         if i and i not in got: got.add(i); l.append([i, m])
     if len(l) >= 5:
-        cen[o["c"]][sid] = [o["d"], o["n"], l]
+        cen[o["c"]][sid] = [o["d"], o["n"], l] + ([o.get("dep", 0), o["vis"]] if o.get("vis") else [o["dep"]] if o.get("dep") else [])
         for i, _ in l: where[i].append(o["c"])
 print("puntos con censo", sum(len(v) for v in cen.values()), "especies solo de censo", len(set(sp) - inat), flush=True)
 free = ROOT / "data/raw/photos.json"
@@ -88,7 +88,7 @@ for c in set(cells) | set(cen):
             g = sp[id][1]; per[g] += 1
             if per[g] <= (40 if g in STAR else 18): keep.append([id, n])
         o = {"t": d["total"], "s": keep}
-    if c in cen: o["c"] = cen[c]  # {punto: [días de censo, censos, [[especie, censos en que salió], …]]}
+    if c in cen: o["c"] = cen[c]  # {punto: [días de censo, censos, [[especie, censos en que salió], …], [prof. mín., máx.]?, [visibilidad típica]?]}
     (OUT / "fauna" / f"{c}.json").write_text(json.dumps(o, separators=(",", ":")), encoding="utf8")
 keys = sorted(set(cells) | set(cen)); ix = {c: i for i, c in enumerate(keys)}
 idx = {}
