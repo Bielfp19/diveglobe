@@ -33,7 +33,7 @@ await p.locator('.log .chron').scrollIntoViewIfNeeded(); await wait(300); await 
 await box.fill('zzzz'); await wait(300); ok('sin resultados lo dice', /Ninguna/.test(await p.locator('.log .finder .found').textContent() ?? '') && await rows() === 0)
 await p.locator('.log .finder .clear').click(); await wait(300); ok('la × lo borra todo', await box.inputValue() === '' && await p.locator('.log .chron .yr.on').count() === 1)
 
-await p.locator('.panel:visible .leaves button').nth(2).click(); await p.locator('.panel.nums').waitFor(); await wait(900)
+await p.locator('.panel:visible .leaves button').nth(1).click(); await p.locator('.panel.nums').waitFor(); await wait(900)
 ok('Cifras abierta', (await p.locator('.panel.nums h2').textContent()) === 'Cifras')
 const stamps = await p.locator('.nums .pass .stamp').count(); ok('un sello por país', stamps >= 3, `${stamps} sellos`)
 const first = await p.locator('.nums .pass .stamp').first().getAttribute('aria-label'); ok('el país con más inmersiones va primero', /España/.test(first ?? ''), first)

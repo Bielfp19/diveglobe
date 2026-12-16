@@ -19,7 +19,7 @@ const rpc = (p, fn, args = {}) => p.evaluate(async ([api, fn, args]) => {
   const tok = JSON.parse(localStorage.getItem('dg-auth')).access_token
   const r = await fetch(`${api}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { authorization: `Bearer ${tok}`, apikey: 'x', 'content-type': 'application/json' }, body: JSON.stringify(args) }); return r.json()
 }, [api, fn, args])
-const stats = async p => { if (!await p.locator('.panel.nums').count()) { if (!await p.locator('.panel:visible .leaves').count()) await p.locator('.mylog').click(); await p.locator('.panel:visible .leaves button').nth(2).click() } await p.locator('.panel.nums').waitFor(); await p.waitForTimeout(800) }
+const stats = async p => { if (!await p.locator('.panel.nums').count()) { if (!await p.locator('.panel:visible .leaves').count()) await p.locator('.mylog').click(); await p.locator('.panel:visible .leaves button').nth(1).click() } await p.locator('.panel.nums').waitFor(); await p.waitForTimeout(800) }
 
 // ── Mar, con diario: tiene puntos
 const A = await open()

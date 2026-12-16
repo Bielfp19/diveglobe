@@ -29,7 +29,7 @@ for (const i of [0, 1]) await p.locator('.giftp .check').nth(i).click()
 await p.locator('.giftp form .btn.primary').click(); await p.locator('.gcard').first().waitFor({ timeout: 15000 }); await p.waitForTimeout(700); await shot('regalo-hecho', p); await wide('tarjeta', p)
 await p.locator('.giftp .row .btn').first().click(); await p.waitForTimeout(300); const link = await p.evaluate(() => navigator.clipboard.readText()); ok('enlace corto', /#obre=[0-9a-f]{32}$/.test(link), link)
 if (!phone) { await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(300); await shot('imprimir', p); await p.emulateMedia({ media: null }) }
-await p.locator('.giftp .row .btn').nth(2).click(); await p.locator('.present[open]').waitFor(); await p.waitForTimeout(900); ok('quien regala puede probarlo', await p.locator('.tug').count() === 1); await p.locator('.present .out').click()
+await p.locator('.giftp .row .btn:has(.lucide-eye)').click(); await p.locator('.present[open]').waitFor(); await p.waitForTimeout(900); ok('quien regala puede probarlo', await p.locator('.tug').count() === 1); await p.locator('.present .out').click()
 
 // ── Ona lo abre
 const B = await open(), q = B.p; await q.goto(link); await q.locator('.present .tug').waitFor({ timeout: 60000 }); await q.waitForTimeout(1500); await shot('paquete', q); await wide('paquete', q)

@@ -227,3 +227,4 @@ progress { appearance: none; display: block; width: 100%; height: 16px; border: 
 @media (max-width: 380px) { .wm { font-size: 19px } .acts button { padding: 0 8px } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }
 .site .pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -22px 0 calc(var(--gut) * -1); padding: 3px 22px 6px var(--gut); scrollbar-width: none } .site .pills button { flex: none }
+.count b small { font-size: .4em; font-stretch: 100%; letter-spacing: 0; margin-left: .1em; opacity: .82 }

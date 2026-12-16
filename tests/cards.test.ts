@@ -16,6 +16,13 @@ describe('cromos verificados', () => {
     // el diario de un amigo no trae fotos: no se le quita el color
     expect(collect(dives, find).get('muraena helena')?.ok).toBe(true)
   })
+  it('los de un regalo, verificados si quien lo regaló los tiene verificados', () => {
+    const mark = 'g' + 'a'.repeat(32) + '-', dives = [dive(mark + '1', '2026-01-01', ['Mola mola', 'Muraena helena']), dive('mia', '2026-01-02', ['Mola mola', 'Sphyraena barracuda'])]
+    const ok = proof([], find, { dives, lent: { [mark]: ['Mola mola', 'Sphyraena barracuda'] } }), got = collect(dives, find, ok)
+    expect(got.get('mola mola')?.ok).toBe(true); expect(got.get('muraena helena')?.ok).toBe(false)
+    // la barracuda la tiene verificada quien regaló, pero tú la viste en otra inmersión, no en la regalada
+    expect(got.get('sphyraena barracuda')?.ok).toBe(false)
+  })
   it('se avisa una vez al conseguirlo y otra al verificarse; nunca más', () => {
     const told: Told = {}, dives = [dive('a', '2026-01-01', ['Sphyraena barracuda', 'Muraena helena'])]
     const first = tell(told, collect(dives, find, new Set(['sphyraena barracuda'])))

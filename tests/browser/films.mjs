@@ -17,6 +17,6 @@ await films.locator('.pills').nth(1).locator('button', { hasText: /ballena/i }).
 await films.locator('> .btn').click(); await p.locator('.cine[open]').waitFor(); await p.locator('.cine .screen canvas').waitFor({ timeout: 60000 }); await p.waitForTimeout(2500); await shot('peli-animal'); ok('la peli del animal lleva su nombre', /ballena/i.test(await p.locator('.cine').getAttribute('aria-label')))
 await p.locator('.cine .out').click(); await p.waitForTimeout(600)
 // desde el cromo
-await p.locator('.leaves button').nth(1).click(); await p.waitForTimeout(1200); await p.locator('.cards button', { hasText: /ballena/i }).first().click(); await p.waitForTimeout(800); const fromCard = p.locator('.hand-card .btn:has(.lucide-clapperboard)'); ok('el cromo tiene su peli', await fromCard.count() === 1)
+await p.locator('.leaves button').nth(2).click(); await p.waitForTimeout(1200); await p.locator('.cards button', { hasText: /ballena/i }).first().click(); await p.waitForTimeout(800); const fromCard = p.locator('.hand-card .btn:has(.lucide-clapperboard)'); ok('el cromo tiene su peli', await fromCard.count() === 1)
 await fromCard.click(); await p.locator('.cine .screen canvas').waitFor({ timeout: 60000 }); ok('y se abre', true); await p.locator('.cine .out').click(); await p.waitForTimeout(600)
 console.log(bad ? `${bad} FALLOS` : 'TODO BIEN'); await b.close()

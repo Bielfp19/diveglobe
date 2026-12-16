@@ -35,7 +35,7 @@ interface S {
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
   friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Won[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; duelSeen: string[]; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
   /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
-  acct: (Profile & { email?: string }) | null; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
+  acct: (Profile & { email?: string }) | null; /** De cada regalo abierto, los animales que quien lo regaló tiene verificados. */ lent: Record<string, string[]>; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]
   /** Inmersión que se abre directamente para completarla (recién creada al guardar fotos). */
   fill: string | null
@@ -62,7 +62,7 @@ const index = (sites: Site[], custom: Site[]) => {
 }
 
 export const useStore = create<S>((set, get) => ({
-  asks: { got: [], sent: [] }, trail: [], points: null, lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
+  asks: { got: [], sent: [] }, trail: [], points: null, lent: {}, lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
   async init() {
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })
@@ -94,7 +94,7 @@ let told: Told | null = (() => { try { const v = JSON.parse(ls('cardsTold') ?? '
 /** Cromos nuevos o recién verificados tras un cambio en el diario o en las fotos. `quiet`: lo que llega de la nube o al abrir, que ya se avisó donde se hizo. */
 async function news(quiet = false) {
   try { await speciesIndex() } catch { return }
-  const st = useStore.getState(), first = told === null, now = collect(st.dives, findSpecies, proof(st.media, findSpecies)), won = tell(told ??= {}, now); setLs('cardsTold', JSON.stringify(told))
+  const st = useStore.getState(), first = told === null, now = collect(st.dives, findSpecies, proof(st.media, findSpecies, st)), won = tell(told ??= {}, now); setLs('cardsTold', JSON.stringify(told))
   if (quiet || first || !won.length) return
   const keep = st.fresh.filter(x => !won.some(w => w.sp.sci === x.sp.sci)); st.set({ fresh: [...keep, ...won], ok: 0 })
 }

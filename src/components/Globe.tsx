@@ -17,6 +17,12 @@ const fc = (features: any[]) => ({ type: 'FeatureCollection' as const, features 
 const feat = (s: Site) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { id: s.id, t: s.tier, n: s.name, r: s.tier === 'dive' || s.tier === 'custom' ? 0 : s.tier === 'feature' ? 2 : 1 } })
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const home = () => Math.log2(Math.min(innerWidth * .9, innerHeight * .86) / 141)
+/** Tu sitio en el mundo: el punto donde más has bajado. */
+export function homeOf(dives: { siteId?: string; lat?: number; lon?: number }[], byId: Map<string, Site>): [number, number] | null {
+  const n = new Map<string, number>(); for (const d of dives) if (d.siteId && byId.has(d.siteId)) n.set(d.siteId, (n.get(d.siteId) ?? 0) + 1)
+  const top = [...n].sort((a, b) => b[1] - a[1])[0]; if (top) { const x = byId.get(top[0])!; return [x.lat, x.lon] }
+  const g = dives.find(d => d.lat !== undefined && d.lon !== undefined); return g ? [g.lat!, g.lon!] : null
+}
 
 /** Agrupa lugares propios que se tocarían en pantalla a este zoom. */
 function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[][] {
@@ -30,7 +36,7 @@ function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[]
 
 export function Globe() {
   const box = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), ready = useRef(false), spin = useRef(true), medals = useRef<Marker[]>([])
-  const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel, media, play, friends, friendId, here } = useStore()
+  const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel, media, play, friends, friendId, here, status } = useStore(), aimed = useRef(false)
   const dived = useMemo(() => new Set(dives.map(d => d.siteId).filter(Boolean) as string[]), [dives])
   const shown = useMemo(() => visible([...custom, ...sites], filters, dived), [sites, custom, filters, dived])
   const spots = useMemo(() => spotsOf(dives, byId), [dives, byId])
@@ -157,6 +163,13 @@ export function Globe() {
     return () => { cancelAnimationFrame(raf); removeEventListener('globe-zoom', zoom); medals.current = []; m.remove(); map.current = null; ready.current = false }
   }, [])
   useEffect(() => draw.current(), [shown, spots, site, base, lang, route, media, focus, play, theirs, here])
+  // al llegar, el globo mira hacia ti: donde más has buceado o, si ya diste permiso a la ubicación, donde estás. Sin pedir nada.
+  useEffect(() => {
+    const m = map.current; if (status !== 'ready' || !m || aimed.current) return; aimed.current = true
+    const free = () => { const s = useStore.getState(); return spin.current && !s.site && !s.panel && !s.errand && !s.guide && !s.fly }
+    const at = homeOf(useStore.getState().dives, useStore.getState().byId); if (at) { if (free()) m.jumpTo({ center: [at[1], Math.max(-50, Math.min(50, at[0]))] }); return }
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') navigator.geolocation.getCurrentPosition(g => { if (free()) m.jumpTo({ center: [g.coords.longitude, Math.max(-50, Math.min(50, g.coords.latitude))] }) }, () => {}, { maximumAge: 36e5, timeout: 8000 }) }).catch(() => {})
+  }, [status])
   useEffect(() => {
     const m = map.current; if (!m || !fly) return; spin.current = false
     const wide = innerWidth >= 720, padding = panel && play === null ? wide ? { left: 480, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .5 } : { left: 0, right: 0, top: 0, bottom: play !== null ? 120 : 0 }

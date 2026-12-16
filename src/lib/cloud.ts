@@ -59,6 +59,8 @@ export async function dropAllPhotos(uid: string) {
 /* Lo que se estaba haciendo antes de ir a Google (abrir un regalo, aceptar a un amigo) espera aquí la vuelta. */
 /** `wait`: ya se ha vuelto de Google y se está resolviendo. */
 export interface Errand { kind: 'gift' | 'friend'; code: string; wait?: boolean }
+/** Un regalo que aún no se ha abierto: vuelve a salir cada vez que se entra, hasta abrirlo (sin caducar, a diferencia del recado). */
+export const pendingGift = (code?: string | null) => { try { if (code === undefined) { const c = localStorage.getItem('gift-pending'); return c && /^[0-9a-f]{32}$/.test(c) ? c : null } code ? localStorage.setItem('gift-pending', code) : localStorage.removeItem('gift-pending') } catch { /* modo privado */ } return null }
 export const keepErrand = (e: Errand | null) => { try { e ? localStorage.setItem('errand', JSON.stringify({ ...e, at: Date.now() })) : localStorage.removeItem('errand') } catch { /* modo privado */ } }
 export const errand = (): Errand | null => { try { const e = JSON.parse(localStorage.getItem('errand') ?? 'null'); return e && Date.now() - e.at < 36e5 && /^[0-9a-f]{32}$/.test(e.code) ? { kind: e.kind, code: e.code } : null } catch { return null } }
 export const linkIn = (hash: string): Errand | null => { const m = /^#(obre|hola)=([0-9a-f]{32})$/.exec(hash); return m && { kind: m[1] === 'obre' ? 'gift' : 'friend', code: m[2] } }

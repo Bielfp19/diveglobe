@@ -78,7 +78,7 @@ export function DuelBox() {
   // un punto sin bastante vida conocida se cambia solo, unas cuantas veces
   useEffect(() => { if (bad && !d && site && tries < 5) draw() }, [bad])
   // solo combaten los cromos verificados: los que salen en una foto o un vídeo tuyo
-  const mine = useMemo(() => ready ? [...collect(s.dives, find, proof(s.media, find)).values()].filter(g => g.ok).map(g => g.sp) : [], [ready, s.dives, s.media])
+  const mine = useMemo(() => ready ? [...collect(s.dives, find, proof(s.media, find, s)).values()].filter(g => g.ok).map(g => g.sp) : [], [ready, s.dives, s.media, s.lent])
   // no se dice qué vive allí: cuenta lo que sepas del sitio. Los cromos, de más raro a menos
   const none = () => 0, deck = useMemo(() => [...mine].sort((a, b) => rarity(b) - rarity(a) || a.sci.localeCompare(b.sci)), [mine])
   // cuántos caben como mucho: con pocos cromos, o todos del mismo grupo, pueden ser menos de 5

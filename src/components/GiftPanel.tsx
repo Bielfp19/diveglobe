@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Eye, Printer, Send } from 'lucide-react'
+import { Eye, MessageCircle, Printer, Send } from 'lucide-react'
 import { encode } from 'uqr'
 import { useStore, useT } from '../store'
 import { gifts, makeGift, type Sent } from '../account'
@@ -33,7 +33,7 @@ export function GiftPanel() {
   const state = (g: Sent) => g.claimedAt ? `${t('giftIs3')} ${day(g.claimedAt)}` : g.openedAt ? `${t('giftIs2')} ${day(g.openedAt)}` : g.opensAt && +new Date(g.opensAt) > Date.now() ? `${t('giftOpensOn')} ${day(g.opensAt)}` : t('giftIs1')
   return <Panel title={t('giftMake')} className="giftp">
     {done ? <Band k={1}><p className="say big">{t('giftDone')}</p><GiftCard to={done.to} from={done.from} url={url} opensAt={done.opensAt} />
-      <div className="row"><button className="btn primary" onClick={share}><Send />{t(copied ? 'copied' : 'giftSend')}</button><button className="btn" onClick={() => print()}><Printer />{t('giftPrint')}</button><button className="btn" onClick={() => s.set({ errand: { kind: 'gift', code: done.code } })}><Eye />{t('giftTry')}</button></div>
+      <div className="row"><button className="btn primary" onClick={share}><Send />{t(copied ? 'copied' : 'giftSend')}</button><a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`${done.to}: ${t('giftShare')} 🎁 ${url}`)}`} target="_blank" rel="noreferrer"><MessageCircle />{t('giftWa')}</a><button className="btn" onClick={() => print()}><Printer />{t('giftPrint')}</button><button className="btn" onClick={() => s.set({ errand: { kind: 'gift', code: done.code } })}><Eye />{t('giftTry')}</button></div>
       <button className="link" onClick={() => { setDone(null); setCopied(false) }}>{t('giftAnother')}</button>{createPortal(<div className="printcard"><GiftCard to={done.to} from={done.from} url={url} opensAt={done.opensAt} /></div>, document.body)}</Band>
     : <Band k={1}><p className="say">{t('giftP')}</p>
       <form className="review" onSubmit={send}>

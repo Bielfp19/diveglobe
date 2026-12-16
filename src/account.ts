@@ -1,7 +1,7 @@
 import { useStore } from './store'
 import type { Lang } from './i18n'
 import type { Dive, Media } from './types'
-import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, hold, keepErrand, linkIn, linkOut, maybeIn, release, rpc, signIn, signOut, type Errand } from './lib/cloud'
+import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, hold, keepErrand, linkIn, linkOut, maybeIn, pendingGift, release, rpc, signIn, signOut, type Errand } from './lib/cloud'
 import { enter, getKv, leave, ownerOf, putKv, whenWritten, wipe } from './lib/db'
 import { photos, syncAll, type Profile } from './lib/sync'
 import { missionList, type Pack } from './lib/numbers'
@@ -30,11 +30,11 @@ export function sync(): Promise<void> {
         await score(id)
         await photos(id, (l: Media[]) => { if (st().acct?.id !== id) return; const k = new Set(l.map(m => m.id)); set({ media: [...st().media.filter(x => !k.has(x.id)), ...l] }) }, cut.signal, (sp, full) => { if (st().acct?.id === id) set({ space: { ...sp, full } }) })
       } while (again)
-      void gifts()
+      void gifts(); void lentProof(st().acct!.id)
     } catch (e) {
       if (shut) return; console.warn('sync', e)
       // la cuenta se borró desde otro aparato: aquí se sale, sin tocar lo que hay guardado
-      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload(); return }
+      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload(); return }
       set({ net: navigator.onLine && (e as { code?: string }).code !== 'offline' ? 'fail' : 'offline' }) } finally { busy = null }
   })()
 }
@@ -71,7 +71,7 @@ async function settleIn() {
   const p = await rpc<Profile | null>('profile_mine') ?? await rpc<Profile>('profile_save', { name: firstName(u), lang: st().lang })
   // el regalo o la amistad van primero: así las inmersiones regaladas ya están al unir diarios
   let won: Won | null = null, pal: string | null = null, sorry = false
-  if (job) { try { if (job.kind === 'gift') won = await rpc('gift_claim', { code: job.code }); else pal = await rpc<string>('invite_accept', { code: job.code }) } catch (e) { console.warn('errand', e); sorry = true } keepErrand(null) }
+  if (job) { try { if (job.kind === 'gift') { won = await rpc('gift_claim', { code: job.code }); pendingGift(null) } else pal = await rpc<string>('invite_accept', { code: job.code }) } catch (e) { console.warn('errand', e); sorry = true } keepErrand(null) }
   await enter(p.id); await putKv('profile', p); await st().reload(); set({ acct: { ...p, email: u.email }, errand: sorry ? job : null })
   if (won && st().dip) set({ dip: null })
   await sync()
@@ -81,8 +81,10 @@ async function settleIn() {
 /** Lo que trae la dirección o espera la vuelta de Google. Va antes que los puntos: un regalo no puede quedarse mirando cómo carga el mapa. */
 export function arrive() {
   if (!cloudOn) return () => {}
-  const look = () => { const e = linkIn(location.hash); if (!e) return; history.replaceState(null, '', location.pathname + location.search); set({ errand: e }) }, job = maybeIn() && errand()
-  if (job) set({ errand: { ...job, wait: true } }); look(); addEventListener('hashchange', look); return () => removeEventListener('hashchange', look)
+  const look = () => { const e = linkIn(location.hash); if (!e) return; history.replaceState(null, '', location.pathname + location.search); if (e.kind === 'gift') pendingGift(e.code); set({ errand: e }) }, job = maybeIn() && errand()
+  if (job) set({ errand: { ...job, wait: true } }); look()
+  // un regalo sin abrir no deja ver la web: al volver a entrar, sale otra vez
+  const left = pendingGift(); if (!st().errand && left) set({ errand: { kind: 'gift', code: left } }); addEventListener('hashchange', look); return () => removeEventListener('hashchange', look)
 }
 
 /** Arranca lo de las cuentas. No estorba a la portada: si no hay sesión, no baja nada. */
@@ -93,7 +95,7 @@ export function boot() {
   const wake = () => { if (document.visibilityState === 'visible') soon(300) }, every = window.setInterval(() => { if (document.visibilityState === 'visible') void sync() }, 180000)
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('dg-pack', packed)
   starting = (async () => {
-    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy', points: await getKv<Points>('points') ?? null })
+    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy', points: await getKv<Points>('points') ?? null, lent: await getKv<Record<string, string[]>>('lent') ?? {} })
     try { await settleIn() } catch (e) { console.warn('boot', e); set({ net: st().acct ? 'offline' : 'out', ...(st().errand?.wait && { errand: job }) }) }
   })()
   return () => { document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); removeEventListener('dg-pack', packed); clearInterval(every) }
@@ -101,8 +103,8 @@ export function boot() {
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
-export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload() }) }
-export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload() }) }
+export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload() }) }
+export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
 }
@@ -112,11 +114,13 @@ export const inviteLink = async (renew = false) => linkOut('friend', await rpc<s
 export async function accept(code: string) { const id = await rpc<string>('invite_accept', { code }); await sync(); set({ errand: null, friendId: id, panel: 'friend', site: null }) }
 
 // ───────────── regalos ─────────────
+/** Los cromos de los regalos abiertos salen verificados si quien los regaló los tiene verificados. */
+async function lentProof(id: string) { try { const l = await rpc<Record<string, string[]>>('gifted_proof'); if (st().acct?.id !== id) return; set({ lent: l ?? {} }); await putKv('lent', l ?? {}) } catch (e) { console.warn('lent', e) } }
 export async function gifts() { if (!st().acct) return; set({ sent: await rpc<Sent[]>('gifts_mine') }) }
 export async function makeGift(g: { to: string; from: string; letter: string; opensAt?: string; dives: string[] }) {
   await sync(); const r = await rpc<{ id: string; code: string }>('gift_make', { to_name: g.to, from_name: g.from, letter: g.letter, opens_at: g.opensAt ?? null, dives: g.dives }); await gifts(); return { ...r, url: linkOut('gift', r.code) }
 }
-export async function claim(code: string) { const r = await rpc<Won>('gift_claim', { code }); await sync(); set({ errand: null }); startGuide(r.from, r.dives, r.giver) }
+export async function claim(code: string) { const r = await rpc<Won>('gift_claim', { code }); pendingGift(null); await sync(); set({ errand: null }); startGuide(r.from, r.dives, r.giver) }
 
 // ───────────── guía ─────────────
 /** `by`: quien lo regaló, que ya es amigo. */

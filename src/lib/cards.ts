@@ -11,9 +11,13 @@ export const keyOf = (s: Species) => norm(s.sci)
 /** `ok`: verificado, porque sale en una foto o un vídeo tuyo. Sin verificar se ve en blanco y negro y no combate. */
 export interface Got { sp: Species; n: number; first: Dive; last: Dive; ok: boolean }
 
-/** Los animales que salen en tus fotos o vídeos: reconocidos en ellos o marcados por ti en un momento. */
-export function proof(media: Media[], find: (n: string) => Species): Set<string> {
-  const out = new Set<string>(); for (const m of media) { for (const n of m.seen ?? []) out.add(keyOf(find(n))); for (const [, n] of m.marks ?? []) out.add(keyOf(find(n))) } return out
+/** Los animales que salen en tus fotos o vídeos: reconocidos en ellos o marcados por ti en un momento.
+ *  Con `gift`, también los de las inmersiones regaladas que quien las regaló tiene verificados (`lent`: marca del regalo → nombres). */
+export function proof(media: Media[], find: (n: string) => Species, gift?: { dives: Dive[]; lent: Record<string, string[]> }): Set<string> {
+  const out = new Set<string>(); for (const m of media) { for (const n of m.seen ?? []) out.add(keyOf(find(n))); for (const [, n] of m.marks ?? []) out.add(keyOf(find(n))) }
+  const marks = Object.entries(gift?.lent ?? {}); if (!marks.length) return out
+  for (const d of gift!.dives) { const l = marks.find(([k]) => d.id.startsWith(k))?.[1]; if (!l) continue; const ok = new Set(l.map(n => keyOf(find(n)))); for (const n of d.species) { const k = keyOf(find(n)); if (ok.has(k)) out.add(k) } }
+  return out
 }
 
 /** Los cromos que tienes: uno por animal visto, con las veces que lo has visto y la primera.

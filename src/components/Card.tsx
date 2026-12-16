@@ -15,7 +15,7 @@ import { kind, kindOf, paint, palette } from '../lib/critters'
 
 const large = (u: string, s: 'small' | 'medium') => u.replace(/square\./, s + '.')
 /** Lo que tienes, por animal. Vacío hasta que carga el índice de especies. Con `media` (las tuyas) se sabe cuáles están verificados. */
-export function useCards(dives: Dive[], media?: Media[]): Map<string, Got> { const { ready, find } = useSpecies(); return useMemo(() => ready ? collect(dives, find, media && proof(media, find)) : new Map(), [dives, media, ready]) }
+export function useCards(dives: Dive[], media?: Media[]): Map<string, Got> { const { ready, find } = useSpecies(), lent = useStore(s => s.lent); return useMemo(() => ready ? collect(dives, find, media && proof(media, find, { dives, lent })) : new Map(), [dives, media, ready, lent]) }
 /** Tus cromos, con los verificados a color. */
 export const useMine = () => { const dives = useStore(s => s.dives), media = useStore(s => s.media); return useCards(dives, media) }
 

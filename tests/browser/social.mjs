@@ -12,7 +12,7 @@ const wide = async q => ok('sin desbordamiento', await q.evaluate(() => document
 
 // álbum y arrecife
 await p.locator('.mylog').click(); await wait(1500); await shot('diario'); await p.locator('.log .body').evaluate(e => e.scrollTo(0, 1e6)); await wait(1800); await shot('diario-fondo')
-await p.locator('.panel:visible .leaves button').nth(1).click(); await wait(2500); ok('álbum con cromos', await p.locator('.album .cromo.got').count() > 4, await p.locator('.album .say.big').textContent()); await shot('album'); await wide(p)
+await p.locator('.panel:visible .leaves button').nth(2).click(); await wait(2500); ok('álbum con cromos', await p.locator('.album .cromo.got').count() > 4, await p.locator('.album .say.big').textContent()); await shot('album'); await wide(p)
 await p.locator('.album .body').evaluate(e => e.scrollTo(0, 820)); await wait(1500); await shot('album2')
 await p.locator('.album .cbtn').first().click(); await wait(900); await shot('cromo'); await p.keyboard.press('Escape'); await wait(300)
 await p.locator('.swimin .btn').click(); await wait(3500); await shot('arrecife'); ok('arrecife abierto', await p.locator('.reefview[open]').count() === 1)
@@ -60,7 +60,7 @@ await q.reload(); await q.locator('.count').waitFor(); await q.waitForTimeout(60
 await p.goto('about:blank'); await p.goto(url + '#amic=abcdefghijklmnop'); await p.locator('.hello[open]').waitFor({ timeout: 20000 }); ok('enlace roto: lo dice y no rompe', await p.locator('.hello h2').count() === 0); await p.keyboard.press('Escape')
 
 // revivir
-await p.locator('.mylog').click(); await p.locator('.log .dives .go').last().click(); await wait(1200); await shot('ficha-inmersion'); await p.locator('.dive .btn.primary').first().click(); await p.locator('.replay[open]').waitFor(); await wait(1500); await shot('revivir1')
+await p.locator('.mylog').click(); for (const b of await p.locator('.chron .yr:not(.on) h3 button').all()) await b.click(); await p.locator('.log .dives .go').last().click(); await wait(1200); await shot('ficha-inmersion'); await p.locator('.dive .btn.primary').first().click(); await p.locator('.replay[open]').waitFor(); await wait(1500); await shot('revivir1')
 const at = v => p.locator('.scrub input').evaluate((e, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, String(Math.round(+e.max * v))); e.dispatchEvent(new Event('input', { bubbles: true })) }, v)
 await at(.12); await wait(3200); await shot('revivir2'); await at(.4); await wait(1800); await shot('revivir3'); await at(0); await wait(300); await p.locator('.print').waitFor({ timeout: 15000 }); await wait(600); await shot('revivir-foto'); ok('salta la foto', true, await p.locator('.print span').textContent())
 await p.locator('.print').click(); await at(.985); await p.locator('.up').waitFor({ timeout: 15000 }); await wait(1200); await shot('revivir-fin'); await p.locator('.cam .icon').last().click(); ok('se ajusta el reloj de la cámara', /\+1|1 min/.test(await p.locator('.cam b').textContent())); await wide(p)

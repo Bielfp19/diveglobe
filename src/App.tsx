@@ -47,6 +47,8 @@ export function App() {
   useEffect(() => { if (s.status !== 'ready') return; const look = () => { const invite = inviteIn(location.hash); if (!invite) return; history.replaceState(null, '', location.pathname + location.search); s.set({ invite }) }; look(); addEventListener('hashchange', look); return () => removeEventListener('hashchange', look) }, [s.status])
   const n = visible([...s.custom, ...s.sites], s.filters, new Set(s.dives.map(d => d.siteId!))).length
   const dive = s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || s.play !== null, friend = s.panel === 'friend' ? s.friends.find(f => f.id === s.friendId) : undefined, again = s.replay ? s.dives.find(d => d.id === s.replay) : undefined
+  // con inmersiones, el número grande es tuyo: los sitios donde has bajado, de todos los que hay
+  const been = new Set(s.dives.flatMap(d => d.siteId ? [d.siteId] : [])).size
   const f = s.filters, sifted = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   useEffect(() => { if (!s.ok) return; const h = setTimeout(() => s.set({ ok: 0 }), 1900); return () => clearTimeout(h) }, [s.ok])
   /** Bajar a un sitio cualquiera: puntos confirmados y con algo que contar, si los hay. */
@@ -59,7 +61,7 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
+    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
     {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
       <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>

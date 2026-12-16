@@ -135,6 +135,13 @@ describe('regalos', () => {
     await fails(d.rpc(pau, 'gift_claim', { code }), /taken/); const g = (await d.rpc(biel, 'gifts_mine')).find((x: any) => x.id === id); expect(g).toMatchObject({ claimedBy: ona, told: false }); await d.rpc(pau, 'gift_told', { id }); await d.rpc(biel, 'gift_told', { id })
     expect((await d.rpc(biel, 'gifts_mine')).find((x: any) => x.id === id).told).toBe(true); await d.rpc(biel, 'gift_cancel', { id }); expect((await d.rpc(biel, 'gifts_mine')).some((x: any) => x.id === id)).toBe(true)
   })
+  it('los animales regalados que quien regala tiene en una foto llegan verificados, y nada más', async () => {
+    const to = await d.user('Rita'); await d.rpc(to, 'profile_save', { name: 'Rita' })
+    await push(biel, { dives: [dive('gv', { species: ['Mola mola', 'Muraena helena'], edited: T(60) })], media: [{ id: 'bv', kind: 'photo', name: 'x.jpg', size: 1, seen: ['Mola mola', 'Octopus vulgaris'], edited: T(60) }] })
+    const { code, id } = await make({ dives: ['gv'] }), mark = 'g' + id.replace(/-/g, '') + '-'; expect(await d.rpc(to, 'gifted_proof')).toEqual({})
+    await d.rpc(to, 'gift_claim', { code }); expect(await d.rpc(to, 'gifted_proof')).toEqual({ [mark]: ['Mola mola'] })
+    expect(await d.rpc(pau, 'gifted_proof')).toEqual({}); await fails(d.rpc(null, 'gifted_proof'), /permission denied|signed-out/)
+  })
   it('un regalo sin abrir se puede anular, y solo quien lo hizo', async () => {
     const { code, id } = await make(); await d.rpc(pau, 'gift_cancel', { id }); expect(await d.rpc(null, 'gift_peek', { code })).not.toBeNull(); await d.rpc(biel, 'gift_cancel', { id }); expect(await d.rpc(null, 'gift_peek', { code })).toBeNull(); await fails(d.rpc(pau, 'gift_claim', { code }), /gone/)
   })

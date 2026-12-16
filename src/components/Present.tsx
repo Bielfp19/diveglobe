@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { CalendarPlus, X } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { claim, type Peek } from '../account'
-import { rpc, type Errand } from '../lib/cloud'
+import { pendingGift, rpc, type Errand } from '../lib/cloud'
 import { GoogleButton } from './Account'
 import { Pal } from './Friends'
 import { Hand, Stamp, inkDate } from './Gear'
@@ -37,7 +37,9 @@ const calendar = (p: Peek, title: string) => {
 export function Present({ job }: { job: Errand }) {
   const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), [g, setG] = useState<Peek | null | undefined>(), [bad, setBad] = useState(false), [at, setAt] = useState<'tied' | 'burst' | 'letter'>('tied'), [pull, setPull] = useState({ x: 0, y: 0 }), [busy, setBusy] = useState(false), [no, setNo] = useState(0), from = useRef<{ x: number; y: number; k: number } | null>(null)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, p = Math.min(1, Math.hypot(pull.x, Math.max(0, pull.y)) / 120)
-  useEffect(() => { if (!ref.current?.open) { ref.current?.showModal(); ref.current?.focus() } let ok = true; setBad(false); rpc<Peek | null>('gift_peek', { code: job.code }).then(x => ok && setG(x), () => ok && setBad(true)); return () => { ok = false } }, [job.code, s.acct?.id])
+  useEffect(() => { if (!ref.current?.open) { ref.current?.showModal(); ref.current?.focus() } let ok = true; setBad(false); rpc<Peek | null>('gift_peek', { code: job.code }).then(x => { if (!ok) return; setG(x); if (!x || x.mine || x.own || x.taken) pendingGift(null) }, () => ok && setBad(true)); return () => { ok = false } }, [job.code, s.acct?.id])
+  // mientras el regalo espera a quien lo recibe, no se cierra: hasta abrirlo no se ve el resto
+  const held = !!g && !g.taken && !g.mine && !g.own
   const shut = () => ref.current?.close()
   const burst = () => { if (at !== 'tied') return; from.current = null; setAt('burst'); void rpc('gift_open', { code: job.code }).catch(() => {}); try { navigator.vibrate?.([30, 40, 80]) } catch { /* sin vibración */ } setTimeout(() => setAt('letter'), still ? 0 : 1500) }
   const grab = (e: PointerEvent) => { if (at !== 'tied' || g?.locked) return; e.currentTarget.setPointerCapture(e.pointerId); const w = e.currentTarget.closest('.float')!.clientWidth; from.current = { x: e.clientX, y: e.clientY, k: 360 / w } }
@@ -48,8 +50,8 @@ export function Present({ job }: { job: Errand }) {
   const open = async () => { setBusy(true); try { await claim(job.code) } catch { setBad(true); setBusy(false) } }
   const when = g?.opensAt ? new Date(g.opensAt) : null, days = when ? Math.ceil((+when - Date.now()) / 864e5) : 0, dives = g?.dives ?? []
   const plain = (text: string, more?: React.ReactNode) => <div className="plain"><Hand sign="ok" size={120} /><p id="pr" className="say big" role="status">{text}</p>{more}</div>
-  return <dialog ref={ref} tabIndex={-1} className={`present ${at} ${job.wait ? 'wait' : ''}`} aria-labelledby="pr" onClose={() => s.set({ errand: null })}>
-    <button className="icon out" onClick={shut} aria-label={t('close')}><X /></button>
+  return <dialog ref={ref} tabIndex={-1} className={`present ${at} ${job.wait ? 'wait' : ''}`} aria-labelledby="pr" onCancel={e => { if (held) e.preventDefault() }} onClose={() => s.set({ errand: null })}>
+    {!held && <button className="icon out" onClick={shut} aria-label={t('close')}><X /></button>}
     {job.wait ? plain(t('giftReady')) : bad ? plain(t('netFail'), <button className="btn primary" onClick={() => { setBad(false); setG(undefined); rpc<Peek | null>('gift_peek', { code: job.code }).then(setG, () => setBad(true)) }}>{t('retry')}</button>)
       : g === undefined ? plain(t('loading')) : !g ? plain(t('giftGone'), <button className="btn primary" onClick={shut}>{t('close')}</button>)
       : g.taken && !g.own ? plain(t('giftTaken'), s.acct ? <button className="btn primary" onClick={shut}>{t('close')}</button> : <GoogleButton />)
