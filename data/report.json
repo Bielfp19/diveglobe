@@ -1,12 +1,12 @@
 {
- "candidatos": 13443,
- "fusionados": 1035,
+ "candidatos": 16537,
+ "fusionados": 1373,
  "gemelos_lejanos": 13,
- "total": 12395,
+ "total": 15151,
  "por_nivel": {
   "dive": 4780,
-  "survey": 2766,
-  "feature": 4849
+  "survey": 5534,
+  "feature": 4837
  },
  "por_fuente": {
   "openstreetmap": 3430,
@@ -15,9 +15,9 @@
   "noaa-thunder-bay": 51,
   "commons": 2,
   "wikidata": 546,
-  "thermocline": 5236,
-  "reef-life-survey": 1617,
-  "seasearch": 1149
+  "thermocline": 5224,
+  "reef-life-survey": 4390,
+  "seasearch": 1144
  },
  "descartados": {
   "sin nombre OSM": 528,
@@ -29,111 +29,111 @@
   "masa de agua sin confirmar": 3018,
   "negocio Thermocline": 225,
   "nombre no válido thermocline": 38,
-  "nombre no válido reef-life-survey": 6
+  "nombre no válido reef-life-survey": 10
  },
  "con_profundidad": 1016,
  "con_tipo": 6635,
- "paises": 183,
+ "paises": 184,
  "top_paises": [
   [
    "AU",
-   1580
+   2446
   ],
   [
    "GB",
-   978
+   990
   ],
   [
    "US",
-   680
+   821
   ],
   [
    "DE",
    419
   ],
   [
+   "ID",
+   406
+  ],
+  [
+   "ES",
+   377
+  ],
+  [
    "CH",
    336
   ],
   [
-   "ID",
-   297
-  ],
-  [
    "MX",
-   264
+   283
   ],
   [
    "EG",
-   258
+   265
   ],
   [
    "NL",
-   257
+   259
   ],
   [
    "ZA",
-   246
+   254
   ],
   [
    "FR",
-   215
+   247
+  ],
+  [
+   "",
+   233
+  ],
+  [
+   "CA",
+   207
+  ],
+  [
+   "PA",
+   151
   ],
   [
    "MV",
-   138
+   147
+  ],
+  [
+   "NZ",
+   141
   ],
   [
    "IE",
    135
   ],
   [
-   "",
-   135
-  ],
-  [
-   "CA",
-   122
-  ],
-  [
    "PH",
    122
+  ],
+  [
+   "EC",
+   103
+  ],
+  [
+   "PF",
+   91
   ],
   [
    "AT",
    84
   ],
   [
-   "TH",
-   69
-  ],
-  [
-   "JE",
-   66
-  ],
-  [
-   "ES",
-   64
-  ],
-  [
-   "MT",
-   61
-  ],
-  [
-   "IM",
-   57
-  ],
-  [
-   "JP",
-   54
-  ],
-  [
-   "HR",
-   53
+   "NI",
+   83
   ],
   [
    "IT",
-   51
+   82
+  ],
+  [
+   "JP",
+   78
   ]
  ]
 }

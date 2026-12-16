@@ -187,6 +187,14 @@ describe('solicitudes de amistad', () => {
     expect(await find(jor, 'alicia')).toEqual([]); expect((await find(jor, 'Alícia@example.com')).map(x => x.id)).toEqual([ali])
     await d.rpc(ali, 'profile_findable', { findable: true }); expect((await d.rpc(ali, 'profile_mine')).findable).toBe(true)
   })
+  it('no se pueden probar correos sin fin: 120 búsquedas por hora y basta', async () => {
+    const used = (await d.db.query<any>('select count(*)::int n from finds where who = $1', [mart])).rows[0].n
+    for (let i = used; i < 120; i++) await find(mart, `nadie${i}@example.com`)
+    await fails(find(mart, 'jordi'), /too-many/)
+    expect(await find(mart, 'jo')).toEqual([]) // lo que no es búsqueda no gasta ni se corta
+    await d.db.query(`update finds set at = at - interval '61 minutes' where who = $1`, [mart])
+    expect((await find(mart, 'jordi')).map(x => x.name)).toEqual(['Jordi'])
+  })
   it('pedir no hace amigos: hasta que el otro acepta no se ve nada', async () => {
     expect(await d.rpc(jor, 'friend_ask', { who: mar })).toBe('sent'); expect(await d.rpc(jor, 'friend_ask', { who: mar })).toBe('sent')
     expect(await d.rpc(jor, 'friends_pull')).toEqual([]); expect(await d.rpc(mar, 'friends_pull')).toEqual([])

@@ -1,0 +1,62 @@
+{
+ "type": "FeatureCollection",
+ "source": "BOE: órdenes de las reservas marinas. Texto legal, sin derechos de autor (art. 13 LPI)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "El Bajón",
+    "ref": "Orden APA/89/2005 (BOE-A-2005-1498), anexo"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -17.988167,
+     27.632433
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "La Bocana",
+    "ref": "Orden APA/89/2005 (BOE-A-2005-1498), anexo"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -17.981533,
+     27.638917
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "El Rincón",
+    "ref": "Orden APA/89/2005 (BOE-A-2005-1498), anexo"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -17.976517,
+     27.63755
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "La Herradura",
+    "ref": "Orden APA/89/2005 (BOE-A-2005-1498), anexo"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -17.989867,
+     27.635483
+    ]
+   }
+  }
+ ]
+}

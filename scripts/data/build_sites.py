@@ -213,6 +213,8 @@ def merge(S):
             merged += 1; hit.setdefault("also", set()).add(s["src"])
             for k in ("type", "depth", "diff", "web", "wiki", "n"):
                 if not hit.get(k) and s.get(k): hit[k] = s[k]
+            # un censo da la posición redondeada a 1 km; la carta náutica o OSM, la exacta: se queda la exacta
+            if hit.get("approx") and not s.get("approx") and s["src"] in PRECISE: hit["lat"], hit["lon"] = s["lat"], s["lon"]; hit.pop("approx")
             if s["name"] != hit["name"] and s["name"] not in hit["alt"]: hit["alt"].append(s["name"])
         else: grid[g].append(s); out.append(s)
     return out, merged
@@ -241,6 +243,29 @@ def twins(sites, max_km=60):
                 if v["name"] != near["name"] and v["name"] not in near["alt"]: near["alt"].append(v["name"])
     return [s for s in sites if id(s) not in gone], moved, alias
 
+def keep_ids(rows, alias):
+    """Un punto que existía y ya no sale (cambió de nombre en la fuente, se fusionó…) sigue llevando a algún sitio: al más cercano a menos
+    de 1,5 km. Así una inmersión guardada con su identificador no se queda sin punto. Los alias antiguos se conservan y se encadenan."""
+    old = OUT / "sites.json"
+    if not old.exists(): return alias
+    prev = json.load(open(old, encoding="utf8")); have = {r[0] for r in rows}; out = {**prev.get("alias", {}), **alias}
+    grid = collections.defaultdict(list)
+    for r in rows: grid[(math.floor(r[2] * 20), math.floor(r[3] * 20))].append(r)
+    for r in prev["sites"]:
+        if r[0] in have or r[0] in out: continue
+        cand = [(km({"lat": r[2], "lon": r[3]}, {"lat": o[2], "lon": o[3]}), o[0], o) for a in (-1, 0, 1) for b in (-1, 0, 1) for o in grid.get((math.floor(r[2] * 20) + a, math.floor(r[3] * 20) + b), [])]
+        named = [c for c in cand if c[0] < 3 and r[1] in [c[2][1], *(c[2][10].get("a", []) if len(c[2]) > 10 else [])]]  # el que se lo quedó (lleva su nombre)
+        near = min(named or [c for c in cand if c[0] < 1.5], default=None, key=lambda c: c[0])
+        if near: out[r[0]] = near[1]
+    for k in list(out):
+        if k in have: del out[k]; continue  # vuelve a existir
+        v, n = out[k], 0
+        while v not in have and v in out and n < 6: v, n = out[v], n + 1
+        if v in have and v != k: out[k] = v
+        else: del out[k]
+    print("alias:", len(out), "de ellos nuevos por puntos que ya no salen:", len(set(out) - set(prev.get("alias", {})) - set(alias)))
+    return out
+
 DIFF = {"beginner": 1, "easy": 1, "novice": 1, "1": 1, "intermediate": 2, "medium": 2, "moderate": 2, "2": 2, "advanced": 3, "difficult": 3, "hard": 3, "expert": 3, "3": 3}
 def main():
     S, rej = load(); n = len(S); sites, merged = merge(S); sites, moved, alias = twins(sites); C = Countries(); ids = collections.Counter(); rows = []
@@ -256,6 +281,7 @@ def main():
         x = {k: v for k, v in {"a": s["alt"][:4], "w": s["web"], "k": s["wiki"], "n": s.get("n"), "x": s.get("approx"), "o": sorted(SOURCES.index(a) for a in s.get("also", set()) - {s["src"]})}.items() if v}
         rows.append([s["id"], s["name"], s["lat"], s["lon"], TIERS.index(s["tier"]), TYPES.index(s["type"]) if s["type"] in TYPES else -1, s["cc"], s["depth"] or 0, DIFF.get(str(s["diff"]).lower(), 0), SOURCES.index(s["src"])] + ([x] if x else []))
     OUT.mkdir(parents=True, exist_ok=True)
+    alias = keep_ids(rows, alias)
     (OUT / "sites.json").write_text(json.dumps({"v": "2026-12-14", "sources": SOURCES, "tiers": TIERS, "types": TYPES, "sites": rows, "alias": alias}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     rep = {"candidatos": n, "fusionados": merged, "gemelos_lejanos": len(moved), "total": len(rows), "por_nivel": collections.Counter(s["tier"] for s in sites), "por_fuente": collections.Counter(s["src"] for s in sites), "descartados": rej, "con_profundidad": sum(1 for r in rows if r[7]), "con_tipo": sum(1 for r in rows if r[5] >= 0), "paises": len({s["cc"] for s in sites}), "top_paises": collections.Counter(s["cc"] for s in sites if s["tier"] != "feature").most_common(25)}
     (ROOT / "data/report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf8"); print(json.dumps(rep, ensure_ascii=False, indent=1))

@@ -16,6 +16,24 @@ sp, where = {}, collections.defaultdict(list)
 for c, d in cells.items():
     for id, n, sci, anc, ca, photo, lic, by in d["sp"]: sp[id] = (sci, group(anc + [id]), photo, lic, by); where[id].append(c)
 print("celdas", len(cells), "especies", len(sp), flush=True)
+# censos de Reef Life Survey (CC BY 4.0), por punto: build_census.py; las especies que iNaturalist no tenía en caché, resolve_census.py
+CS, CT = ROOT / "data/cache/census-sites.json", ROOT / "data/cache/census-taxa.json"
+census = json.loads(CS.read_text(encoding="utf8")) if CS.exists() else {}; ctaxa = json.loads(CT.read_text(encoding="utf8")) if CT.exists() else {}
+inat = set(where); by_sci = {v[0]: i for i, v in sp.items()}
+for b, t in ctaxa.items():
+    if not t: continue
+    if t[1] not in by_sci: sp[t[0]] = (t[1], group(t[2] + [t[0]]), t[3], t[4], t[5]); by_sci[t[1]] = t[0]
+    by_sci[b] = by_sci[t[1]]
+cen = collections.defaultdict(dict)
+for sid, o in census.items():
+    l, got = [], set()
+    for x, m in o["s"]:
+        i = by_sci.get(x)
+        if i and i not in got: got.add(i); l.append([i, m])
+    if len(l) >= 5:
+        cen[o["c"]][sid] = [o["d"], o["n"], l]
+        for i, _ in l: where[i].append(o["c"])
+print("puntos con censo", sum(len(v) for v in cen.values()), "especies solo de censo", len(set(sp) - inat), flush=True)
 free = ROOT / "data/raw/photos.json"
 for i, (u, lic, by) in (json.loads(free.read_text(encoding="utf8")) if free.exists() else {}).items():
     if int(i) in sp and not (sp[int(i)][2] and sp[int(i)][3]): sp[int(i)] = sp[int(i)][:2] + (u, lic, by)
@@ -44,6 +62,7 @@ FB = ROOT / "data/cache/fishbase.json"; fb = json.loads(FB.read_text(encoding="u
 cap = lambda s: re.sub(r"(\w)- ?(del?|d') ?", r"\1 \2 ", (s[:1].upper() + s[1:]).replace("\xad", "")).replace("d' ", "d'") if s else 0
 species = {}
 rare = tiers({c: [(x[0], x[1]) for x in d["sp"]] for c, d in cells.items()}, {i: (v[0], v[1]) for i, v in sp.items()})
+for i in set(sp) - inat: rare[i] = rare[i] if rare[i] >= 3 else 1  # solo en censos: sin observaciones para medirlo, raro
 for i, (sci, g, photo, lic, by) in sp.items():
     f = {l: x for l, x in fb.get(sci, {}).items() if l in ("ca", "es", "en") and not latin(x, sci)}
     n = {l: x for l, x in ws.get(sci, {}).items() if not latin(x, sci)} | wd.get(str(i), {}) | f | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
@@ -61,15 +80,19 @@ print("con datos de FishBase", sum(len(d) for d in shards.values()))
 (OUT / "species.json").write_text(json.dumps(species, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 (OUT / "fauna").mkdir(exist_ok=True)
 for f in (OUT / "fauna").glob("*.json"): f.unlink()
-for c, d in cells.items():
-    keep, per = [], collections.Counter()
-    for id, n, *_ in d["sp"]:
-        g = sp[id][1]; per[g] += 1
-        if per[g] <= (40 if g in STAR else 18): keep.append([id, n])
-    (OUT / "fauna" / f"{c}.json").write_text(json.dumps({"t": d["total"], "s": keep}, separators=(",", ":")), encoding="utf8")
-keys = sorted(cells); ix = {c: i for i, c in enumerate(keys)}
+for c in set(cells) | set(cen):
+    o = {}
+    if (d := cells.get(c)):
+        keep, per = [], collections.Counter()
+        for id, n, *_ in d["sp"]:
+            g = sp[id][1]; per[g] += 1
+            if per[g] <= (40 if g in STAR else 18): keep.append([id, n])
+        o = {"t": d["total"], "s": keep}
+    if c in cen: o["c"] = cen[c]  # {punto: [días de censo, censos, [[especie, censos en que salió], …]]}
+    (OUT / "fauna" / f"{c}.json").write_text(json.dumps(o, separators=(",", ":")), encoding="utf8")
+keys = sorted(set(cells) | set(cen)); ix = {c: i for i, c in enumerate(keys)}
 idx = {}
 for id, cs in where.items():
-    v = sorted(ix[c] for c in cs); idx[id] = [v[0]] + [b - a for a, b in zip(v, v[1:])]
+    v = sorted({ix[c] for c in cs}); idx[id] = [v[0]] + [b - a for a, b in zip(v, v[1:])]
 (OUT / "species-cells.json").write_text(json.dumps({"cells": keys, "sp": idx}, separators=(",", ":")), encoding="utf8")
 print("con foto", sum(bool(s[5]) for s in species.values()), "ca", sum(bool(s[2]) for s in species.values()), "es", sum(bool(s[3]) for s in species.values()), {f: (OUT / f).stat().st_size // 1024 for f in ("species.json", "species-cells.json")})

@@ -75,14 +75,14 @@ function AsksBand() {
 
 /** Buscar por el nombre y pedir amistad. Lo pendiente se ve debajo, y el enlace queda para quien no salga. */
 function FindBand() {
-  const t = useT(), sent = useStore(s => s.asks.sent), [q, setQ] = useState(''), [found, setFound] = useState<Person[] | null>(null), [bad, setBad] = useState(false), [tick, setTick] = useState(0), k = q.trim()
+  const t = useT(), sent = useStore(s => s.asks.sent), [q, setQ] = useState(''), [found, setFound] = useState<Person[] | null>(null), [bad, setBad] = useState<'' | 'netFail' | 'findTooMany'>(''), [tick, setTick] = useState(0), k = q.trim()
   useEffect(() => {
-    if (k.length < 3) { setFound(null); return } let ok = true; setBad(false)
-    const h = setTimeout(() => findPeople(k).then(r => ok && setFound(r), () => ok && setBad(true)), 350); return () => { ok = false; clearTimeout(h) }
+    if (k.length < 3) { setFound(null); return } let ok = true; setBad('')
+    const h = setTimeout(() => findPeople(k).then(r => ok && setFound(r), e => ok && setBad(/too-many/.test(String((e as Error)?.message)) ? 'findTooMany' : 'netFail')), 350); return () => { ok = false; clearTimeout(h) }
   }, [k, tick])
   return <Band k={2} className="find"><h3>{t('findT')}</h3>
     <label className="seek"><Search aria-hidden="true" /><input className="field" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('findAsk')} aria-label={t('findAsk')} autoComplete="off" maxLength={80} /></label>
-    {bad ? <p className="msg" role="alert">{t('netFail')}</p> : found && (found.length ? <ul className="people">{found.map(p => <PersonRow key={p.id} p={p} onDone={() => setTick(x => x + 1)} />)}</ul> : <p role="status">{t('findNone')}</p>)}
+    {bad ? <p className="msg" role="alert">{t(bad)}</p> : found && (found.length ? <ul className="people">{found.map(p => <PersonRow key={p.id} p={p} onDone={() => setTick(x => x + 1)} />)}</ul> : <p role="status">{t('findNone')}</p>)}
     {!found && <p className="note">{t('findNote')}</p>}
     {sent.length > 0 && <><h4>{t('askSentT')}</h4><ul className="people">{sent.map(p => <PersonRow key={p.id} p={{ ...p, state: 'sent' }} onDone={() => setTick(x => x + 1)} />)}</ul></>}
   </Band>

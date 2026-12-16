@@ -34,6 +34,7 @@ const SRC: Record<string, [string, string]> = {
   bermuda: ['Government of Bermuda', 'https://environment.bm/shipwrecks'],
   'isla-coco': ['Área de Conservación Marina Coco', 'https://www.sinac.go.cr'],
   bc: ['Province of British Columbia', 'https://www2.gov.bc.ca/gov/content/data/open-data'],
+  boe: ['BOE · reservas marinas', 'https://www.boe.es/buscar/act.php?id=BOE-A-2005-1498'],
   diveboard: ['Diveboard', 'https://www.gbif.org/dataset/66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2'],
 }
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>
@@ -46,10 +47,10 @@ export function SitePanel({ site }: { site: Site }) {
   const s = useStore(), t = useT(), gate = useGate()
   const [fauna, setFauna] = useState<Fauna | null>(null), [fail, setFail] = useState(false), [seen, setSeen] = useState<Fauna['list']>([])
   const [sea, setSea] = useState<Awaited<ReturnType<typeof seaNow>>>(null)
-  const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), { find } = useSpecies()
+  const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), [cmax, setCmax] = useState(8), { find } = useSpecies()
 
   useEffect(() => {
-    const c = new AbortController(); setFail(false); setFauna(null)
+    const c = new AbortController(); setFail(false); setFauna(null); setCmax(8)
     faunaFor(site, s.lang, c.signal).then(setFauna).catch(() => { if (!c.signal.aborted) setFail(true) })
     return () => c.abort()
   }, [site, s.lang])
@@ -117,6 +118,13 @@ export function SitePanel({ site }: { site: Site }) {
 
     {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
 
+    {fauna?.census && fauna.census.list.length > 0 && <Band k={3} className="census"><h3>{t('censusT')}</h3>
+      <p className="note">{t('censusHint')}{fauna.census.days > 0 && <> <b>{fauna.census.days.toLocaleString(s.lang)}</b> {t(fauna.census.days === 1 ? 'censusDay' : 'censusDays')}.</>}</p>
+      <ul className="fauna">{fauna.census.list.slice(0, cmax).map(x => <Animal key={x.sp.id} sp={x.sp} note={`${x.n.toLocaleString(s.lang)}/${fauna.census!.surveys.toLocaleString(s.lang)}`} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul>
+      {fauna.census.list.length > cmax && <button className="btn" onClick={() => setCmax(cmax + 24)}>{t('more')}</button>}
+      <p className="note"><Out href="https://reeflifesurvey.com">Reef Life Survey</Out> · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>
+    </Band>}
+
     {fauna && questy(site) && fauna.list.filter(x => x.sp.photo).length >= QUEST && <Band k={3} className="packb gohere">
       <div className="gh"><Envelope name={site.name} /><div><h3>{t('hereT')}</h3><p>{t('hereHint')}</p>
         <p className="note"><b>{fauna.total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>
@@ -142,7 +150,7 @@ export function SitePanel({ site }: { site: Site }) {
 
     <Band k={5} className="foot">
       {site.alt.length > 0 && <p>{t('alsoNamed')}: {site.alt.join(', ')}</p>}
-      <p>{t('source')}: {srcUrl ? <Out href={srcUrl}>{srcName}</Out> : srcName}{site.also.filter(x => SRC[x] && x !== site.src).map(x => <span key={x}>, <Out href={SRC[x][1]}>{SRC[x][0]}</Out></span>)}. Fauna: <Out href="https://www.inaturalist.org">iNaturalist</Out>.</p>
+      <p>{t('source')}: {srcUrl ? <Out href={srcUrl}>{srcName}</Out> : srcName}{site.also.filter(x => SRC[x] && x !== site.src).map(x => <span key={x}>, <Out href={SRC[x][1]}>{SRC[x][0]}</Out></span>)}. Fauna: <Out href="https://www.inaturalist.org">iNaturalist</Out>{fauna?.census && <>, <Out href="https://reeflifesurvey.com">Reef Life Survey</Out></>}.</p>
       <p>{site.web && /^https?:/.test(site.web) && <><Out href={site.web}>{t('website')}</Out>, </>}{site.wiki && <><Out href={wikiUrl(site.wiki)}>Wikipedia</Out>, </>}<Out href={`https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lon}`}>{t('openMap')}</Out></p>
       <p>{t('safety')}</p>
     </Band>

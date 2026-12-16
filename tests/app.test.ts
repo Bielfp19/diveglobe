@@ -1,8 +1,8 @@
 import type { Site } from '../src/types'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, freshwater, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, faunaFor, freshwater, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -67,5 +67,29 @@ describe('agua dulce', () => {
     const f = (name: string, type: string | null = null) => freshwater({ name, type })
     expect(f('Cenote Dos Ojos')).toBe(true); expect(f('Walchensee')).toBe(true); expect(f('Lago di Garda')).toBe(true); expect(f('Kreidesee Hemmoor')).toBe(true); expect(f('Vobster Quay', 'lake')).toBe(true)
     expect(f('Ostsee Wrack')).toBe(false); expect(f('Grevelingenmeer')).toBe(false); expect(f('Rio de Janeiro Maru')).toBe(false); expect(f('Jellyfish Lake')).toBe(false); expect(f('Carall Bernat')).toBe(false)
+  })
+})
+
+describe('censos de Reef Life Survey', () => {
+  const site = (id: string, lat: number, lon: number): Site => ({ id, name: 'Bare Island', lat, lon, tier: 'survey', type: null, cc: 'AU', depth: null, diff: 0, src: 'reef-life-survey', alt: [], also: [] })
+  const ok = (b: unknown) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json' } })
+  it('la lista contada en el punto va aparte de la fauna de la zona, y solo para ese punto', async () => {
+    vi.stubGlobal('fetch', async (u: string) => {
+      if (u.endsWith('species.json')) return ok({ 1: ['Pempheris affinis', 'fish', 0, 0, 'Blacktip bullseye', 0, 0, 0], 2: ['Hypoplectrodes maccullochi', 'fish', 0, 0, 0, 0, 0, 1] })
+      if (u.includes('fauna/-340_1512')) return ok({ t: 9, s: [[1, 4]], c: { r1: [12, 40, [[2, 30], [1, 8], [99, 3]]] } })
+      if (u.includes('fauna/-350_1512')) return ok({ c: { r3: [0, 2, [[1, 5]]] } })
+      if (u.includes('api.inaturalist.org')) return ok({ total_results: 1, results: [{ count: 2, taxon: { id: 7, name: 'Octopus tetricus', ancestor_ids: [47459] } }] })
+      return new Response('', { status: 404 })
+    })
+    const a = await faunaFor(site('r1', -33.99, 151.23), 'es', new AbortController().signal)
+    expect(a.total).toBe(9)
+    expect(a.census).toEqual({ days: 12, surveys: 40, list: [{ sp: expect.objectContaining({ sci: 'Hypoplectrodes maccullochi' }), n: 30 }, { sp: expect.objectContaining({ sci: 'Pempheris affinis' }), n: 8 }] })
+    const b = await faunaFor(site('r2', -33.99, 151.23), 'es', new AbortController().signal)
+    expect(b.census).toBeUndefined()
+    // una celda que solo tiene censos: la fauna de la zona se pide en vivo
+    const c = await faunaFor(site('r3', -34.99, 151.23), 'es', new AbortController().signal)
+    expect(c.list.map(x => x.sp.sci)).toEqual(['Octopus tetricus'])
+    expect(c.census?.list.map(x => x.sp.sci)).toEqual(['Pempheris affinis'])
+    vi.unstubAllGlobals()
   })
 })
