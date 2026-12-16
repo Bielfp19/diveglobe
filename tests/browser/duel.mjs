@@ -15,10 +15,10 @@ const team = async (q, back = false) => { const cards = q.locator('.duelbox .car
 
 // Ana entra, Bru abre su enlace y entra: ya son amigos
 const A = await open(); await ready(A); await A.locator('.mylog').click(); await A.locator('.log .google >> nth=0').click(); await A.getByText('Entrada de prueba').waitFor(); await as(A, 'Ana'); await A.locator('.count').waitFor({ timeout: 60000 }); await A.waitForTimeout(5000)
-await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(2).click(); await A.waitForTimeout(500); await A.locator('.friends .b-mine .primary').click(); await A.locator('.friends .msg').waitFor(); const hola = await A.evaluate(() => navigator.clipboard.readText()); ok('enlace de amistad', /#hola=/.test(hola))
+await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(3).click(); await A.waitForTimeout(500); await A.locator('.friends .b-mine .primary').click(); await A.locator('.friends .msg').waitFor(); const hola = await A.evaluate(() => navigator.clipboard.readText()); ok('enlace de amistad', /#hola=/.test(hola))
 const B = await open(); await ready(B); await B.goto(hola); await B.locator('.hello .google').waitFor({ timeout: 60000 }); await B.locator('.hello .google').click(); await B.getByText('Entrada de prueba').waitFor(); await as(B, 'Bru'); await B.locator('.friend').waitFor({ timeout: 30000 }); ok('Bru y Ana son amigos', /Ana/.test(await B.locator('.friend h2').textContent()))
 await A.reload(); await A.locator('.count').waitFor(); const told = await A.locator('.hello[open]').waitFor({ timeout: 20000 }).then(() => true, () => false); console.log('   aviso de amistad al recargar:', told)
-if (told) await A.locator('.hello .primary').click(); else { await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(2).click(); await A.locator('.pals .go', { hasText: 'Bru' }).click({ timeout: 30000 }) } await A.locator('.friend').waitFor(); await A.waitForTimeout(1200)
+if (told) await A.locator('.hello .primary').click(); else { await A.locator('.mylog').click(); await A.locator('.leaves:visible button').nth(3).click(); await A.locator('.pals .go', { hasText: 'Bru' }).click({ timeout: 30000 }) } await A.locator('.friend').waitFor(); await A.waitForTimeout(1200)
 
 // Ana abre «Combate» en la barra de arriba, lee cómo se juega y reta a Bru en tres pasos
 if (phone) ok('la barra de arriba cabe en el móvil', await A.locator('.top .acts').evaluate(e => e.getBoundingClientRect().right <= innerWidth + 1))

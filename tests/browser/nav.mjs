@@ -18,7 +18,7 @@ for (const viewport of [{ width: 1366, height: 820 }, { width: 390, height: 844 
   await p.locator('.dives .go').first().click(); await p.locator('.panel .dive, .panel.dive').first().waitFor()
   ok(`${w} atrás en la inmersión`, await backBtn.isVisible()); await p.screenshot({ path: `${dir}/nav-dive-${w}.png` })
   await backBtn.click(); await p.waitForTimeout(400); ok(`${w} el botón vuelve al diario`, await p.locator('.panel.log').isVisible())
-  await p.locator('.leaves button').nth(2).click(); await p.locator('.panel.friends').waitFor(); await p.locator('.panel.friends .pals .go').first().click(); await p.locator('.panel.friend').waitFor()
+  await p.locator('.leaves button').nth(3).click(); await p.locator('.panel.friends').waitFor(); await p.locator('.panel.friends .pals .go').first().click(); await p.locator('.panel.friend').waitFor()
   await p.screenshot({ path: `${dir}/nav-friend-${w}.png` })
   await backBtn.click(); await p.waitForTimeout(400); ok(`${w} del amigo a la lista`, await p.locator('.panel.friends').count() === 1)
   await backBtn.click(); await p.waitForTimeout(400); ok(`${w} de la lista al diario`, await p.locator('.panel.log').isVisible(), await title())

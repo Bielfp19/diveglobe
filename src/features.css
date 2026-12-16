@@ -246,3 +246,29 @@
 .acts .mylog { position: relative } .acts .mylog .ping { position: absolute; top: -8px; right: -8px; animation: ping 1.6s var(--out) infinite; margin: 0; background: var(--smb); color: #fff; min-width: 22px; padding: 0 }
 .leaves button { position: relative } .leaves .ping { position: absolute; top: -9px; right: -9px }
 @media (max-width: 719px) { .acts .mylog .ping { top: -6px; right: -6px } }
+
+/* Cifras: pasaporte, récords, años, puntos y clasificaciones */
+.nums .sum .pts { font: 900 19px var(--disp); margin: 0 } .nums .sum .pts b { font-size: 30px; font-stretch: 112% }
+.pass .stamps { margin-top: 4px } .pass .stamps .stamp { width: 128px; height: 128px }
+.recs dl, .nfacts { margin: 0; display: grid; gap: 0 } .recs dl > div, .nfacts > div { display: grid; grid-template-columns: minmax(0, 11em) 1fr; gap: 12px; align-items: center; padding: 8px 0 } .recs dl > div + div, .nfacts > div + div { border-top: 2.5px solid currentColor }
+.recs dt, .nfacts dt { font-weight: 600 } .recs dd, .nfacts dd { margin: 0; font: 900 21px var(--disp); font-stretch: 100% } .recs dd small, .nfacts dd small { display: block; font: 500 14px 'Archivo Variable', sans-serif }
+.recs .go, .nfacts .go { all: unset; cursor: pointer; display: block; border-radius: 10px } .recs .go:hover b, .nfacts .go:hover { text-decoration: underline; text-decoration-thickness: 3px } .recs .go:focus-visible, .nfacts .go:focus-visible { outline: 3px solid var(--smb); outline-offset: 3px }
+.recs .go b { font: inherit } .recs .go:disabled { cursor: default }
+.bars { margin: 0 } .bars figcaption { font-weight: 600; margin-bottom: 8px } .bars ol { list-style: none; margin: 0; padding: 22px 0 0; display: flex; gap: 2px; align-items: flex-end; height: 150px; border-bottom: 2.5px solid var(--ink) }
+.bars li { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; outline: none }
+.bars li i { width: min(100%, 34px); min-height: 3px; background: var(--w4); border-radius: 4px 4px 0 0 } .bars li:hover i, .bars li:focus-visible i { background: var(--ink) }
+.bars li b { font: 900 15px var(--disp); margin-bottom: 3px; visibility: hidden } .bars li.lab b, .bars li:hover b, .bars li:focus-visible b { visibility: visible }
+.bars li small { position: absolute; top: 100%; padding-top: 4px; font-size: 12px; font-weight: 600 } .bars ol.dense li:nth-child(even):not(:last-child) small { visibility: hidden } .bars { padding-bottom: 22px }
+.seg { display: flex; gap: 6px } .seg .btn { min-height: 42px; padding: 6px 16px } .seg .btn[aria-pressed=true] { background: var(--ink); color: #fff }
+.pts-b .hero { margin: 0; font: 900 22px var(--disp) } .pts-b .hero b { font-size: 64px; line-height: .95; font-stretch: 115%; letter-spacing: -.02em }
+.ptsum { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 } .ptsum li { display: grid; grid-template-columns: 1fr 3.2em 3.4em; align-items: baseline; padding: 6px 0; border-top: 2px solid #fff4 } .ptsum li:last-child { border-bottom: 2px solid #fff4 }
+.ptsum b, .ptsum em { font: 900 19px var(--disp); font-style: normal } .ptsum i { font-style: normal; opacity: .8 } .ptsum em { text-align: right }
+.note.nwarn { border-left: 5px solid var(--tank); padding-left: 10px }
+.ranks { list-style: none; margin: 0 -8px; padding: 0 } .ranks li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 14px } .ranks li + li { border-top: 2px solid #fff3 }
+.ranks .nrk { font: 900 20px var(--disp); font-style: normal; min-width: 1.8em; text-align: center } .ranks span { flex: 1; min-width: 0; display: grid } .ranks span small { font-size: 13px; opacity: .85 } .ranks em { font: 900 21px var(--disp); font-style: normal }
+.ranks li.you { background: var(--tank); color: var(--ink) } .ranks li.gap { justify-content: center; font-weight: 900; letter-spacing: .3em; padding: 0; border: 0 }
+.chron section + section { margin-top: 10px } .chron h3 { text-transform: capitalize; border-bottom: 3px solid var(--ink); padding-bottom: 4px } .chron section > .btn { margin-bottom: 4px }
+.sum .ptlink { all: unset; cursor: pointer; white-space: nowrap } .sum .ptlink:hover { text-decoration: underline; text-decoration-thickness: 3px } .sum .ptlink:focus-visible { outline: 3px solid var(--smb) }
+@media (max-width: 719px) { .pass .stamps .stamp { width: 108px; height: 108px } .recs dl > div, .nfacts > div { grid-template-columns: minmax(0, 8.5em) 1fr } .pts-b .hero b { font-size: 52px } }
+/* cuatro hojas: icono arriba y nombre debajo, para que quepan en el panel y en el móvil */
+.leaves { margin-right: 0 } .leaves button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; min-height: 58px; padding: 6px 3px; font-size: 13.5px; line-height: 1.05 } .leaves button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .leaves svg { width: 19px; height: 19px }

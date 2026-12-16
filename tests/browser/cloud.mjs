@@ -54,7 +54,7 @@ const C = await open(), r = C.p; await r.goto(link); await r.locator('.plain').w
 await r.goto('about:blank'); await r.goto(url + '#obre=' + '0'.repeat(32)); await r.locator('.plain .btn').waitFor({ timeout: 60000 }); ok('enlace anulado: lo dice', await r.locator('.tug').count() === 0); await r.locator('.plain .btn').click()
 
 // ── invitación de amistad
-await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(2).click(); await p.waitForTimeout(500); await p.locator('.friends .b-mine .primary').click(); await p.locator('.friends .msg').waitFor(); const hola = await p.evaluate(() => navigator.clipboard.readText()); await shot('amics', p); await wide('amigos', p); ok('enlace de amistad', /#hola=[0-9a-f]{32}$/.test(hola))
+await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(3).click(); await p.waitForTimeout(500); await p.locator('.friends .b-mine .primary').click(); await p.locator('.friends .msg').waitFor(); const hola = await p.evaluate(() => navigator.clipboard.readText()); await shot('amics', p); await wide('amigos', p); ok('enlace de amistad', /#hola=[0-9a-f]{32}$/.test(hola))
 await r.goto('about:blank'); await r.goto(hola); await r.locator('.hello .google').waitFor({ timeout: 60000 }); await r.waitForTimeout(500); await shot('convit', r); await r.locator('.hello .google').click(); await r.getByText('Entrada de prueba').waitFor(); await as(r, 'Pau'); await r.locator('.friend').waitFor({ timeout: 30000 }); ok('Pau y Biel ya son amigos', (await r.locator('.friend h2').textContent()) === 'Biel')
 await C.ctx.close()
 

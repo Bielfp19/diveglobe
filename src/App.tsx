@@ -15,6 +15,7 @@ import { Hand } from './components/Gear'
 import { MediaReview } from './components/MediaBits'
 import { CardView, NewCards } from './components/Card'
 import { AlbumPanel } from './components/Album'
+import { StatsPanel } from './components/Stats'
 import { FriendPanel, FriendsPanel, Incoming } from './components/Friends'
 import { ReefView } from './components/MyReef'
 import { Replay } from './components/Replay'
@@ -80,6 +81,7 @@ export function App() {
           {s.panel === 'filters' && <FiltersPanel />}
           {s.panel === 'about' && <AboutPanel />}
           {s.panel === 'album' && <AlbumPanel />}
+          {s.panel === 'stats' && <StatsPanel />}
           {s.panel === 'friends' && <FriendsPanel />}
           {s.panel === 'account' && <AccountPanel />}
           {s.panel === 'gift' && <GiftPanel />}

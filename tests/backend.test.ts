@@ -224,3 +224,58 @@ describe('solicitudes de amistad', () => {
     let n = 0; for (const u of many) { try { await d.rpc(jor, 'friend_ask', { who: u }); n++ } catch (e) { expect(String(e)).toMatch(/too-many/) } } expect(n).toBeLessThan(30)
   })
 })
+
+describe('puntos y clasificaciones', () => {
+  let mar: string, joan: string, rita: string
+  const meta = (id: string, cc: string, region: string) => d.db.query('insert into public.site_meta values ($1, $2, $3) on conflict do nothing', [id, cc, region])
+  const hand = { source: 'manual', profile: undefined }, empty = { ...hand, maxDepth: undefined, duration: undefined }
+  beforeAll(async () => {
+    [mar, joan, rita] = await Promise.all(['Mar', 'Joan', 'Rita'].map(n => d.user(n)))
+    for (const [u, name] of [[mar, 'Mar'], [joan, 'Joan'], [rita, 'Rita']]) await d.rpc(u, 'profile_save', { name })
+    await meta('pm1', 'ES', 'Catalonia'); await meta('pm2', 'EG', 'Red Sea'); await meta('pm3', 'MV', 'Kaafu Atoll'); await meta('pm4', 'ES', 'Canary Islands')
+    // cuatro a mano el mismo día en las Medes (con profundidad y tiempo), una del ordenador en Egipto, una vacía en Maldivas y una del año pasado
+    await push(mar, { dives: [
+      ...[1, 2, 3, 4].map(i => dive(`m${i}`, { ...hand, siteId: 'pm1', species: i === 1 ? ['Muraena helena', 'Coris julis'] : [] })),
+      dive('e1', { siteId: 'pm2', date: '2026-09-10T09:00', lat: 27.9, lon: 34.3 }), dive('v1', { ...empty, siteId: 'pm3', date: '2026-10-01' }),
+      dive('old', { siteId: 'pm4', date: '2025-05-01T10:00' })] })
+    await d.db.query('select public.befriend($1, $2)', [joan, mar])
+  }, 60000)
+
+  it('cuenta inmersiones (3 al día), regiones, países y misiones; en la mundial, solo lo verificado', async () => {
+    await d.rpc(mar, 'missions_sync', { list: [{ key: 'pm1@2026-08-02', siteId: 'pm1', day: '2026-08-02', species: ['Muraena helena', 'coris julis '] }, { key: 'e1', siteId: 'pm2', day: '2026-09-10', species: ['Mola mola', 'Manta birostris'] }] })
+    const s = await d.rpc(mar, 'score_mine', { season: 2026 })
+    // 3 (tope del día) + 1 + 1 inmersiones, 3 regiones, 3 países y la misión de las Medes: 5 + 9 + 30 + 10
+    expect(s.all).toMatchObject({ points: 54, dives: 6, scored: 5, zones: 3, countries: 3, missions: 1, unverified: 5, home: 'ES' })
+    // verificada, solo la del ordenador: 1 + 3 + 10, y la misión de las Medes no cuenta (inmersión apuntada a mano)
+    expect(s.verified).toMatchObject({ points: 14, dives: 1, zones: 1, countries: 1, missions: 0, home: 'EG' }); expect(s.ranking).toBe(false)
+    expect((await d.rpc(mar, 'score_mine', {})).all).toMatchObject({ dives: 7, countries: 3, zones: 4 }) // de siempre: también la del año pasado
+  })
+
+  it('una foto de ese día verifica la inmersión; una a 10 km, no', async () => {
+    await push(mar, { media: [{ id: 'far', kind: 'photo', name: 'a.jpg', size: 1, diveId: 'm1', taken: '2026-08-02T10:30:00', lat: 42.14, lon: 3.22, edited: T(2) }] })
+    expect((await d.rpc(mar, 'score_mine', { season: 2026 })).verified).toMatchObject({ dives: 1, missions: 0 })
+    await push(mar, { media: [{ id: 'near', kind: 'photo', name: 'b.jpg', size: 1, diveId: 'm1', taken: '2026-08-02T10:31:00', lat: 42.051, lon: 3.221, edited: T(3) }] })
+    expect((await d.rpc(mar, 'score_mine', { season: 2026 })).verified).toMatchObject({ points: 2 + 6 + 20 + 10, dives: 2, zones: 2, countries: 2, missions: 1 })
+  })
+
+  it('las misiones se guardan una vez y no cambian', async () => {
+    const l = await d.rpc(mar, 'missions_sync', { list: [{ key: 'e1', siteId: 'pm2', day: '2026-09-10', species: ['Otra cosa'] }] })
+    expect(l.map((x: any) => x.key)).toEqual(['pm1@2026-08-02', 'e1']); expect(l[1].species).toEqual(['Mola mola', 'Manta birostris'])
+    await fails(d.rpc(mar, 'missions_sync', { list: { key: 'x' } }), /too-much/)
+    await fails(d.as(mar, q => q('select * from public.missions')), /permission denied/); await fails(d.as(mar, q => q('select * from public.site_meta')), /permission denied/)
+  })
+
+  it('amigos: tú y los tuyos con todo; la mundial solo con quien quiere salir', async () => {
+    const f = await d.rpc(joan, 'score_friends', { season: 2026 })
+    expect(f.map((x: any) => [x.name, x.points, x.me])).toEqual([['Mar', 54, false], ['Joan', 0, true]])
+    expect((await d.rpc(rita, 'score_friends', { season: 2026 })).map((x: any) => x.name)).toEqual(['Rita'])
+    expect(await d.rpc(joan, 'score_world', { season: 2026 })).toMatchObject({ total: 0, top: [], shown: false })
+    expect(await d.rpc(mar, 'profile_ranking', { shown: true })).toMatchObject({ ranking: true })
+    const w = await d.rpc(joan, 'score_world', { season: 2026 })
+    expect(w).toMatchObject({ total: 1, top: [{ rank: 1, name: 'Mar', points: 38, missions: 1, me: false }] }); expect(w.rank).toBeUndefined()
+    const m = await d.rpc(mar, 'score_world', { season: 2026 }); expect(m).toMatchObject({ rank: 1, would: 1, home: 'EG', homeRank: 1, homeTotal: 1, shown: true })
+    expect(JSON.stringify(m)).not.toMatch(/"id"|@example/) // ni identificadores ni correos
+    await fails(d.rpc(joan, 'score_of', { u: mar, season: 2026, strict: false }), /permission denied/)
+    await d.rpc(mar, 'profile_ranking', { shown: false }); expect((await d.rpc(joan, 'score_world', { season: 2026 })).total).toBe(0)
+  })
+})

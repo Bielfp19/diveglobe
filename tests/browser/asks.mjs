@@ -15,7 +15,7 @@ const open = async (who, l) => {
   return p
 }
 const shot = (p, n) => p.screenshot({ path: `${dir}/${phone ? 'm' : 'd'}-${n}.png` })
-const friends = async p => { await p.locator('.mylog').click(); await p.waitForTimeout(500); await p.locator('.leaves button').nth(2).click(); await p.locator('.panel.friends').waitFor(); await p.waitForTimeout(500) }
+const friends = async p => { await p.locator('.mylog').click(); await p.waitForTimeout(500); await p.locator('.leaves button').nth(3).click(); await p.locator('.panel.friends').waitFor(); await p.waitForTimeout(500) }
 
 const a = await open(A, 'es'), q = await open(B, 'ca')
 await friends(a); await a.locator('.find input').fill(B.toLowerCase()); await a.locator('.find .people .person').filter({ hasText: B }).waitFor({ timeout: 10000 }); await shot(a, 'buscar')

@@ -4,6 +4,8 @@ import type { Dive, Media } from './types'
 import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, hold, keepErrand, linkIn, linkOut, maybeIn, release, rpc, signIn, signOut, type Errand } from './lib/cloud'
 import { enter, getKv, leave, ownerOf, putKv, whenWritten, wipe } from './lib/db'
 import { photos, syncAll, type Profile } from './lib/sync'
+import { missionList, type Pack } from './lib/numbers'
+import type { Board, Mine, Pal, Points, World } from './lib/points'
 
 export interface Sent { id: string; code: string; to: string; from: string; opensAt?: string; createdAt: string; openedAt?: string; claimedAt?: string; claimedBy?: string; told: boolean }
 export interface Peek { to: string; from: string; color: string; opensAt?: string; locked: boolean; own: boolean; letter?: string; mine?: boolean; taken?: boolean; dives?: Dive[] }
@@ -25,17 +27,44 @@ export function sync(): Promise<void> {
       do {
         again = false; const id = st().acct!.id, r = await syncAll(id, false); if (st().acct?.id !== id) return
         await putKv('profile', r.profile); set({ acct: { ...st().acct!, ...r.profile } }); await st().reload(); set({ net: 'ok', syncedAt: Date.now() })
+        await score(id)
         await photos(id, (l: Media[]) => { if (st().acct?.id !== id) return; const k = new Set(l.map(m => m.id)); set({ media: [...st().media.filter(x => !k.has(x.id)), ...l] }) }, cut.signal, (sp, full) => { if (st().acct?.id === id) set({ space: { ...sp, full } }) })
       } while (again)
       void gifts()
     } catch (e) {
       if (shut) return; console.warn('sync', e)
       // la cuenta se borró desde otro aparato: aquí se sale, sin tocar lo que hay guardado
-      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload(); return }
+      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload(); return }
       set({ net: navigator.onLine && (e as { code?: string }).code !== 'offline' ? 'fail' : 'offline' }) } finally { busy = null }
   })()
 }
 const soon = (ms = 1500) => { clearTimeout(timer); timer = window.setTimeout(() => void sync(), ms) }
+
+// ───────────── misiones y puntos ─────────────
+const stored = (): [string, string | null][] => { try { return Object.keys(localStorage).filter(k => k.startsWith('mission:')).map(k => [k, localStorage.getItem(k)]) } catch { return [] } }
+/** Sube los sobres abiertos en este aparato y trae los de los otros. El sobre ya abierto no cambia: gana el primero. */
+async function missions() {
+  const back = await rpc<Pack[]>('missions_sync', { list: missionList(st().dives, stored()).slice(-2000) })
+  let fresh = false
+  try { for (const m of back) { const k = `mission:${m.key}`; if (!localStorage.getItem(k)) { localStorage.setItem(k, JSON.stringify(m.species)); fresh = true } } } catch { /* modo privado */ }
+  // los sobres que llegan avisan a las fichas, pero no vuelven a pedir los puntos
+  if (fresh) { echo = true; try { dispatchEvent(new Event('dg-pack')) } finally { echo = false } }
+}
+const board = async (season: number | null): Promise<Board> => { const [mine, friends, world] = await Promise.all([rpc<Mine>('score_mine', { season }), rpc<Pal[]>('score_friends', { season }), rpc<World>('score_world', { season })]); return { mine, friends, world } }
+/** Las misiones primero (cuentan para los puntos) y después los puntos del año y de siempre. Si falla, se queda lo último que se supo. */
+async function score(id: string) {
+  try {
+    await missions(); const year = new Date().getFullYear(), [now, ever] = await Promise.all([board(year), board(null)]); if (st().acct?.id !== id) return
+    const p: Points = { year, now, ever, at: Date.now() }; set({ points: p }); await putKv('points', p)
+  } catch (e) { console.warn('points', e) }
+}
+let packTimer = 0, echo = false
+/** Al abrir un sobre: se guarda en la nube enseguida, sin esperar a la vuelta grande. */
+const packed = () => { if (echo) return; clearTimeout(packTimer); packTimer = window.setTimeout(() => { const a = st().acct; if (a && navigator.onLine && !shut) void score(a.id) }, 800) }
+/** Salir o no en la clasificación mundial. */
+export async function showInWorld(on: boolean) {
+  const r = await rpc<Profile>('profile_ranking', { shown: on }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } }); await score(r.id)
+}
 
 async function settleIn() {
   const u = await currentUser(), job = errand(); if (!u) { keepErrand(null); set({ errand: job }); if (navigator.onLine || !st().acct) set({ acct: null, net: 'out' }); return }
@@ -62,18 +91,18 @@ export function boot() {
   set({ net: 'out' })
   whenWritten(() => soon())
   const wake = () => { if (document.visibilityState === 'visible') soon(300) }, every = window.setInterval(() => { if (document.visibilityState === 'visible') void sync() }, 180000)
-  document.addEventListener('visibilitychange', wake); addEventListener('online', wake)
+  document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('dg-pack', packed)
   starting = (async () => {
-    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy' })
+    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy', points: await getKv<Points>('points') ?? null })
     try { await settleIn() } catch (e) { console.warn('boot', e); set({ net: st().acct ? 'offline' : 'out', ...(st().errand?.wait && { errand: job }) }) }
   })()
-  return () => { document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); clearInterval(every) }
+  return () => { document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); removeEventListener('dg-pack', packed); clearInterval(every) }
 }
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
-export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload() }) }
-export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null }); await st().reload() }) }
+export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload() }) }
+export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
 }

@@ -2,10 +2,13 @@
 // Misma API que usa la web (auth con PKCE, rpc y storage) sobre Postgres de verdad. La pantalla de Google es de mentira y lo dice.
 import { createHash, createHmac, randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
+import { readFileSync } from 'node:fs'
 import { database } from './db.ts'
 import { handle } from '../../supabase/functions/nube/core.ts'
 
 const port = Number(process.argv[2] ?? 54321), d = await database(process.argv[3]), KEY = 'solo-para-pruebas'
+// país y región de cada punto, como en la nube (los escribe scripts/data/build_site_meta.py); sin ellos no hay zonas ni países en los puntos
+try { if (!(await d.db.query('select 1 from public.site_meta limit 1')).rows.length) { await d.db.exec(readFileSync('data/cache/site_meta.sql', 'utf8')); console.log('site_meta cargado') } } catch (e) { console.log('sin site_meta:', (e as Error).message.slice(0, 120)) }
 const codes = new Map<string, { uid: string; challenge: string }>(), fresh = new Map<string, string>(), files = new Map<string, Buffer>(), signed = new Map<string, string>()
 const b64 = (x: string | Buffer) => Buffer.from(x).toString('base64url')
 const sign = (o: object) => { const h = `${b64('{"alg":"HS256","typ":"JWT"}')}.${b64(JSON.stringify(o))}`; return `${h}.${createHmac('sha256', KEY).update(h).digest('base64url')}` }

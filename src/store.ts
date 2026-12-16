@@ -14,12 +14,13 @@ import type { Asks } from './lib/pals'
 import type { Duel } from './components/Duel'
 import type { Friend, Me } from './lib/friends'
 import type { View } from './lib/nav'
+import type { Points } from './lib/points'
 
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const setLs = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
-export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift' | 'duels'
+export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift' | 'duels' | 'stats'
 /** Las pantallas que cuelgan del diario. */
-export const MINE: Panel[] = ['log', 'album', 'friends', 'friend', 'account', 'gift']
+export const MINE: Panel[] = ['log', 'album', 'stats', 'friends', 'friend', 'account', 'gift']
 export interface Filters { tiers: Record<Tier, boolean>; type: string | null; depth: number; species: Species | null; cells: Set<string> | null; mine: boolean }
 const noFilters = (): Filters => ({ tiers: { dive: true, diveboard: true, survey: true, feature: true, custom: true }, type: null, depth: 0, species: null, cells: null, mine: false })
 export interface FlyTo { lat: number; lon: number; zoom: number; pitch?: number; n: number }
@@ -44,6 +45,8 @@ interface S {
   asks: Asks
   /** Fichas por las que se ha pasado, para volver atrás (lib/nav). */
   trail: View[]
+  /** Puntos y clasificaciones, tal como los dio el servidor la última vez. */
+  points: Points | null
   init(): Promise<void>; reload(): Promise<void>; setLang(l: Lang): void; open(p: Panel): void; select(s: Site | null, fly?: boolean): void; go(lat: number, lon: number, zoom: number, pitch?: number): void; openDive(id: string, edit?: boolean): void
   patch(f: Partial<Filters>): void; clearFilters(): void; seek(s: Species | null): Promise<void>
   saveDives(d: Dive[]): Promise<void>; removeDive(id: string): Promise<void>; addSite(s: Site): Promise<void>; saveMedia(m: Media[]): Promise<void>; removeMedia(id: string): Promise<void>; saveFriend(f: Friend): Promise<void>; removeFriend(id: string): Promise<void>; setMe(name: string): Promise<Me>; set(p: Partial<S>): void
@@ -59,7 +62,7 @@ const index = (sites: Site[], custom: Site[]) => {
 }
 
 export const useStore = create<S>((set, get) => ({
-  asks: { got: [], sent: [] }, trail: [], lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
+  asks: { got: [], sent: [] }, trail: [], points: null, lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
   async init() {
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })

@@ -45,7 +45,7 @@ ok('ya se puede marcar', await p.locator('.hand-card[open] .btn.primary').count(
 await p.locator('.panel.dive .shut:not(.backp) >> visible=true').click().catch(() => {})
 
 // invitación entre dos navegadores
-await p.locator('.mylog').click(); await wait(300); if (!await p.locator('.leaves:visible').count()) await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(2).click(); await wait(500); await shot('amigos-vacio'); await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }) })
+await p.locator('.mylog').click(); await wait(300); if (!await p.locator('.leaves:visible').count()) await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(3).click(); await wait(500); await shot('amigos-vacio'); await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }) })
 await p.locator('.friends .btn.primary').click(); await p.locator('.friends input.field').fill('Biel'); await p.locator('.friends form .btn').click(); await p.locator('.friends .msg').waitFor(); const link = await p.evaluate(() => navigator.clipboard.readText()); ok('enlace copiado', link.includes('#amic='), `${link.length} caracteres`)
 await p.goto('about:blank'); await p.goto(link); await p.locator('.hello[open]').waitFor({ timeout: 20000 }); ok('el propio enlace se reconoce', await p.locator('.hello h2').count() === 0); ok('la dirección queda limpia', !p.url().includes('amic')); await p.keyboard.press('Escape')
 const two = await open(), q = two.p; await seed(q, { photos: false })
@@ -53,7 +53,7 @@ await q.evaluate(async () => { const d = await new Promise(r => { const o = inde
 await q.goto('about:blank'); await q.goto(link.replace(/^[^#]*/, url)); await q.locator('.hello[open]').waitFor({ timeout: 20000 }); await q.waitForTimeout(900); await shot('invitacion', q); await q.locator('.hello .primary').click(); await q.locator('.friend').waitFor(); await q.waitForTimeout(6500); console.log('   puntos del amigo:', await q.evaluate(() => window.__map?.queryRenderedFeatures({ layers: ['pal-dot', 'pal-dot2'] }).length)); await shot('amigo', q); await wide(q)
 ok('coincidencias', await q.locator('.friend .b-note .spots li').count() > 0, await q.locator('.friend .b-note h3').first().textContent()); ok('mismo día marcado', await q.locator('.same').count() > 0); ok('cromos que faltan', await q.locator('.friend .b-4 .cromo').count() > 0)
 for (const [i, y] of [[2, 700], [3, 1500], [4, 99999]]) { await q.locator('.friend .body').evaluate((e, y) => e.scrollTo(0, y), y); await q.waitForTimeout(1300); await shot('amigo' + i, q) }
-await q.reload(); await q.locator('.count').waitFor(); await q.waitForTimeout(6000); await shot('globo-amigo', q); await q.locator('.mylog').click(); await q.locator('.leaves:visible button').nth(2).click(); ok('el amigo se guarda', await q.locator('.pals li').count() === 1); await shot('amigos', q); await two.ctx.close()
+await q.reload(); await q.locator('.count').waitFor(); await q.waitForTimeout(6000); await shot('globo-amigo', q); await q.locator('.mylog').click(); await q.locator('.leaves:visible button').nth(3).click(); ok('el amigo se guarda', await q.locator('.pals li').count() === 1); await shot('amigos', q); await two.ctx.close()
 await p.goto('about:blank'); await p.goto(url + '#amic=abcdefghijklmnop'); await p.locator('.hello[open]').waitFor({ timeout: 20000 }); ok('enlace roto: lo dice y no rompe', await p.locator('.hello h2').count() === 0); await p.keyboard.press('Escape')
 
 // revivir

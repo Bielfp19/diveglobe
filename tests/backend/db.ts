@@ -24,6 +24,8 @@ export async function database(dir?: string) {
   // se apunta qué migraciones ya están, para que una base guardada en disco reciba las nuevas; las de antes de apuntarlo se dan por hechas
   const files = readdirSync(folder).sort(), fresh = !rows[0].n; if (fresh) await db.exec(STAGE)
   await db.exec(`create schema if not exists toy; create table if not exists toy.done (name text primary key)`)
+  // una base guardada antes de que el simulacro de Storage guardara el tamaño real: se le añade la columna que usan las migraciones del cupo
+  await db.exec(`alter table storage.objects add column if not exists metadata jsonb`)
   if (!fresh && !(await db.query('select 1 from toy.done limit 1')).rows.length) for (const f of files.filter(f => f < '20261216120000')) await db.query('insert into toy.done values ($1)', [f])
   for (const f of files) if (!(await db.query('select 1 from toy.done where name = $1', [f])).rows.length) { await db.exec(readFileSync(folder + f, 'utf8')); await db.query('insert into toy.done values ($1)', [f]) }
   /** Ejecuta algo como lo haría la API: con el rol y la identidad de quien llama, en su transacción. */
@@ -34,7 +36,7 @@ export async function database(dir?: string) {
   /** Igual que POST /rest/v1/rpc/<fn>. */
   const rpc = (uid: string | null, fn: string, args: Record<string, unknown> = {}) => {
     if (!/^[a-z_]+$/.test(fn) || !Object.keys(args).every(k => /^[a-z_]+$/.test(k))) throw Object.assign(new Error('bad name'), { code: 'PGRST202' })
-    const keys = Object.keys(args), cast = (k: string) => ['changes', 'known', 'site', 'fauna', 'team'].includes(k) ? '::jsonb' : k === 'dives' ? '::text[]' : ''
+    const keys = Object.keys(args), cast = (k: string) => ['changes', 'known', 'site', 'fauna', 'team', 'list'].includes(k) ? '::jsonb' : k === 'dives' ? '::text[]' : ''
     return as(uid, async q => (await q(`select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${cast(k)}`).join(', ')}) as r`, keys.map(k => cast(k) === '::jsonb' ? JSON.stringify(args[k]) : args[k])))[0]?.r ?? null)
   }
   const user = async (name: string, email = `${name.toLowerCase()}@example.com`) => {
