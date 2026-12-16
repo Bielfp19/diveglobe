@@ -87,7 +87,10 @@ describe('espacio en la nube', () => {
     // volver a subir la misma foto solo cuenta la diferencia
     expect(await take('media', 'p0.jpg', 700000)).toBe(true)
     // lo borrado deja de contar
+    await d.db.query(`update public.stored set at = now() - interval '1 hour' where name = $1`, [`${u}/v0.mp4`]) // subido hace rato
     await d.as(u, q => q(`delete from storage.objects where bucket_id = 'clips' and name = $1`, [`${u}/v0.mp4`])); expect(await take('media', 'p99.jpg', 800000)).toBe(true)
+    // lo apartado y aún no subido cuenta: varias subidas a la vez no se pasan del tope
+    expect(await take('clips', 'w0.mp4', 15000000)).toBe(true); expect(await take('clips', 'w1.mp4', 15000000)).toBe(false)
     expect(((await d.rpc(u, 'space', {})) as { used: number }).used).toBeLessThan(150000000)
   })
   it('nadie ve lo apartado por otros', async () => { await fails(d.as(pau, q => q('select * from public.stored')), /permission denied/) })

@@ -42,8 +42,10 @@ createServer(async (req, res) => {
       if (req.method === 'DELETE') { const l: string[] = json().prefixes ?? [k]; const gone = await d.as(uid, q => q(`delete from storage.objects where bucket_id = $2 and name = any ($1) returning name`, [l, b])); gone.forEach(x => files.delete(x.name)); return send(200, gone) }
       if (req.method === 'GET') { const ok = uid && (await d.as(uid, q => q(`select 1 from storage.objects where bucket_id = $2 and name = $1`, [k, b]))).length; if (!ok || !files.has(k)) return send(400, { statusCode: '404', error: 'not_found', message: 'Object not found' }); res.writeHead(200, { 'content-type': mime }); return res.end(files.get(k)) }
       if (body.length > max || !(body.subarray(0, 600).toString('latin1') + req.headers['content-type']).includes(mime)) return send(413, { statusCode: '413', error: 'Payload too large', message: 'no' })
-      try { await d.as(uid, q => q(`insert into storage.objects (bucket_id, name) values ($2, $1) on conflict (bucket_id, name) do update set name = excluded.name`, [k, b])) } catch (e) { return send(403, { statusCode: '403', error: 'Unauthorized', message: (e as Error).message }) }
-      files.set(k, /multipart/.test(req.headers['content-type'] ?? '') ? inner(body) : body); return send(200, { Key: `${b}/${k}`, Id: 'x' })
+      const file = /multipart/.test(req.headers['content-type'] ?? '') ? inner(body) : body
+      // como Storage: la fila del archivo lleva su tamaño real en metadata
+      try { await d.as(uid, q => q(`insert into storage.objects (bucket_id, name, metadata) values ($2, $1, jsonb_build_object('size', $3::bigint)) on conflict (bucket_id, name) do update set name = excluded.name, metadata = excluded.metadata`, [k, b, file.length])) } catch (e) { return send(403, { statusCode: '403', error: 'Unauthorized', message: (e as Error).message }) }
+      files.set(k, file); return send(200, { Key: `${b}/${k}`, Id: 'x' })
     }
     // direcciones firmadas: quien puede leer el archivo recibe una dirección que sirve sin sesión (para <video>)
     const sg = /^\/storage\/v1\/object\/sign\/(media|clips)\/(.+)$/.exec(path)
