@@ -74,15 +74,18 @@ export function LogPanel() {
   // una grabación de la pantalla (o capturas) del diario de otra app: se lee aquí, en el propio aparato
   async function look(files: File[]) {
     const stop = new AbortController(); setReading({ done: 0, seen: 0, stop }); setMsg([])
+    // el aviso de que está leyendo queda abajo, en «Herramientas»: se lleva a la vista para que se vea que algo pasa
+    const show = () => requestAnimationFrame(() => tools.current?.querySelector('.reading, .msg')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    show()
     try {
       const [{ readScreens }, sl] = await Promise.all([import('../lib/ocr'), import('../lib/screenlog')])
       const pages = await readScreens(files, (done, seen) => setReading(r => r && { ...r, done, seen }), stop.signal)
       if (stop.signal.aborted) return
       const found = sl.merge(pages.map(sl.cardsOf), true, sl.countryOf), now = useStore.getState()
-      if (!found.length) { setMsg([t('screenNone')]); setOpenTools(true); return }
+      if (!found.length) { setMsg([t('screenNone')]); setOpenTools(true); show(); return }
       const name = (d: Dive) => d.name || now.byId.get(d.siteId ?? '')?.name || ''
       setReview({ from: 'screen', list: drafts(found.map(sl.toDive), { ...now, sites: [...new Set(now.byId.values())] }, { cc: i => found[i].cc, dup: (_, i) => sl.alreadyIn(found[i], now.dives, name) }) })
-    } catch { if (!stop.signal.aborted) { setMsg([t('screenFail')]); setOpenTools(true) } }
+    } catch (e) { if (!stop.signal.aborted) { setMsg([t(e instanceof Error && e.message === 'video' ? 'screenVideo' : 'screenFail')]); setOpenTools(true); show() } }
     finally { setReading(null) }
   }
   const shots = <input className="sr" type="file" multiple accept="video/*,image/*" disabled={!!reading} onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void look(l) }} />

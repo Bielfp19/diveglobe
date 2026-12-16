@@ -22,22 +22,37 @@ function print(c: HTMLCanvasElement) {
 }
 const apart = (a: Uint8Array, b: Uint8Array) => { let t = 0; for (let i = 0; i < a.length; i++) t += Math.abs(a[i] - b[i]); return t / a.length }
 
+/** Espera un aviso del vídeo; si no llega a tiempo o el vídeo falla, error «video» (nunca se queda colgado). */
+const until = (v: HTMLVideoElement, ev: string, ms: number) => new Promise<void>((ok, ko) => {
+  const done = (f: () => void) => { clearTimeout(t); v.removeEventListener(ev, yes); v.removeEventListener('error', no); f() }
+  const yes = () => done(ok), no = () => done(() => ko(new Error('video'))), t = setTimeout(no, ms)
+  v.addEventListener(ev, yes); v.addEventListener('error', no)
+})
+
 /** Los fotogramas distintos de un vídeo, uno por segundo como mucho. */
 async function* framesOf(file: File, signal: AbortSignal): AsyncGenerator<HTMLCanvasElement> {
   const v = document.createElement('video'), url = URL.createObjectURL(file)
-  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url
+  // Safari del iPhone no carga ni pinta un vídeo fuera de la página ni sin arrancarlo: va en la página, invisible, y arranca mudo
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'
+  document.body.append(v)
   try {
-    await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error('video')) })
-    // Safari no pinta los fotogramas hasta que el vídeo ha arrancado una vez
-    try { await v.play(); v.pause() } catch { /* sin permiso para reproducir: se prueba igual */ }
+    const meta = until(v, 'loadedmetadata', 20000); v.src = url; v.load(); await meta
+    if (v.readyState < 2) {
+      const data = until(v, 'loadeddata', 15000)
+      try { await v.play() } catch { /* sin permiso para reproducir: a veces carga igual */ }
+      await data
+    }
+    v.pause()
+    if (!isFinite(v.duration) || !v.videoWidth) throw new Error('video')
     const step = v.duration > 240 ? v.duration / 240 : 1
     let last: Uint8Array | null = null
     for (let t = 0.2; t < v.duration && !signal.aborted; t += step) {
-      await new Promise<void>(ok => { v.onseeked = () => ok(); v.currentTime = t })
+      const seek = until(v, 'seeked', 15000); v.currentTime = t; await seek
       const c = canvasOf(v, v.videoWidth, v.videoHeight), p = print(c)
       if (!last || apart(p, last) > 4) { last = p; yield c }
     }
-  } finally { URL.revokeObjectURL(url) }
+  } finally { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url) }
 }
 async function* screensOf(files: File[], signal: AbortSignal) {
   for (const f of files) {
