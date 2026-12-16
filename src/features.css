@@ -284,3 +284,21 @@
 @media (max-width: 719px) { .pass .stamps .stamp { width: 108px; height: 108px } .recs dl > div, .nfacts > div { grid-template-columns: minmax(0, 8.5em) 1fr } .pts-b .hero b { font-size: 52px } }
 /* cuatro hojas: icono arriba y nombre debajo, para que quepan en el panel y en el móvil */
 .leaves { margin-right: 0 } .leaves button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; min-height: 58px; padding: 6px 3px; font-size: 13.5px; line-height: 1.05 } .leaves button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .leaves svg { width: 19px; height: 19px }
+
+/* revisar lo importado: cada inmersión, una ficha con su punto; lo que ya tenías, apagado */
+.slate.imp { position: relative; width: min(640px, calc(100vw - 20px)); display: grid; gap: 14px } .imp .say b { font: 900 22px var(--disp) }
+.imps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.imps li { display: grid; gap: 8px; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 20px; background: #fff }
+.imps li.dup:not(.on) { background: transparent; border-style: dashed; opacity: .62 } .imps li.need { box-shadow: 0 0 0 4px var(--w3) }
+.pickd { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer } .pickd input { width: 24px; height: 24px; accent-color: var(--ink); flex: none }
+.pickd span { display: grid; min-width: 0 } .pickd b { font: 800 18px var(--disp); overflow-wrap: anywhere } .pickd small { font-weight: 500; opacity: .8 }
+.imps .had { margin: 0; font-size: 14px; font-weight: 700 } .imps .had::before { content: '↺ ' }
+.where { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center } .where > select { min-width: 0; width: 100% }
+.seek { grid-column: 1 / -1; display: grid; gap: 6px } .seek .btn { justify-content: space-between; text-align: left } .seek small { opacity: .7; font-weight: 500 }
+.imp footer { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 14px 24px 20px; background: var(--foam); border-top: 3px solid var(--ink); flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.imp footer .need { flex: 1 1 100%; margin: 0; font-weight: 700 }
+.reading { display: grid; gap: 8px; margin-bottom: 14px } .reading progress { width: 100%; height: 14px; accent-color: var(--ink) } .reading .btn { justify-self: start }
+@media (max-width: 700px) { .imp footer { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
+.imp > .cord { right: 84px }
+@media (max-width: 700px) { .imp > .cord { display: none } .imp .mh h2 { font-size: 27px; font-stretch: 105% } .imp .say b { font-size: 20px } }
+@media (max-width: 700px) { .where .other span { display: none } .where .other { padding-inline: 14px } }

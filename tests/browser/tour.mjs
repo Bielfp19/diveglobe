@@ -24,12 +24,16 @@ await q.fill('egipto'); await p.locator('.results button').first().click(); awai
 await p.locator('.acts .mylog').click()
 writeFileSync(`${dir}/prueba.csv`, 'Fecha;Lugar;Profundidad (m);Duración;Latitud;Longitud\n12/05/2025;El Dofí;31,4;48;42.0427;3.2264\n13/05/2025;Thistlegorm;;52;;\n;sin fecha;10;10;;\n')
 writeFileSync(`${dir}/mala.csv`, 'a,b\n1,2\n')
+// la revisión de lo importado: la primera sin punto, al primero que propone; las demás, sin punto a propósito
+const settle = async q => { await q.locator('dialog.imp').waitFor(); const sel = q.locator('.imps select'); let first = true
+  for (let i = 0; i < await sel.count(); i++) { const x = sel.nth(i); if (await x.inputValue()) continue; if (first && await x.locator('option').count() > 2) { await x.selectOption({ index: 1 }); first = false } else await x.selectOption('-') }
+  await q.locator('dialog.imp .btn.primary').click(); await q.locator('dialog.imp').waitFor({ state: 'detached' }); await q.waitForTimeout(400) }
 const tools = async q => { if (!await q.locator('.log details').evaluate(d => d.open)) await q.locator('.log summary').click() }, file = '.log details input[type=file]'
 await tools(p); await p.locator(file).first().setInputFiles([`${dir}/prueba.csv`, `${dir}/mala.csv`]); await p.waitForTimeout(2500); await shot('t5-diario')
 console.log('   aviso:', await p.locator('.msg').textContent())
-if (await p.locator('.review select').count()) { await p.locator('.review select').first().selectOption({ index: 1 }); await p.locator('.review .btn.primary').click(); await p.waitForTimeout(500) }
+ok('nada entra sin revisar', await logN(p) === 1 && await p.locator('.imps li').count() === 2); await settle(p)
 ok('tres inmersiones', await logN(p) === 3, `${await logN(p)}`)
-await p.locator(file).first().setInputFiles(`${dir}/prueba.csv`); await p.waitForTimeout(1200); ok('reimportar no duplica', await logN(p) === 3, await p.locator('.msg').textContent())
+await p.locator(file).first().setInputFiles(`${dir}/prueba.csv`); await p.locator('dialog.imp').waitFor(); ok('reimportar: las dos señaladas y sin marcar', await p.locator('.imps li.dup:not(.on)').count() === 2 && await p.locator('dialog.imp .btn.primary').isDisabled()); await p.locator('dialog.imp footer .btn:not(.primary)').click(); await p.waitForTimeout(400); ok('reimportar no duplica', await logN(p) === 3, await p.locator('.msg').textContent())
 await p.locator('.dives .go').last().click(); await p.waitForTimeout(6000); await shot('t6-volar')
 await p.locator('.acts .mylog').click(); await tools(p); const dl = p.waitForEvent('download'); await p.getByRole('button', { name: /^copia/i }).first().click(); const f = await (await dl).path(); const copy = JSON.parse(readFileSync(f, 'utf8')); ok('copia JSON', copy.dives.length === 3)
 for (const t of ['UDDF', 'CSV']) { const d = p.waitForEvent('download'); await p.getByRole('button', { name: t, exact: true }).click(); const x = await d; await x.saveAs(`${dir}/export.${t.toLowerCase()}`) }
@@ -50,7 +54,7 @@ m.on('pageerror', e => { bad++; console.log('PAGEERR móvil', e.message) })
 await m.goto(link); await m.waitForTimeout(7000); await m.screenshot({ path: `${dir}/m1-regalo.png` }); ok('regalo', (await m.locator('.gift h2').textContent()) === 'Ona')
 await m.locator('.gift .btn').click(); await m.waitForTimeout(2500); await m.screenshot({ path: `${dir}/m2-inicio.png` })
 await m.locator('.acts .mylog').click(); await tools(m); await m.locator(file).first().setInputFiles(`${dir}/export.uddf`); await m.waitForTimeout(1500)
-if (await m.locator('.review select').count()) await m.locator('.review .btn.primary').click()
+await settle(m)
 await m.waitForTimeout(700); ok('UDDF importado en otro dispositivo', await logN(m) === 3, `${await logN(m)} · ${await m.locator('.msg').textContent()}`); await m.screenshot({ path: `${dir}/m3-diario.png` })
 await m.locator('.panel:visible .icon').first().click(); await m.locator('.search input').fill('medes'); await m.waitForTimeout(400); await m.screenshot({ path: `${dir}/m4-busca.png` }); await m.locator('.results button').first().click(); await m.waitForTimeout(8000); await m.screenshot({ path: `${dir}/m5-medes.png` }); await m.locator('.search input').fill('dofi nord'); await m.locator('.results button').first().click(); await m.waitForTimeout(8000); await m.screenshot({ path: `${dir}/m6-ficha.png` })
 ok('sin desbordamiento horizontal', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

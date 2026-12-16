@@ -2,13 +2,12 @@ import { useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react
 import { Films } from './Films'
 import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
-import { matchDive, splitNew, stats, toCSV, toUDDF } from '../lib/logbook'
-import { km, norm, validCoord } from '../lib/geo'
+import { stats, toCSV, toUDDF } from '../lib/logbook'
+import { norm, validCoord } from '../lib/geo'
 import { questOf } from './Card'
 import { logged } from '../lib/cards'
 import { useSpecies } from './Species'
-import { tripSites } from '../lib/placeMedia'
-import { ChevronDown, Clapperboard, FileUp, Play, Search, X } from 'lucide-react'
+import { ChevronDown, Clapperboard, FileUp, Play, ScanText, Search, X } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
 import { chronicle, diveWords, findDives, placeOf, placesLike, yearsOf } from '../lib/numbers'
 import { regionIn } from '../lib/towns'
@@ -19,6 +18,8 @@ import { Band, Panel } from './Panel'
 import { Drops } from './Drops'
 import { LogNav, ReefFloor } from './Album'
 import { AccountBand, GoogleButton, useGate } from './Account'
+import { ImportReview } from './ImportReview'
+import { drafts, type Draft } from '../lib/importing'
 
 function saveFile(name: string, body: string, type: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click()
@@ -27,11 +28,10 @@ function saveFile(name: string, body: string, type: string) {
 const okDive = (d: any): d is Dive => typeof d?.id === 'string' && /^\d{4}-\d\d-\d\d/.test(d.date) && typeof d.name === 'string' && Array.isArray(d.species)
 const okSite = (c: any) => typeof c?.id === 'string' && typeof c.name === 'string' && validCoord(c.lat, c.lon)
 const newSite = (name: string, lat: number, lon: number, id = 'u' + crypto.randomUUID()): Site => ({ id, name, lat, lon, tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [] })
-interface Doubt { d: Dive; c: Site[]; pick: string }
 
 export function LogPanel() {
   const s = useStore(), t = useT(), gate = useGate(), { find, ready } = useSpecies()
-  const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
+  const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<{ list: Draft[]; from: 'file' | 'screen' } | null>(null), [reading, setReading] = useState<{ done: number; seen: number; stop: AbortController } | null>(null), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const tools = useRef<HTMLDetailsElement>(null), [openTools, setOpenTools] = useState(false)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
@@ -66,27 +66,28 @@ export function LogPanel() {
         }
       } catch (e) { out.push(`${t('badFile')} ${f.name}${(e as Error).message === 'csv-date' ? `: ${t('badCsv')}` : ''}`) }
     }
-    const now = useStore.getState(), { added, duplicates } = splitNew(now.dives, incoming), all = [...new Set(now.byId.values())], direct: Dive[] = [], ask: Doubt[] = []
-    for (const d of added) {
-      if (d.siteId && now.byId.has(d.siteId)) { direct.push(d); continue }
-      const m = matchDive(d, all)
-      if (m.site) direct.push({ ...d, siteId: m.site.id, name: d.name || m.site.name })
-      // con GPS pero sin punto a menos de 1 km: el más cercano, ya marcado, para confirmarlo
-      else if (d.lat !== undefined && m.candidates.length) ask.push({ d, c: m.candidates, pick: m.candidates[0].id })
-      else if (m.candidates.length) ask.push({ d, c: m.candidates, pick: m.candidates.length === 1 ? m.candidates[0].id : '' })
-      // sin GPS ni nombre (un Garmin sin señal): los puntos donde buceaste esos mismos días
-      else { const c = d.lat === undefined ? tripSites(d.date, [...now.dives, ...direct]).flatMap(id => now.byId.get(id) ?? []).slice(0, 6) : []; if (c.length) ask.push({ d, c, pick: c.length === 1 ? c[0].id : '' }); else direct.push(d) }
-    }
-    if (direct.length) await s.saveDives(direct)
-    if (incoming.length) out.unshift(`${added.length} ${t(added.length === 1 ? 'imported1' : 'imported')}${duplicates ? `, ${duplicates} ${t('skipped')}` : ''}`)
-    setMsg(out); setReview(r => [...r, ...ask]); setBusy(false); setOpenTools(true)
-    // el resultado (y lo que falta situar) queda abajo: se lleva allí la vista
-    requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    // nada entra directamente: todo pasa por la revisión, cada inmersión con su punto
+    setMsg(out); setBusy(false)
+    if (incoming.length) { const now = useStore.getState(); setReview({ list: drafts(incoming, { ...now, sites: [...new Set(now.byId.values())] }), from: 'file' }) }
+    else if (out.length) { setOpenTools(true); requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   }
+  // una grabación de la pantalla (o capturas) del diario de otra app: se lee aquí, en el propio aparato
+  async function look(files: File[]) {
+    const stop = new AbortController(); setReading({ done: 0, seen: 0, stop }); setMsg([])
+    try {
+      const [{ readScreens }, sl] = await Promise.all([import('../lib/ocr'), import('../lib/screenlog')])
+      const pages = await readScreens(files, (done, seen) => setReading(r => r && { ...r, done, seen }), stop.signal)
+      if (stop.signal.aborted) return
+      const found = sl.merge(pages.map(sl.cardsOf), true, sl.countryOf), now = useStore.getState()
+      if (!found.length) { setMsg([t('screenNone')]); setOpenTools(true); return }
+      const name = (d: Dive) => d.name || now.byId.get(d.siteId ?? '')?.name || ''
+      setReview({ from: 'screen', list: drafts(found.map(sl.toDive), { ...now, sites: [...new Set(now.byId.values())] }, { cc: i => found[i].cc, dup: (_, i) => sl.alreadyIn(found[i], now.dives, name) }) })
+    } catch { if (!stop.signal.aborted) { setMsg([t('screenFail')]); setOpenTools(true) } }
+    finally { setReading(null) }
+  }
+  const shots = <input className="sr" type="file" multiple accept="video/*,image/*" disabled={!!reading} onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void look(l) }} />
   const picker = <input className="sr" type="file" multiple accept=".fit,.uddf,.xml,.ssrf,.csv,.zip,.gz,.json" disabled={busy} onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void take(l) }} />
-  async function saveReview() {
-    await s.saveDives(review.map(({ d, pick }) => { const x = s.byId.get(pick); return x ? { ...d, siteId: x.id, lat: x.lat, lon: x.lon } : d })); setReview([])
-  }
+  const reviewed = (n: number) => { setReview(null); if (n) setMsg(m => [`${n} ${t(n === 1 ? 'imported1' : 'imported')}, ${t('savedN')}`, ...m]) }
   const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files.length) void take([...e.dataTransfer.files]) }
   const pickPlace = () => s.set({ picking: (a, b) => { s.set({ picking: null }); setAdding([+a.toFixed(5), +b.toFixed(5)]) } })
   const addPlace = (e: FormEvent<HTMLFormElement>) => {
@@ -110,7 +111,7 @@ export function LogPanel() {
     {gate && <AccountBand />}
     <Band k={1} className="sum">
       <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}{!!s.points?.ever.mine.all.points && <>, <button className="ptlink" onClick={() => s.open('stats')}><b>{s.points.ever.mine.all.points.toLocaleString(s.lang)}</b>{'\u00a0'}{t('pointsN')}</button></>}.</> : t(gate ? 'emptyIn' : 'emptyLog')}</p>
-      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><label className="btn"><FileUp />{busy ? t('loading') : t('fromFile')}{picker}</label><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
+      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><label className="btn"><FileUp />{busy ? t('loading') : t('fromFile')}{picker}</label><label className="btn"><ScanText />{t('fromScreen')}{shots}</label><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
     </Band>
     {!gate && <AccountBand />}
     <Films />
@@ -133,20 +134,19 @@ export function LogPanel() {
       {left < 0 && <button className="btn" onClick={() => setMax(max + 300)}>{t('more')}</button>}</Band>}
 
     <Band k={4} className="tools">
-    <details ref={tools} open={openTools || !s.dives.length || review.length > 0 || msg.length > 0} onToggle={e => setOpenTools(e.currentTarget.open)}><summary>{t('tools')}</summary>
+    <details ref={tools} open={openTools || !s.dives.length || !!reading || msg.length > 0} onToggle={e => setOpenTools(e.currentTarget.open)}><summary>{t('tools')}</summary>
     {msg.length > 0 && <div className="msg" role="status">{msg.map(x => <p key={x}>{x}</p>)}</div>}
-    {review.length > 0
-      ? <div className="review"><h3>{t('reviewTitle')}</h3><p className="note">{t('reviewHint')}</p>
-          {review.map((r, i) => <label key={r.d.id}><span><b>{r.d.name || t('undated')}</b> {r.d.date.slice(0, 10)}</span>
-            <select className="field" value={r.pick} onChange={e => setReview(review.map((x, j) => j === i ? { ...x, pick: e.target.value } : x))}>
-              <option value="">{t('notPlaced')}</option>{r.c.map(c => <option key={c.id} value={c.id}>{[c.name, country(c.cc, s.lang), t(`t_${c.tier}`), r.d.lat !== undefined && r.d.lon !== undefined && `${km(r.d.lat, r.d.lon, c.lat, c.lon).toLocaleString(s.lang, { maximumFractionDigits: 1 })} km`].filter(Boolean).join(', ')}</option>)}</select></label>)}
-          <button className="btn primary" onClick={saveReview}>{t('saveN')}</button></div>
-      : gate ? <div className="drop"><h3>{t('importTitle')}</h3><p>{t('importHint')} {t('importIn')}</p><GoogleButton /></div>
+    {reading && <div className="reading" role="status"><h3>{t('readingScr')}</h3>
+      <p className="note">{reading.seen ? `${reading.done} / ${reading.seen}` : t('readingFirst')}</p>
+      <progress max={reading.seen || 1} value={reading.done} />
+      <button className="btn" onClick={() => { reading.stop.abort(); setReading(null) }}>{t('cancel')}</button></div>}
+    {gate ? <div className="drop"><h3>{t('importTitle')}</h3><p>{t('importHint')} {t('importIn')}</p><GoogleButton /></div>
       : <div className={`drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
           <h3>{t('importTitle')}</h3><p>{t('importHint')} {!s.acct && t('importStay')}</p>
           <div className="row">
             <label className="btn primary">{busy ? t('loading') : t('choose')}{picker}</label>
-          </div></div>}
+            <label className="btn"><ScanText />{t('fromScreen')}{shots}</label>
+          </div><p className="note">{t('screenHint')}</p></div>}
 
     {s.dives.length > 0 && <>
       <label className="check"><input type="checkbox" checked={s.route} onChange={e => s.set({ route: e.target.checked })} /><span><b>{t('route')}</b></span></label>
@@ -164,5 +164,6 @@ export function LogPanel() {
       <div className="row"><button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button></div></form>}
     <p className="note">{t(s.acct ? 'privacyC' : 'privacy')}</p></Band>
     {edit && <DiveForm initial={edit} onClose={() => setEdit(null)} />}
+    {review && <ImportReview list={review.list} from={review.from} onClose={reviewed} />}
   </Panel>
 }

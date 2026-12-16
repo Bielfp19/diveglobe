@@ -179,6 +179,7 @@ python scripts/data/fetch_photos.py --all  # foto abierta para las especies que 
 | Fotos de cada lugar: [Wikimedia Commons](https://commons.wikimedia.org) | La de cada foto |
 | Buscador de lugares: [Photon](https://photon.komoot.io) | ODbL |
 | Reconocimiento: [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2), [versión ONNX](https://huggingface.co/LocalNaturalist/bioclip2-onnx-fp32-with-inat-embeddings) y [ONNX Runtime](https://onnxruntime.ai) | MIT |
+| Leer grabaciones de pantalla: [Tesseract](https://github.com/tesseract-ocr/tesseract) y [tesseract.js](https://github.com/naptha/tesseract.js), con el idioma `spa` de [tessdata](https://github.com/tesseract-ocr/tessdata_best); todo en el propio aparato | Apache-2.0 |
 | NASA GIBS, [OpenFreeMap](https://openfreemap.org), [Open-Meteo](https://open-meteo.com) | Las de cada servicio |
 
 La base `public/data/sites.json` es una obra derivada de OpenStreetMap y se publica bajo **ODbL 1.0**. Las fuentes con otra licencia van en archivos aparte: `diveboard.json` y `extra.json`.
