@@ -1,4 +1,4 @@
-"""Las especies de los censos de Reef Life Survey que no están en la caché de iNaturalist: se buscan por nombre científico.
+"""Las especies de los censos (Reef Life Survey y Seasearch) que no están en la caché de iNaturalist: se buscan por nombre científico.
 Muchas son sinónimos (Carangoides ferdau ahora es Caranx ferdau): iNaturalist devuelve el taxón vigente.
 Salida: data/cache/census-taxa.json {binomio: [id, nombre vigente, antepasados, foto, licencia, autoría] o 0 si no se encuentra}."""
 import json, pathlib, sys
@@ -9,7 +9,8 @@ OUT = ROOT / "data/cache/census-taxa.json"
 def main():
     known = {s[2] for f in CACHE.glob("*.json") for s in json.loads(f.read_text(encoding="utf8"))["sp"]}
     done = json.loads(OUT.read_text(encoding="utf8")) if OUT.exists() else {}
-    want = sorted({x for c in json.loads((ROOT / "data/cache/rls-fauna.json").read_text(encoding="utf8")) for x in c["sp"]} - known - set(done))
+    files = [ROOT / "data/cache" / f for f in ("rls-fauna.json", "seasearch-fauna.json") if (ROOT / "data/cache" / f).exists()]
+    want = sorted({x for f in files for c in json.loads(f.read_text(encoding="utf8")) for x in c["sp"]} - known - set(done))
     print("por buscar", len(want), flush=True)
     for k, name in enumerate(want):
         d = get("taxa", q=name, rank="species", per_page=5, is_active="true") or {}

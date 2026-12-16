@@ -121,11 +121,11 @@ export function SitePanel({ site }: { site: Site }) {
 
     {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
 
-    {fauna?.census && fauna.census.list.length > 0 && <Band k={3} className="census"><h3>{t('censusT')}</h3>
-      <p className="note">{t('censusHint')}{fauna.census.days > 0 && <> <b>{fauna.census.days.toLocaleString(s.lang)}</b> {t(fauna.census.days === 1 ? 'censusDay' : 'censusDays')}.</>}</p>
+    {fauna?.census && fauna.census.list.length > 0 && <Band k={3} className="census"><h3>{t((fauna.census.src & 3) === 2 ? 'censusT2' : 'censusT')}</h3>
+      <p className="note">{t((fauna.census.src & 3) === 2 ? 'censusHint2' : (fauna.census.src & 3) === 3 ? 'censusHint3' : 'censusHint')}{fauna.census.src & 4 ? ` ${t('censusNear')}` : ''}{fauna.census.days > 0 && <> <b>{fauna.census.days.toLocaleString(s.lang)}</b> {t((fauna.census.src & 3) === 2 ? (fauna.census.days === 1 ? 'ssDay' : 'ssDays') : fauna.census.days === 1 ? 'censusDay' : 'censusDays')}.</>}</p>
       <ul className="fauna">{fauna.census.list.slice(0, cmax).map(x => <Animal key={x.sp.id} sp={x.sp} note={`${x.n.toLocaleString(s.lang)}/${fauna.census!.surveys.toLocaleString(s.lang)}`} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul>
       {fauna.census.list.length > cmax && <button className="btn" onClick={() => setCmax(cmax + 24)}>{t('more')}</button>}
-      <p className="note"><Out href="https://reeflifesurvey.com">Reef Life Survey</Out> · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>
+      <p className="note">{fauna.census.src & 1 ? <Out href="https://reeflifesurvey.com">Reef Life Survey</Out> : null}{(fauna.census.src & 3) === 3 && ', '}{fauna.census.src & 2 ? <Out href="https://www.seasearch.org.uk">Seasearch</Out> : null} · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>
     </Band>}
 
     {fauna && questy(site) && fauna.list.filter(x => x.sp.photo).length >= QUEST && <Band k={3} className="packb gohere">
@@ -153,7 +153,7 @@ export function SitePanel({ site }: { site: Site }) {
 
     <Band k={5} className="foot">
       {site.alt.length > 0 && <p>{t('alsoNamed')}: {site.alt.join(', ')}</p>}
-      <p>{t('source')}: {srcUrl ? <Out href={srcUrl}>{srcName}</Out> : srcName}{site.also.filter(x => SRC[x] && x !== site.src).map(x => <span key={x}>, <Out href={SRC[x][1]}>{SRC[x][0]}</Out></span>)}. Fauna: <Out href="https://www.inaturalist.org">iNaturalist</Out>{fauna?.census && <>, <Out href="https://reeflifesurvey.com">Reef Life Survey</Out></>}.</p>
+      <p>{t('source')}: {srcUrl ? <Out href={srcUrl}>{srcName}</Out> : srcName}{site.also.filter(x => SRC[x] && x !== site.src).map(x => <span key={x}>, <Out href={SRC[x][1]}>{SRC[x][0]}</Out></span>)}. Fauna: <Out href="https://www.inaturalist.org">iNaturalist</Out>{fauna?.census && fauna.census.src & 1 ? <>, <Out href="https://reeflifesurvey.com">Reef Life Survey</Out></> : null}{fauna?.census && fauna.census.src & 2 ? <>, <Out href="https://www.seasearch.org.uk">Seasearch</Out></> : null}.</p>
       <p>{site.web && /^https?:/.test(site.web) && <><Out href={site.web}>{t('website')}</Out>, </>}{site.wiki && <><Out href={wikiUrl(site.wiki)}>Wikipedia</Out>, </>}<Out href={`https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lon}`}>{t('openMap')}</Out></p>
       <p>{t('safety')}</p>
     </Band>

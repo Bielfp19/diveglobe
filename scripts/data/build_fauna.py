@@ -31,7 +31,9 @@ for sid, o in census.items():
         i = by_sci.get(x)
         if i and i not in got: got.add(i); l.append([i, m])
     if len(l) >= 5:
-        cen[o["c"]][sid] = [o["d"], o["n"], l] + ([o.get("dep", 0), o["vis"]] if o.get("vis") else [o["dep"]] if o.get("dep") else [])
+        extra = [o.get("dep") or 0, o.get("vis") or 0] + ([o["src"]] if o.get("src", 1) != 1 else [])  # fuente: 1 Reef Life Survey (por omisión), 2 Seasearch, 3 las dos; +4 de un punto vecino
+        while extra and not extra[-1]: extra.pop()
+        cen[o["c"]][sid] = [o["d"], o["n"], l] + extra
         for i, _ in l: where[i].append(o["c"])
 print("puntos con censo", sum(len(v) for v in cen.values()), "especies solo de censo", len(set(sp) - inat), flush=True)
 free = ROOT / "data/raw/photos.json"
@@ -88,7 +90,7 @@ for c in set(cells) | set(cen):
             g = sp[id][1]; per[g] += 1
             if per[g] <= (40 if g in STAR else 18): keep.append([id, n])
         o = {"t": d["total"], "s": keep}
-    if c in cen: o["c"] = cen[c]  # {punto: [días de censo, censos, [[especie, censos en que salió], …], [prof. mín., máx.]?, [visibilidad típica]?]}
+    if c in cen: o["c"] = cen[c]  # {punto: [días de censo, censos, [[especie, censos en que salió], …], [prof. mín., máx.] | 0, [visibilidad típica] | 0, fuente]}
     (OUT / "fauna" / f"{c}.json").write_text(json.dumps(o, separators=(",", ":")), encoding="utf8")
 keys = sorted(set(cells) | set(cen)); ix = {c: i for i, c in enumerate(keys)}
 idx = {}
