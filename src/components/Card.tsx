@@ -113,7 +113,7 @@ export function Mission({ dive, site, onUpload }: { dive: Dive; site: Site; /** 
 
 /** El sobre del punto para hoy, antes de bucear: se abre en la misma ficha y enseña sus seis cromos. No crea ni cuenta ninguna
  *  inmersión. La primera que se apunte o se suba aquí con la fecha de hoy se lo queda, y entonces se marcan los que se encontraron. */
-export function SiteQuest({ site, fauna, lead, onLog }: { site: Site; fauna: Fauna; lead: React.ReactNode; onLog: () => void }) {
+export function SiteQuest({ site, fauna, lead, onLog }: { site: Site; fauna: Fauna; /** Cuántas especies se han visto aquí. */ lead: React.ReactNode; onLog: () => void }) {
   const t = useT(), { find, ready } = useSpecies(), got = useMine(), day = today(), k = SK(site.id, day)
   const [list, setList] = useState<string[] | null>(() => read(k))
   useEffect(() => setList(read(k)), [k])

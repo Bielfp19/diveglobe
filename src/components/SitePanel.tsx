@@ -8,13 +8,13 @@ import { MediaButton, MediaGrid } from './MediaBits'
 import { Animal, Reef, useSpecies } from './Species'
 import { Hand, Mask, Stamp, inkDate } from './Gear'
 import { commonName, faunaFor, lifeList, loadSpecies, seaNow, type Fauna, type Species } from '../lib/data'
+import { rarity } from '../lib/cards'
 import { chartCoords, norm } from '../lib/geo'
 import { has } from '../i18n'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { WhoButton } from './Who'
 import { Mission, SiteQuest } from './Card'
-import { rarity } from '../lib/cards'
 import { Pal } from './Friends'
 import type { Site } from '../types'
 
@@ -119,7 +119,7 @@ export function SitePanel({ site }: { site: Site }) {
     {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /><WhoButton items={shots} /></Band>}
 
     {todayDive ? <Mission dive={todayDive} site={site} onUpload={() => s.openDive(todayDive.id)} />
-      : fauna && <SiteQuest site={site} fauna={fauna} onLog={() => setForm([])} lead={<p className="note"><b>{fauna.total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>} />}
+      : fauna && <SiteQuest site={site} fauna={fauna} onLog={() => setForm([])} lead={<p className="note"><b>{total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>} />}
 
     <Band k={4} className="life">
       <h3>{t('wildlife')} {total > 0 && <small>{total.toLocaleString(s.lang)} {t(total === 1 ? 'speciesOne' : 'species')}</small>}</h3>
@@ -131,7 +131,7 @@ export function SitePanel({ site }: { site: Site }) {
             {mine.length > 0 && <label className="markin">{t('markIn')} <select value={markDive.id} onChange={e => setMarkId(e.target.value)}>{mine.map(d => <option key={d.id} value={d.id}>{day(d.date)}</option>)}</select></label>}
             <div className="pills"><button aria-pressed={!group} onClick={() => setGroup(null)}>{t('any')}</button>
               {groups.map(g => <button key={g} aria-pressed={group === g} onClick={() => { setGroup(group === g ? null : g); setMax(12) }}>{t(`g_${g}` as 'g_fish')}</button>)}</div>
-            <Reef key={group ?? ''}>{list.slice(0, max).map(x => <Animal big key={x.sp.id || x.sp.sci} sp={x.sp} note={x.of ? `${x.n.toLocaleString(s.lang)}/${x.of.toLocaleString(s.lang)}` : x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</Reef>
+            <Reef key={group ?? ''}>{list.slice(0, max).map(x => <Animal big key={x.sp.id || x.sp.sci} sp={x.sp} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</Reef>
             {list.length > max && <button className="btn" onClick={() => setMax(max + 24)}>{t('more')}</button>}
             <p className="note">{t(cen?.list.length ? 'wildlifeNote2' : 'wildlifeNote')}{fail && ` ${t('wildlifeFail')}`}</p>
             {cen && cen.list.length > 0 && <p className="note">{t('countedBy')}: {cen.src & 1 ? <Out href="https://reeflifesurvey.com">Reef Life Survey</Out> : null}{(cen.src & 3) === 3 && ', '}{cen.src & 2 ? <Out href="https://www.seasearch.org.uk">Seasearch</Out> : null} · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>}
