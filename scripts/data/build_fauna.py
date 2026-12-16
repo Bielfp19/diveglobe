@@ -47,7 +47,7 @@ rare = tiers({c: [(x[0], x[1]) for x in d["sp"]] for c, d in cells.items()}, {i:
 for i, (sci, g, photo, lic, by) in sp.items():
     f = {l: x for l, x in fb.get(sci, {}).items() if l in ("ca", "es", "en") and not latin(x, sci)}
     n = {l: x for l, x in ws.get(sci, {}).items() if not latin(x, sci)} | wd.get(str(i), {}) | f | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
-    water = (fb.get(sci) or {}).get("water") or ""; w = 2 if water == "f" else 1 if "f" in water else 0  # agua dulce: 1 también, 2 solo
+    water = (fb.get(sci) or {}).get("water") or ""; w = 2 if water == "f" else 1 if "f" in water else 3 if water else 0  # agua dulce: 1 también, 2 solo; 3 nunca
     species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]] + ([w] if w else [])
 # el dorso del cromo: datos básicos de cada especie, en 64 trozos que se piden al girarlo
 FACTS = ("len", "lt", "kg", "depth", "age", "water", "zone", "risk", "iucn", "db", "id")

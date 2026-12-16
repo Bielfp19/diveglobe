@@ -43,7 +43,7 @@ export async function loadSites(): Promise<Site[]> {
 }
 
 export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string; /** Rareza del cromo, de 0 (común) a 4 (legendario). */ r?: number
-  /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella. Sin dato, de mar. */ w?: 1 | 2 }
+  /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella, 3 nunca. Sin dato, no se sabe. */ w?: 1 | 2 | 3 }
 let speciesP: Promise<Map<number, Species>> | undefined
 export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined }]))).catch(e => { speciesP = undefined; throw e })
 /** Índice único de nombres (cualquier idioma y científico): son 18.000 especies, se construye una vez. */
@@ -85,6 +85,8 @@ const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark'
 const cache = new Map<string, Fauna>()
 /** Un punto de agua dulce: lago, cantera, embalse, río o cenote. Ahí no se buscan animales de mar, aunque la costa quede cerca. */
 const FRESH = /\b(cenotes?|lagos?|lakes?|lac|laghi|lagoa|quarry|cantera|carri[eè]re|steinbruch|kiesgrube|baggersee|embalse|pantano|reservoir|barrage|stausee|talsperre|r[ií]o|river|rivi[eè]re|fluss|springs?|sinkhole|jezero|jezioro|järvi|sjön?)\b|\w{3,}(?<!(ost|nord|wadden))see\b/i
+/** Grupos que solo viven en el mar. */
+const SEA = new Set(['shark', 'ray', 'turtle', 'mammal', 'seahorse', 'octopus', 'slug', 'coral', 'star', 'tunicate'])
 export const freshwater = (s: { type: string | null; name: string }) => s.type === 'lake' || (FRESH.test(s.name) && !/reef|wreck|wrack|maru|arrecife|pecio|[ée]pave|jellyfish|marine/i.test(s.name))
 
 export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promise<Fauna> {
@@ -93,8 +95,8 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
   const r = await fetch(url(`fauna/${cellOf(s.lat, s.lon)}.json`), { signal }).catch(e => { if (signal.aborted) throw e; return null })
   if (r?.ok && r.headers.get('content-type')?.includes('json')) {
     const d = await r.json() as { t: number; s: [number, number][] }, sp = await loadSpecies()
-    // en agua dulce, solo lo que vive en ella; en el mar, nada que viva solo en agua dulce
-    const fresh = freshwater(s), list = d.s.flatMap(([id, n]) => { const x = sp.get(id); return x && (fresh ? x.w : x.w !== 2) ? [{ sp: x, n }] : [] })
+    // en agua dulce, nada que sea solo de mar (por su ficha o por su grupo); en el mar, nada que viva solo en agua dulce
+    const fresh = freshwater(s), list = d.s.flatMap(([id, n]) => { const x = sp.get(id); return x && (fresh ? x.w === 1 || x.w === 2 || (!x.w && !SEA.has(x.group)) : x.w !== 2) ? [{ sp: x, n }] : [] })
     out = { total: fresh ? list.length : d.t, list }
   } else { // sin cálculo previo: consulta en vivo
     const q = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?lat=${s.lat}&lng=${s.lon}&radius=8&taxon_id=${TAXA}&without_taxon_id=47485&quality_grade=research&captive=false&hrank=species&per_page=200&locale=${lang}`, { signal })
