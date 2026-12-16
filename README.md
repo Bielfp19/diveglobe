@@ -128,7 +128,9 @@ Para rehacer los datos hace falta Python 3.12, sin dependencias:
 ```sh
 python scripts/data/test_build_sites.py
 python scripts/data/fetch_gbif.py     # Diveboard y Seasearch, desde GBIF
-python scripts/data/build_sites.py    # une las fuentes de data/raw
+python scripts/data/fetch_rls_aodn.py # puntos y censos de Reef Life Survey de todo el mundo (AODN); escribe data/raw/rls-sites.json
+python scripts/data/fetch_seasearch_fauna.py  # lo anotado en cada punto de Seasearch (--part 1/3 y 2/3 en paralelo llenan la caché)
+python scripts/data/build_sites.py    # une las fuentes de data/raw; los identificadores que desaparecen se redirigen
 python scripts/data/fetch_wiki.py     # categorías de buceo de Wikipedia, posición de Wikidata
 python scripts/data/fetch_wikivoyage.py
 python scripts/data/build_extra.py    # fuentes con licencia propia
@@ -137,8 +139,11 @@ python scripts/data/fetch_zones.py    # zonas, desde Wikidata
 python scripts/data/build_towns.py    # población de cada punto, de GeoNames (bajar antes cities1000 y admin1CodesASCII a data/cache/geonames)
 python scripts/data/fetch_fauna.py    # más de una hora; se puede reanudar
 python scripts/data/fetch_names_wikidata.py  # nombres en catalán, castellano e inglés que faltan, de Wikidata
+python scripts/data/resolve_census.py # especies de los censos que iNaturalist no tenía en caché (sinónimos incluidos)
+python scripts/data/build_census.py   # qué censos van a cada punto
+python scripts/data/fishbase.py       # nombres y datos del dorso de los cromos (bajar antes los parquet, ver el script)
 python scripts/data/build_fauna.py
-python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendarios que no la tienen; repetir build_fauna.py después
+python scripts/data/fetch_photos.py --all  # foto abierta para las especies que no la tienen; repetir build_fauna.py después
 ```
 
 ## Fuentes y licencias
@@ -155,8 +160,11 @@ python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendar
 | Gobierno de Bermudas | Datos públicos, sin garantía |
 | Área de Conservación Marina Coco (Costa Rica) | Uso no comercial, con autoría |
 | NOAA y Florida FWC | Dominio público |
-| [Reef Life Survey](https://www.gbif.org/dataset/38f06820-08c5-42b2-94f6-47cc3e83a54a) | CC BY 4.0 |
-| [Seasearch](https://www.gbif.org/dataset/52422715-c1db-40a0-ba16-b84a295d248a) | CC BY 4.0 |
+| [Reef Life Survey](https://reeflifesurvey.com), puntos y censos, a través del [AODN](https://portal.aodn.org.au) (IMOS National Reef Monitoring Network) | CC BY 4.0 |
+| [Seasearch](https://www.seasearch.org.uk), puntos y lo anotado en cada uno, a través de [GBIF](https://www.gbif.org/dataset/52422715-c1db-40a0-ba16-b84a295d248a) | CC BY 4.0 |
+| [FishBase](https://www.fishbase.se) y [SeaLifeBase](https://www.sealifebase.se): nombres, dorso de los cromos, agua dulce | CC BY-NC 4.0 |
+| [Wikipedia](https://www.wikipedia.org): descripción en el dorso de los cromos | CC BY-SA 4.0 |
+| [BOE](https://www.boe.es): puntos de buceo fijados en las órdenes de las reservas marinas | Texto legal, sin derechos de autor |
 | [Diveboard](https://www.gbif.org/dataset/66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2) | CC BY-NC 4.0 |
 | [iNaturalist](https://www.inaturalist.org) | Creative Commons; autoría en cada foto |
 | [Natural Earth](https://www.naturalearthdata.com) | Dominio público |
@@ -170,4 +178,4 @@ python scripts/data/fetch_photos.py   # foto abierta para los épicos y legendar
 
 La base `public/data/sites.json` es una obra derivada de OpenStreetMap y se publica bajo **ODbL 1.0**. Las fuentes con otra licencia van en archivos aparte: `diveboard.json` y `extra.json`.
 
-Las imágenes de satélite de EOX, Diveboard y parte de las fotos **no permiten uso comercial**.
+Las imágenes de satélite de EOX, Diveboard, FishBase/SeaLifeBase y parte de las fotos **no permiten uso comercial**.
