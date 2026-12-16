@@ -84,7 +84,7 @@ export function LogPanel() {
 
   const span = (a: string, b: string) => { const f = new Intl.DateTimeFormat(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'); return a === b ? f.format(x) : f.formatRange(x, y) }
   // la misión de la inmersión, si se abrió aquí: cuántos de los seis se vieron
-  const quest = (d: Dive) => { const q = questOf(d.id); if (!q) return null; const k = new Set(logged(d, s.media) ? d.species.map(n => norm(find(n).sci)) : []); return `${q.filter(n => k.has(norm(n))).length}/${q.length}` }
+  const quest = (d: Dive) => { const q = questOf(d); if (!q) return null; const k = new Set(logged(d, s.media) ? d.species.map(n => norm(find(n).sci)) : []); return `${q.filter(n => k.has(norm(n))).length}/${q.length}` }
   const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, qq = quest(d), pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
     return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
       <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(', ')}</small></span>{qq && <em className="qb" title={t('questT')}>{qq}</em>}</button></li> }

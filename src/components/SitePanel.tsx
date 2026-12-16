@@ -7,15 +7,14 @@ import { thumbUrl } from '../lib/media'
 import { MediaButton, MediaGrid } from './MediaBits'
 import { Animal, Reef, useSpecies } from './Species'
 import { Hand, Mask, Stamp, inkDate } from './Gear'
-import { commonName, faunaFor, loadSpecies, seaNow, type Fauna, type Species } from '../lib/data'
+import { commonName, faunaFor, lifeList, loadSpecies, seaNow, type Fauna, type Species } from '../lib/data'
 import { chartCoords, norm } from '../lib/geo'
 import { has } from '../i18n'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { WhoButton } from './Who'
-import { Envelope, Tip } from './Card'
-import { hash, QUEST, questy, rarity } from '../lib/cards'
-import { useGate } from './Account'
+import { Mission, SiteQuest } from './Card'
+import { rarity } from '../lib/cards'
 import { Pal } from './Friends'
 import type { Site } from '../types'
 
@@ -44,13 +43,13 @@ const wikiUrl = (w: string) => { const m = w.match(/^([a-z-]{2,12}):(.+)$/); ret
 const localDay = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
 export function SitePanel({ site }: { site: Site }) {
-  const s = useStore(), t = useT(), gate = useGate()
+  const s = useStore(), t = useT()
   const [fauna, setFauna] = useState<Fauna | null>(null), [fail, setFail] = useState(false), [seen, setSeen] = useState<Fauna['list']>([])
   const [sea, setSea] = useState<Awaited<ReturnType<typeof seaNow>>>(null)
-  const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), [cmax, setCmax] = useState(8), { find } = useSpecies()
+  const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), { find } = useSpecies()
 
   useEffect(() => {
-    const c = new AbortController(); setFail(false); setFauna(null); setCmax(8)
+    const c = new AbortController(); setFail(false); setFauna(null); setMax(12)
     faunaFor(site, s.lang, c.signal).then(setFauna).catch(() => { if (!c.signal.aborted) setFail(true) })
     return () => c.abort()
   }, [site, s.lang])
@@ -73,14 +72,14 @@ export function SitePanel({ site }: { site: Site }) {
   useEffect(() => { const c = new AbortController(); setPhoto(null); photosNear(site, c.signal).then(p => setPhoto(p[0] ?? null)).catch(() => {}); return () => c.abort() }, [site])
 
   const mine = s.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)), day0 = localDay(), todayDive = mine.find(d => d.date.slice(0, 10) === day0), rare = fauna?.list.filter(x => rarity(x.sp) >= 3).length ?? 0
-  // la inmersión de hoy aquí, con su sobre: se crea vacía y luego se completa (sin cuenta, primero entrar, como al apuntar una)
-  const diveHere = () => { if (todayDive) return s.openDive(todayDive.id); if (gate) return setForm([]); const id = crypto.randomUUID(); void s.saveDives([{ id, date: day0, name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }]).then(() => s.openDive(id)) }
   const st = siteStats(mine), shots = mediaOf(s.media, s.dives, site.id)
   const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' })
   const beast = [...seen, ...fauna?.list ?? []].find(x => x.sp.photo)?.sp, cover = shots.find(m => m.thumb), markDive = mine.find(d => d.id === markId) ?? mine[0], marked = new Set(markDive?.species.map(n => norm(find(n).sci))), ever = new Map<string, number>()
   for (const [n, c] of st.seen) { const k = norm(find(n).sci); ever.set(k, (ever.get(k) ?? 0) + c) }
   const mark = (sp: Species) => { if (!markDive) return setForm([sp.sci]); const k = norm(sp.sci); void s.saveDives([{ ...markDive, species: marked.has(k) ? markDive.species.filter(n => norm(find(n).sci) !== k) : [...markDive.species, sp.sci] }]) }
-  const groups = ORDER.filter(g => fauna?.list.some(x => x.sp.group === g)), list = fauna?.list.filter(x => !group || x.sp.group === group) ?? []
+  // una sola lista: lo contado en el punto primero, luego lo visto alrededor (iNaturalist y lo apuntado aquí en Diveboard)
+  const life = lifeList(fauna, seen), cen = fauna?.census, total = Math.max(fauna?.total ?? 0, life.length)
+  const groups = ORDER.filter(g => life.some(x => x.sp.group === g)), list = life.filter(x => !group || x.sp.group === group)
   const pals = s.friends.map(f => ({ f, l: f.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)) })).filter(x => x.l.length)
   const facts: [string, string][] = []
   if (site.depth) facts.push([t('depth'), `${site.depth} m`])
@@ -119,35 +118,23 @@ export function SitePanel({ site }: { site: Site }) {
     {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
     {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /><WhoButton items={shots} /></Band>}
 
-    {seen.length > 0 && <Band k={3}><h3>{t('wildlifeSeen')}</h3><ul className="fauna">{seen.slice(0, 8).map(x => <Animal key={x.sp.sci} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul></Band>}
-
-    {fauna?.census && fauna.census.list.length > 0 && <Band k={3} className="census"><h3>{t((fauna.census.src & 3) === 2 ? 'censusT2' : 'censusT')}</h3>
-      <p className="note">{t((fauna.census.src & 3) === 2 ? 'censusHint2' : (fauna.census.src & 3) === 3 ? 'censusHint3' : 'censusHint')}{fauna.census.src & 4 ? ` ${t('censusNear')}` : ''}{fauna.census.days > 0 && <> <b>{fauna.census.days.toLocaleString(s.lang)}</b> {t((fauna.census.src & 3) === 2 ? (fauna.census.days === 1 ? 'ssDay' : 'ssDays') : fauna.census.days === 1 ? 'censusDay' : 'censusDays')}.</>}</p>
-      <ul className="fauna">{fauna.census.list.slice(0, cmax).map(x => <Animal key={x.sp.id} sp={x.sp} note={`${x.n.toLocaleString(s.lang)}/${fauna.census!.surveys.toLocaleString(s.lang)}`} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</ul>
-      {fauna.census.list.length > cmax && <button className="btn" onClick={() => setCmax(cmax + 24)}>{t('more')}</button>}
-      <p className="note">{fauna.census.src & 1 ? <Out href="https://reeflifesurvey.com">Reef Life Survey</Out> : null}{(fauna.census.src & 3) === 3 && ', '}{fauna.census.src & 2 ? <Out href="https://www.seasearch.org.uk">Seasearch</Out> : null} · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>
-    </Band>}
-
-    {fauna && questy(site) && fauna.list.filter(x => x.sp.photo).length >= QUEST && <Band k={3} className="packb gohere">
-      <div className="gh"><Envelope name={site.name} /><div><h3>{t('hereT')}</h3><p>{t('hereHint')}</p>
-        <p className="note"><b>{fauna.total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>
-        <button className="btn primary" onClick={diveHere}>{t(todayDive ? 'hereOpen' : 'hereGo')}</button></div></div>
-      <Tip seed={hash(site.id + day0)} kind="r" />
-    </Band>}
+    {todayDive ? <Mission dive={todayDive} site={site} onUpload={() => s.openDive(todayDive.id)} />
+      : fauna && <SiteQuest site={site} fauna={fauna} onLog={() => setForm([])} lead={<p className="note"><b>{fauna.total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>} />}
 
     <Band k={4} className="life">
-      <h3>{t('wildlife')} {fauna && fauna.total > 0 && <small>{fauna.total.toLocaleString(s.lang)} {t(fauna.total === 1 ? 'speciesOne' : 'species')}</small>}</h3>
-      {fail ? <p className="note">{t('wildlifeFail')}</p>
-        : !fauna ? <p className="note" role="status">{t('wildlifeLoading')}</p>
-        : !fauna.list.length ? <p className="note">{t('wildlifeNone')}</p>
+      <h3>{t('wildlife')} {total > 0 && <small>{total.toLocaleString(s.lang)} {t(total === 1 ? 'speciesOne' : 'species')}</small>}</h3>
+      {!fauna && !fail ? <p className="note" role="status">{t('wildlifeLoading')}</p>
+        : !life.length ? <p className="note">{t(fail ? 'wildlifeFail' : 'wildlifeNone')}</p>
         : <>
+            {cen && cen.list.length > 0 && <p className="note">{t((cen.src & 3) === 2 ? 'censusHint2' : (cen.src & 3) === 3 ? 'censusHint3' : 'censusHint')}{cen.src & 4 ? ` ${t('censusNear')}` : ''}</p>}
             <p className="note">{t('torch')}</p>
             {mine.length > 0 && <label className="markin">{t('markIn')} <select value={markDive.id} onChange={e => setMarkId(e.target.value)}>{mine.map(d => <option key={d.id} value={d.id}>{day(d.date)}</option>)}</select></label>}
             <div className="pills"><button aria-pressed={!group} onClick={() => setGroup(null)}>{t('any')}</button>
               {groups.map(g => <button key={g} aria-pressed={group === g} onClick={() => { setGroup(group === g ? null : g); setMax(12) }}>{t(`g_${g}` as 'g_fish')}</button>)}</div>
-            <Reef key={group ?? ''}>{list.slice(0, max).map(x => <Animal big key={x.sp.id} sp={x.sp} note={x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</Reef>
+            <Reef key={group ?? ''}>{list.slice(0, max).map(x => <Animal big key={x.sp.id || x.sp.sci} sp={x.sp} note={x.of ? `${x.n.toLocaleString(s.lang)}/${x.of.toLocaleString(s.lang)}` : x.n.toLocaleString(s.lang)} seen={marked.has(norm(x.sp.sci)) || ever.has(norm(x.sp.sci))} marked={marked.has(norm(x.sp.sci))} onMark={() => mark(x.sp)} />)}</Reef>
             {list.length > max && <button className="btn" onClick={() => setMax(max + 24)}>{t('more')}</button>}
-            <p className="note">{t('wildlifeNote')}</p>
+            <p className="note">{t(cen?.list.length ? 'wildlifeNote2' : 'wildlifeNote')}{fail && ` ${t('wildlifeFail')}`}</p>
+            {cen && cen.list.length > 0 && <p className="note">{t('countedBy')}: {cen.src & 1 ? <Out href="https://reeflifesurvey.com">Reef Life Survey</Out> : null}{(cen.src & 3) === 3 && ', '}{cen.src & 2 ? <Out href="https://www.seasearch.org.uk">Seasearch</Out> : null} · <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out></p>}
           </>}
     </Band>
 

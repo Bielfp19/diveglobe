@@ -79,21 +79,26 @@ export function Tip({ seed, kind }: { seed: number; kind?: 'r' | 'f' }) {
 }
 
 const QK = (id: string) => `mission:${id}`
-/** La misión abierta de una inmersión (los nombres científicos), o null si el sobre sigue cerrado en este aparato. */
-export const questOf = (id: string): string[] | null => { try { const v = localStorage.getItem(QK(id)); return v ? JSON.parse(v) : null } catch { return null } }
+/** El sobre de un punto para un día, abierto antes de bucear: todavía no es de ninguna inmersión. */
+const SK = (siteId: string, day: string) => `mission:${siteId}@${day}`
+const read = (k: string): string[] | null => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null } catch { return null } }
+const keep = (k: string, l: string[]) => { try { localStorage.setItem(k, JSON.stringify(l)) } catch { /* modo privado: se ve igual, solo que no se recuerda */ } dispatchEvent(new Event('dg-pack')) }
+/** La misión de una inmersión (los nombres científicos), o null si no hay sobre abierto en este aparato: el suyo o, si no, el que se
+ *  abrió en la ficha del punto ese mismo día, que es de la primera inmersión que se apunte o se suba allí con esa fecha. */
+export const questOf = (d: Pick<Dive, 'id' | 'siteId' | 'date'>): string[] | null => read(QK(d.id)) ?? (d.siteId ? read(SK(d.siteId, d.date.slice(0, 10))) : null)
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
 /** El sobre de una inmersión: seis animales del punto para buscar abajo. Los que se apuntan en la inmersión (a mano o reconocidos
  *  en tus fotos y vídeos) quedan sellados como «trobat»; los seis, misión completa. Al abrirlo se guarda tal cual: no cambia después. */
-export function Mission({ dive, site }: { dive: Dive; site: Site }) {
+export function Mission({ dive, site, onUpload }: { dive: Dive; site: Site; /** Desde la ficha del punto: ir a la inmersión para subirla. */ onUpload?: () => void }) {
   const t = useT(), s = useStore(), { find, ready } = useSpecies(), got = useMine()
-  const [fauna, setFauna] = useState<Fauna | null>(null), [list, setList] = useState<string[] | null>(() => questOf(dive.id))
-  useEffect(() => { setList(questOf(dive.id)) }, [dive.id])
+  const [fauna, setFauna] = useState<Fauna | null>(null), [list, setList] = useState<string[] | null>(() => questOf(dive))
+  useEffect(() => { setList(questOf(dive)); const re = () => setList(questOf(dive)); addEventListener('dg-pack', re); return () => removeEventListener('dg-pack', re) }, [dive.id, dive.siteId, dive.date])
   useEffect(() => { const c = new AbortController(); faunaFor(site, s.lang, c.signal).then(setFauna).catch(() => {}); return () => c.abort() }, [site.id, s.lang])
   const deck = useMemo(() => fauna ? mission(fauna.list, hash(dive.id)) : [], [fauna, dive.id])
   const done = logged(dive, s.media), cards = list && ready ? list.map(n => find(n)) : deck, seen = new Set(done ? dive.species.map(n => keyOf(find(n))) : []), found = cards.filter(sp => seen.has(keyOf(sp)))
   if (!list && (deck.length < QUEST || !questy(site))) return null
-  const open = () => { const l = deck.map(x => x.sci); try { localStorage.setItem(QK(dive.id), JSON.stringify(l)) } catch { /* modo privado: se ve igual, solo que no se recuerda */ } setList(l); dispatchEvent(new Event('dg-pack')) }
+  const open = () => { const l = deck.map(x => x.sci); keep(QK(dive.id), l); setList(l) }
   const mark = (sp: Species) => { const k = keyOf(sp); void s.saveDives([{ ...dive, species: seen.has(k) ? dive.species.filter(n => keyOf(find(n)) !== k) : [...dive.species, sp.sci] }]) }
   const full = !!list && found.length === cards.length, now = dive.date.slice(0, 10) >= today()
   return <Band k={3} className={`packb quest ${full ? 'full' : ''}`}>
@@ -101,7 +106,31 @@ export function Mission({ dive, site }: { dive: Dive; site: Site }) {
     {!list ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
       : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={done ? () => mark(sp) : undefined} delay={i * 70} found={seen.has(keyOf(sp))} />)}</ul>}
     <p className={full ? 'say' : ''}>{!list ? t(now ? 'questHint' : 'questPast') : full ? t('questFull') : !done ? t('questLock') : t(found.length ? 'questLeft' : 'questNone')}</p>
+    {list && !done && onUpload && <button className="btn primary" onClick={onUpload}>{t('questUp')}</button>}
     <Tip seed={hash(dive.id)} />
+  </Band>
+}
+
+/** El sobre del punto para hoy, antes de bucear: se abre en la misma ficha y enseña sus seis cromos. No crea ni cuenta ninguna
+ *  inmersión. La primera que se apunte o se suba aquí con la fecha de hoy se lo queda, y entonces se marcan los que se encontraron. */
+export function SiteQuest({ site, fauna, lead, onLog }: { site: Site; fauna: Fauna; lead: React.ReactNode; onLog: () => void }) {
+  const t = useT(), { find, ready } = useSpecies(), got = useMine(), day = today(), k = SK(site.id, day)
+  const [list, setList] = useState<string[] | null>(() => read(k))
+  useEffect(() => setList(read(k)), [k])
+  const deck = useMemo(() => mission(fauna.list, hash(site.id + day)), [fauna, site.id, day])
+  if (!questy(site) || (!list && deck.length < QUEST)) return null
+  if (!list) return <Band k={3} className="packb gohere">
+    <div className="gh"><Envelope name={site.name} /><div><h3>{t('hereT')}</h3><p>{t('hereHint')}</p>{lead}
+      <button className="btn primary" onClick={() => { const l = deck.map(x => x.sci); keep(k, l); setList(l) }}>{t('hereGo')}</button></div></div>
+    <Tip seed={hash(site.id + day)} kind="r" />
+  </Band>
+  const cards = ready ? list.map(n => find(n)) : deck
+  return <Band k={3} className="packb quest">
+    <h3>{t('questT')}</h3>
+    <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} delay={i * 70} />)}</ul>
+    <p>{t('questWait')}</p>
+    <button className="btn primary" onClick={onLog}>{t('questUp')}</button>
+    <Tip seed={hash(site.id + day)} />
   </Band>
 }
 

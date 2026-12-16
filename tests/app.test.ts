@@ -2,7 +2,7 @@ import type { Site } from '../src/types'
 import { describe, expect, it, vi } from 'vitest'
 import { decodeGift, encodeGift } from '../src/lib/gift'
 import { parseCSV } from '../src/lib/parsers'
-import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, faunaFor, freshwater, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
+import { aliases, attachDiveboard, buildSearch, cellOf, drawSite, faunaFor, freshwater, lifeList, searchSpecies, searchZones, type Species, type Zone } from '../src/lib/data'
 
 describe('regalo', () => {
   it('ida y vuelta con acentos, emoji y saltos de línea', () => {
@@ -92,5 +92,14 @@ describe('censos de Reef Life Survey', () => {
     expect(c.census?.list.map(x => x.sp.sci)).toEqual(['Pempheris affinis'])
     expect(c.census).toMatchObject({ depth: [3, 3], src: 2 }); expect(c.census?.vis).toBeUndefined()
     vi.unstubAllGlobals()
+  })
+  it('una sola lista: primero lo contado en el punto, luego lo visto alrededor (iNaturalist y Diveboard sumados), sin repetir', () => {
+    const sp = (id: number, sci: string, photo?: string): Species => ({ id, sci, group: 'fish', ...photo && { photo } })
+    const f = { total: 3, list: [{ sp: sp(1, 'Muraena helena', 'a.jpg'), n: 50 }, { sp: sp(2, 'Diplodus vulgaris'), n: 9 }, { sp: sp(3, 'Octopus vulgaris'), n: 4 }],
+      census: { days: 1, surveys: 2, src: 5, list: [{ sp: sp(3, 'Octopus vulgaris'), n: 2 }, { sp: sp(4, 'Coris julis'), n: 1 }] } }
+    const seen = [{ sp: sp(0, 'Diplodus  Vulgaris'), n: 6 }, { sp: sp(0, 'Aluterus scriptus'), n: 1 }]
+    expect(lifeList(f, seen).map(x => [x.sp.sci, x.n, x.of])).toEqual([['Octopus vulgaris', 2, 2], ['Coris julis', 1, 2], ['Muraena helena', 50, undefined], ['Diplodus vulgaris', 15, undefined], ['Aluterus scriptus', 1, undefined]])
+    expect(lifeList(f, seen)[3].sp.id).toBe(2) // la ficha de iNaturalist (con su número), no la de Diveboard
+    expect(lifeList(null, seen).map(x => x.sp.sci)).toEqual(['Diplodus  Vulgaris', 'Aluterus scriptus'])
   })
 })

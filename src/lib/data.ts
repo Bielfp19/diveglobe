@@ -111,6 +111,15 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
   cache.set(key, out); return out
 }
 
+/** La fauna de un punto en una sola lista: primero lo contado en el mismo punto (`of`: de cuántos censos), por cuántas veces salió;
+ *  después lo visto alrededor, con lo apuntado aquí en Diveboard sumado a lo de iNaturalist. Cada animal una vez, con la ficha de iNaturalist si la hay. */
+export function lifeList(f: Fauna | null, seen: Fauna['list']): { sp: Species; n: number; of?: number }[] {
+  const out: { sp: Species; n: number; of?: number }[] = [], got = new Set<string>(), near = new Map<string, { sp: Species; n: number }>()
+  for (const x of f?.census?.list ?? []) { const k = norm(x.sp.sci); if (!got.has(k)) { got.add(k); out.push({ sp: x.sp, n: x.n, of: f!.census!.surveys }) } }
+  for (const x of [...f?.list ?? [], ...seen]) { const k = norm(x.sp.sci); if (got.has(k)) continue; const o = near.get(k); if (o) o.n += x.n; else near.set(k, { sp: x.sp, n: x.n }) }
+  return [...out, ...[...near.values()].sort((a, b) => b.n - a.n)]
+}
+
 export async function seaNow(s: Site, signal: AbortSignal): Promise<{ temp?: number; wave?: number } | null> {
   const r = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.lat}&longitude=${s.lon}&current=sea_surface_temperature,wave_height`, { signal }); if (!r.ok) return null
   const d = await r.json(), c = d.current ?? {}, far = Math.hypot(d.latitude - s.lat, d.longitude - s.lon) > .35

@@ -26,12 +26,22 @@ await p.locator('.quest .sealed').waitFor({ timeout: 20000 }); await p.locator('
 await p.locator('.quest .sealed').click(); await wait(1500); await p.locator('.quest').evaluate(e => e.scrollIntoView({ block: 'start' })); await wait(600); await shot('sobre-abierto'); ok('seis cromos', await p.locator('.quest .cromo').count() === 6)
 const before = await p.locator('.quest .foundst').count(), miss = p.locator('.quest li:not(:has(.foundst)) .cbtn').last(); await miss.click(); await wait(700); await shot('cromo-falta'); await p.locator('.hand-card .btn.primary').click(); await p.locator('.won[open]').waitFor({ timeout: 5000 }); await wait(2400); await shot('cromo-nuevo'); await p.locator('.won .btn.primary').click(); await wait(600)
 ok('el visto queda sellado y cuenta', await p.locator('.quest .foundst').count() === before + 1 && new RegExp(`${before + 1}/6`).test(await p.locator('.quest h3').textContent()), await p.locator('.quest h3').textContent())
-// y desde el punto: «Buceo aquí hoy» crea la inmersión de hoy con su sobre
-await p.locator('.dive .link').first().click(); await p.locator('.gohere .btn').waitFor({ timeout: 20000 }); await p.locator('.gohere').scrollIntoViewIfNeeded(); await wait(500); await shot('bussejo-aqui'); const n0 = await p.evaluate(() => document.querySelectorAll('.log .dives li').length)
-await p.locator('.gohere .btn').click(); await p.locator('.panel.dive .quest .sealed').waitFor({ timeout: 20000 }); ok('crea la inmersión de hoy y abre su sobre', true)
-// antes de bajar se puede abrir el sobre, pero no marcar nada: primero se sube la inmersión hecha
-await p.locator('.panel.dive .quest .sealed').click(); await wait(1500); await p.locator('.panel.dive .quest .cbtn').first().click(); await p.locator('.hand-card[open]').waitFor({ timeout: 5000 }); await wait(500); await shot('cromo-sin-subir')
-ok('hasta subir la inmersión no se puede marcar', await p.locator('.hand-card[open] .btn.primary').count() === 0 && await p.locator('.panel.dive .quest .foundst').count() === 0); await p.keyboard.press('Escape'); await wait(300)
+// y desde el punto: «Buceo aquí hoy» abre el sobre de hoy ahí mismo. No crea ninguna inmersión ni cuenta nada: solo enseña los cromos
+await p.locator('.dive .link').first().click(); await p.locator('.gohere .btn').waitFor({ timeout: 20000 }); await p.locator('.gohere').scrollIntoViewIfNeeded(); await wait(500); await shot('bussejo-aqui')
+const dives0 = await p.evaluate(() => document.querySelectorAll('.panel.site ol.mine li').length)
+await p.locator('.gohere .btn').click(); await p.locator('.panel.site .quest .cromo').first().waitFor({ timeout: 20000 }); await wait(1200); await p.locator('.panel.site .quest').evaluate(e => e.scrollIntoView({ block: 'start' })); await wait(500); await shot('sobre-en-la-ficha')
+const deal = await p.locator('.panel.site .quest .cromo .nm b').allInnerTexts()
+ok('enseña los seis cromos en la ficha, sin cambiar de pantalla', deal.length === 6 && !await p.locator('.panel.dive').count() && !await p.locator('.gohere').count())
+ok('abrir el sobre no apunta ninguna inmersión', await p.evaluate(() => document.querySelectorAll('.panel.site ol.mine li').length) === dives0)
+await p.locator('.panel.site .quest .cbtn').first().click(); await p.locator('.hand-card[open]').waitFor({ timeout: 5000 }); await wait(500); await shot('cromo-sin-bucear')
+ok('sin inmersión no se puede marcar', await p.locator('.hand-card[open] .btn.primary').count() === 0); await p.keyboard.press('Escape'); await wait(300)
+// al volver se apunta la inmersión (con profundidad y tiempo): se queda el mismo sobre y ya se pueden marcar los encontrados
+await p.locator('.panel.site .quest .btn.primary').click(); const form = p.locator('dialog.slate[open]'); await form.waitFor({ timeout: 5000 })
+await form.locator('input[name=depth]').fill('14'); await form.locator('input[name=min]').fill('45'); await form.locator('.btn.primary').click(); await wait(1500)
+await p.locator('.panel.site .quest .cromo').first().waitFor({ timeout: 10000 }); const kept = await p.locator('.panel.site .quest .cromo .nm b').allInnerTexts()
+ok('la inmersión apuntada se queda el sobre de la ficha', kept.join() === deal.join() && await p.evaluate(() => document.querySelectorAll('.panel.site ol.mine li').length) === dives0 + 1, kept.length)
+await p.locator('.panel.site .quest .cbtn').first().click(); await p.locator('.hand-card[open]').waitFor({ timeout: 5000 })
+ok('ya se puede marcar', await p.locator('.hand-card[open] .btn.primary').count() === 1); await p.keyboard.press('Escape'); await wait(300)
 await p.locator('.panel.dive .shut:not(.backp) >> visible=true').click().catch(() => {})
 
 // invitación entre dos navegadores
