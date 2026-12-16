@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buddyOf, chronicle, missionList, passport, perYear, records } from '../src/lib/numbers'
+import { buddyOf, chronicle, diveWords, findDives, missionList, passport, perYear, placesLike, records, yearsOf } from '../src/lib/numbers'
 import type { Dive, Site } from '../src/types'
 
 const site = (id: string, cc: string, region: string, name = id): Site => ({ id, name, lat: 0, lon: 0, tier: 'dive', type: null, cc, depth: null, diff: 0, src: 'osm', alt: [], also: [], region })
@@ -51,5 +51,31 @@ describe('misiones para la nube', () => {
       { key: 'u-x@2026-12-16', siteId: 'u-x', day: '2026-12-16', species: ['Sepia officinalis'] },
       { key: 'zz', species: ['A'] },
     ])
+  })
+})
+
+describe('el diario por años y su buscador', () => {
+  const cc = (c: string) => ({ ES: 'Espanya', EG: 'Egipte' } as Record<string, string>)[c] ?? c
+  const words = (d: Dive) => diveWords(d, byId, cc, d.species)
+  it('años de lo más nuevo a lo más viejo, con inmersiones y países', () => {
+    const y = yearsOf(chronicle(log), byId)
+    expect(y.map(x => [x.year, x.n, x.countries, x.months.length])).toEqual([['2026', 2, 1, 1], ['2025', 1, 1, 1], ['2023', 2, 1, 1]])
+  })
+  it('busca por región, país, punto, compañero y animal, sin acentos ni mayúsculas', () => {
+    const l = [...log, dive('6', '2024-05-05T10:00', 'b', { species: ['Mero'] })]
+    const ids = (q: string) => findDives(l, q, words).map(d => d.id).sort()
+    expect(ids('red sea')).toEqual(['3'])
+    expect(ids('canary')).toEqual(['4', '6'])
+    expect(ids('ESPANYA')).toEqual(['1', '2', '4', '6'])
+    expect(ids('mateua')).toEqual(['1', '2'])
+    expect(ids('pau')).toEqual(['1', '3'])
+    expect(ids('méro')).toEqual(['6'])
+    expect(ids('espanya mero')).toEqual(['6'])
+    expect(ids('  ')).toHaveLength(l.length)
+  })
+  it('propone las regiones y los países del diario que empiezan como lo escrito', () => {
+    expect(placesLike(log, byId, cc, 'ca')).toEqual([{ kind: 'region', name: 'Catalonia', n: 2 }, { kind: 'region', name: 'Canary Islands', n: 1 }])
+    expect(placesLike(log, byId, cc, 'e')).toEqual([{ kind: 'country', name: 'Espanya', n: 3 }, { kind: 'country', name: 'Egipte', n: 1 }])
+    expect(placesLike(log, byId, cc, 'catalonia')).toEqual([])
   })
 })

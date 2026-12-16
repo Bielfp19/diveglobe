@@ -51,6 +51,38 @@ export function chronicle(dives: Dive[]) {
   return out
 }
 
+export interface Year { year: string; n: number; countries: number; months: { month: string; dives: Dive[] }[] }
+/** Los meses del diario, juntados por años: cuántas inmersiones y en cuántos países. */
+export function yearsOf(months: { month: string; dives: Dive[] }[], byId: Map<string, Site>): Year[] {
+  const out: (Year & { cc: Set<string> })[] = []
+  for (const m of months) {
+    const y = m.month.slice(0, 4); let last = out.at(-1); if (last?.year !== y) out.push(last = { year: y, n: 0, countries: 0, months: [], cc: new Set() })
+    last.months.push(m); last.n += m.dives.length; for (const d of m.dives) { const c = siteOf(d, byId)?.cc; if (c) last.cc.add(c) }
+  }
+  return out.map(({ cc, ...y }) => ({ ...y, countries: cc.size }))
+}
+
+/** Todo lo que describe una inmersión, normalizado para buscar: punto, población, región, país, compañeros y animales. */
+export function diveWords(d: Dive, byId: Map<string, Site>, countryName: (cc: string) => string, animals: string[]) {
+  const s = siteOf(d, byId)
+  return norm([d.name, s?.name, s?.town, s?.region, s?.cc && countryName(s.cc), d.buddy, ...animals].filter(Boolean).join(' | '))
+}
+/** Las inmersiones que tienen todas las palabras buscadas (en cualquier orden y sin acentos). */
+export function findDives(dives: Dive[], q: string, words: (d: Dive) => string) {
+  const w = norm(q).split(' ').filter(Boolean); if (!w.length) return dives
+  return dives.filter(d => { const h = words(d); return w.every(x => h.includes(x)) })
+}
+
+export interface Place { kind: 'region' | 'country'; name: string; n: number }
+/** Las regiones y países del diario con alguna palabra que empieza como lo escrito, de más a menos inmersiones. */
+export function placesLike(dives: Dive[], byId: Map<string, Site>, countryName: (cc: string) => string, q: string, max = 6): Place[] {
+  const n = norm(q); if (!n) return []
+  const m = new Map<string, Place>(), add = (kind: Place['kind'], name?: string) => { if (!name) return; const k = kind + name, p = m.get(k); if (p) p.n++; else m.set(k, { kind, name, n: 1 }) }
+  for (const d of dives) { const s = siteOf(d, byId); add('region', s?.region); if (s?.cc) add('country', countryName(s.cc)) }
+  const starts = (name: string) => { const x = norm(name); return x !== n && (x.startsWith(n) || x.includes(' ' + n)) }
+  return [...m.values()].filter(p => starts(p.name)).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, max)
+}
+
 export interface Pack { key: string; siteId?: string; day?: string; species: string[] }
 const DAY = /^\d{4}-\d\d-\d\d$/
 /** Los sobres abiertos en este aparato (`mission:…` del localStorage), listos para guardarlos en la nube.

@@ -184,6 +184,9 @@ const T = {
   worldOn: ['Sortir a la classificació mundial', 'Salir en la clasificación mundial', 'Show me in the world ranking'], worldRank: ['Ocupes el lloc', 'Ocupas el puesto', 'You are number'], worldWould: ['Ocuparies el lloc', 'Ocuparías el puesto', 'You would be number'], ofN: ['de', 'de', 'of'], inPlace: ['a', 'en', 'in'],
   worldEmpty: ['Encara no hi surt ningú. Pots estrenar-la tu.', 'Todavía no sale nadie. Puedes estrenarla tú.', 'Nobody is in it yet. You could be first.'], worldNoPoints: ['Quan tinguis una immersió verificada, hi podràs sortir.', 'Cuando tengas una inmersión verificada, podrás salir.', 'Once you have a verified dive, you can appear.'],
   pointsIn: ['Entra amb el teu compte per guanyar punts i competir amb els amics.', 'Entra con tu cuenta para ganar puntos y competir con tus amigos.', 'Sign in to earn points and compete with your friends.'], pointsWait: ['Els punts arriben quan et connectes.', 'Los puntos llegan cuando te conectas.', 'Points arrive once you are online.'], youT: ['tu', 'tú', 'you'],
+  findDive: ['Regió, país, punt, animal…', 'Región, país, punto, animal…', 'Region, country, site, animal…'], findDiveL: ['Busca al diari', 'Buscar en el diario', 'Search the log'],
+  foundOf: ['de', 'de', 'of'], noFound: ['Cap immersió coincideix amb la cerca.', 'Ninguna inmersión coincide con la búsqueda.', 'No dive matches the search.'], clearQ: ['Esborra la cerca', 'Borrar la búsqueda', 'Clear search'],
+  regionW: ['regió', 'región', 'region'],
 } satisfies Record<string, [string, string, string]>
 export type Key = keyof typeof T
 export const tr = (l: Lang, k: Key) => T[k][l === 'ca' ? 0 : l === 'es' ? 1 : 2]

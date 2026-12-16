@@ -8,9 +8,9 @@ import { questOf } from './Card'
 import { logged } from '../lib/cards'
 import { useSpecies } from './Species'
 import { tripSites } from '../lib/placeMedia'
-import { Clapperboard, FileUp, Play } from 'lucide-react'
+import { ChevronDown, Clapperboard, FileUp, Play, Search, X } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
-import { chronicle } from '../lib/numbers'
+import { chronicle, diveWords, findDives, placesLike, yearsOf } from '../lib/numbers'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
 import { MediaButton } from './MediaBits'
@@ -29,12 +29,24 @@ const newSite = (name: string, lat: number, lon: number, id = 'u' + crypto.rando
 interface Doubt { d: Dive; c: Site[]; pick: string }
 
 export function LogPanel() {
-  const s = useStore(), t = useT(), gate = useGate(), { find } = useSpecies()
+  const s = useStore(), t = useT(), gate = useGate(), { find, ready } = useSpecies()
   const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<Doubt[]>([]), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const tools = useRef<HTMLDetailsElement>(null), [openTools, setOpenTools] = useState(false)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
-  const trips = useMemo(() => tripsOf(s.dives, s.byId), [s.dives, s.byId]), months = useMemo(() => chronicle(s.dives), [s.dives]), [max, setMax] = useState(60)
+  const trips = useMemo(() => tripsOf(s.dives, s.byId), [s.dives, s.byId])
+  // el diario: buscador (región, país, punto, compañero, animal) y años plegables; abierto, el más reciente, o todos los que salen al buscar
+  const [q, setQ] = useState(''), [flip, setFlip] = useState<Set<string>>(new Set()), [max, setMax] = useState(150), asking = q.trim().length > 0
+  const cn = (c: string) => country(c, s.lang)
+  const found = useMemo(() => {
+    if (!asking) return s.dives
+    const w = new Map(s.dives.map(d => [d.id, diveWords(d, s.byId, cn, d.species.flatMap(n => { const x = find(n); return [n, x.sci, x.ca, x.es, x.en].filter((v): v is string => !!v) }))]))
+    return findDives(s.dives, q, d => w.get(d.id) ?? '')
+  }, [s.dives, s.byId, s.lang, q, ready])
+  const years = useMemo(() => yearsOf(chronicle(found), s.byId), [found, s.byId]), hints = useMemo(() => placesLike(s.dives, s.byId, cn, q), [s.dives, s.byId, s.lang, q])
+  const ask = (v: string) => { setQ(v); setFlip(new Set()); setMax(150) }
+  const isOpen = (y: string) => (asking || y === years[0]?.year) !== flip.has(y)
+  const toggle = (y: string) => setFlip(f => { const n = new Set(f); if (!n.delete(y)) n.add(y); return n })
 
   async function take(files: File[]) {
     setBusy(true)
@@ -82,16 +94,16 @@ export function LogPanel() {
   }
   const day = new Date().toISOString().slice(0, 10), m = st.minutes, time = m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`
 
-  const month = (ym: string) => new Date(ym + '-15T12:00').toLocaleDateString(s.lang, { month: 'long', year: 'numeric' }).replace(/ (de|del) /g, ' ')
+  const month = (ym: string) => new Date(ym + '-15T12:00').toLocaleDateString(s.lang, { month: 'long' })
   // la misión de la inmersión, si se abrió aquí: cuántos de los seis se vieron
   const quest = (d: Dive) => { const q = questOf(d); if (!q) return null; const k = new Set(logged(d, s.media) ? d.species.map(n => norm(find(n).sci)) : []); return `${q.filter(n => k.has(norm(n))).length}/${q.length}` }
   const row = (d: Dive) => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, qq = quest(d), pic = s.media.find(m => m.thumb && m.diveId === d.id) ?? s.media.find(m => m.thumb && m.siteId && m.siteId === d.siteId)
-    return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
+    return <li key={d.id}><button className="go" onClick={() => s.openDive(d.id)}>{pic?.thumb ? <img src={thumbUrl(pic.thumb)} alt="" loading="lazy" /> : <i className="snd">{d.maxDepth ? Math.round(d.maxDepth) : '–'}<small>m</small></i>}
       <span><b>{d.name || x?.name || t('undated')}</b><small>{[new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'short', year: 'numeric' }), pic && d.maxDepth && `${d.maxDepth.toLocaleString(s.lang)} m`, d.duration && `${d.duration} min`].filter(Boolean).join(', ')}</small></span>{qq && <em className="qb" title={t('questT')}>{qq}</em>}</button></li> }
 
   const deep = st.deep?.maxDepth
-  // la cronología: de lo más nuevo a lo más viejo, por meses, hasta `max` inmersiones (y un botón para el resto)
-  let left = max; const shown = months.flatMap(mo => { if (left <= 0) return []; const l = mo.dives.slice(0, left); left -= l.length; return [{ ...mo, dives: l }] })
+  // de lo más nuevo a lo más viejo; de los años abiertos, hasta `max` inmersiones (y un botón para el resto)
+  let left = max; const cut = (l: Dive[]) => { const x = l.slice(0, Math.max(left, 0)); left -= l.length; return x }
 
   return <Panel title={t('logbook')} sub={<LogNav at="log" />} bed={<ReefFloor />} className="log" line={s.dives.length > 0} depth={deep} floor={deep ? `${t('floorLog')}: ${deep.toLocaleString(s.lang)} m` : undefined}>
     {gate && <AccountBand />}
@@ -103,11 +115,21 @@ export function LogPanel() {
     <Films />
     {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
 
-    {shown.length > 0 && <Band k="note" className="trip chron">{shown.map(mo => <section key={mo.month}>
-      <h3>{month(mo.month)}</h3>
-      {mo.dives.length > 1 && s.media.filter(m => m.thumb && mo.dives.some(d => d.id === m.diveId)).length > 2 && <button className="btn" onClick={() => s.set({ reel: { dives: [...mo.dives].reverse().map(d => d.id) } })}><Clapperboard />{t('reelTrip')}</button>}
-      <ol className="dives">{mo.dives.map(row)}</ol></section>)}
-      {s.dives.length > max && <button className="btn" onClick={() => setMax(max + 120)}>{t('more')}</button>}</Band>}
+    {s.dives.length > 0 && <Band k="note" className="trip chron">
+      {s.dives.length > 5 && <div className="finder">
+        <div className="box"><Search aria-hidden="true" /><input type="search" value={q} onChange={e => ask(e.target.value)} placeholder={t('findDive')} aria-label={t('findDiveL')} enterKeyHint="search" />
+          {q && <button className="clear" onClick={() => ask('')} aria-label={t('clearQ')} title={t('clearQ')}><X /></button>}</div>
+        {hints.length > 0 && <div className="dhints">{hints.map(h => <button key={h.kind + h.name} onClick={() => ask(h.name)}><b>{h.name}</b><small>{t(h.kind === 'region' ? 'regionW' : 'country1')}, {h.n}</small></button>)}</div>}
+        {asking && <p className="note found" role="status">{found.length ? <><b>{found.length.toLocaleString(s.lang)}</b> {t('foundOf')} {s.dives.length.toLocaleString(s.lang)} {t('dives')}</> : t('noFound')}</p>}
+      </div>}
+      {years.map(y => { const on = isOpen(y.year), list = on ? y.months.map(mo => ({ ...mo, dives: cut(mo.dives) })).filter(mo => mo.dives.length) : []
+        return <section key={y.year} className={`yr ${on ? 'on' : ''}`}>
+          <h3><button aria-expanded={on} onClick={() => toggle(y.year)}><span>{y.year}</span><small>{y.n.toLocaleString(s.lang)} {t(y.n === 1 ? 'dive1' : 'dives')}{y.countries > 0 && <>, {y.countries} {t(y.countries === 1 ? 'country1' : 'countriesN')}</>}</small><ChevronDown aria-hidden="true" /></button></h3>
+          {list.map(mo => <div key={mo.month} className="mo">
+            <h4>{month(mo.month)}</h4>
+            {mo.dives.length > 1 && s.media.filter(m => m.thumb && mo.dives.some(d => d.id === m.diveId)).length > 2 && <button className="btn" onClick={() => s.set({ reel: { dives: [...mo.dives].reverse().map(d => d.id) } })}><Clapperboard />{t('reelTrip')}</button>}
+            <ol className="dives">{mo.dives.map(row)}</ol></div>)}</section> })}
+      {left < 0 && <button className="btn" onClick={() => setMax(max + 300)}>{t('more')}</button>}</Band>}
 
     <Band k={4} className="tools">
     <details ref={tools} open={openTools || !s.dives.length || review.length > 0 || msg.length > 0} onToggle={e => setOpenTools(e.currentTarget.open)}><summary>{t('tools')}</summary>

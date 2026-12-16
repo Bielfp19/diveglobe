@@ -2,6 +2,7 @@ import { launch } from './launch.mjs'
 import { writeFileSync, readFileSync } from 'node:fs'
 const dir = process.env.SHOT ?? (await import('node:os')).tmpdir(), url = process.env.URL ?? 'http://localhost:4179/diveglobe/'
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
+const logN = async pg => (await pg.locator('.chron .yr h3 small').allTextContents()).reduce((a, x) => a + parseInt(x), 0)
 const b = await launch()
 const ctx = await b.newContext({ viewport: { width: 1366, height: 820 }, locale: 'es-ES', acceptDownloads: true }), p = await ctx.newPage()
 p.on('console', m => m.type() === 'error' && console.log('ERR', m.text().slice(0, 250))); p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 400)) })
@@ -27,12 +28,12 @@ const tools = async q => { if (!await q.locator('.log details').evaluate(d => d.
 await tools(p); await p.locator(file).first().setInputFiles([`${dir}/prueba.csv`, `${dir}/mala.csv`]); await p.waitForTimeout(2500); await shot('t5-diario')
 console.log('   aviso:', await p.locator('.msg').textContent())
 if (await p.locator('.review select').count()) { await p.locator('.review select').first().selectOption({ index: 1 }); await p.locator('.review .btn.primary').click(); await p.waitForTimeout(500) }
-ok('tres inmersiones', await p.locator('.dives li').count() === 3, `${await p.locator('.dives li').count()}`)
-await p.locator(file).first().setInputFiles(`${dir}/prueba.csv`); await p.waitForTimeout(1200); ok('reimportar no duplica', await p.locator('.dives li').count() === 3, await p.locator('.msg').textContent())
+ok('tres inmersiones', await logN(p) === 3, `${await logN(p)}`)
+await p.locator(file).first().setInputFiles(`${dir}/prueba.csv`); await p.waitForTimeout(1200); ok('reimportar no duplica', await logN(p) === 3, await p.locator('.msg').textContent())
 await p.locator('.dives .go').last().click(); await p.waitForTimeout(6000); await shot('t6-volar')
 await p.locator('.acts .mylog').click(); await tools(p); const dl = p.waitForEvent('download'); await p.getByRole('button', { name: /^copia/i }).first().click(); const f = await (await dl).path(); const copy = JSON.parse(readFileSync(f, 'utf8')); ok('copia JSON', copy.dives.length === 3)
 for (const t of ['UDDF', 'CSV']) { const d = p.waitForEvent('download'); await p.getByRole('button', { name: t, exact: true }).click(); const x = await d; await x.saveAs(`${dir}/export.${t.toLowerCase()}`) }
-await p.reload(); await p.locator('.count').waitFor(); await p.locator('.acts .mylog').click(); await p.waitForTimeout(800); ok('persiste tras recargar', await p.locator('.dives li').count() === 3)
+await p.reload(); await p.locator('.count').waitFor(); await p.locator('.acts .mylog').click(); await p.waitForTimeout(800); ok('persiste tras recargar', await logN(p) === 3)
 
 await tools(p); await p.getByRole('button', { name: /añad.*punto|punto propio/i }).click(); await p.locator('.pickbar .primary').click(); await p.locator('input[name=n]').fill('Mi cala secreta'); await p.locator('.review .btn.primary').click(); await p.waitForTimeout(1500)
 ok('punto propio', (await p.locator('.panel h2').first().textContent()) !== null && await p.locator('.panel.site h2').textContent() === 'Mi cala secreta')
@@ -50,7 +51,7 @@ await m.goto(link); await m.waitForTimeout(7000); await m.screenshot({ path: `${
 await m.locator('.gift .btn').click(); await m.waitForTimeout(2500); await m.screenshot({ path: `${dir}/m2-inicio.png` })
 await m.locator('.acts .mylog').click(); await tools(m); await m.locator(file).first().setInputFiles(`${dir}/export.uddf`); await m.waitForTimeout(1500)
 if (await m.locator('.review select').count()) await m.locator('.review .btn.primary').click()
-await m.waitForTimeout(700); ok('UDDF importado en otro dispositivo', await m.locator('.dives li').count() === 3, `${await m.locator('.dives li').count()} · ${await m.locator('.msg').textContent()}`); await m.screenshot({ path: `${dir}/m3-diario.png` })
+await m.waitForTimeout(700); ok('UDDF importado en otro dispositivo', await logN(m) === 3, `${await logN(m)} · ${await m.locator('.msg').textContent()}`); await m.screenshot({ path: `${dir}/m3-diario.png` })
 await m.locator('.panel:visible .icon').first().click(); await m.locator('.search input').fill('medes'); await m.waitForTimeout(400); await m.screenshot({ path: `${dir}/m4-busca.png` }); await m.locator('.results button').first().click(); await m.waitForTimeout(8000); await m.screenshot({ path: `${dir}/m5-medes.png` }); await m.locator('.search input').fill('dofi nord'); await m.locator('.results button').first().click(); await m.waitForTimeout(8000); await m.screenshot({ path: `${dir}/m6-ficha.png` })
 ok('sin desbordamiento horizontal', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 console.log(bad ? `${bad} fallos` : 'TODO BIEN'); await b.close()
