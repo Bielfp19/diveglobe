@@ -1,5 +1,5 @@
 import type { Site, Tier } from '../types'
-import { km, norm } from './geo'
+import { alike, km, norm } from './geo'
 import type { Lang } from '../i18n'
 import { placeTowns, regionKeys, setTowns, type Towns } from './towns'
 
@@ -153,6 +153,8 @@ export function buildSearch(sites: Site[]) {
     if (n.length > 2) for (const { s } of ix) { if (got.has(s)) continue; const town = norm(s.town ?? ''), regs = regionKeys(s.region ?? ''); const w = town === n ? 5 : town.startsWith(n) ? 6 : regs.some(reg => reg === n || (n.length > 3 && reg.startsWith(n))) ? 8 : 99; if (w < 99) { hits.push({ s, v: w + RANK[s.tier] * .5 }); got.add(s) } }
     // por zona con nombre (en cualquier idioma): los puntos dentro, del centro hacia fuera
     if (n.length > 2) for (const z of zonesNow) { if (![z.ca, z.es, z.en, ...z.alt].some(x => x && norm(x).startsWith(n))) continue; const r = zoneKm(z); for (const { s } of ix) { if (got.has(s) || Math.abs(s.lat - z.lat) > r / 100) continue; const k = km(z.lat, z.lon, s.lat, s.lon); if (k <= r) { hits.push({ s, v: 9 + k / r + RANK[s.tier] * .5 }); got.add(s) } } }
+    // escrito de otra manera, con las mismas consonantes («Barayka» da «Bareika»)
+    if (!hits.length && n.length > 4) for (const { s, k } of ix) if (k.some(x => alike(n, x))) hits.push({ s, v: 3 + RANK[s.tier] * .5 })
     const slack = n.length < 4 ? 0 : n.length < 8 ? 1 : 2
     if (!hits.length && slack) for (const { s, k } of ix) { const v = Math.min(...k.map(x => typos(n, x, slack))); if (v <= slack) hits.push({ s, v: v * 5 + RANK[s.tier] * .5 }) }
     return hits.sort((a, b) => a.v - b.v || a.s.name.length - b.s.name.length).slice(0, max).map(h => h.s)

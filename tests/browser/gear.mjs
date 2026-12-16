@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup as r } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
-const v = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' }), g = await v.ssrLoadModule('/src/components/Gear.tsx')
+const v = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, entries: [] } }), g = await v.ssrLoadModule('/src/components/Gear.tsx')
 const font = readFileSync('node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2').toString('base64')
 const types = ['reef', 'wreck', 'wall', 'cave', 'lake', 'artificial', 'custom', null], names = ['Dofí Nord', 'SS Thistlegorm', 'Blue Hole', 'Cova de la Vaca', 'Cenote Dos Ojos', 'Illes Medes: el Salpatxot', 'Manta Point', 'La Ferranelles']
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 860 } })

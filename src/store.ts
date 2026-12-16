@@ -15,6 +15,7 @@ import type { Duel } from './components/Duel'
 import type { Friend, Me } from './lib/friends'
 import type { View } from './lib/nav'
 import type { Points } from './lib/points'
+import { loadFound, type Wanted } from './lib/wanted'
 
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const setLs = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
@@ -35,7 +36,7 @@ interface S {
   dives: Dive[]; media: Media[]; diveId: string | null; dip: Dip | null; incoming: Incoming | null; play: number | null; panel: Panel; site: Site | null; filters: Filters; base: 'satellite' | 'chart'; route: boolean; fly: FlyTo | null; saveError: boolean; ok: number
   friends: Friend[]; me: Me | null; friendId: string | null; invite: string | null; card: Shown | null; fresh: Won[]; reef: { title: string; dives: Dive[] } | null; replay: string | null; reel: Cut | null; duels: Duel[]; duel: { rival?: string; id?: string } | null; duelSeen: string[]; who: Media[] | null; boat: boolean; here: { lat: number; lon: number; acc: number } | null
   /** Cuenta: null sin entrar. `net` es 'off' si esta web no tiene servidor. */
-  acct: (Profile & { email?: string }) | null; /** De cada regalo abierto, los animales que quien lo regaló tiene verificados. */ lent: Record<string, string[]>; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
+  acct: (Profile & { email?: string }) | null; /** De cada regalo abierto, los animales que quien lo regaló tiene verificados. */ lent: Record<string, string[]>; /** Las peticiones de punto propias, por el id del punto propio. */ wanted: Record<string, Wanted>; net: 'off' | 'out' | 'busy' | 'ok' | 'offline' | 'fail'; syncedAt: number; errand: Errand | null; sent: Sent[]; guide: Guide | null
   picking: null | ((lat: number, lon: number) => void); center: [number, number]
   /** Inmersión que se abre directamente para completarla (recién creada al guardar fotos). */
   fill: string | null
@@ -49,7 +50,7 @@ interface S {
   points: Points | null
   init(): Promise<void>; reload(): Promise<void>; setLang(l: Lang): void; open(p: Panel): void; select(s: Site | null, fly?: boolean): void; go(lat: number, lon: number, zoom: number, pitch?: number): void; openDive(id: string, edit?: boolean): void
   patch(f: Partial<Filters>): void; clearFilters(): void; seek(s: Species | null): Promise<void>
-  saveDives(d: Dive[]): Promise<void>; removeDive(id: string): Promise<void>; addSite(s: Site): Promise<void>; saveMedia(m: Media[]): Promise<void>; removeMedia(id: string): Promise<void>; saveFriend(f: Friend): Promise<void>; removeFriend(id: string): Promise<void>; setMe(name: string): Promise<Me>; set(p: Partial<S>): void
+  saveDives(d: Dive[]): Promise<void>; removeDive(id: string): Promise<void>; addSite(s: Site): Promise<void>; removeSite(id: string): Promise<void>; addFound(l: Site[]): void; saveMedia(m: Media[]): Promise<void>; removeMedia(id: string): Promise<void>; saveFriend(f: Friend): Promise<void>; removeFriend(id: string): Promise<void>; setMe(name: string): Promise<Me>; set(p: Partial<S>): void
 }
 /** Avisos de combate ya vistos en este aparato. */
 const seenDuels = (): string[] => { try { const v = JSON.parse(ls('duelSeen') ?? '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [] } catch { return [] } }
@@ -62,11 +63,11 @@ const index = (sites: Site[], custom: Site[]) => {
 }
 
 export const useStore = create<S>((set, get) => ({
-  asks: { got: [], sent: [] }, trail: [], points: null, lent: {}, lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
+  asks: { got: [], sent: [] }, trail: [], points: null, lent: {}, wanted: {}, lang: guess(), status: 'loading', sites: [], custom: [], byId: new Map(), search: () => [], dives: [], media: [], diveId: null, dip: null, incoming: null, play: null, panel: null, site: null, filters: noFilters(), base: 'satellite', route: true, fly: null, saveError: false, ok: 0, friends: [], me: null, friendId: null, invite: null, card: null, fresh: [], reef: null, replay: null, reel: null, duels: [], duel: null, duelSeen: seenDuels(), who: null, boat: false, here: null, acct: null, net: 'off', syncedAt: 0, errand: null, sent: [], guide: null, picking: null, center: [0, 0], fill: null, space: null,
   async init() {
     document.documentElement.lang = get().lang; set({ status: 'loading' })
     const own = await loadAll().catch(() => { set({ saveError: true }); return { dives: [], custom: [], media: [], friends: [], me: null } })
-    try { const sites = await loadSites(); set({ sites, ...own, ...index(sites, own.custom), status: 'ready' }) } catch { set({ ...own, status: 'error' }) }
+    try { const sites = await loadSites(); set({ sites, ...own, ...index(sites, own.custom), status: 'ready' }); void loadFound().then(l => get().addFound(l)) } catch { set({ ...own, status: 'error' }) }
     void news(true)
   },
   /** Vuelve a leer el diario del dispositivo: cambio de persona o novedades de la nube. */
@@ -81,7 +82,9 @@ export const useStore = create<S>((set, get) => ({
     const seen = visible(get().sites, get().filters, new Set()); if (seen.length) { const h = heart(seen); get().go(h.lat, h.lon, 2.4) } },
   async saveDives(d) { const ids = new Set(d.map(x => x.id)); set({ dives: [...get().dives.filter(x => !ids.has(x.id)), ...d] }); void news(); try { await putAll('dives', d); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeDive(id) { const loose = get().media.filter(m => m.diveId === id).map(m => ({ ...m, diveId: undefined })); set({ dives: get().dives.filter(d => d.id !== id) }); if (loose.length) void get().saveMedia(loose); try { await del('dives', id) } catch { set({ saveError: true }) } },
-  async addSite(s) { const custom = [...get().custom, s]; set({ custom, ...index(get().sites, custom) }); try { await putAll('custom', [s]) } catch { set({ saveError: true }) } },
+  async addSite(s) { const custom = [...get().custom.filter(x => x.id !== s.id), s]; set({ custom, ...index(get().sites, custom) }); try { await putAll('custom', [s]) } catch { set({ saveError: true }) } },
+  async removeSite(id) { const custom = get().custom.filter(x => x.id !== id); set({ custom, ...index(get().sites, custom) }); try { await del('custom', id) } catch { set({ saveError: true }) } },
+  addFound(l) { const have = new Set(get().sites.map(x => x.id)), add = l.filter(x => !have.has(x.id)); if (!add.length) return; const sites = [...get().sites, ...add]; set({ sites, ...index(sites, get().custom) }) },
   async saveMedia(m) { const ids = new Set(m.map(x => x.id)); set({ media: [...get().media.filter(x => !ids.has(x.id)), ...m] }); void news(); try { await putAll('media', m); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },
   async removeMedia(id) { set({ media: get().media.filter(x => x.id !== id) }); try { await del('media', id) } catch { set({ saveError: true }) } },
   async saveFriend(f) { set({ friends: [...get().friends.filter(x => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name)) }); try { await putAll('friends', [f]); if (f.live) void rpc('friend_set', { friend: f.id, shown: f.shown }).catch(() => {}); void navigator.storage?.persist?.() } catch { set({ saveError: true }) } },

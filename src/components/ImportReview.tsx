@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { MapPinPlus, Search, X } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { km } from '../lib/geo'
-import { choose, finished, missing, type Draft } from '../lib/importing'
+import { choose, finished, guessZone, missing, type Draft } from '../lib/importing'
+import { askSite } from '../lib/wanted'
+import { askLater } from '../account'
 import type { Site } from '../types'
 
 /**
@@ -19,6 +21,16 @@ export function ImportReview({ list: first, from, onClose }: { list: Draft[]; fr
   const label = (x: Draft, c: Site) => [c.name, x.d.lat !== undefined && x.d.lon !== undefined ? `${km(x.d.lat, x.d.lon, c.lat, c.lon).toLocaleString(s.lang, { maximumFractionDigits: 1 })} km` : country(c.cc, s.lang)].filter(Boolean).join(', ')
   const save = async () => { const l = finished(list, s.byId); if (l.length) await s.saveDives(l); onClose(l.length) }
   const found = q && q.text.trim().length > 1 ? s.search(q.text, 6) : []
+  const [lost, setLost] = useState<number | null>(null)
+  // no está: se apunta como punto propio donde se supone que está, y (con cuenta) se pide que se añada
+  const want = async (i: number, text: string) => {
+    const x = list[i], name = (text.trim() || x.d.name).slice(0, 120), z = guessZone(list, i, s)
+    if (!z || name.length < 2) { setLost(i); return }
+    const site: Site = { id: 'u' + crypto.randomUUID(), name, lat: +z.lat.toFixed(5), lon: +z.lon.toFixed(5), tier: 'custom', type: null, cc: x.cc ?? '', depth: null, diff: 0, src: 'custom', alt: [], also: [], approx: true }
+    await s.addSite(site); setList(l => l.map((y, j) => j === i ? { ...y, pick: site.id, c: [site, ...y.c], asked: { how: z.how, r: z.r } } : y)); setQ(null); setLost(null)
+    if (s.acct) { s.set({ wanted: { ...useStore.getState().wanted, [site.id]: { siteId: site.id, name, status: 'pending' } } }); void askSite(site, x.cc ?? '', z.how, askLater) }
+  }
+  const zone = (x: Draft) => x.asked && (x.asked.how === 'trip' ? t('wantTrip') : x.asked.how === 'town' ? t('wantTown') : `${t('wantCountry')} ${country(x.cc ?? '', s.lang)}`)
 
   return <dialog ref={ref} className="modal slate imp" onClose={() => onClose(0)} aria-label={t('impT')}>
     <i className="cord" aria-hidden="true" />
@@ -37,9 +49,12 @@ export function ImportReview({ list: first, from, onClose }: { list: Draft[]; fr
         </select>
         {q?.i === i
           ? <div className="seek"><input className="field" autoFocus value={q.text} placeholder={t('impSeek')} onChange={e => setQ({ i, text: e.target.value })} />
-              {found.map(c => <button key={c.id} type="button" className="btn" onClick={() => { setList(choose(list, i, c)); setQ(null) }}>{c.name}<small>{country(c.cc, s.lang)}</small></button>)}</div>
+              {found.map(c => <button key={c.id} type="button" className="btn" onClick={() => { setList(choose(list, i, c)); setQ(null) }}>{c.name}<small>{country(c.cc, s.lang)}</small></button>)}
+              <button type="button" className="btn want" onClick={() => void want(i, q.text)}><MapPinPlus aria-hidden="true" /><span><b>{t('wantBtn')}</b><small>{t(s.acct ? 'wantWhat' : 'wantLocal')}</small></span></button>
+              {lost === i && <p className="note" role="status">{t('wantNoZone')}</p>}</div>
           : <button type="button" className="btn ghost other" aria-label={t('impOther')} onClick={() => setQ({ i, text: x.d.name })}><Search aria-hidden="true" /><span>{t('impOther')}</span></button>}
       </div>}
+      {x.on && x.asked && <p className="note asked">{t(s.acct ? 'wantDone' : 'wantMine')} {zone(x)}, {t('wantAbout')} {Math.round(x.asked.r).toLocaleString(s.lang)} km.</p>}
     </li>)}</ol>
     <footer className="row">
       {left > 0 && <p className="note need">{left} {t(left === 1 ? 'impMiss1' : 'impMiss')}</p>}

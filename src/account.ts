@@ -6,6 +6,7 @@ import { enter, getKv, leave, ownerOf, putKv, whenWritten, wipe } from './lib/db
 import { photos, syncAll, type Profile } from './lib/sync'
 import { missionList, type Pack } from './lib/numbers'
 import type { Board, Mine, Pal, Points, World } from './lib/points'
+import { loadFound, settle, type Ask, type Wanted } from './lib/wanted'
 
 export interface Sent { id: string; code: string; to: string; from: string; opensAt?: string; createdAt: string; openedAt?: string; claimedAt?: string; claimedBy?: string; told: boolean }
 export interface Peek { to: string; from: string; color: string; opensAt?: string; locked: boolean; own: boolean; letter?: string; mine?: boolean; taken?: boolean; dives?: Dive[] }
@@ -30,11 +31,11 @@ export function sync(): Promise<void> {
         await score(id)
         await photos(id, (l: Media[]) => { if (st().acct?.id !== id) return; const k = new Set(l.map(m => m.id)); set({ media: [...st().media.filter(x => !k.has(x.id)), ...l] }) }, cut.signal, (sp, full) => { if (st().acct?.id === id) set({ space: { ...sp, full } }) })
       } while (again)
-      void gifts(); void lentProof(st().acct!.id)
+      void gifts(); void lentProof(st().acct!.id); void wantedSync(st().acct!.id)
     } catch (e) {
       if (shut) return; console.warn('sync', e)
       // la cuenta se borró desde otro aparato: aquí se sale, sin tocar lo que hay guardado
-      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload(); return }
+      if ((e as Error).message === 'no-profile') { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload(); return }
       set({ net: navigator.onLine && (e as { code?: string }).code !== 'offline' ? 'fail' : 'offline' }) } finally { busy = null }
   })()
 }
@@ -95,7 +96,7 @@ export function boot() {
   const wake = () => { if (document.visibilityState === 'visible') soon(300) }, every = window.setInterval(() => { if (document.visibilityState === 'visible') void sync() }, 180000)
   document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('dg-pack', packed)
   starting = (async () => {
-    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy', points: await getKv<Points>('points') ?? null, lent: await getKv<Record<string, string[]>>('lent') ?? {} })
+    if (!maybeIn()) return; const job = errand(), p = await getKv<Profile>('profile'); if (p && await ownerOf() === p.id) set({ acct: p, net: 'busy', points: await getKv<Points>('points') ?? null, lent: await getKv<Record<string, string[]>>('lent') ?? {}, wanted: await getKv<Record<string, Wanted>>('wanted') ?? {} })
     try { await settleIn() } catch (e) { console.warn('boot', e); set({ net: st().acct ? 'offline' : 'out', ...(st().errand?.wait && { errand: job }) }) }
   })()
   return () => { document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); removeEventListener('dg-pack', packed); clearInterval(every) }
@@ -103,8 +104,8 @@ export function boot() {
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
-export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload() }) }
-export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {} }); await st().reload() }) }
+export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
+export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
 }
@@ -115,6 +116,23 @@ export async function accept(code: string) { const id = await rpc<string>('invit
 
 // ───────────── regalos ─────────────
 /** Los cromos de los regalos abiertos salen verificados si quien los regaló los tiene verificados. */
+/** Una petición de punto que no salió (sin red): se manda en la próxima sincronización. */
+export async function askLater(x: Ask) { await putKv('wantLater', [...(await getKv<Ask[]>('wantLater') ?? []).filter(y => y.site_id !== x.site_id), x]) }
+/** Las peticiones de punto: manda las pendientes, trae las respuestas y aplica las que ya tienen punto bueno. */
+async function wantedSync(id: string) {
+  try {
+    const left: Ask[] = []
+    for (const x of await getKv<Ask[]>('wantLater') ?? []) { try { await rpc('site_request', x as unknown as Record<string, unknown>) } catch { left.push(x) } }
+    await putKv('wantLater', left)
+    const l = await rpc<Wanted[]>('site_requests_mine'); if (st().acct?.id !== id) return
+    const map = Object.fromEntries((l ?? []).map(w => [w.siteId, w])); set({ wanted: map }); await putKv('wanted', map)
+    if ((l ?? []).some(w => w.result?.id && !st().byId.has(w.result.id))) st().addFound(await loadFound())
+    const r = settle(l ?? [], st().dives, st().byId, st().custom)
+    if (r.dives.length) await st().saveDives(r.dives)
+    for (const x of r.drop) await st().removeSite(x)
+    for (const x of r.moved) await st().addSite(x)
+  } catch (e) { console.warn('wanted', e) }
+}
 async function lentProof(id: string) { try { const l = await rpc<Record<string, string[]>>('gifted_proof'); if (st().acct?.id !== id) return; set({ lent: l ?? {} }); await putKv('lent', l ?? {}) } catch (e) { console.warn('lent', e) } }
 export async function gifts() { if (!st().acct) return; set({ sent: await rpc<Sent[]>('gifts_mine') }) }
 export async function makeGift(g: { to: string; from: string; letter: string; opensAt?: string; dives: string[] }) {

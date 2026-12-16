@@ -1,7 +1,7 @@
 """Une las fuentes abiertas en public/data/sites.json. Solo biblioteca estándar."""
 import collections, csv, json, math, pathlib, re, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "data/raw"; OUT = ROOT / "public/data"
-SOURCES = ["openstreetmap", "thermocline", "wikidata", "noaa-florida-keys", "noaa-thunder-bay", "fwc", "commons", "reef-life-survey", "seasearch", "manual"]
+SOURCES = ["openstreetmap", "thermocline", "wikidata", "noaa-florida-keys", "noaa-thunder-bay", "fwc", "commons", "reef-life-survey", "seasearch", "manual", "simac"]
 TIERS = ["dive", "survey", "feature"]
 TYPES = ["reef", "wreck", "wall", "cave", "lake", "artificial", "drift", "training", "shore"]
 
@@ -48,6 +48,30 @@ def same_site(a, b, max_km=1.5):
     if any(w.isdigit() for w in diff) or diff & {"north", "south", "east", "west", "nord", "sud", "est", "oest", "norte", "sur", "este", "oeste", "i", "ii", "iii", "inner", "outer", "n", "s", "e", "w"}: return False
     return ca <= cb or cb <= ca
 
+SIDE_W = {"north", "south", "east", "west", "nord", "sud", "est", "oest", "norte", "sur", "este", "oeste", "i", "ii", "iii", "inner", "outer", "n", "s", "e", "w"}
+def sound(w):
+    """El esqueleto de una palabra: la primera letra y las consonantes, sin repetir. Barayka y Bareika, Ghozlani y Gozlani, Sha'ab y Shaab."""
+    return re.sub(r"(.)\1+", r"\1", w[:1] + re.sub(r"[aeiouyhw]", "", w[1:]))
+def own_list(n): return [w for w in words(n) if w not in GENERIC and not w.isdigit()]
+def lev(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        nxt = [i]
+        for j, y in enumerate(b, 1): nxt.append(min(row[j] + 1, nxt[j - 1] + 1, row[j - 1] + (x != y)))
+        row = nxt
+    return row[-1]
+def alike(a, b, max_km=3):
+    """El mismo punto escrito de otra manera: mismas palabras propias por su sonido, a pocas letras, cerca y sin cambiar de lado ni de número."""
+    if km(a, b) > max_km: return False
+    wa, wb = own_list(a["name"]), own_list(b["name"])
+    if not wa or not wb or len(wa) != len(wb) or {sound(w) for w in wa} != {sound(w) for w in wb}: return False
+    if not any(len(w) >= 5 and len(sound(w)) >= 3 for w in wa): return False
+    xa, xb = set(words(a["name"])), set(words(b["name"]))
+    if xa == xb: return False  # el mismo nombre más lejos de lo que une `same_site`: son dos sitios («Diving Spot», «Kormoran»)
+    side = lambda x: {w for w in x if w in SIDE_W or re.fullmatch(r"[nsew]{1,3}", w)}
+    if side(xa) != side(xb) or {w for w in xa if w.isdigit()} != {w for w in xb if w.isdigit()}: return False
+    return lev(" ".join(sorted(wa)), " ".join(sorted(wb))) <= 2
+
 def parse_depth(v):
     if v is None: return None
     s = str(v).lower().replace(",", "."); nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", s)]
@@ -77,12 +101,15 @@ def clean_name(n):
     if re.match(r"^[A-Z]{2,6}[-_ ]?\d{3,}\w*$", n) or re.match(r"^Q\d+$", n): return None
     return n
 
+# Natural Earth 1:10 m (dominio público): el de 1:50 m no tiene las islas pequeñas, y San Andrés salía en Nicaragua y Malpelo en Panamá.
+# Los territorios sin código van con el país donde se bucea: las bases británicas de Chipre, en Chipre; los bancos del Caribe que administra Colombia, en Colombia.
+NO_CODE = {"Kosovo": "XK", "N. Cyprus": "CY", "Somaliland": "SO", "Dhekelia": "CY", "Akrotiri": "CY", "Cyprus U.N. Buffer Zone": "CY", "USNB Guantanamo Bay": "CU", "Bajo Nuevo Bank": "CO", "Serranilla Bank": "CO"}
 class Countries:
     def __init__(self):
         self.polys = []; self.grid = collections.defaultdict(list)
-        for f in json.load(open(RAW / "ne_50m_countries.geojson", encoding="utf8"))["features"]:
+        for f in json.load(open(RAW / "ne10" / "ne_10m_admin_0_countries.geojson", encoding="utf8"))["features"]:
             p = f["properties"]; cc = p.get("ISO_A2_EH") or p.get("ISO_A2")
-            if not cc or cc == "-99": cc = {"Kosovo": "XK", "N. Cyprus": "CY", "Somaliland": "SO"}.get(p["NAME"], "")
+            if not cc or cc == "-99": cc = NO_CODE.get(p["NAME"], "")
             g = f["geometry"]
             for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
                 ring = poly[0]; xs = [q[0] for q in ring]; ys = [q[1] for q in ring]
@@ -124,13 +151,17 @@ class Countries:
                     xi, yi = ring[i]; xj, yj = ring[j]
                     if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi: inside = not inside
                     j = i
-                if inside: return cc
+                if inside and cc: return cc
+        # en el agua, o en un territorio sin país (las Spratly): el país más cercano
         best = (370, ""); c = {"lat": lat, "lon": lon}
-        for dy in range(-4, 5):
-            for dx in range(-5, 6):
-                for x, y, cc in self.grid.get((math.floor(lat) + dy, (math.floor(lon) + dx + 180) % 360 - 180), ()):
-                    d = km(c, {"lat": y, "lon": x})
-                    if d < best[0]: best = (d, cc)
+        for r, far in ((4, 370), (9, 1100)):  # mar abierto (el arrecife Mellish, a 600 km de todo): se mira más lejos
+            best = (far, "")
+            for dy in range(-r, r + 1):
+                for dx in range(-r - 1, r + 2):
+                    for x, y, cc in self.grid.get((math.floor(lat) + dy, (math.floor(lon) + dx + 180) % 360 - 180), ()):
+                        d = km(c, {"lat": y, "lon": x})
+                        if d < best[0] and cc: best = (d, cc)
+            if best[1]: break
         return best[1]
 
 # De las categorías de buceo de Wikipedia: fuera lo que no es un punto (pueblos, islas enteras, comarcas, mares) y los pecios inalcanzables.
@@ -196,9 +227,26 @@ def load():
     p = RAW / "seasearch-sites.json"
     if p.exists():
         for r in json.load(open(p, encoding="utf8")): add("s" + re.sub(r"\W+", "-", r["name"].lower())[:40] + f"{r['lat']:.1f}", r["name"], r["lat"], r["lon"], "survey", "seasearch", n=None, approx=1)
+    p = RAW / "simac-sites.json"
+    if p.exists():  # estaciones de arrecife del INVEMAR en Colombia: varias por arrecife, se juntan por el nombre
+        for r in json.load(open(p, encoding="utf8")):
+            n = simac_name(r["name"])
+            if n: add("m" + re.sub(r"\W+", "-", n.lower())[:40] + f"{r['lat']:.2f}", n, r["lat"], r["lon"], "survey", "simac", n=r["days"] or None, approx=None)
     for a, k in late: add(*a, **k)
     return S, rej
 
+def simac_name(raw):
+    """«Parque Nacional Natural Tayrona, Bahía Chengue C1, Estación CHE 1» -> «Bahía Chengue». None si no es un arrecife (el emisario de San Andrés)."""
+    n = re.sub(r"\s*,?\s*Estación\s.*$", "", raw.replace('""', '"').strip('"'))
+    parts = [x.strip() for x in n.split(",") if x.strip() and not x.strip().startswith("al ")]
+    if not parts: return None
+    n = parts[-1]
+    if len(parts) == 1 and parts[0].startswith(("Parque", "Reserva", "Santuario")): return None
+    n = re.sub(r"^(Frente a|Noroeste( de)?)\s+", "", n); n = re.sub(r"\s+al (norte|sur) de.*$|\s+-\s+Sector.*$|\s+C\d$|\s+[MS]$|\s+(medio|somero)$|\s+(Norte|Sur)\s+(Externa|Interna)$", "", n)
+    n = {"La Ventan": "La Ventana", "Azufrada": "La Azufrada"}.get(n, n); n = n[:1].upper() + n[1:]
+    return None if n in ("Emisario",) else n
+
+ALIKE = []  # lo unido por sonar igual, para revisarlo
 def merge(S):
     grid = collections.defaultdict(list); out = []; merged = 0
     for s in S:
@@ -207,6 +255,7 @@ def merge(S):
             for dx in (-1, 0, 1):
                 for o in grid[(g[0] + dy, g[1] + dx)]:
                     if same_site(o, s, r) or any(same_site({**o, "name": a}, s, r) for a in o["alt"]): hit = o; break
+                    if alike(o, s): hit = o; ALIKE.append((o["id"], s["id"], o["name"], s["name"], o["src"], s["src"], round(km(o, s), 1))); break
                 if hit: break
             if hit: break
         if hit:
@@ -270,6 +319,8 @@ DIFF = {"beginner": 1, "easy": 1, "novice": 1, "1": 1, "intermediate": 2, "mediu
 def main():
     S, rej = load(); n = len(S); sites, merged = merge(S); sites, moved, alias = twins(sites); C = Countries(); ids = collections.Counter(); rows = []
     for m in moved: print("gemelo lejano:", *m)
+    alias.update({b: a for a, b, *_ in ALIKE})
+    (ROOT / "data/cache/alike.txt").write_text("\n".join(f"{d} km\t{x} [{sx}]\t=\t{y} [{sy}]" for _, _, x, y, sx, sy, d in ALIKE), encoding="utf8"); print("unidos por sonar igual:", len(ALIKE))
     # varios pecios de un artículo con la misma coordenada exacta: es la de la isla o la bahía, no la de cada uno
     same = collections.Counter((s["lat"], s["lon"]) for s in sites if s["src"] in VAGUE)
     for s in sites:

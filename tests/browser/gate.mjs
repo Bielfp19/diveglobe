@@ -34,7 +34,9 @@ for (const phone of [false, true]) {
   const order = await p.locator('.log .addm-menu .pick').evaluateAll(l => l.map(e => e.classList.contains('best') ? 'link' : e.querySelector('input[type=file]') ? 'device' : '?'))
   ok(`${pre} el enlace va primero`, order.join() === 'link,device', order.join()); ok(`${pre} cómo sacar el enlace`, await p.locator('.log .addm-menu details.linkhow').count() === 1)
   await p.locator('.log .addm-menu details.linkhow summary').click(); await p.waitForTimeout(300); await shot('menu-como')
-  await shut(); await p.locator('.log .dives .go:has(img)').filter({ hasText: /14 jun/ }).first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(800)
+  await shut(); const y25 = p.locator('.log .chron .yr', { hasText: '2025' }) // los años viejos van plegados
+  if (!await y25.evaluate(e => e.classList.contains('on'))) { await y25.locator('h3 button').click(); await p.waitForTimeout(300) }
+  await p.locator('.log .dives .go:has(img)').filter({ hasText: /14 jun/ }).first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(800)
   ok(`${pre} vídeo sin enlace: lo dice`, /solo están en este aparato/.test(await p.locator('.dive .loose').textContent().catch(() => '')) && await p.locator('.dive .loose .linkin input').count() === 1); await p.locator('.dive .loose').scrollIntoViewIfNeeded(); await shot('suelto')
   await p.locator('.mylog').click(); await p.waitForTimeout(400); if (!await p.locator('.log .sum').count()) { await p.locator('.mylog').click(); await p.waitForTimeout(600) }
   await p.locator('.log .sum .btn:not(.primary)').last().click(); await p.waitForTimeout(600); ok(`${pre} dentro: formulario`, await p.locator('dialog[open] input[name=depth]').count() === 1)

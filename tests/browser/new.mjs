@@ -16,7 +16,7 @@ if (run('look')) {
   await p.locator('.search input').fill('tossa'); await shot(p, 'n7', 2500)
 }
 if (run('media')) {
-  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' }), fx = await vite.ssrLoadModule('/tests/fixtures.ts')
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, entries: [] } }), fx = await vite.ssrLoadModule('/tests/fixtures.ts')
   const p = await open({ viewport: { width: 1366, height: 820 } }); await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 })
   const jpg = Uint8Array.from(await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d'); g.fillStyle = '#1a86a8'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#fc3'; g.fillRect(300, 300, 400, 200); return [...new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer())] }))
   const vc = await b.newContext({ recordVideo: { dir: `${dir}/v`, size: { width: 320, height: 180 } }, viewport: { width: 320, height: 180 } }), vp = await vc.newPage()

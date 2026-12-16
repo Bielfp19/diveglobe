@@ -199,6 +199,17 @@ const T = {
   screenNone: ['No he trobat cap immersió a la gravació. Prova-ho amb la llista de l’altra app més a poc a poc, o amb captures.', 'No he encontrado ninguna inmersión en la grabación. Prueba pasando la lista de la otra app más despacio, o con capturas.', 'No dives found in the recording. Try scrolling the other app’s list more slowly, or use screenshots.'],
   screenFail: ['No s’ha pogut llegir la gravació.', 'No se ha podido leer la grabación.', 'The recording could not be read.'],
   screenVideo: ['Aquest navegador no m’ha deixat obrir el vídeo. Prova-ho amb captures de pantalla de la llista.', 'Este navegador no me ha dejado abrir el vídeo. Prueba con capturas de pantalla de la lista.', 'This browser would not let me open the video. Try screenshots of the list instead.'], savedN: ['desades al diari', 'guardadas en el diario', 'saved to your log'],
+  wantBtn: ['No el trobo: demana que l’afegim', 'No lo encuentro: pide que lo añadamos', 'Not here? Ask us to add it'],
+  wantWhat: ['De moment es queda com a punt teu; cada dia mirem si existeix i on és.', 'De momento se queda como punto tuyo; cada día miramos si existe y dónde está.', 'For now it stays as your own site; every day we check whether it exists and where.'],
+  wantLocal: ['Es queda com a punt teu. Amb compte, també el demanem i el comprovem.', 'Se queda como punto tuyo. Con cuenta, además lo pedimos y lo comprobamos.', 'It stays as your own site. With an account, we also ask for it and check it.'],
+  wantNoZone: ['No sé on situar-lo: tria abans el punt de les altres d’aquells dies.', 'No sé dónde situarlo: elige antes el punto de las otras de esos días.', 'I cannot tell where it is: pick the site of the other dives from those days first.'],
+  wantDone: ['Demanat. De moment és un punt teu', 'Pedido. De momento es un punto tuyo', 'Requested. For now it is your own site'], wantMine: ['És un punt teu', 'Es un punto tuyo', 'It is your own site'],
+  wantTrip: ['a prop de les altres d’aquells dies', 'cerca de las otras de esos días', 'near the other dives from those days'], wantTown: ['al poble que diu el nom', 'en el pueblo que dice el nombre', 'at the town in its name'],
+  wantCountry: ['en algun lloc de', 'en algún lugar de', 'somewhere in'], wantAbout: ['amb un marge d’uns', 'con un margen de unos', 'give or take'],
+  wantPending: ['Demanat: cada dia mirem si existeix i on és.', 'Pedido: cada día miramos si existe y dónde está.', 'Requested: every day we check whether it exists and where.'],
+  wantAlone: ['No l’hem trobat a cap font oberta: de moment és només teu. Si algú més el demana al mateix lloc, el farem públic.', 'No lo hemos encontrado en ninguna fuente abierta: de momento es solo tuyo. Si alguien más lo pide en el mismo sitio, lo haremos público.', 'We could not find it in any open source: for now it is only yours. If someone else asks for it in the same place, we will make it public.'],
+  wantApprox: ['Posició aproximada: si saps on és, situa’l al mapa.', 'Posición aproximada: si sabes dónde está, sitúalo en el mapa.', 'Approximate position: if you know where it is, place it on the map.'],
+  wantMove: ['Situa’l al mapa', 'Sitúalo en el mapa', 'Place it on the map'], wantAsk: ['Demana que l’afegim', 'Pide que lo añadamos', 'Ask us to add it'],
 } satisfies Record<string, [string, string, string]>
 export type Key = keyof typeof T
 export const tr = (l: Lang, k: Key) => T[k][l === 'ca' ? 0 : l === 'es' ? 1 : 2]

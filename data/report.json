@@ -1,23 +1,24 @@
 {
- "candidatos": 18990,
- "fusionados": 2086,
+ "candidatos": 19137,
+ "fusionados": 2220,
  "gemelos_lejanos": 13,
- "total": 16891,
+ "total": 16904,
  "por_nivel": {
-  "dive": 4780,
-  "survey": 7284,
-  "feature": 4827
+  "dive": 4774,
+  "survey": 7307,
+  "feature": 4823
  },
  "por_fuente": {
-  "openstreetmap": 3430,
+  "openstreetmap": 3426,
   "fwc": 276,
   "noaa-florida-keys": 88,
   "noaa-thunder-bay": 51,
   "commons": 2,
   "wikidata": 546,
-  "thermocline": 5214,
-  "reef-life-survey": 4390,
-  "seasearch": 2894
+  "thermocline": 5208,
+  "reef-life-survey": 4387,
+  "seasearch": 2876,
+  "simac": 44
  },
  "descartados": {
   "sin nombre OSM": 528,
@@ -32,49 +33,49 @@
   "nombre no válido reef-life-survey": 10,
   "nombre no válido seasearch": 9
  },
- "con_profundidad": 1016,
- "con_tipo": 6634,
- "paises": 184,
+ "con_profundidad": 1015,
+ "con_tipo": 6631,
+ "paises": 187,
  "top_paises": [
   [
    "GB",
-   2715
+   2703
   ],
   [
    "AU",
-   2446
+   2597
   ],
   [
    "US",
-   821
+   830
   ],
   [
    "DE",
-   419
-  ],
-  [
-   "ID",
-   406
+   421
   ],
   [
    "ES",
-   377
+   410
+  ],
+  [
+   "ID",
+   405
   ],
   [
    "CH",
-   336
+   334
   ],
   [
    "MX",
-   283
+   281
   ],
   [
    "EG",
-   265
+   270
   ],
   [
    "NL",
-   259
+   256
   ],
   [
    "ZA",
@@ -82,35 +83,35 @@
   ],
   [
    "FR",
-   247
-  ],
-  [
-   "",
-   233
+   232
   ],
   [
    "CA",
-   207
-  ],
-  [
-   "IE",
-   160
-  ],
-  [
-   "PA",
-   151
-  ],
-  [
-   "MV",
-   147
+   197
   ],
   [
    "NZ",
-   141
+   159
+  ],
+  [
+   "IE",
+   157
+  ],
+  [
+   "MV",
+   154
+  ],
+  [
+   "CO",
+   142
   ],
   [
    "PH",
-   122
+   121
+  ],
+  [
+   "PA",
+   117
   ],
   [
    "EC",
@@ -118,23 +119,23 @@
   ],
   [
    "PF",
-   91
+   100
+  ],
+  [
+   "IT",
+   85
   ],
   [
    "AT",
    84
   ],
   [
-   "NI",
-   83
-  ],
-  [
-   "IT",
-   82
-  ],
-  [
    "JP",
    78
+  ],
+  [
+   "TH",
+   71
   ]
  ]
 }

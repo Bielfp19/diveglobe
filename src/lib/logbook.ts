@@ -1,6 +1,6 @@
 import Papa from 'papaparse'
 import type { Dive, Site } from '../types'
-import { km, norm } from './geo'
+import { alike, km, norm } from './geo'
 
 const RANK: Record<string, number> = { custom: 0, dive: 0, diveboard: 1, survey: 2, feature: 3 }
 export interface Match { site?: Site; how: 'gps' | 'name' | 'none'; candidates: Site[] }
@@ -16,7 +16,9 @@ export function matchDive(d: Dive, sites: Site[]): Match {
   }
   const n = norm(d.name); if (!n) return { how: 'none', candidates: [] }
   const exact = sites.filter(s => norm(s.name) === n || s.alt.some(a => norm(a) === n))
-  const found = exact.length ? exact : n.length > 4 ? sites.filter(s => { const m = norm(s.name); return m.length > 4 && (m.includes(n) || n.includes(m)) }) : []
+  let found = exact.length ? exact : n.length > 4 ? sites.filter(s => { const m = norm(s.name); return m.length > 4 && (m.includes(n) || n.includes(m)) }) : []
+  // escrito de otra manera: «Marsa Barayka» es «Marsa Bareika»
+  if (!found.length) found = sites.filter(s => alike(d.name, s.name) || s.alt.some(a => alike(d.name, a)))
   found.sort((a, b) => RANK[a.tier] - RANK[b.tier])
   return { how: found.length ? 'name' : 'none', candidates: found.slice(0, 12) }
 }

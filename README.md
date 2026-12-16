@@ -104,7 +104,19 @@ SHOT=carpeta [MOBILE=1] node tests/browser/asks.mjs   # dos personas: buscar, pe
 URL=http://localhost:4179/diveglobe/ node tests/browser/pals.mjs   # marcar amigos en una inmersión (versión sin nube)
 URL=http://localhost:4179/diveglobe/ node tests/browser/nav.mjs    # volver atrás (botón y gesto) y Guardar siempre a la vista
 SHOT=carpeta node tests/browser/gate.mjs   # sin cuenta no se apunta nada nuevo; el enlace compartido va antes que los archivos del aparato
+URL=http://localhost:4179/diveglobe/ API=http://localhost:54321 SHOT=carpeta node tests/browser/screen.mjs   # captura de otro diario, con un punto que no existe y su petición
 ```
+
+### Peticiones de punto
+
+Si una inmersión importada no encuentra su punto, se puede pedir. De momento queda como punto propio aproximado: cerca de las otras del mismo país en esos días, en la población que sale en el nombre o en el centro del país. Con cuenta, la petición va al servidor (`site_requests`). Cada día, `.github/workflows/peticiones.yml` ejecuta `scripts/data/check_requests.py`, que:
+
+- mira si ya tenemos el punto;
+- si no, lo busca en Wikidata y en OpenStreetMap (Nominatim, un segundo entre consultas);
+- si dos personas o más piden el mismo, lo hace público;
+- si no, lo deja solo para quien lo pidió.
+
+El trabajo entra con una clave propia (secreto `JOB_KEY` en GitHub). En la base solo se guarda su sha256, en `public.job_keys`, y nunca ve quién pide: solo una huella. Sin el secreto, el trabajo pasa las pruebas y no hace nada. `python scripts/data/check_requests.py --dry` enseña lo que decidiría sin guardar nada.
 
 Para jugar a mano con dos personas en un ordenador, `npm run dos` arranca ese servidor, compila la web contra él y abre dos ventanas de Edge con perfiles separados (`-- --ya` para no volver a compilar). Las cuentas son de mentira y se guardan en `data/cache/dos/`.
 
@@ -132,7 +144,9 @@ python scripts/data/fetch_rls_aodn.py # puntos y censos de Reef Life Survey de t
 python scripts/data/fetch_seasearch_fauna.py  # lo anotado en cada punto de Seasearch (--part 1/3 y 2/3 en paralelo llenan la caché)
 python scripts/data/fetch_seasearch_fauna.py --more  # los puntos con 60 registros o más que faltaban, posición y fauna
 python scripts/data/fetch_seasearch_fauna.py --join  # los une a los dos ficheros de arriba (descarta zonas y listas cortas)
-python scripts/data/build_sites.py    # une las fuentes de data/raw; los identificadores que desaparecen se redirigen
+python scripts/data/fetch_simac.py    # estaciones de arrecife de INVEMAR (SIMAC) en Colombia, desde GBIF; escribe data/raw/simac-sites.json
+# países: data/raw/ne10/ne_10m_admin_0_countries.geojson, de Natural Earth 10m (github.com/nvkelso/natural-earth-vector)
+python scripts/data/build_sites.py    # une las fuentes de data/raw; también los nombres que suenan igual a menos de 3 km; los identificadores que desaparecen se redirigen
 python scripts/data/fetch_wiki.py     # categorías de buceo de Wikipedia, posición de Wikidata
 python scripts/data/fetch_wikivoyage.py
 python scripts/data/build_extra.py    # fuentes con licencia propia
@@ -167,6 +181,8 @@ python scripts/data/fetch_photos.py --all  # foto abierta para las especies que 
 | NOAA y Florida FWC | Dominio público |
 | [Reef Life Survey](https://reeflifesurvey.com), puntos y censos, a través del [AODN](https://portal.aodn.org.au) (IMOS National Reef Monitoring Network) | CC BY 4.0 |
 | [Seasearch](https://www.seasearch.org.uk), puntos y lo anotado en cada uno, a través de [GBIF](https://www.gbif.org/dataset/52422715-c1db-40a0-ba16-b84a295d248a) | CC BY 4.0 |
+| [INVEMAR](https://www.invemar.org.co), estaciones de arrecife del SIMAC y del ICTac en Colombia, a través de [GBIF](https://www.gbif.org/dataset/84ed08a5-7d5b-4c0c-9de6-5185dd318e1f) | CC BY 4.0 |
+| [Natural Earth](https://www.naturalearthdata.com), fronteras 10m para saber el país de cada punto | Dominio público |
 | [FishBase](https://www.fishbase.se) y [SeaLifeBase](https://www.sealifebase.se): nombres, dorso de los cromos, agua dulce | CC BY-NC 4.0 |
 | [Wikipedia](https://www.wikipedia.org): descripción en el dorso de los cromos | CC BY-SA 4.0 |
 | [BOE](https://www.boe.es): puntos de buceo fijados en las órdenes de las reservas marinas | Texto legal, sin derechos de autor |

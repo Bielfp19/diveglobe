@@ -1,5 +1,24 @@
 export const norm = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
+// Como en scripts/data/build_sites.py: palabras que no distinguen un sitio de otro
+const GENERIC = new Set('the el la les els lo il le l de del d of reef arrecife escull recif rock rocks roca wreck pecio ss mv ms hms uss dive site spot point punta cove cala bay island illa isla beach playa platja wall cave north south east west nord sud est oest norte sur este oeste n s e w i ii iii inner outer'.split(' '))
+const own = (n: string) => norm(n).split(' ').filter(w => w && !GENERIC.has(w) && !/^\d+$/.test(w))
+/** El esqueleto de una palabra: la primera letra y las consonantes, sin repetir (Barayka y Bareika, Ghozlani y Gozlani). */
+export const sound = (w: string) => (w[0] + w.slice(1).replace(/[aeiouyhw]/g, '')).replace(/(.)\1+/g, '$1')
+function edits(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next }
+  return row[b.length]
+}
+/** El mismo nombre escrito de otra manera: las palabras propias suenan igual y cambian como mucho dos letras. */
+const keys = new Map<string, { w: string[]; k: string }>()
+const keyOf = (n: string) => { let v = keys.get(n); if (!v) { const w = own(n).sort(); v = { w, k: w.map(sound).sort().join(' ') }; keys.set(n, v) } return v }
+export function alike(a: string, b: string) {
+  const x = keyOf(a), y = keyOf(b)
+  if (!x.w.length || x.k !== y.k || x.w.join(' ') === y.w.join(' ')) return false
+  return x.w.some(w => w.length >= 5 && sound(w).length >= 3) && edits(x.w.join(' '), y.w.join(' ')) <= 2
+}
+
 export function km(aLat: number, aLon: number, bLat: number, bLon: number) {
   const r = Math.PI / 180, dLat = (bLat - aLat) * r, dLon = (bLon - aLon) * r
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) ** 2

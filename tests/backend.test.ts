@@ -286,3 +286,36 @@ describe('puntos y clasificaciones', () => {
     await d.rpc(mar, 'profile_ranking', { shown: false }); expect((await d.rpc(joan, 'score_world', { season: 2026 })).total).toBe(0)
   })
 })
+
+describe('peticiones de punto', () => {
+  let nil: string, lluc: string
+  const KEY = 'k'.repeat(40), ask = (sid: string, name = 'Mashraba', lat = 28.5, lon = 34.5) => ({ site_id: sid, name, cc: 'EG', lat, lon, how: 'trip' })
+  beforeAll(async () => { [nil, lluc] = await Promise.all(['Nil', 'Lluc'].map(n => d.user(n))); for (const [u, name] of [[nil, 'Nil'], [lluc, 'Lluc']]) await d.rpc(u, 'profile_save', { name }); await d.db.query(`insert into public.job_keys values ('requests', encode(sha256(convert_to($1, 'utf8')), 'hex')) on conflict (name) do update set hash = excluded.hash`, [KEY]) })
+  it('cada cual ve solo las suyas; sin cuenta no se pide', async () => {
+    await d.rpc(nil, 'site_request', ask('u-m1')); await d.rpc(lluc, 'site_request', ask('u-p1', 'Mashrabba', 28.51, 34.5))
+    expect(await d.rpc(nil, 'site_requests_mine')).toEqual([expect.objectContaining({ siteId: 'u-m1', name: 'Mashraba', status: 'pending' })])
+    expect((await d.rpc(lluc, 'site_requests_mine')).map((x: any) => x.siteId)).toEqual(['u-p1'])
+    await fails(d.rpc(null, 'site_request', ask('u-x')), /permission denied|signed-out/); await fails(d.rpc(nil, 'site_request', { ...ask('u-x'), how: 'gps' }), /check/)
+  })
+  it('el trabajo diario necesita su llave, y no ve de quién es cada petición', async () => {
+    await fails(d.rpc(null, 'site_requests_open', { key: 'x'.repeat(40) }), /bad-key/); await fails(d.rpc(null, 'site_requests_open', { key: 'corta' }), /bad-key/)
+    const l = await d.rpc(null, 'site_requests_open', { key: KEY }); expect(l).toHaveLength(2)
+    expect(JSON.stringify(l)).not.toContain(nil); expect(new Set(l.map((x: any) => x.who)).size).toBe(2)
+  })
+  it('la respuesta llega a quien lo pidió y el punto nuevo es público, también sin cuenta', async () => {
+    const l = await d.rpc(null, 'site_requests_open', { key: KEY }), site = { id: 'pabc', name: 'Mashraba', lat: 28.505, lon: 34.5, cc: 'EG', src: 'people', ref: null }
+    const n = await d.rpc(null, 'site_requests_settle', { key: KEY, answers: l.map((x: any) => ({ who: x.who, siteId: x.siteId, status: 'public', result: site })), fresh: [site] }); expect(n).toBe(2)
+    expect((await d.rpc(nil, 'site_requests_mine'))[0]).toMatchObject({ status: 'public', result: { id: 'pabc' } })
+    expect(await d.rpc(null, 'sites_found')).toEqual([['pabc', 'Mashraba', 28.505, 34.5, 'EG', 'people', null]])
+    expect(await d.rpc(null, 'site_requests_open', { key: KEY })).toEqual([])
+    // con una marca falsa no se toca nada
+    expect(await d.rpc(null, 'site_requests_settle', { key: KEY, answers: [{ who: 'x', siteId: 'u-m1', status: 'alone' }], fresh: [] })).toBe(0)
+  })
+  it('pedir otra vez el mismo punto lo vuelve a dejar pendiente', async () => {
+    await d.rpc(nil, 'site_request', { ...ask('u-m1'), how: 'pin', lat: 28.49 }); expect((await d.rpc(nil, 'site_requests_mine'))[0]).toMatchObject({ status: 'pending', result: null })
+  })
+  it('al borrar la cuenta se van sus peticiones', async () => {
+    const x = await d.user('Xe'); await d.rpc(x, 'profile_save', { name: 'Xe' }); await d.rpc(x, 'site_request', ask('u-x1', 'Ras Nusrani'))
+    await d.rpc(x, 'account_delete'); expect((await d.db.query<any>('select count(*)::int n from site_requests where owner = $1', [x])).rows[0].n).toBe(0)
+  })
+})

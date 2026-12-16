@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AskedSite } from './AskedSite'
 import { ChevronRight, Clapperboard } from 'lucide-react'
 import { country, placeLine, mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
@@ -35,6 +36,8 @@ const SRC: Record<string, [string, string]> = {
   bc: ['Province of British Columbia', 'https://www2.gov.bc.ca/gov/content/data/open-data'],
   boe: ['BOE · reservas marinas', 'https://www.boe.es/buscar/act.php?id=BOE-A-2005-1498'],
   diveboard: ['Diveboard', 'https://www.gbif.org/dataset/66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2'],
+  simac: ['INVEMAR · SIMAC', 'https://www.gbif.org/dataset/84ed08a5-7d5b-4c0c-9de6-5185dd318e1f'],
+  people: ['DiveGlobe', ''],
 }
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>
 
@@ -105,6 +108,7 @@ export function SitePanel({ site }: { site: Site }) {
       {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>
       <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}.</b> {[t(`d_${site.tier}`), ...extra].join('. ')}.</span></p>
+      {site.tier === 'custom' && <AskedSite site={site} />}
     </Band>
     {form && <DiveForm initial={{ name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: form }} onClose={() => setForm(null)} />}
 

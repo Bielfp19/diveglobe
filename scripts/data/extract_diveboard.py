@@ -7,7 +7,7 @@ Diveboard lo apuntaba cada buceador a mano: hay el mismo punto en varios sitios 
   * los acuarios y las piscinas, fuera.
 Los identificadores que desaparecen quedan en `alias`, para las inmersiones que ya los usaban."""
 import collections, hashlib, json, pathlib, re
-from build_sites import Countries, GENERIC, clean_name, is_business, km, same_site, words
+from build_sites import Countries, GENERIC, alike, clean_name, is_business, km, own_list, same_site, sound, words
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def tidy(n):
@@ -37,7 +37,7 @@ def base_sites():
         d = json.loads(p.read_text(encoding="utf8"))
         for r in d["sites"]:
             if d["tiers"][r[4]] == "feature": continue
-            out.append({"id": r[0], "name": r[1], "lat": r[2], "lon": r[3], "cc": r[6], "k": own(r[1]), "alt": [own(a) for a in (r[10].get("a", []) if len(r) > 10 else [])], "wreck": r[5] >= 0 and d["types"][r[5]] == "wreck"})
+            out.append({"id": r[0], "name": r[1], "lat": r[2], "lon": r[3], "cc": r[6], "k": own(r[1]), "alt": [own(a) for a in (r[10].get("a", []) if len(r) > 10 else [])], "names": [r[1], *(r[10].get("a", []) if len(r) > 10 else [])], "wreck": r[5] >= 0 and d["types"][r[5]] == "wreck"})
     return out
 
 def main():
@@ -49,7 +49,7 @@ def main():
         if not name or re.match(r"unnamed|unknown|no name|test\b", name, re.I) or is_business({"name": name}): continue
         s = {"name": name, "lat": lat, "lon": lon, "sp": collections.Counter(o["sp"]), "days": set(o["days"]), "cc": o["cc"]}
         g = (int(lat // .05), int(lon // .05))
-        hit = next((o for a in (-1, 0, 1) for b in (-1, 0, 1) for o in grid[(g[0] + a, g[1] + b)] if same_site(o, s, 1.5)), None)
+        hit = next((o for a in (-1, 0, 1) for b in (-1, 0, 1) for o in grid[(g[0] + a, g[1] + b)] if same_site(o, s, 1.5) or alike(o, s)), None)
         if hit: hit["sp"] += s["sp"]; hit["days"] |= s["days"]; continue
         if s["cc"] in (None, "ZZ"): s["cc"] = C.at(lat, lon)
         grid[g].append(s); out.append(s)
@@ -70,7 +70,13 @@ def main():
                 # nombre idéntico: hasta `reach`; igual sin las palabras genéricas («Cala Pedrosa», «la Pedrosa»): 8 km, o 30 si es largo; contenido: 8 km
                 d = km(b, s); lim = reach if full(b["name"]) == full(s["name"]) else (30 if max(map(len, k)) >= 8 else 8) if k == s["k"] else 8
                 if d <= lim and (best is None or d < best[0]): best = (d, b)
+        if best is None:  # escrito de otra manera (Marsa Barayka, Marsa Bareika): por el sonido, a menos de 3 km
+            for b in by_sound.get(frozenset(sound(w) for w in own_list(s["name"])), ()):
+                if any(alike({**b, "name": n}, s) for n in b["names"]) and (best is None or km(b, s) < best[0]): best = (km(b, s), b)
         return best
+    by_sound = collections.defaultdict(list)
+    for b in base:
+        for n in b["names"]: by_sound[frozenset(sound(w) for w in own_list(n))].append(b)
     alias, keep, moved = {}, [], collections.Counter()
     for s in out:
         m = match(s, 40)
@@ -90,13 +96,15 @@ def main():
         out2.append(s)
 
     # 3. Diveboard repetido a sí mismo: mismo nombre propio, mismo país, a menos de 40 km
-    free = sorted((s for s in out2 if "to" not in s), key=lambda s: -len(s["days"])); same = collections.defaultdict(list); final = []
+    free = sorted((s for s in out2 if "to" not in s), key=lambda s: -len(s["days"])); same = collections.defaultdict(list); final = []; cells = collections.defaultdict(list)
+    near_free = lambda s: [t for a in (-1, 0, 1) for b in (-1, 0, 1) for t in cells[(int(s["lat"] // .05) + a, int(s["lon"] // .05) + b)]]
     for s in out2:
         if "to" in s: final.append(s); continue
     for s in free:
         twin = next((t for t in same[(s["k"], s["cc"])] if km(t, s) <= 40 and sides(t["name"]) == sides(s["name"])), None) if strong(s["k"]) else None
+        twin = twin or next((t for t in near_free(s) if alike(t, s)), None)
         if twin: twin["sp"] += s["sp"]; twin["days"] |= s["days"]; alias[s["id"]] = twin["id"]; moved["repetido dentro de Diveboard"] += 1; continue
-        same[(s["k"], s["cc"])].append(s); final.append(s)
+        same[(s["k"], s["cc"])].append(s); final.append(s); cells[(int(s["lat"] // .05), int(s["lon"] // .05))].append(s)
 
     rows = [[s["id"], s["name"], s["lat"], s["lon"], s["cc"], max(1, len(s["days"])), s["sp"].most_common(60)] + ([s["to"]] if "to" in s else []) for s in final]
     assert len({r[0] for r in rows}) == len(rows)

@@ -1,0 +1,920 @@
+[
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Acuario, Estación ACU 1\"",
+"lat": 12.55518,
+"lon": -81.69562,
+"days": 8
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Acuario, Estación ACU 2\"",
+"lat": 12.54892,
+"lon": -81.69695,
+"days": 8
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", El Canal, Estación CAN 1\"",
+"lat": 13.38877,
+"lon": -81.39063,
+"days": 8
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", El Canal, Estación CAN 2\"",
+"lat": 13.39872,
+"lon": -81.39707,
+"days": 6
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Emisario, Estación EMI 1\"",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 6
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Emisario, Estación EMI 2\"",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 4
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Iguana, Estación IGU 1\"",
+"lat": 12.50042,
+"lon": -81.73333,
+"days": 6
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Manzanillo, Estación 1\"",
+"lat": 13.31781,
+"lon": -81.37628,
+"days": 9
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Manzanillo, Estación 2\"",
+"lat": 13.31364,
+"lon": -81.37528,
+"days": 6
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", No Entry, Estación NET 1\"",
+"lat": 13.45603,
+"lon": -81.36731,
+"days": 2
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", San Felipe, Estación SFE 1\"",
+"lat": 13.36237,
+"lon": -81.41428,
+"days": 9
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", San Felipe, Estación SFE 2\"",
+"lat": 13.36552,
+"lon": -81.41439,
+"days": 7
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", The Bar, Estación BAR 1\"",
+"lat": 13.36723,
+"lon": -81.39697,
+"days": 8
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", The Bar, Estación BAR 2\"",
+"lat": 13.37138,
+"lon": -81.4032,
+"days": 7
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", Wild Life, Estación WLF 1\"",
+"lat": 12.51313,
+"lon": -81.73123,
+"days": 4
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", little Reef, Estación LIT 1\"",
+"lat": 12.58472,
+"lon": -81.68628,
+"days": 1
+},
+{
+"name": "\"Reserva de Biosfera \"\"Sea Flower\"\", little Reef, Estación LIT 2\"",
+"lat": 12.58317,
+"lon": -81.6851,
+"days": 1
+},
+{
+"name": "Ensenada Capurganá Estación CAP 1",
+"lat": 8.639,
+"lon": -77.34467,
+"days": 8
+},
+{
+"name": "Ensenada Capurganá Estación CAP 2",
+"lat": 8.64206,
+"lon": -77.33625,
+"days": 6
+},
+{
+"name": "Ensenada Capurganá, Estación CAP 1",
+"lat": 8.639,
+"lon": -77.34467,
+"days": 7
+},
+{
+"name": "Ensenada Capurganá, Estación CAP 2",
+"lat": 8.64206,
+"lon": -77.33625,
+"days": 5
+},
+{
+"name": "Ensenada Capurganá, Punta del Aguacate, al fondo de la ensenada, Aguacate S Estación AGU 1",
+"lat": 8.61672,
+"lon": -77.32686,
+"days": 7
+},
+{
+"name": "Ensenada Capurganá, Punta del Aguacate, al fondo de la ensenada, Aguacate S, Estación AGU 1",
+"lat": 8.61672,
+"lon": -77.32686,
+"days": 7
+},
+{
+"name": "Ensenada Sapzurro, Cabo Tiburón M Estación CTI 2",
+"lat": 8.67217,
+"lon": -77.35667,
+"days": 9
+},
+{
+"name": "Ensenada Sapzurro, Cabo Tiburón M, Estación CTI 2",
+"lat": 8.67217,
+"lon": -77.35667,
+"days": 7
+},
+{
+"name": "Ensenada Sapzurro, Cabo Tiburón S Estación CTI 1",
+"lat": 8.67042,
+"lon": -77.35867,
+"days": 8
+},
+{
+"name": "Ensenada Sapzurro, Cabo Tiburón S, Estación CTI 1",
+"lat": 8.67042,
+"lon": -77.35867,
+"days": 6
+},
+{
+"name": "Ensenada Sapzurro, fuera de la punta rocosa Sapzurro M Estación ZAP 1",
+"lat": 8.66214,
+"lon": -77.35872,
+"days": 8
+},
+{
+"name": "Ensenada Sapzurro, fuera de la punta rocosa, Sapzurro M, Estación ZAP 1",
+"lat": 8.66214,
+"lon": -77.35872,
+"days": 7
+},
+{
+"name": "Isla Fuerte, Fondo Loco Estación IFU 1",
+"lat": 9.38011,
+"lon": -76.20764,
+"days": 3
+},
+{
+"name": "Isla Fuerte, Fondo Loco, Estación IFU 1",
+"lat": 9.38011,
+"lon": -76.20764,
+"days": 1
+},
+{
+"name": "Isla Fuerte, Los Boyones Estación IFU 2",
+"lat": 9.37144,
+"lon": -76.20228,
+"days": 2
+},
+{
+"name": "Isla Fuerte, Los Boyones, Estación IFU 2",
+"lat": 9.37144,
+"lon": -76.20228,
+"days": 1
+},
+{
+"name": "Parque Nacional Natural Bahía Portete Kaurrele, Bahía Portete, Estación POR 1",
+"lat": 12.18378,
+"lon": -71.96114,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero Estación VAR 1",
+"lat": 10.30804,
+"lon": -75.58507,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero Estación VAR 2",
+"lat": 10.302,
+"lon": -75.58794,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero Estación VAR 3",
+"lat": 10.30059,
+"lon": -75.58666,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero, Estación VAR 1",
+"lat": 10.30804,
+"lon": -75.58507,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero, Estación VAR 2",
+"lat": 10.302,
+"lon": -75.58794,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Cartagena, Varadero, Estación VAR 3",
+"lat": 10.30059,
+"lon": -75.58666,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Ceycen Estación CEY 1",
+"lat": 9.70553,
+"lon": -75.86614,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Ceycen, Estación CEY 1",
+"lat": 9.70553,
+"lon": -75.86614,
+"days": 8
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, El Tesoro Estación TES 1",
+"lat": 10.23419,
+"lon": -75.74644,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, El Tesoro, Estación TES 1",
+"lat": 10.23419,
+"lon": -75.74644,
+"days": 9
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Frente a Isla Mangle Estación MAN 1",
+"lat": 9.77742,
+"lon": -75.78539,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Frente a Isla Mangle, Estación MAN 1",
+"lat": 9.77742,
+"lon": -75.78539,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Arena, Estación ARE 1",
+"lat": 10.15284,
+"lon": -75.74616,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Ceycen Estación CEY 2",
+"lat": 9.70583,
+"lon": -75.86583,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Ceycen, Estación CEY 2",
+"lat": 9.70583,
+"lon": -75.86583,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Ceycen, Estación CEY 3",
+"lat": 9.69731,
+"lon": -75.89675,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Grande, Estación IGR 1",
+"lat": 10.18364,
+"lon": -75.73067,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Mangle Estación Mangle 2",
+"lat": 9.77944,
+"lon": -75.78556,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Mangle, Estación Mangle 2",
+"lat": 9.77944,
+"lon": -75.78556,
+"days": 9
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Pavitos Estación PAV 1",
+"lat": 10.17486,
+"lon": -75.77064,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Pavitos, Estación PAV 1",
+"lat": 10.17486,
+"lon": -75.77064,
+"days": 9
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Isla Tesoro Oriental, Estación TES 2",
+"lat": 10.23526,
+"lon": -75.73317,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, La Coca Estación COC 1",
+"lat": 10.17089,
+"lon": -75.78886,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, La Coca, Estación COC 1",
+"lat": 10.17089,
+"lon": -75.78886,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Las Palmas, Estación PAL 1",
+"lat": 10.19697,
+"lon": -75.80914,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Noroeste Isla Mucura Minalta Estación MIN 1",
+"lat": 9.79058,
+"lon": -75.92339,
+"days": 11
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Noroeste Isla Mucura Minalta, Estación MIN 1",
+"lat": 9.79058,
+"lon": -75.92339,
+"days": 12
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Noroeste de Isla Tintipan Tiosolda Estación TIO 1",
+"lat": 9.82194,
+"lon": -75.89083,
+"days": 12
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Noroeste de Isla Tintipan Tiosolda, Estación TIO 1",
+"lat": 9.82194,
+"lon": -75.89083,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Punta Brava, Estación PRB 1",
+"lat": 10.18619,
+"lon": -75.74522,
+"days": 1
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Sector Islas de San Bernardo, Isla Tintipan medio, Estación TNT 2",
+"lat": 9.81006,
+"lon": -75.82489,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Corales del Rosario y San Bernardo, Sector Islas de San Bernardo, Isla Tintipan somero, Estación TNT 2",
+"lat": 9.80656,
+"lon": -75.84142,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Gorgona, Azufrada Estación AZU 1",
+"lat": 2.95625,
+"lon": -78.18058,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Gorgona, Azufrada Estación AZU 3",
+"lat": 2.9585,
+"lon": -78.17806,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Gorgona, Azufrada, Estación AZU 1",
+"lat": 2.95625,
+"lon": -78.18058,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Gorgona, Azufrada, Estación AZU 3",
+"lat": 2.9585,
+"lon": -78.17806,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Gorgona, La Ventan Sur Externa, Estación VEN 1",
+"lat": 2.9285,
+"lon": -78.20547,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Gorgona, La Ventana Norte Externa, Estación VEN 4",
+"lat": 2.92961,
+"lon": -78.20422,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Gorgona, La Ventana Norte Interna, Estación VEN 3",
+"lat": 2.92972,
+"lon": -78.204,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Gorgona, La Ventana Sur Interna, Estación VEN 2",
+"lat": 2.92853,
+"lon": -78.20556,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca Estación PLA 2",
+"lat": 2.94075,
+"lon": -78.19058,
+"days": 9
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca al norte de la formación coralina, Estación PLA 3",
+"lat": 2.94153,
+"lon": -78.19075,
+"days": 6
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca al norte de la formación coralina, Estación PLA 4",
+"lat": 2.93992,
+"lon": -78.19247,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca al sur de formación coralina Estación PLA 1",
+"lat": 2.94042,
+"lon": -78.19308,
+"days": 9
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca al sur de formación coralina, Estación PLA 1",
+"lat": 2.94042,
+"lon": -78.19308,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Gorgona, Playa Blanca, Estación PLA 2",
+"lat": 2.94075,
+"lon": -78.19058,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Old Providence and McBean Lagoon, Maracaibo, Estación MAR 1",
+"lat": 13.37538,
+"lon": -81.35252,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Old Providence and McBean Lagoon, Marcela's Place, Estación MRC 1",
+"lat": 13.36515,
+"lon": -81.34165,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Old Providence and McBean Lagoon, Narrow Channel, Estación NCH 1",
+"lat": 13.36819,
+"lon": -81.33431,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Old Providence and McBean Lagoon, White Shoal, Estación WHI 1",
+"lat": 13.366,
+"lon": -81.34817,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Chengue - Sector Acropora, Estación CHE 4",
+"lat": 11.32769,
+"lon": -74.14167,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Chengue C1 Estación CHE 1",
+"lat": 11.32561,
+"lon": -74.12836,
+"days": 18
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Chengue C1, Estación CHE 1",
+"lat": 11.32561,
+"lon": -74.12836,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Chengue C2 Estación CHE 2",
+"lat": 11.32986,
+"lon": -74.12861,
+"days": 21
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Chengue C2, Estación CHE 2",
+"lat": 11.32986,
+"lon": -74.12861,
+"days": 10
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Cinto - Sector expuesto, Estación CIN 2",
+"lat": 11.33239,
+"lon": -74.05972,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Cinto - Sector protegido, Estación CIN 1",
+"lat": 11.33708,
+"lon": -74.05392,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Gayraca Estación GAY 1",
+"lat": 11.33928,
+"lon": -74.11194,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Gayraca, Estación GAY 1",
+"lat": 11.33928,
+"lon": -74.11194,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Granate Estación GRA 1",
+"lat": 11.29589,
+"lon": -74.19278,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Granate Estación GRA 2",
+"lat": 11.33136,
+"lon": -74.11694,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Granate, Estación GRA 1",
+"lat": 11.29589,
+"lon": -74.19278,
+"days": 6
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Granate, Estación GRA 2",
+"lat": 11.33136,
+"lon": -74.11694,
+"days": 6
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Nenguange - Sector expuesto, Estación NEG 2",
+"lat": 11.32053,
+"lon": -74.08557,
+"days": 4
+},
+{
+"name": "Parque Nacional Natural Tayrona, Bahía Nenguange - Sector protegido, Estación NEG 1",
+"lat": 11.32044,
+"lon": -74.07919,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 1",
+"lat": 6.01333,
+"lon": -77.34747,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 2",
+"lat": 6.01307,
+"lon": -77.34862,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 3",
+"lat": 6.01137,
+"lon": -77.3467,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 4",
+"lat": 6.01155,
+"lon": -77.34935,
+"days": 3
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 5",
+"lat": 6.01045,
+"lon": -77.34648,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola Estación CHO 6",
+"lat": 6.0105,
+"lon": -77.34828,
+"days": 2
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 1",
+"lat": 6.01333,
+"lon": -77.34747,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 2",
+"lat": 6.01307,
+"lon": -77.34862,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 3",
+"lat": 6.01137,
+"lon": -77.3467,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 4",
+"lat": 6.01155,
+"lon": -77.34935,
+"days": 5
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 5",
+"lat": 6.01045,
+"lon": -77.34648,
+"days": 7
+},
+{
+"name": "Parque Nacional Natural Utría, Ensenada de Utría, La Chola, Estación CHO 6",
+"lat": 6.0105,
+"lon": -77.34828,
+"days": 4
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Acuario, Estación ACU 1",
+"lat": 12.55518,
+"lon": -81.69562,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Acuario, Estación ACU 2",
+"lat": 12.54892,
+"lon": -81.69695,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", El Canal, Estación CAN 1",
+"lat": 13.38877,
+"lon": -81.39063,
+"days": 4
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", El Canal, Estación CAN 2",
+"lat": 13.39872,
+"lon": -81.39707,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Emisario, Estación EMI 1",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Emisario, Estación EMI 2",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Iguana, Estación IGU 1",
+"lat": 12.50042,
+"lon": -81.73333,
+"days": 4
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Manzanillo, Estación 1",
+"lat": 13.31781,
+"lon": -81.37628,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Manzanillo, Estación 2",
+"lat": 13.31364,
+"lon": -81.37528,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", No Entry, Estación NET 1",
+"lat": 13.45603,
+"lon": -81.36731,
+"days": 1
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", San Felipe, Estación SFE 1",
+"lat": 13.36237,
+"lon": -81.41428,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", San Felipe, Estación SFE 2",
+"lat": 13.36552,
+"lon": -81.41439,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", The Bar, Estación BAR 1",
+"lat": 13.36723,
+"lon": -81.39697,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", The Bar, Estación BAR 2",
+"lat": 13.37138,
+"lon": -81.4032,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", Wild Life, Estación WLF 1",
+"lat": 12.51313,
+"lon": -81.73123,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", little Reef, Estación LIT 1",
+"lat": 12.58472,
+"lon": -81.68628,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera \"Sea Flower\", little Reef, Estación LIT 2",
+"lat": 12.58317,
+"lon": -81.6851,
+"days": 2
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Acuario Estación ACU 1",
+"lat": 12.55518,
+"lon": -81.69562,
+"days": 6
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Acuario Estación ACU 2",
+"lat": 12.54892,
+"lon": -81.69695,
+"days": 7
+},
+{
+"name": "Reserva de Biosfera Sea Flower, El Canal Estación CAN 1",
+"lat": 13.38877,
+"lon": -81.39063,
+"days": 4
+},
+{
+"name": "Reserva de Biosfera Sea Flower, El Canal Estación CAN 2",
+"lat": 13.39872,
+"lon": -81.39707,
+"days": 5
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Emisario Estación EMI 1",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 5
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Emisario Estación EMI 2",
+"lat": 12.5687,
+"lon": -81.7258,
+"days": 3
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Iguana Estación IGU 1",
+"lat": 12.50042,
+"lon": -81.73333,
+"days": 11
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Manzanillo Estación 1",
+"lat": 13.31781,
+"lon": -81.37628,
+"days": 7
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Manzanillo Estación 2",
+"lat": 13.31364,
+"lon": -81.37528,
+"days": 6
+},
+{
+"name": "Reserva de Biosfera Sea Flower, No Entry Estación NET 1",
+"lat": 13.45603,
+"lon": -81.36731,
+"days": 1
+},
+{
+"name": "Reserva de Biosfera Sea Flower, San Felipe Estación SFE 1",
+"lat": 13.36237,
+"lon": -81.41428,
+"days": 6
+},
+{
+"name": "Reserva de Biosfera Sea Flower, San Felipe Estación SFE 2",
+"lat": 13.36552,
+"lon": -81.41439,
+"days": 8
+},
+{
+"name": "Reserva de Biosfera Sea Flower, The Bar Estación BAR 1",
+"lat": 13.36723,
+"lon": -81.39697,
+"days": 5
+},
+{
+"name": "Reserva de Biosfera Sea Flower, The Bar Estación BAR 2",
+"lat": 13.37138,
+"lon": -81.4032,
+"days": 5
+},
+{
+"name": "Reserva de Biosfera Sea Flower, Wild Life Estación WLF 1",
+"lat": 12.51313,
+"lon": -81.73123,
+"days": 11
+},
+{
+"name": "Reserva de Biosfera Sea Flower, little Reef Estación LIT 1",
+"lat": 12.58472,
+"lon": -81.68628,
+"days": 4
+},
+{
+"name": "Reserva de Biosfera Sea Flower, little Reef Estación LIT 2",
+"lat": 12.58317,
+"lon": -81.6851,
+"days": 3
+},
+{
+"name": "Santa Marta, El Morro Estación MRO 1",
+"lat": 11.24903,
+"lon": -74.23186,
+"days": 4
+},
+{
+"name": "Santa Marta, El Morro, Estación MRO 1",
+"lat": 11.24903,
+"lon": -74.23186,
+"days": 3
+},
+{
+"name": "Santa Marta, Punta Betín - Sector Área coralina Estación PBT 1",
+"lat": 11.24989,
+"lon": -74.22089,
+"days": 5
+},
+{
+"name": "Santa Marta, Punta Betín - Sector Área coralina, Estación PBT 1",
+"lat": 11.24989,
+"lon": -74.22089,
+"days": 3
+},
+{
+"name": "Santuario de Fauna y Flora Malpelo, El Arrecife Estación MAL 1",
+"lat": 4.00417,
+"lon": -81.60414,
+"days": 10
+},
+{
+"name": "Santuario de Fauna y Flora Malpelo, El Arrecife, Estación MAL 1",
+"lat": 4.00417,
+"lon": -81.60414,
+"days": 4
+},
+{
+"name": "Santuario de Fauna y Flora Malpelo, Malpelo, La Nevera Estación MAL 2",
+"lat": 4.0072,
+"lon": -81.6036,
+"days": 1
+},
+{
+"name": "Santuario de Fauna y Flora Malpelo, Malpelo, La Nevera, Estación MAL 2",
+"lat": 4.0072,
+"lon": -81.6036,
+"days": 4
+}
+]
