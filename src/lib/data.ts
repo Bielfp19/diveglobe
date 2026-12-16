@@ -43,9 +43,10 @@ export async function loadSites(): Promise<Site[]> {
 }
 
 export interface Species { id: number; sci: string; group: string; ca?: string; es?: string; en?: string; photo?: string; by?: string; /** Rareza del cromo, de 0 (común) a 4 (legendario). */ r?: number
-  /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella, 3 nunca. Sin dato, no se sabe. */ w?: 1 | 2 | 3 }
+  /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella, 3 nunca. Sin dato, no se sabe. */ w?: 1 | 2 | 3
+  /** Vive fijo al fondo (coral, anémona, esponja, ascidia, bivalvo, gusano de tubo…): no sale en las misiones. */ f?: true }
 let speciesP: Promise<Map<number, Species>> | undefined
-export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined }]))).catch(e => { speciesP = undefined; throw e })
+export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined, f: s[9] === 1 || undefined }]))).catch(e => { speciesP = undefined; throw e })
 /** Índice único de nombres (cualquier idioma y científico): son 18.000 especies, se construye una vez. */
 let index: { all: Species[]; by: Map<string, Species> } | undefined
 export const speciesIndex = () => loadSpecies().then(m => { if (!index) { const all = [...m.values()], by = new Map<string, Species>(); for (const s of all) for (const n of [s.en, s.es, s.ca, s.sci]) if (n) by.set(norm(n), s); index = { all, by } } return index })
@@ -83,6 +84,8 @@ export interface Fauna { total: number; list: { sp: Species; n: number }[]
   /** Lo que contaron los censos de Reef Life Survey en este mismo punto (CC BY 4.0): fauna del punto, no de la zona. */ census?: { days: number; surveys: number; list: { sp: Species; n: number }[]; /** De la menor a la mayor, en metros. */ depth?: [number, number]; /** La mitad central de los censos, en metros. */ vis?: [number, number]; /** 1 Reef Life Survey, 2 Seasearch, 3 los dos; + 4 si los censos son de un punto vecino (a menos de 500 m). */ src: number } }
 const TAXA = '47178,47273,60450,152871,46306,372234,492346,47115,47534,47549,48824,130868,47186,49796,47490,51508,52318'
 const GROUPS: [string, number][] = [['shark', 551307], ['ray', 448201], ['shark', 47273], ['turtle', 372234], ['mammal', 40151], ['snake', 492346], ['seahorse', 49106], ['octopus', 47459], ['slug', 47113], ['mollusc', 47115], ['jelly', 48332], ['jelly', 51508], ['coral', 47533], ['jelly', 47534], ['crab', 47187], ['star', 47549], ['sponge', 48824], ['tunicate', 130868], ['worm', 47490], ['worm', 52318], ['fish', 47178]]
+/** Fijos al fondo, como en scripts/data/build_fauna.py: bivalvos, gusanos de tubo, hidrozoos y grupos enteros. */
+const FIXED = [47584, 152937, 152939, 48921], STILL = new Set(['coral', 'sponge', 'tunicate', 'other'])
 const cache = new Map<string, Fauna>()
 /** Un punto de agua dulce: lago, cantera, embalse, río o cenote. Ahí no se buscan animales de mar, aunque la costa quede cerca. */
 const FRESH = /\b(cenotes?|lagos?|lakes?|lac|laghi|lagoa|quarry|cantera|carri[eè]re|steinbruch|kiesgrube|baggersee|embalse|pantano|reservoir|barrage|stausee|talsperre|r[ií]o|river|rivi[eè]re|fluss|springs?|sinkhole|jezero|jezioro|järvi|sjön?)\b|\w{3,}(?<!(ost|nord|wadden))see\b/i
@@ -105,7 +108,7 @@ export async function faunaFor(s: Site, lang: Lang, signal: AbortSignal): Promis
     const q = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?lat=${s.lat}&lng=${s.lon}&radius=8&taxon_id=${TAXA}&without_taxon_id=47485&quality_grade=research&captive=false&hrank=species&per_page=200&locale=${lang}`, { signal })
     if (!q.ok) throw new Error('inat')
     const d = await q.json(), known = await loadSpecies().catch(() => new Map<number, Species>())
-    out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; return { n: x.count, sp: known.get(t.id) ?? { r: 2, id: t.id, sci: t.name, group: GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other', [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
+    out = { total: d.total_results, list: d.results.map((x: any) => { const t = x.taxon, a = new Set([...(t.ancestor_ids ?? []), t.id]), p = t.default_photo; const group = GROUPS.find(g => a.has(g[1]))?.[0] ?? 'other'; return { n: x.count, sp: known.get(t.id) ?? { r: 2, id: t.id, sci: t.name, group, ...(STILL.has(group) || FIXED.some(i => a.has(i))) && { f: true }, [lang]: t.preferred_common_name, photo: p?.license_code ? p.square_url : undefined, by: p?.attribution } } }) }
   }
   if (counted) { const sp = await loadSpecies(); out.census = { days: counted[0], surveys: counted[1], list: counted[2].flatMap(([id, n]) => { const x = sp.get(id); return x ? [{ sp: x, n }] : [] }), ...counted[3] && { depth: counted[3] }, ...counted[4] && { vis: counted[4] }, src: counted[5] ?? 1 } }
   cache.set(key, out); return out

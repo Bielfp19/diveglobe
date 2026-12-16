@@ -10,11 +10,20 @@ STAR = {"shark", "ray", "turtle", "mammal", "seahorse", "octopus"}
 def group(anc):
     s = set(anc)
     return next((g for g, i in GROUPS if i in s), "other")
+# fijos al fondo: no salen en las misiones, que son para buscar animales que se mueven. Bivalvos, gusanos de tubo (Sabellida y
+# Terebellida), hidrozoos (casi siempre hidroides) y grupos enteros: corales y anémonas, esponjas, ascidias y lo demás (percebes,
+# briozoos, algas). La misma regla está en src/lib/data.ts para la fauna que se pide en vivo.
+FIXED, STILL = {47584, 152937, 152939, 48921}, {"coral", "sponge", "tunicate", "other"}
+fix = set()
+def place(id, anc):
+    g = group(anc)
+    if g in STILL or FIXED & set(anc): fix.add(id)
+    return g
 
 cells = {f.stem: json.loads(f.read_text(encoding="utf8")) for f in CACHE.glob("*.json")}
 sp, where = {}, collections.defaultdict(list)
 for c, d in cells.items():
-    for id, n, sci, anc, ca, photo, lic, by in d["sp"]: sp[id] = (sci, group(anc + [id]), photo, lic, by); where[id].append(c)
+    for id, n, sci, anc, ca, photo, lic, by in d["sp"]: sp[id] = (sci, place(id, anc + [id]), photo, lic, by); where[id].append(c)
 print("celdas", len(cells), "especies", len(sp), flush=True)
 # censos de Reef Life Survey (CC BY 4.0), por punto: build_census.py; las especies que iNaturalist no tenía en caché, resolve_census.py
 CS, CT = ROOT / "data/cache/census-sites.json", ROOT / "data/cache/census-taxa.json"
@@ -22,7 +31,7 @@ census = json.loads(CS.read_text(encoding="utf8")) if CS.exists() else {}; ctaxa
 inat = set(where); by_sci = {v[0]: i for i, v in sp.items()}
 for b, t in ctaxa.items():
     if not t: continue
-    if t[1] not in by_sci: sp[t[0]] = (t[1], group(t[2] + [t[0]]), t[3], t[4], t[5]); by_sci[t[1]] = t[0]
+    if t[1] not in by_sci: sp[t[0]] = (t[1], place(t[0], t[2] + [t[0]]), t[3], t[4], t[5]); by_sci[t[1]] = t[0]
     by_sci[b] = by_sci[t[1]]
 cen = collections.defaultdict(dict)
 for sid, o in census.items():
@@ -69,7 +78,7 @@ for i, (sci, g, photo, lic, by) in sp.items():
     f = {l: x for l, x in fb.get(sci, {}).items() if l in ("ca", "es", "en") and not latin(x, sci)}
     n = {l: x for l, x in ws.get(sci, {}).items() if not latin(x, sci)} | wd.get(str(i), {}) | f | names.get(str(i), {}) | dict(zip(("ca", "es"), own.get(sci, []))); ok = photo and lic
     water = (fb.get(sci) or {}).get("water") or ""; w = 2 if water == "f" else 1 if "f" in water else 3 if water else 0  # agua dulce: 1 también, 2 solo; 3 nunca
-    species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]] + ([w] if w else [])
+    species[i] = [sci, g, cap(n.get("ca")), cap(n.get("es")), cap(n.get("en"))] + ([photo.replace("https://inaturalist-open-data.s3.amazonaws.com/photos/", "~"), by] if ok else [0, 0]) + [rare[i]] + ([w, 1] if i in fix else [w] if w else [])  # 1: fijo al fondo
 # el dorso del cromo: datos básicos de cada especie, en 64 trozos que se piden al girarlo
 FACTS = ("len", "lt", "kg", "depth", "age", "water", "zone", "risk", "iucn", "db", "id")
 shards = collections.defaultdict(dict)

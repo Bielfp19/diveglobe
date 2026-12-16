@@ -58,10 +58,10 @@ export function Face({ sp, n = 0, big, plain, raw }: { sp: Species; n?: number; 
   </span>
 }
 
-export function CardButton({ sp, n, site, marked, onMark, delay, raw, found }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number; raw?: boolean; found?: boolean }) {
+export function CardButton({ sp, n, site, marked, onMark, delay, raw, found, quest }: { sp: Species; n?: number; site?: Site; marked?: boolean; onMark?: () => void; delay?: number; raw?: boolean; found?: boolean; quest?: boolean }) {
   const set = useStore(s => s.set), lang = useStore(s => s.lang), t = useT()
   return <li className={delay === undefined ? '' : 'deal'} style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}>
-    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? raw ? `. ${t('rawTag')}` : '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} raw={raw} /></button>{found && <i className="foundst" aria-hidden="true">{t('questFound')}</i>}</li>
+    <button className="cbtn" onClick={() => set({ card: { sp, site, marked, onMark, quest } })} aria-label={`${commonName(sp, lang) ?? sp.sci}, ${t(RARE[rarity(sp)])}${n ? raw ? `. ${t('rawTag')}` : '' : `. ${t('notYet')}`}`}><Face sp={sp} n={n} raw={raw} /></button>{found && <i className="foundst" aria-hidden="true">{t('questFound')}</i>}</li>
 }
 
 /** El sobre de un punto: cerrado, con su ola y su tira para rasgar. */
@@ -104,7 +104,7 @@ export function Mission({ dive, site, onUpload }: { dive: Dive; site: Site; /** 
   return <Band k={3} className={`packb quest ${full ? 'full' : ''}`}>
     <h3>{t('questT')} {list && <small>{found.length}/{cards.length}</small>}</h3>
     {!list ? <button className="sealed" onClick={open}><Envelope name={site.name} /><span className="btn primary">{t('packOpen')}</span></button>
-      : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={done ? () => mark(sp) : undefined} delay={i * 70} found={seen.has(keyOf(sp))} />)}</ul>}
+      : <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} marked={seen.has(keyOf(sp))} onMark={done ? () => mark(sp) : undefined} delay={i * 70} found={seen.has(keyOf(sp))} quest />)}</ul>}
     <p className={full ? 'say' : ''}>{!list ? t(now ? 'questHint' : 'questPast') : full ? t('questFull') : !done ? t('questLock') : t(found.length ? 'questLeft' : 'questNone')}</p>
     {list && !done && onUpload && <button className="btn primary" onClick={onUpload}>{t('questUp')}</button>}
     <Tip seed={hash(dive.id)} />
@@ -127,7 +127,7 @@ export function SiteQuest({ site, fauna, lead, onLog }: { site: Site; fauna: Fau
   const cards = ready ? list.map(n => find(n)) : deck
   return <Band k={3} className="packb quest">
     <h3>{t('questT')}</h3>
-    <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} delay={i * 70} />)}</ul>
+    <ul className="cards" key={list.join()}>{cards.map((sp, i) => <CardButton key={sp.sci} sp={sp} n={got.get(keyOf(sp))?.n} raw={got.get(keyOf(sp))?.ok === false} site={site} delay={i * 70} quest />)}</ul>
     <p>{t('questWait')}</p>
     <button className="btn primary" onClick={onLog}>{t('questUp')}</button>
     <Tip seed={hash(site.id + day)} />
@@ -168,7 +168,7 @@ function Back({ sp }: { sp: Species }) {
 }
 
 export function CardView() {
-  const s = useStore(), t = useT(), { sp, site, marked, onMark } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useMine().get(keyOf(sp)), { find } = useSpecies(), [back, setBack] = useState(false)
+  const s = useStore(), t = useT(), { sp, site, marked, onMark, quest } = s.card!, ref = useRef<HTMLDialogElement>(null), got = useMine().get(keyOf(sp)), { find } = useSpecies(), [back, setBack] = useState(false)
   useEffect(() => { ref.current?.showModal() }, [])
   useEffect(() => { setBack(false) }, [sp.sci])
   const shut = () => s.set({ card: null }), day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -176,11 +176,12 @@ export function CardView() {
   const seek = () => { shut(); s.set({ reef: null }); s.open(null); void s.seek(sp).catch(() => {}) }
   return <dialog ref={ref} className="hand-card" onClose={shut} onClick={e => { if (e.target === ref.current) ref.current?.close() }} aria-label={commonName(sp, s.lang) ?? sp.sci}>
     <button className="icon shut2" onClick={() => ref.current?.close()} aria-label={t('close')}><X /></button>
-    {back ? <Back sp={sp} /> : <Held sp={sp} n={got?.n} raw={got?.ok === false} />}
+    {back ? <Back sp={sp} /> : <Held sp={sp} n={got?.n} raw={got?.ok === false} plain={quest} />}
     <div className="tell">
-      <button className="btn flipb" onClick={() => setBack(!back)} aria-pressed={back}><RotateCw />{t(back ? 'cardFront' : 'cardFlip')}</button>
+      {quest && !got && <p className="say">{t('questLook')}</p>}
+      <button className={`btn flipb ${quest && !back && !onMark ? 'primary' : ''}`} onClick={() => setBack(!back)} aria-pressed={back}><RotateCw />{t(back ? 'cardFront' : quest ? 'questInfo' : 'cardFlip')}</button>
       {got?.ok === false && <p className="msg rawmsg">{t('rawHint')}</p>}
-      {got ? <p className="say">{t('timesSeen')} <b>{got.n}</b> {t(got.n === 1 ? 'time1' : 'times')}. {t('firstAt')}: <button className="link" onClick={() => { shut(); s.set({ reef: null }); s.openDive(got.first.id) }}>{[got.first.name || undefined, day(got.first.date)].filter(Boolean).join(', ')}</button></p> : <p className="say">{t('notYet')}</p>}
+      {got ? <p className="say">{t('timesSeen')} <b>{got.n}</b> {t(got.n === 1 ? 'time1' : 'times')}. {t('firstAt')}: <button className="link" onClick={() => { shut(); s.set({ reef: null }); s.openDive(got.first.id) }}>{[got.first.name || undefined, day(got.first.date)].filter(Boolean).join(', ')}</button></p> : !quest && <p className="say">{t('notYet')}</p>}
       {pals.length > 0 && <p>{t('alsoHas')}: <b>{pals.join(', ')}</b>.</p>}
       <div className="row">{onMark && <button className={`btn ${marked ? '' : 'primary'}`} onClick={() => { onMark(); ref.current?.close() }}>{marked ? <Check /> : <Hand sign="ok" />}{t(marked ? 'remove' : 'addSeen')}</button>}
         {sp.id > 0 && <button className="btn" onClick={seek}><MapPin />{t('whereSeen')}</button>}

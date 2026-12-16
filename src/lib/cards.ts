@@ -72,8 +72,9 @@ export const QUEST = 6
 export const logged = (d: Dive, media: Media[] = []) => d.source !== 'manual' || !!d.maxDepth || !!d.duration || !!d.profile?.length || media.some(m => m.diveId === d.id)
 /** Sin sobre en cuevas, cenotes y lagos: la fauna de alrededor es la del mar de al lado y engañaría. */
 export const questy = (site: { type: string | null; name: string }) => site.type !== 'cave' && site.type !== 'lake' && !/cenote|cueva|cave|grotta|lago|lake|quarry|cantera/i.test(site.name)
+/** Los seis del sobre: solo animales que se mueven (los fijos al fondo ya los apunta quien quiera). Tres comunes, dos raros y uno más raro. */
 export function mission(list: Fauna['list'], seed: number): Species[] {
-  const { out, draw } = dealer(list, { has: () => false }, seed)
+  const { out, draw } = dealer(list.filter(x => !x.sp.f), { has: () => false }, seed)
   for (let i = 0; i < 3; i++) draw(s => rarity(s) === 0)
   for (let i = 0; i < 2; i++) draw(s => rarity(s) === 1)
   draw(s => rarity(s) >= 2)

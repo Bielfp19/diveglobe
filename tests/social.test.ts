@@ -31,6 +31,10 @@ describe('cromos', () => {
     expect(mission(list, 11)).toEqual(a); expect(mission(list, 12)).not.toEqual(a)
     expect(mission(list.filter(x => x.sp.r === 0).slice(0, 4), 1)).toHaveLength(4)
   })
+  it('en la misión no salen animales fijos al fondo', () => {
+    const list = Array.from({ length: 60 }, (_, i) => ({ n: 100 - i, sp: { id: i, sci: `Sp ${i}`, group: i % 2 ? 'coral' : 'fish', photo: 'x', r: i % 4 === 1 ? 0 : i < 30 ? 0 : i < 45 ? 1 : 2, ...i % 2 && { f: true } } as Species }))
+    for (let k = 0; k < 20; k++) expect(mission(list, k).filter(s => s.f)).toEqual([])
+  })
   it('las frases están en los tres idiomas y la misma semilla dice la misma', () => {
     for (const [k, ...l] of TIPS) { expect(['r', 'f']).toContain(k); for (const x of l) expect(x.length).toBeGreaterThan(15) }
     expect(tipFor(5)).toBe(tipFor(5)); expect(tipFor(5, 'r')[0]).toBe('r'); expect(tipFor(9, 'f')[0]).toBe('f')

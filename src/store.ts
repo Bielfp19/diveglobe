@@ -27,7 +27,7 @@ export interface FlyTo { lat: number; lon: number; zoom: number; pitch?: number;
 /** Vista de inmersión: las fotos de un punto, o solo las propias de una inmersión. */
 export interface Dip { site?: Site; media?: Media[]; start: number }
 /** Cromo en grande. `onMark` solo si se abre desde un punto, para apuntarlo allí. */
-export interface Shown { sp: Species; site?: Site; marked?: boolean; onMark?: () => void }
+export interface Shown { sp: Species; site?: Site; marked?: boolean; onMark?: () => void; /** Desde una misión: se enseña a color, para saber qué buscar. */ quest?: boolean }
 /** Lo que se va a guardar: archivos del aparato y enlaces compartidos (`urls`) aún sin leer. */
 export interface Incoming { files: File[]; urls?: string[]; siteId?: string; diveId?: string }
 interface S {
