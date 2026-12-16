@@ -11,6 +11,7 @@ import { tripSites } from '../lib/placeMedia'
 import { ChevronDown, Clapperboard, FileUp, Play, Search, X } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
 import { chronicle, diveWords, findDives, placeOf, placesLike, yearsOf } from '../lib/numbers'
+import { regionIn } from '../lib/towns'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
 import { MediaButton } from './MediaBits'
@@ -43,7 +44,7 @@ export function LogPanel() {
     const w = new Map(s.dives.map(d => [d.id, diveWords(d, s.byId, cn, d.species.flatMap(n => { const x = find(n); return [n, x.sci, x.ca, x.es, x.en].filter((v): v is string => !!v) }))]))
     return findDives(s.dives, q, d => w.get(d.id) ?? '', d => placeOf(d, s.byId, cn))
   }, [s.dives, s.byId, s.lang, q, ready])
-  const years = useMemo(() => yearsOf(chronicle(found), s.byId), [found, s.byId]), hints = useMemo(() => placesLike(s.dives, s.byId, cn, q), [s.dives, s.byId, s.lang, q])
+  const years = useMemo(() => yearsOf(chronicle(found), s.byId), [found, s.byId]), hints = useMemo(() => placesLike(s.dives, s.byId, cn, q, r => regionIn(r, s.lang)), [s.dives, s.byId, s.lang, q])
   const ask = (v: string) => { setQ(v); setFlip(new Set()); setMax(150) }, finder = useRef<HTMLDivElement>(null)
   const isOpen = (y: string) => (asking || y === years[0]?.year) !== flip.has(y)
   const toggle = (y: string) => setFlip(f => { const n = new Set(f); if (!n.delete(y)) n.add(y); return n })

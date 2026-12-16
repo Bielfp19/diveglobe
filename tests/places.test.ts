@@ -44,7 +44,7 @@ describe('vídeo en la nube, leído a trozos', () => {
 })
 
 describe('poblaciones y búsqueda de puntos', () => {
-  setTowns({ r: ['South Sinai', 'Primorje-Gorski Kotar'], t: [['Dahab', 0, 28.482, 34.495, 8000], ['Sharm el-Sheikh', 0, 27.916, 34.33, 38478], ['Lubenice', 1, 44.88, 14.72, 1000]] })
+  setTowns({ r: ['South Sinai', 'Primorje-Gorski Kotar'], t: [['Dahab', 0, 28.482, 34.495, 8000], ['Sharm el-Sheikh', 0, 27.916, 34.33, 38478], ['Lubenice', 1, 44.88, 14.72, 1000]], l: [['Sinaí del Sud', 'Sinaí del Sur'], 0] })
   const sites = [site('c1', 'Canyon', 28.5544, 34.5212), site('c2', 'Canyon', 44.8699, 14.7724, 'HR'), site('bh', 'Blue Hole', 28.5719, 34.5372), site('rm', 'Ras Mohammed', 27.7333, 34.25), site('far', 'Canyon', -34.04, 18.30, 'ZA')]
   placeTowns(sites)
   it('cada punto con su población cercana, y nada si está lejos', () => {
@@ -56,6 +56,7 @@ describe('poblaciones y búsqueda de puntos', () => {
     expect(q('dahab').map(s => s.id).sort()).toEqual(['bh', 'c1'])
     expect(q('canyon').map(s => s.id)).toEqual(['c1', 'c2', 'far'])
     expect(q('south sinai').map(s => s.id).sort()).toEqual(['bh', 'c1', 'rm'])
+    expect(q('sinaí del sur').map(s => s.id).sort()).toEqual(['bh', 'c1', 'rm']) // la región también en castellano (Wikidata)
   })
 })
 

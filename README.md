@@ -139,6 +139,7 @@ python scripts/data/build_extra.py    # fuentes con licencia propia
 python scripts/data/extract_diveboard.py
 python scripts/data/fetch_zones.py    # zonas, desde Wikidata
 python scripts/data/build_towns.py    # población de cada punto, de GeoNames (bajar antes cities1000 y admin1CodesASCII a data/cache/geonames)
+python scripts/data/fetch_region_names.py  # nombres en catalán y castellano de las regiones, de Wikidata (luego build_towns ya los vuelve a poner)
 python scripts/data/build_site_meta.py  # país y región de cada punto para los puntos; cargar en la nube con
                                         #   npx supabase db query --linked -f data/cache/site_meta.sql
 python scripts/data/fetch_fauna.py    # más de una hora; se puede reanudar

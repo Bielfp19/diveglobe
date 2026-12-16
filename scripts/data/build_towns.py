@@ -1,7 +1,7 @@
 """Poblaciones cerca de los puntos de buceo, para poder decir «Canyon · Dahab» y buscar por población.
 Fuente: GeoNames (CC BY 4.0), cities1000 y admin1CodesASCII, bajados a data/cache/geonames:
   https://download.geonames.org/export/dump/cities1000.zip  https://download.geonames.org/export/dump/admin1CodesASCII.txt
-Salida: public/data/towns.json = {"r": [región…], "t": [[nombre, región, lat, lon, población], …]}. Solo biblioteca estándar."""
+Salida: public/data/towns.json = {"r": [región…], "t": [[nombre, región, lat, lon, población], …], "l": [[ca, es] o 0, …]} (ver fetch_region_names.py). Solo biblioteca estándar."""
 import json, math, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]; GN = ROOT / "data/cache/geonames"; OUT = ROOT / "public/data"
 REACH = 30  # km: más allá, el punto no es «de» esa población
@@ -51,6 +51,7 @@ def main():
     names = list(regions)
     for t in towns: t[1] = ri[t[1]]
     out = {"r": [names[r] for r in used], "t": towns}
+    from fetch_region_names import attach; attach(out)  # los nombres en catalán y castellano, si ya se bajaron
     (OUT / "towns.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print("poblaciones", len(towns), "regiones", len(regions), (OUT / "towns.json").stat().st_size // 1024, "KB")
 

@@ -1,5 +1,6 @@
 import type { Dive, Site } from '../types'
 import { norm } from './geo'
+import { regionAlt } from './towns'
 
 /** Las cifras de la pestaña «Cifras» del diario. Todo sale del propio diario, sin la nube. */
 const siteOf = (d: Dive, byId: Map<string, Site>) => d.siteId ? byId.get(d.siteId) : undefined
@@ -65,7 +66,7 @@ export function yearsOf(months: { month: string; dives: Dive[] }[], byId: Map<st
 /** Todo lo que describe una inmersión, normalizado para buscar: punto, población, región, país, compañeros y animales. */
 export function diveWords(d: Dive, byId: Map<string, Site>, countryName: (cc: string) => string, animals: string[]) {
   const s = siteOf(d, byId)
-  return norm([d.name, s?.name, s?.town, s?.region, s?.cc && countryName(s.cc), d.buddy, ...animals].filter(Boolean).join(' | '))
+  return norm([d.name, s?.name, s?.town, ...s?.region ? regionAlt(s.region) : [], s?.cc && countryName(s.cc), d.buddy, ...animals].filter(Boolean).join(' | '))
 }
 /** Si lo buscado es justo una región o un país del diario, las de ese lugar; si no, las que tienen todas las palabras (en cualquier orden y sin acentos). */
 export function findDives(dives: Dive[], q: string, words: (d: Dive) => string, places?: (d: Dive) => (string | undefined)[]) {
@@ -74,16 +75,17 @@ export function findDives(dives: Dive[], q: string, words: (d: Dive) => string, 
   return dives.filter(d => { const h = words(d); return w.every(x => h.includes(x)) })
 }
 /** La región y el país de una inmersión, como los propone el buscador. */
-export const placeOf = (d: Dive, byId: Map<string, Site>, countryName: (cc: string) => string) => { const s = siteOf(d, byId); return [s?.region, s?.cc ? countryName(s.cc) : undefined] }
+export const placeOf = (d: Dive, byId: Map<string, Site>, countryName: (cc: string) => string) => { const s = siteOf(d, byId); return [...s?.region ? regionAlt(s.region) : [], s?.cc ? countryName(s.cc) : undefined] }
 
 export interface Place { kind: 'region' | 'country'; name: string; n: number }
 /** Las regiones y países del diario con alguna palabra que empieza como lo escrito, de más a menos inmersiones. */
-export function placesLike(dives: Dive[], byId: Map<string, Site>, countryName: (cc: string) => string, q: string, max = 6): Place[] {
+export function placesLike(dives: Dive[], byId: Map<string, Site>, countryName: (cc: string) => string, q: string, regionName = (r: string) => r, max = 6): Place[] {
   const n = norm(q); if (!n) return []
-  const m = new Map<string, Place>(), add = (kind: Place['kind'], name?: string) => { if (!name) return; const k = kind + name, p = m.get(k); if (p) p.n++; else m.set(k, { kind, name, n: 1 }) }
-  for (const d of dives) { const s = siteOf(d, byId); add('region', s?.region); if (s?.cc) add('country', countryName(s.cc)) }
-  const starts = (name: string) => { const x = norm(name); return x !== n && (x.startsWith(n) || x.includes(' ' + n)) }
-  return [...m.values()].filter(p => starts(p.name)).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, max)
+  // las regiones, por su nombre en inglés (el de los datos); se buscan en cualquier idioma y se enseñan en el de la web
+  const m = new Map<string, Place & { alt: string[] }>(), add = (kind: Place['kind'], key: string | undefined, alt: () => string[], name: () => string) => { if (!key) return; const p = m.get(kind + key); if (p) p.n++; else m.set(kind + key, { kind, name: name(), n: 1, alt: alt().map(norm) }) }
+  for (const d of dives) { const s = siteOf(d, byId), r = s?.region, c = s?.cc; add('region', r, () => regionAlt(r!), () => regionName(r!)); if (c) add('country', c, () => [countryName(c)], () => countryName(c)) }
+  const like = (p: { alt: string[] }) => !p.alt.includes(n) && p.alt.some(x => x.startsWith(n) || x.includes(' ' + n))
+  return [...m.values()].filter(like).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, max).map(({ alt: _, ...p }) => p)
 }
 
 export interface Pack { key: string; siteId?: string; day?: string; species: string[] }

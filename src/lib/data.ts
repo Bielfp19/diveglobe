@@ -1,7 +1,7 @@
 import type { Site, Tier } from '../types'
 import { km, norm } from './geo'
 import type { Lang } from '../i18n'
-import { placeTowns, setTowns, type Towns } from './towns'
+import { placeTowns, regionKeys, setTowns, type Towns } from './towns'
 
 const url = (p: string) => `${import.meta.env.BASE_URL}data/${p}`
 async function json<T>(p: string): Promise<T> { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json() }
@@ -150,7 +150,7 @@ export function buildSearch(sites: Site[]) {
     const hits: { s: Site; v: number }[] = [], got = new Set<Site>()
     for (const { s, k } of ix) { let v = 99; for (const x of k) { const w = x === n ? 0 : x.startsWith(n) ? 2 : x.includes(' ' + n) ? 4 : n.length > 2 && x.includes(n) ? 7 : 99; if (w < v) v = w } if (v < 99) { hits.push({ s, v: v + RANK[s.tier] * .5 }); got.add(s) } }
     // por población o región: «Dahab» da los puntos de Dahab, detrás de los que se llaman así
-    if (n.length > 2) for (const { s } of ix) { if (got.has(s)) continue; const town = norm(s.town ?? ''), reg = norm(s.region ?? ''); const w = town === n ? 5 : town.startsWith(n) ? 6 : reg === n || (n.length > 3 && reg.startsWith(n)) ? 8 : 99; if (w < 99) { hits.push({ s, v: w + RANK[s.tier] * .5 }); got.add(s) } }
+    if (n.length > 2) for (const { s } of ix) { if (got.has(s)) continue; const town = norm(s.town ?? ''), regs = regionKeys(s.region ?? ''); const w = town === n ? 5 : town.startsWith(n) ? 6 : regs.some(reg => reg === n || (n.length > 3 && reg.startsWith(n))) ? 8 : 99; if (w < 99) { hits.push({ s, v: w + RANK[s.tier] * .5 }); got.add(s) } }
     // por zona con nombre (en cualquier idioma): los puntos dentro, del centro hacia fuera
     if (n.length > 2) for (const z of zonesNow) { if (![z.ca, z.es, z.en, ...z.alt].some(x => x && norm(x).startsWith(n))) continue; const r = zoneKm(z); for (const { s } of ix) { if (got.has(s) || Math.abs(s.lat - z.lat) > r / 100) continue; const k = km(z.lat, z.lon, s.lat, s.lon); if (k <= r) { hits.push({ s, v: 9 + k / r + RANK[s.tier] * .5 }); got.add(s) } } }
     const slack = n.length < 4 ? 0 : n.length < 8 ? 1 : 2

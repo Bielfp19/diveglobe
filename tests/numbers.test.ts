@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buddyOf, chronicle, diveWords, findDives, missionList, passport, perYear, placeOf, placesLike, records, yearsOf } from '../src/lib/numbers'
 import type { Dive, Site } from '../src/types'
+import { setTowns } from '../src/lib/towns'
 
 const site = (id: string, cc: string, region: string, name = id): Site => ({ id, name, lat: 0, lon: 0, tier: 'dive', type: null, cc, depth: null, diff: 0, src: 'osm', alt: [], also: [], region })
 const byId = new Map([site('a', 'ES', 'Catalonia', 'Illa Mateua'), site('b', 'ES', 'Canary Islands', 'El Bajón'), site('c', 'EG', 'Red Sea', 'Canyon')].map(s => [s.id, s]))
@@ -85,5 +86,13 @@ describe('el diario por años y su buscador', () => {
     expect(placesLike(log, byId, cc, 'ca')).toEqual([{ kind: 'region', name: 'Catalonia', n: 2 }, { kind: 'region', name: 'Canary Islands', n: 1 }])
     expect(placesLike(log, byId, cc, 'e')).toEqual([{ kind: 'country', name: 'Espanya', n: 3 }, { kind: 'country', name: 'Egipte', n: 1 }])
     expect(placesLike(log, byId, cc, 'catalonia')).toEqual([])
+  })
+  it('las regiones también en catalán y castellano', () => {
+    setTowns({ r: ['Catalonia', 'Canary Islands'], t: [], l: [['Catalunya', 'Cataluña'], ['Illes Canàries', 'Canarias']] })
+    const ids = (q: string) => findDives(log, q, words, d => placeOf(d, byId, cc)).map(d => d.id).sort()
+    expect(ids('canarias')).toEqual(['4']); expect(ids('Catalunya')).toEqual(['1', '2']); expect(ids('Illes Canàries')).toEqual(['4'])
+    expect(placesLike(log, byId, cc, 'cana', r => ({ 'Canary Islands': 'Canarias' } as Record<string, string>)[r] ?? r)).toEqual([{ kind: 'region', name: 'Canarias', n: 1 }])
+    expect(placesLike(log, byId, cc, 'catalunya')).toEqual([])
+    setTowns({ r: [], t: [] })
   })
 })
