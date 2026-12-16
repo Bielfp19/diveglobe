@@ -2,7 +2,7 @@
 en cada uno de sus puntos de data/raw/seasearch-sites.json: especies, en cuántas inmersiones (formularios) salió cada una y qué días.
 Una consulta de recuentos por punto; reanudable. --part 1/3: otro proceso que solo llena la caché.
 Salida: data/cache/seasearch-fauna.json [{name, lat, lon, n: inmersiones, days, sp: {binomio: inmersiones en que salió}}]"""
-import hashlib, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, math, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]; CACHE = ROOT / "data/cache/gbif-ss"; CACHE.mkdir(parents=True, exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (compatible; DiveGlobe)"}
 
@@ -68,4 +68,24 @@ def more(least=60):
     if part: return print("parte hecha", part, flush=True)
     (ROOT / "data/cache/seasearch-more.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf8"); print("más hecho", len(out), flush=True)
 
-if __name__ == "__main__": more() if "--more" in sys.argv else main()
+def km(a, b):
+    return math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * math.cos(math.radians(a[0])))
+
+def join():
+    """Une data/cache/seasearch-more.json a seasearch-sites.json y seasearch-fauna.json. Se queda solo con los puntos de verdad: al menos
+    la mitad de sus registros a menos de 1,5 km de la posición elegida. Si están dispersos, la «localidad» es una zona (un loch, una bahía)."""
+    more_, sites, fauna = (json.loads((ROOT / p).read_text(encoding="utf8")) for p in
+                           ("data/cache/seasearch-more.json", "data/raw/seasearch-sites.json", "data/cache/seasearch-fauna.json"))
+    have = {(s["set"], s["name"]) for s in sites}; kept = wide = 0
+    for m in more_:
+        if (m["set"], m["name"]) in have: continue
+        d = get(keep=True, datasetKey=m["set"], locality=m["name"], limit=20, hasCoordinate="true", facet=["scientificName", "eventId", "eventDate"], facetLimit=2000)
+        near = sum(km(p, (m["lat"], m["lon"])) < 1.5 for p in d.get("pts", []))
+        if near * 2 < len(d.get("pts", [])) or len(m["sp"]) < 5: wide += 1; continue
+        sites.append({"name": m["name"], "lat": m["lat"], "lon": m["lon"], "records": m["records"], "unc": None, "set": m["set"]})
+        fauna.append({k: m[k] for k in ("name", "lat", "lon", "n", "days", "sp")}); have.add((m["set"], m["name"])); kept += 1
+    (ROOT / "data/raw/seasearch-sites.json").write_text(json.dumps(sites, ensure_ascii=False, indent=0), encoding="utf8")
+    (ROOT / "data/cache/seasearch-fauna.json").write_text(json.dumps(fauna, ensure_ascii=False), encoding="utf8")
+    print("unidos", kept, "descartados (zona o pocas especies)", wide, "total", len(sites), flush=True)
+
+if __name__ == "__main__": join() if "--join" in sys.argv else more() if "--more" in sys.argv else main()

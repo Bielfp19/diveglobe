@@ -130,6 +130,8 @@ python scripts/data/test_build_sites.py
 python scripts/data/fetch_gbif.py     # Diveboard y Seasearch, desde GBIF
 python scripts/data/fetch_rls_aodn.py # puntos y censos de Reef Life Survey de todo el mundo (AODN); escribe data/raw/rls-sites.json
 python scripts/data/fetch_seasearch_fauna.py  # lo anotado en cada punto de Seasearch (--part 1/3 y 2/3 en paralelo llenan la caché)
+python scripts/data/fetch_seasearch_fauna.py --more  # los puntos con 60 registros o más que faltaban, posición y fauna
+python scripts/data/fetch_seasearch_fauna.py --join  # los une a los dos ficheros de arriba (descarta zonas y listas cortas)
 python scripts/data/build_sites.py    # une las fuentes de data/raw; los identificadores que desaparecen se redirigen
 python scripts/data/fetch_wiki.py     # categorías de buceo de Wikipedia, posición de Wikidata
 python scripts/data/fetch_wikivoyage.py

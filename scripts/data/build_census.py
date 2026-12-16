@@ -1,7 +1,8 @@
 """Une los censos con los puntos de la base: Reef Life Survey (data/cache/rls-fauna.json, de fetch_rls_aodn.py) y las inmersiones
 de Seasearch (data/cache/seasearch-fauna.json, de fetch_seasearch_fauna.py), los dos CC BY 4.0.
 Cada censo va al punto de su fuente con su nombre (a menos de 3 km; también si se fusionó con otro y su nombre quedó de alternativo),
-a cualquier punto con el mismo nombre a menos de 1,5 km y a los puntos de buceo a menos de 500 m. Lee sites.json y extra.json.
+a cualquier punto con el mismo nombre a menos de 1,5 km y a los puntos de buceo a menos de 500 m. Si así no encuentra ninguno, al punto
+de su fuente más cercano a menos de 300 m. Lee sites.json y extra.json.
 Salida: data/cache/census-sites.json {id del punto: {"d": días, "n": censos, "c": celda, "s": [[binomio, censos en que salió], …],
 "dep": [mín, máx], "vis": [p25, p75], "src": 1 Reef Life Survey | 2 Seasearch | 3 los dos, + 4 si es de un punto vecino}}. build_fauna.py lo mete en la celda del punto."""
 import collections, json, math, pathlib, sys
@@ -35,6 +36,9 @@ def main():
                 k = km(here, s)
                 named = (src in s["srcs"] and n in s["names"] and k < 3) or (k < 1.5 and n in s["names"])
                 if named or (s["tier"] == "dive" and k < .5): got.append((s["id"], named))
+            if not got:  # el punto se fusionó con otros y sites.json solo guarda 4 nombres alternativos: el de su fuente a menos de 300 m
+                k, s = min(((km(here, s), s) for s in near(c["lat"], c["lon"]) if src in s["srcs"] and s["tier"] != "feature"), default=(9, None), key=lambda x: x[0])
+                if k < .3: got.append((s["id"], True))
             for i, named in got:
                 o = out.setdefault(i, {"d": 0, "n": 0, "s": {}, "c": cell[i], "dep": [], "vis": [], "src": 0, "named": False}); o["d"] += c["days"]; o["n"] += c["n"]; o["dep"] += c.get("dep", []); o["vis"] += c.get("vis", []); o["src"] |= bit; o["named"] |= named
                 for x, m in sp: o["s"][x] = o["s"].get(x, 0) + m

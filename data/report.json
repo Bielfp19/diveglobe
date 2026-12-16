@@ -1,12 +1,12 @@
 {
- "candidatos": 16537,
- "fusionados": 1373,
+ "candidatos": 18990,
+ "fusionados": 2086,
  "gemelos_lejanos": 13,
- "total": 15151,
+ "total": 16891,
  "por_nivel": {
   "dive": 4780,
-  "survey": 5534,
-  "feature": 4837
+  "survey": 7284,
+  "feature": 4827
  },
  "por_fuente": {
   "openstreetmap": 3430,
@@ -15,9 +15,9 @@
   "noaa-thunder-bay": 51,
   "commons": 2,
   "wikidata": 546,
-  "thermocline": 5224,
+  "thermocline": 5214,
   "reef-life-survey": 4390,
-  "seasearch": 1144
+  "seasearch": 2894
  },
  "descartados": {
   "sin nombre OSM": 528,
@@ -29,19 +29,20 @@
   "masa de agua sin confirmar": 3018,
   "negocio Thermocline": 225,
   "nombre no válido thermocline": 38,
-  "nombre no válido reef-life-survey": 10
+  "nombre no válido reef-life-survey": 10,
+  "nombre no válido seasearch": 9
  },
  "con_profundidad": 1016,
- "con_tipo": 6635,
+ "con_tipo": 6634,
  "paises": 184,
  "top_paises": [
   [
-   "AU",
-   2446
+   "GB",
+   2715
   ],
   [
-   "GB",
-   990
+   "AU",
+   2446
   ],
   [
    "US",
@@ -92,6 +93,10 @@
    207
   ],
   [
+   "IE",
+   160
+  ],
+  [
    "PA",
    151
   ],
@@ -102,10 +107,6 @@
   [
    "NZ",
    141
-  ],
-  [
-   "IE",
-   135
   ],
   [
    "PH",
