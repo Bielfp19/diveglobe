@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buddyOf, chronicle, diveWords, findDives, missionList, passport, perYear, placesLike, records, yearsOf } from '../src/lib/numbers'
+import { buddyOf, chronicle, diveWords, findDives, missionList, passport, perYear, placeOf, placesLike, records, yearsOf } from '../src/lib/numbers'
 import type { Dive, Site } from '../src/types'
 
 const site = (id: string, cc: string, region: string, name = id): Site => ({ id, name, lat: 0, lon: 0, tier: 'dive', type: null, cc, depth: null, diff: 0, src: 'osm', alt: [], also: [], region })
@@ -72,6 +72,14 @@ describe('el diario por años y su buscador', () => {
     expect(ids('méro')).toEqual(['6'])
     expect(ids('espanya mero')).toEqual(['6'])
     expect(ids('  ')).toHaveLength(l.length)
+  })
+  it('una región o un país elegido busca solo ese lugar, no sus palabras sueltas', () => {
+    const l = [...log, dive('7', '2024-05-06T10:00', undefined, { name: 'Bar Canary', buddy: 'Islands crew' })]
+    const ids = (q: string, at = true) => findDives(l, q, words, at ? d => placeOf(d, byId, cc) : undefined).map(d => d.id).sort()
+    expect(ids('Canary Islands', false)).toEqual(['4', '7'])
+    expect(ids('Canary Islands')).toEqual(['4'])
+    expect(ids('espanya')).toEqual(['1', '2', '4'])
+    expect(ids('canary')).toEqual(['4', '7'])
   })
   it('propone las regiones y los países del diario que empiezan como lo escrito', () => {
     expect(placesLike(log, byId, cc, 'ca')).toEqual([{ kind: 'region', name: 'Catalonia', n: 2 }, { kind: 'region', name: 'Canary Islands', n: 1 }])

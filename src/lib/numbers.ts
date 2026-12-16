@@ -67,11 +67,14 @@ export function diveWords(d: Dive, byId: Map<string, Site>, countryName: (cc: st
   const s = siteOf(d, byId)
   return norm([d.name, s?.name, s?.town, s?.region, s?.cc && countryName(s.cc), d.buddy, ...animals].filter(Boolean).join(' | '))
 }
-/** Las inmersiones que tienen todas las palabras buscadas (en cualquier orden y sin acentos). */
-export function findDives(dives: Dive[], q: string, words: (d: Dive) => string) {
-  const w = norm(q).split(' ').filter(Boolean); if (!w.length) return dives
+/** Si lo buscado es justo una región o un país del diario, las de ese lugar; si no, las que tienen todas las palabras (en cualquier orden y sin acentos). */
+export function findDives(dives: Dive[], q: string, words: (d: Dive) => string, places?: (d: Dive) => (string | undefined)[]) {
+  const n = norm(q), w = n.split(' ').filter(Boolean); if (!w.length) return dives
+  if (places) { const at = dives.filter(d => places(d).some(p => p && norm(p) === n)); if (at.length) return at }
   return dives.filter(d => { const h = words(d); return w.every(x => h.includes(x)) })
 }
+/** La región y el país de una inmersión, como los propone el buscador. */
+export const placeOf = (d: Dive, byId: Map<string, Site>, countryName: (cc: string) => string) => { const s = siteOf(d, byId); return [s?.region, s?.cc ? countryName(s.cc) : undefined] }
 
 export interface Place { kind: 'region' | 'country'; name: string; n: number }
 /** Las regiones y países del diario con alguna palabra que empieza como lo escrito, de más a menos inmersiones. */

@@ -10,7 +10,7 @@ import { useSpecies } from './Species'
 import { tripSites } from '../lib/placeMedia'
 import { ChevronDown, Clapperboard, FileUp, Play, Search, X } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
-import { chronicle, diveWords, findDives, placesLike, yearsOf } from '../lib/numbers'
+import { chronicle, diveWords, findDives, placeOf, placesLike, yearsOf } from '../lib/numbers'
 import { thumbUrl } from '../lib/media'
 import { DiveForm } from './DiveForm'
 import { MediaButton } from './MediaBits'
@@ -41,10 +41,10 @@ export function LogPanel() {
   const found = useMemo(() => {
     if (!asking) return s.dives
     const w = new Map(s.dives.map(d => [d.id, diveWords(d, s.byId, cn, d.species.flatMap(n => { const x = find(n); return [n, x.sci, x.ca, x.es, x.en].filter((v): v is string => !!v) }))]))
-    return findDives(s.dives, q, d => w.get(d.id) ?? '')
+    return findDives(s.dives, q, d => w.get(d.id) ?? '', d => placeOf(d, s.byId, cn))
   }, [s.dives, s.byId, s.lang, q, ready])
   const years = useMemo(() => yearsOf(chronicle(found), s.byId), [found, s.byId]), hints = useMemo(() => placesLike(s.dives, s.byId, cn, q), [s.dives, s.byId, s.lang, q])
-  const ask = (v: string) => { setQ(v); setFlip(new Set()); setMax(150) }
+  const ask = (v: string) => { setQ(v); setFlip(new Set()); setMax(150) }, finder = useRef<HTMLDivElement>(null)
   const isOpen = (y: string) => (asking || y === years[0]?.year) !== flip.has(y)
   const toggle = (y: string) => setFlip(f => { const n = new Set(f); if (!n.delete(y)) n.add(y); return n })
 
@@ -116,10 +116,10 @@ export function LogPanel() {
     {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
 
     {s.dives.length > 0 && <Band k="note" className="trip chron">
-      {s.dives.length > 5 && <div className="finder">
+      {s.dives.length > 5 && <div className="finder" ref={finder}>
         <div className="box"><Search aria-hidden="true" /><input type="search" value={q} onChange={e => ask(e.target.value)} placeholder={t('findDive')} aria-label={t('findDiveL')} enterKeyHint="search" />
           {q && <button className="clear" onClick={() => ask('')} aria-label={t('clearQ')} title={t('clearQ')}><X /></button>}</div>
-        {hints.length > 0 && <div className="dhints">{hints.map(h => <button key={h.kind + h.name} onClick={() => ask(h.name)}><b>{h.name}</b><small>{t(h.kind === 'region' ? 'regionW' : 'country1')}, {h.n}</small></button>)}</div>}
+        {hints.length > 0 && <div className="dhints">{hints.map(h => <button key={h.kind + h.name} onClick={() => { ask(h.name); requestAnimationFrame(() => finder.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })) }}><b>{h.name}</b><small>{t(h.kind === 'region' ? 'regionW' : 'country1')}, {h.n}</small></button>)}</div>}
         {asking && <p className="note found" role="status">{found.length ? <><b>{found.length.toLocaleString(s.lang)}</b> {t('foundOf')} {s.dives.length.toLocaleString(s.lang)} {t('dives')}</> : t('noFound')}</p>}
       </div>}
       {years.map(y => { const on = isOpen(y.year), list = on ? y.months.map(mo => ({ ...mo, dives: cut(mo.dives) })).filter(mo => mo.dives.length) : []
