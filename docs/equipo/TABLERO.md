@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Errores 1 a 4 (apartados 1, 3 y 4 hechos; apartado 2 y revisión de Claude implementados, navegador pendiente) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/store.ts`, `src/App.tsx`, `src/components/TopBar.tsx`, `src/components/Dock.tsx`, `src/components/Globe.tsx`, `src/components/SitePanel.tsx`, `src/components/Reviews.tsx`, `tests/browser/sinsesion.mjs`, docs equipo | 2026-12-17 |
+| _Nada ahora mismo._ | | | | | |
 
 ## Para probar
 
@@ -21,19 +21,20 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
 
-_Todavía ninguna._
+- 2026-12-17 · Codex · Encargo 001 parcial: tipos y unitarias pasan (22 archivos, 230 pruebas); `sifts` pasa en escritorio y móvil; `new` y `asks` pasan cinco veces; `tour`, `screen`, `numbers`, `cards`, `films` y `nav` pasan en las dos ejecuciones. `social` pasa en escritorio y falla en móvil («previsión sin datos»). Batería de nube y `offline` pendientes; proceso de Windows bloqueó nuevos comandos (error 1909). Detalle en [001](encargos/001-ronda-de-pruebas.md).
 
 ## Siguiente
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Errores 1 a 4 (apartado 2 pendiente) | Codex | [002](encargos/002-errores-1-a-4.md) |
-| Primera ronda de pruebas y pruebas estables (`new`, `asks`) | Codex | [001](encargos/001-ronda-de-pruebas.md) |
+| _Nada ahora mismo._ | | |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-17 | `6caa45f` | Errores 1 a 4 (encargo 002) |
+| 2026-12-17 | `bf83a6a` | Encargo 001: prueba de la franja de filtros y pruebas estables |
 | 2026-12-17 | `40c5a5f` | Publicado en la web todo lo anterior |
 | 2026-12-17 | `9929d5c` | Explorar por zonas |
 | 2026-12-17 | `54bf91e` | Franja de filtros activos y aviso de hora en los FIT |
