@@ -18,3 +18,5 @@ Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del
 - 2026-12-17 · La sección de espacio en la nube solo se enseña al 80 % del tope o cuando algo ya no cabe.
 
 - 2026-12-17 (la dueña): de momento, **todo el código lo programa Codex**. Claude diseña, escribe los encargos, revisa e integra.
+- 2026-12-18 (la dueña): aprobado el plan de las filas 6, 13, 12 y 11 del documento de errores. La dueña comprará la suscripción de Codex el 2026-12-19; hasta entonces solo se le encarga lo que puede hacer gpt-6-luna.
+- Modelo de Codex por tarea con la suscripción: gpt-6-luna (alto) para cambios acotados y pruebas; gpt-6.1-terra para lo visual; gpt-6.2-sol (medio) para funciones de varias piezas, base de datos y diseño delicado.
