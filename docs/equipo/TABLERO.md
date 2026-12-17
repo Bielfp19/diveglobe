@@ -27,13 +27,13 @@ _Todavía ninguna._
 
 | Tarea | Para | Modelo sugerido |
 |---|---|---|
-| Publicar lo pendiente en `nube` | Solo con el sí de la dueña | — |
 | Pruebas estables: `new` (la parte `media` se cuelga al cargar `tests/fixtures.ts`) y `asks` (a veces la guía tapa un botón) | Codex | — |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-17 | `40c5a5f` | Publicado en la web todo lo anterior |
 | 2026-12-17 | `9929d5c` | Explorar por zonas |
 | 2026-12-17 | `54bf91e` | Franja de filtros activos y aviso de hora en los FIT |
 | 2026-12-17 | `d16e9ad` | Globo despejado en el móvil: barra de cinco destinos |
