@@ -51,6 +51,14 @@ Cualquier otro cambio de diseño. No hagas push ni merge.
 
 ---
 
+## Revisión de Claude
+Huecos tras revisar `43ed5b4` y `e830090`:
+- [ ] `SitePanel.tsx`: con la sesión caducada (`signedOut`) siguen saliendo tus inmersiones, marcas y «He buceado aquí». No deben salir; «He buceado aquí» y añadir fotos abren la ficha de cuenta.
+- [ ] `Globe.tsx`: los puntos de los amigos (`theirs`) siguen en el globo sin sesión. Ocultarlos, igual que tus fotos sobre el globo.
+- [ ] `App.tsx`: ninguna ficha personal se pinta sin sesión (diario, cromos, cifras, amigos, regalo, combates), tampoco si ya estaba abierta al caducar ni al volver «atrás» (`lib/nav.ts` usa `setState` y se salta `open`).
+- [ ] `Reviews.tsx`: quien ya opinó y no tiene la inmersión ve «Cambiarla», que no hace nada. Quitar ese botón en ese caso (borrar la opinión sí se permite).
+- [ ] La prueba de navegador nueva `tests/browser/sinsesion.mjs` (mira `tests/browser/cloud.mjs` para entrar y salir).
+
 ## Informe de Codex
 _Lo rellena Codex al acabar._
 
