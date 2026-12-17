@@ -11,7 +11,7 @@ export function ZonePanel({ zone }: { zone: Zone }) {
   const s = useStore(), t = useT(), [sp, setSp] = useState<Map<string, Species>>()
   const list = useMemo(() => zoneSites(zone, s.sites), [zone, s.sites]), cc = zoneCc(list)
   const ids = useMemo(() => new Set(list.map(x => x.id)), [list])
-  const mine = s.dives.filter(d => d.siteId && ids.has(d.siteId)).sort((a, b) => b.date.localeCompare(a.date))
+  const mine = s.net === 'out' ? [] : s.dives.filter(d => d.siteId && ids.has(d.siteId)).sort((a, b) => b.date.localeCompare(a.date))
   useEffect(() => { loadSpecies().then(m => setSp(new Map([...m.values()].map(x => [x.sci, x])))).catch(() => {}) }, [])
   // lo que más se ve, sumando los registros de todos los puntos de la zona
   const seen = useMemo(() => {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { AttributionControl, Map as MLMap, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { country, MINE, useStore, visible } from '../store'
+import { country, MINE, signedOut, useStore, visible } from '../store'
 import { CHART_LAYERS, SAT_LAYERS, label, mapStyle } from '../lib/mapStyle'
 import { greatCircle, km } from '../lib/geo'
 import { spotsOf, type Spot } from '../lib/trips'
@@ -39,10 +39,11 @@ const WORD = { ca: 'imm.', es: 'inm.', en: 'dives' } as const, DIVES = { ca: 'im
 export function Globe() {
   const box = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), ready = useRef(false), spin = useRef(true), medals = useRef<Marker[]>([])
   const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel, media, play, friends, friendId, here, status } = useStore(), aimed = useRef(false)
-  const dived = useMemo(() => new Set(dives.map(d => d.siteId).filter(Boolean) as string[]), [dives])
+  const out = signedOut(useStore(s => s.net)), own = out ? [] : dives
+  const dived = useMemo(() => new Set(own.map(d => d.siteId).filter(Boolean) as string[]), [own])
   const shown = useMemo(() => visible([...custom, ...sites], filters, dived), [sites, custom, filters, dived])
-  const spots = useMemo(() => spotsOf(dives, byId), [dives, byId])
-  const focus = MINE.includes(panel) || panel === 'dive' || play !== null
+  const spots = useMemo(() => spotsOf(own, byId), [own, byId])
+  const focus = !out && (MINE.includes(panel) || panel === 'dive' || play !== null)
   const mineAt = useMemo(() => new Set(spots.map(s => s.key)), [spots])
   const theirs = useMemo(() => friends.filter(f => f.shown || (panel === 'friend' && f.id === friendId)).flatMap(f => spotsOf(f.dives, byId).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { m: mineAt.has(p.key) ? 1 : 0, f: f.id, id: p.site?.id ?? '', c: f.color, l: f.name.trim().slice(0, 1).toUpperCase(), on: panel !== 'friend' || f.id === friendId ? 1 : .25 } }))), [friends, byId, panel, friendId, mineAt])
 

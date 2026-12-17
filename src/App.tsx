@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useState } from 'react'
 import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route } from 'lucide-react'
-import { useStore, useT, visible } from './store'
+import { signedOut, useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
 import { SitePanel } from './components/SitePanel'
@@ -50,10 +50,11 @@ export function App() {
   }, [])
   // un enlace de amigo: se lee cuando ya están los puntos y se quita de la dirección, para que recargar no lo repita
   useEffect(() => { if (s.status !== 'ready') return; const look = () => { const invite = inviteIn(location.hash); if (!invite) return; history.replaceState(null, '', location.pathname + location.search); s.set({ invite }) }; look(); addEventListener('hashchange', look); return () => removeEventListener('hashchange', look) }, [s.status])
-  const n = visible([...s.custom, ...s.sites], s.filters, new Set(s.dives.map(d => d.siteId!))).length
-  const dive = s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || s.play !== null, friend = s.panel === 'friend' ? s.friends.find(f => f.id === s.friendId) : undefined, again = s.replay ? s.dives.find(d => d.id === s.replay) : undefined
+  const out = signedOut(s.net), dives = out ? [] : s.dives
+  const n = visible([...s.custom, ...s.sites], out ? { ...s.filters, mine: false } : s.filters, new Set(dives.map(d => d.siteId!))).length
+  const dive = !out && s.panel === 'dive' ? s.dives.find(d => d.id === s.diveId) : undefined, quiet = !!s.picking || (!out && s.play !== null), friend = !out && s.panel === 'friend' ? s.friends.find(f => f.id === s.friendId) : undefined, again = !out && s.replay ? s.dives.find(d => d.id === s.replay) : undefined
   // con inmersiones, el número grande es tuyo: los sitios donde has bajado, de todos los que hay
-  const been = new Set(s.dives.flatMap(d => d.siteId ? [d.siteId] : [])).size
+  const been = new Set(dives.flatMap(d => d.siteId ? [d.siteId] : [])).size
   const f = s.filters, sifted = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   useEffect(() => { if (!s.ok) return; const h = setTimeout(() => s.set({ ok: 0 }), 1900); return () => clearTimeout(h) }, [s.ok])
   /** Cerca de mí: la ubicación se pide solo al tocar, y el globo baja a los puntos de alrededor. */
@@ -69,7 +70,7 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p>
+    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{!out && been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p>
       {/* en el móvil el globo va despejado: diario y Explorar están en la barra de abajo, cerca de mí en los botones del mapa */}
       {!narrow && <div className="row">
         <button className="btn primary" onClick={() => s.open('log')}><BookOpen />{t(s.dives.length ? 'logbook' : 'logFirst')}</button>
@@ -82,7 +83,7 @@ export function App() {
       <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={narrow ? 27 : 32} /></button>
       {narrow && <button className="near" onClick={nearMe} disabled={near === 'busy'} aria-label={t(near === 'busy' ? 'finding' : 'nearMe')} title={t('nearMe')}><LocateFixed /></button>}
       <button onClick={() => s.set({ base: s.base === 'chart' ? 'satellite' : 'chart' })} aria-label={baseLabel} title={baseLabel}><Layers /></button>
-      {s.dives.length > 1 && !narrow && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
+      {!out && s.dives.length > 1 && !narrow && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
     </div>
     {s.picking
       ? <div className="picker">

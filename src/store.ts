@@ -22,6 +22,8 @@ const setLs = (k: string, v: string) => { try { localStorage.setItem(k, v) } cat
 export type Panel = null | 'site' | 'log' | 'filters' | 'about' | 'dive' | 'album' | 'friends' | 'friend' | 'account' | 'gift' | 'duels' | 'stats' | 'explore' | 'zone'
 /** Las pantallas que cuelgan del diario. */
 export const MINE: Panel[] = ['log', 'album', 'stats', 'friends', 'friend', 'account', 'gift']
+/** En la web con nube, una sesión caducada solo conserva acceso al globo. */
+export const signedOut = (net: S['net']) => net === 'out'
 export interface Filters { tiers: Record<Tier, boolean>; type: string | null; depth: number; species: Species | null; cells: Set<string> | null; mine: boolean }
 const noFilters = (): Filters => ({ tiers: { dive: true, diveboard: true, survey: true, feature: true, custom: true }, type: null, depth: 0, species: null, cells: null, mine: false })
 export interface FlyTo { lat: number; lon: number; zoom: number; pitch?: number; n: number }
@@ -74,10 +76,10 @@ export const useStore = create<S>((set, get) => ({
   async reload() { try { const own = await loadAll(), demo = get().guide ? get().dives.filter(d => d.id.startsWith('demo-')) : []; set({ ...own, dives: [...own.dives, ...demo], friends: own.friends.sort((a, b) => a.name.localeCompare(b.name)), ...index(get().sites, own.custom) }); void news(true) } catch { set({ saveError: true }) } },
   setRoute(route) { setLs('route', route ? '1' : '0'); set({ route }) },
   setLang(lang) { setLs('lang', lang); document.documentElement.lang = lang; set({ lang }) },
-  open: panel => set({ panel, ...(panel === 'site' ? {} : { site: null }) }),
+  open: panel => { if (signedOut(get().net) && panel !== null && MINE.includes(panel) && panel !== 'account' || signedOut(get().net) && panel === 'duels') panel = 'account'; set({ panel, ...(panel === 'site' ? {} : { site: null }) }) },
   select(site, fly = true) { set({ site, panel: site ? 'site' : null }); if (site && fly) get().go(site.lat, site.lon, 13.6, 58) },
   openZone(zone) { set({ zone, panel: 'zone', site: null }); get().go(zone.lat, zone.lon, zone.z) },
-  openDive(id, edit = false) { const d = get().dives.find(x => x.id === id), site = d?.siteId ? get().byId.get(d.siteId) ?? null : null; set({ diveId: id, site, panel: 'dive', fill: edit ? id : null }); const lat = d?.lat ?? site?.lat, lon = d?.lon ?? site?.lon; if (lat !== undefined && lon !== undefined) get().go(lat, lon, 13.6, 58) },
+  openDive(id, edit = false) { if (signedOut(get().net)) { get().open('account'); return } const d = get().dives.find(x => x.id === id), site = d?.siteId ? get().byId.get(d.siteId) ?? null : null; set({ diveId: id, site, panel: 'dive', fill: edit ? id : null }); const lat = d?.lat ?? site?.lat, lon = d?.lon ?? site?.lon; if (lat !== undefined && lon !== undefined) get().go(lat, lon, 13.6, 58) },
   go: (lat, lon, zoom, pitch = 0) => set({ fly: { lat, lon, zoom, pitch, n: Date.now() } }),
   patch: f => set({ filters: { ...get().filters, ...f } }), clearFilters: () => set({ filters: noFilters() }),
   async seek(species) { if (!species) return get().patch({ species: null, cells: null }); const cells = await cellsWith(species.id); get().patch({ species, cells: cells as Set<string> })

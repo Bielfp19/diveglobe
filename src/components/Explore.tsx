@@ -12,18 +12,18 @@ import type { Site } from '../types'
 /** Explorar: una zona al azar, zonas conocidas de países nuevos (cada una con sus mejores puntos) y los sitios de los amigos. */
 export function ExplorePanel() {
   const s = useStore(), t = useT(), [turn, setTurn] = useState(0), narrow = useNarrow()
-  const been = useMemo(() => new Set(s.dives.flatMap(d => { const x = d.siteId ? s.byId.get(d.siteId) : undefined; return x?.cc ? [x.cc] : [] })), [s.dives, s.byId])
+  const been = useMemo(() => new Set(s.net === 'out' ? [] : s.dives.flatMap(d => { const x = d.siteId ? s.byId.get(d.siteId) : undefined; return x?.cc ? [x.cc] : [] })), [s.dives, s.byId, s.net])
   const [zones, setZones] = useState<Zone[]>([]); useEffect(() => { loadZones().then(setZones).catch(() => {}) }, [])
   const all = useMemo(() => spots(zones, s.sites), [zones, s.sites])
   const pick = useMemo(() => discover(all, been, 5), [all, been, turn])
   const pals = useMemo(() => {
     const m = new Map<string, { site: Site; who: Map<string, string>; n: number }>()
-    for (const f of s.friends) if (f.shown) for (const d of f.dives) {
+    for (const f of s.net !== 'out' ? s.friends : []) if (f.shown) for (const d of f.dives) {
       const x = d.siteId ? s.byId.get(d.siteId) : undefined; if (!x) continue
       const e = m.get(x.id) ?? { site: x, who: new Map(), n: 0 }; e.who.set(f.name, f.color); e.n++; m.set(x.id, e)
     }
     return [...m.values()].sort((a, b) => b.who.size - a.who.size || b.n - a.n).slice(0, 12)
-  }, [s.friends, s.byId])
+  }, [s.friends, s.byId, s.net])
   const random = () => { const z = anyZone(all); if (z) s.openZone(z.z) }
   const row = (x: Site, extra?: ReactNode) => <li key={x.id}><button className="go" onClick={() => s.select(x)}>{extra}<span><b>{x.name}</b><small>{placeLine(x, s.lang)}</small></span></button></li>
   return <Panel title={t('exploreT')} className="explore" sub={<p>{t('exploreP')}</p>}>

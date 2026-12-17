@@ -67,6 +67,13 @@ _Lo rellena Codex al acabar._
   - **Mejoras propuestas:** ninguna.
   - **Dudas:** ninguna.
 
+  - Apartado 2 trabajado en esta llamada; queda pendiente la prueba de navegador nueva en ordenador y móvil.
+  - **Qué se ha hecho:** se centralizó la detección de sesión caducada en `signedOut` y el store redirige al panel de cuenta al intentar abrir paneles personales o combates; abrir una inmersión también lleva a cuenta. Se ocultan las inmersiones propias, rutas, visitas y sus recuentos en el contador, globo y barras de navegación. La copia sin nube (`net === 'off'`) y las sesiones con cuenta no cambian.
+  - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto. No ejecuté Vitest ni navegador; queda por comprobar todos los caminos de navegación y el ciclo salir/entrar en escritorio y móvil con la nube de juguete.
+  - **Fallos encontrados (no arreglados):** ninguno conocido.
+  - **Mejoras propuestas:** completar la nueva prueba de navegador especificada en el encargo y comprobar enlaces de regalo, amigo, combate y puerta cerrada; no quedó implementada en esta llamada.
+  - **Dudas:** apartados 1, 3 y 4 siguen tal como estaban. No se creó commit por instrucción; el lanzador lo hará al terminar.
+
   - Apartado 3 completado en esta llamada; el apartado 2 sigue pendiente.
   - **Qué se ha hecho:** se oculta la sección si no hay inmersiones propias ni opiniones públicas; sin inmersión propia se muestran las opiniones existentes en modo lectura. La migración `20261224120000_opiniones_buceadas.sql` protege `review_save` y rechaza también inmersiones borradas. Si una inmersión local aún no llegó a la nube, el aviso de error explica que espere a sincronizar.
   - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run tests/backend.test.ts`, 46 pruebas correctas. No ejecuté navegador; comprobación visual pendiente.
