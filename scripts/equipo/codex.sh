@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Claude manda un encargo a Codex sin pasar por la ventana de Codex: lo hace en su worktree y rellena el informe del encargo.
+# Uso: scripts/equipo/codex.sh docs/equipo/encargos/001-tema.md
+# Deja la última respuesta de Codex en data/cache/codex-<encargo>.txt.
+set -euo pipefail
+enc="$1"; repo="$(cd "$(dirname "$0")/../.." && pwd)"; tree="$repo/../DiveGlobe-codex"
+name="$(basename "$enc" .md)"; branch="codex/${name}"
+codex="$(command -v codex || ls -d "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/windows-x86_64/codex.exe 2>/dev/null | sort | tail -1)"
+[ -x "$codex" ] || { echo "No encuentro Codex (ni en el PATH ni en la extensión de VS Code)"; exit 1; }
+# el worktree de Codex, con su rama del encargo salida de nube
+if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" nube; (cd "$tree" && npm ci --silent)
+elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" nube; else git -C "$tree" switch "$branch"; fi
+mkdir -p "$repo/data/cache"
+cd "$tree"
+"$codex" exec -s workspace-write -c sandbox_workspace_write.network_access=true -o "$repo/data/cache/codex-$name.txt" \
+  "Eres Codex, del equipo de DiveGlobe. Lee AGENTS.md, docs/equipo/MAPA.md, docs/equipo/TABLERO.md y docs/equipo/DECISIONES.md. Haz el encargo $enc en la rama $branch, siguiendo las reglas de AGENTS.md: márcalo en curso en el tablero, haz commits pequeños, y al acabar rellena el «Informe de Codex» del encargo, actualiza el tablero y apunta en DECISIONES.md lo que hayas decidido. No publiques ni hagas merge. Responde al final con un resumen de cinco líneas como máximo." </dev/null

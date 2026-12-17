@@ -4,9 +4,9 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 ## En curso
 
-| Tarea | Quién | Rama | Archivos | Desde |
-|---|---|---|---|---|
-| _Nada ahora mismo._ | | | | |
+| Tarea | Quién | Rama | Encargo | Archivos | Desde |
+|---|---|---|---|---|---|
+| _Nada ahora mismo._ | | | | | |
 
 ## Para probar
 
@@ -25,9 +25,9 @@ _Todavía ninguna._
 
 ## Siguiente
 
-| Tarea | Para | Modelo sugerido |
+| Tarea | Para | Encargo |
 |---|---|---|
-| Pruebas estables: `new` (la parte `media` se cuelga al cargar `tests/fixtures.ts`) y `asks` (a veces la guía tapa un botón) | Codex | — |
+| Primera ronda de pruebas y pruebas estables (`new`, `asks`) | Codex | [001](encargos/001-ronda-de-pruebas.md) |
 
 ## Hecho
 

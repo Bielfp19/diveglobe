@@ -9,3 +9,5 @@ Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del
 - 2026-12-17 · En el móvil el globo va despejado: diario, Explorar, cromos y amigos en la barra de abajo; los combates, dentro de Amigos.
 - 2026-12-17 · Explorar va por zonas (islas, cabos, mares con nombre), y cada zona enseña sus mejores puntos.
 - 2026-12-17 · Claude programa y Codex prueba; Codex también puede programar lo que el tablero le asigne.
+- 2026-12-17 · Codex programa la mayoría de las tareas y prueba; Claude orquesta (encargos, revisión, integración) y se queda lo que pide un modelo grande. (Sustituye a la anterior sobre papeles.)
+- 2026-12-17 · Toda tarea, también las que la dueña pide directamente a Codex, deja rastro: ficha en `docs/equipo/encargos/`, fila en el tablero y decisiones en este archivo.

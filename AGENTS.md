@@ -10,19 +10,25 @@ Un globo 3D con los puntos de buceo del mundo y un diario de inmersiones (React 
 
 | | Claude Code | Codex |
 |---|---|---|
-| Papel principal | Programa: funciones nuevas, diseño, arreglos | Prueba: escribe y ejecuta pruebas, busca fallos, revisa |
-| También puede | Escribir las pruebas de lo que programa | Programar tareas que el tablero le asigne |
-| Rama | `nube` | `codex/<tema>`, en su propio worktree |
+| Papel | **Orquesta:** decide qué se hace, escribe los encargos, revisa lo que entrega Codex y lo integra en `nube` | **Programa** la mayoría de las tareas y **prueba**: ejecuta las pruebas, escribe las que falten y devuelve fallos y mejoras |
+| Se queda | Lo que pide un modelo grande: diseño, arquitectura, fallos difíciles, revisión | Todo lo bien definido: funciones con criterios claros, arreglos, pruebas |
+| Rama | `nube` | `codex/NNN-tema`, en el worktree `../DiveGlobe-codex` |
 
-La coordinación va en [`docs/equipo/TABLERO.md`](docs/equipo/TABLERO.md). Las decisiones que no se vuelven a discutir, en [`docs/equipo/DECISIONES.md`](docs/equipo/DECISIONES.md).
+Archivos del equipo, en `docs/equipo/`:
+- [`TABLERO.md`](docs/equipo/TABLERO.md): qué está en curso, qué toca probar, qué viene y qué está hecho.
+- [`DECISIONES.md`](docs/equipo/DECISIONES.md): lo decidido, que no se vuelve a discutir.
+- [`MAPA.md`](docs/equipo/MAPA.md): dónde está cada cosa en el código. Léelo antes de explorar.
+- [`encargos/`](docs/equipo/encargos/): una ficha por tarea (`NNN-tema.md`, a partir de `_plantilla.md`), con qué hay que conseguir, criterios de aceptación y, al final, el informe de quien la hace.
 
 ## Cómo se coordina
 
-1. **Antes de empezar,** lee el tablero. Si vas a coger una tarea, pásala a «En curso» con tu nombre, rama y archivos que vas a tocar, y haz commit de ese cambio solo. Una tarea en curso de otro agente no se toca.
-2. **Al terminar,** mueve la tarea a «Hecho» con el hash del commit. Si la ha programado Claude, déjala también en «Para probar» con qué ha cambiado y qué conviene probar.
-3. **Codex prueba** lo que hay en «Para probar»: ejecuta las pruebas, añade las que falten en `tests/` y apunta el resultado en «Resultados de prueba». Un fallo de la app se describe (pasos, qué pasa, qué debería pasar, archivo y línea si se sabe) y **no se arregla en la misma rama** salvo que el tablero lo asigne.
-4. **Publicar** (push o merge a `main`) solo lo decide la persona dueña del proyecto. Ningún agente publica por su cuenta.
-5. Ninguno reescribe la historia de otro (nada de `push --force` ni `rebase` sobre ramas ajenas).
+1. **Antes de empezar,** lee el tablero y tu encargo. Pon la tarea en «En curso» (nombre, rama, archivos) y el encargo en estado «en curso», y haz commit de ese cambio solo. Una tarea en curso de otro no se toca.
+2. **Si la dueña te pide algo directamente** (sin encargo), créalo tú: copia `_plantilla.md` con el número siguiente y «Origen: la dueña», y sigue igual. Nada se hace sin dejar rastro en el tablero.
+3. **Mientras trabajas,** commits pequeños. Toda decisión que cambie cómo se comporta la web o cómo se trabaja va en `DECISIONES.md`, con fecha y quién la ha tomado.
+4. **Al terminar,** rellena el «Informe» del encargo (commits, qué se ha hecho, pruebas y resultado, fallos encontrados, mejoras propuestas, dudas), pon el encargo en «hecho», mueve la tarea a «Hecho» con el hash y déjala en «Para probar» si es código nuevo. Los fallos y mejoras que propones también van a «Siguiente», con «Para: Claude» si piden decidir o diseñar.
+5. **Codex prueba** lo que hay en «Para probar» y apunta el resultado en «Resultados de prueba». Un fallo que no es de su encargo se describe (pasos, qué pasa, qué debería pasar, archivo y línea) y no se arregla sin encargo.
+6. **Integrar y publicar:** Claude revisa la rama de Codex y la une a `nube`. Publicar (push o merge a `main`) solo lo decide la dueña. Ningún agente publica por su cuenta.
+7. Ninguno reescribe la historia de otro (nada de `push --force` ni `rebase` sobre ramas ajenas).
 
 ## Comandos
 
