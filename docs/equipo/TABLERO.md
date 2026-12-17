@@ -21,7 +21,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
 
-_Todavía ninguna._
+- 2026-12-17 · Codex · Encargo 001 parcial: tipos y unitarias pasan (22 archivos, 230 pruebas); `sifts` pasa en escritorio y móvil; `new` y `asks` pasan cinco veces; `tour`, `screen`, `numbers`, `cards`, `films` y `nav` pasan en las dos ejecuciones. `social` pasa en escritorio y falla en móvil («previsión sin datos»). Batería de nube y `offline` pendientes; proceso de Windows bloqueó nuevos comandos (error 1909). Detalle en [001](encargos/001-ronda-de-pruebas.md).
 
 ## Siguiente
 

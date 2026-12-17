@@ -1,6 +1,6 @@
-import { launch } from './launch.mjs'
+﻿import { launch } from './launch.mjs'
 import { readFileSync } from 'node:fs'
-import { createServer } from 'vite'
+import { transformWithOxc } from 'vite'
 import { seed } from './seed.mjs'
 const dir = process.env.SHOT ?? (await import('node:os')).tmpdir(), url = process.env.URL ?? 'http://localhost:4179/diveglobe/', part = process.argv[2] ?? 'all', run = x => part === 'all' || part === x
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK ' : 'MAL', n, x) }
@@ -16,7 +16,7 @@ if (run('look')) {
   await p.locator('.search input').fill('tossa'); await shot(p, 'n7', 2500)
 }
 if (run('media')) {
-  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, entries: [] } }), fx = await vite.ssrLoadModule('/tests/fixtures.ts')
+  const fixture = readFileSync(new URL('../fixtures.ts', import.meta.url), 'utf8'), { code } = await transformWithOxc(fixture, 'fixtures.ts', { lang: 'ts' }), fx = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
   const p = await open({ viewport: { width: 1366, height: 820 } }); await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 })
   const jpg = Uint8Array.from(await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d'); g.fillStyle = '#1a86a8'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#fc3'; g.fillRect(300, 300, 400, 200); return [...new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer())] }))
   const vc = await b.newContext({ recordVideo: { dir: `${dir}/v`, size: { width: 320, height: 180 } }, viewport: { width: 320, height: 180 } }), vp = await vc.newPage()
@@ -34,7 +34,6 @@ if (run('media')) {
   const n0 = await p.locator('.story .fauna li').count(); await p.locator('ul.fauna .mark').first().waitFor({ timeout: 25000 }); await p.locator('.pills ~ .fauna .mark, .markin ~ .fauna .mark').first().click(); await p.waitForTimeout(500); ok('marcar animal con +', await p.locator('.story .fauna li').count() === n0 + 1); await p.locator('.markin').scrollIntoViewIfNeeded(); await shot(p, 'p4', 500)
   await p.reload(); await p.locator('.count').waitFor(); await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(800); ok('persiste', await p.locator('.dives li').count() === 1 || await p.locator('.dives li').count() === 2, await p.locator('.dives li').count()); await p.locator('.dives .go').first().click(); await p.waitForTimeout(2500); await shot(p, 'p5')
   await p.locator('.search input').fill('thistlegorm'); await p.locator('.results button').first().click(); await p.waitForTimeout(4000); ok('vídeo en Thistlegorm', await p.locator('.shots .pl').count() === 1); await p.locator('.shots .shot').first().click(); await p.waitForTimeout(2500); ok('el vídeo se reproduce', await p.evaluate(() => { const v = document.querySelector('.dip video'); return !!v && v.readyState >= 2 && !v.error })); await shot(p, 'p6'); await p.keyboard.press('Escape')
-  await vite.close()
 }
 if (run('migra')) for (const v of [1, 2]) { // diarios creados con las dos versiones ya publicadas (IndexedDB v1 y v2)
   const p = await open({}); await p.route('**/assets/*.js', r => r.abort()); await p.goto(url)
@@ -47,3 +46,4 @@ if (run('mobil')) {
   await p.locator('.panel:visible .icon').first().click(); await p.locator('.mylog >> visible=true').click(); await p.locator('.log .btn.primary').first().click(); await shot(p, 'q6', 6500); ok('sin desbordamiento', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 }
 console.log(bad ? `${bad} fallos` : 'TODO BIEN'); await b.close(); process.exit(0)
+

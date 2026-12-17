@@ -16,10 +16,10 @@ Que lo último publicado esté probado de verdad y que las pruebas de navegador 
   - `tests/browser/asks.mjs`, en el ordenador: a veces la guía de bienvenida (`dialog.stepd`) tapa el botón `.mylog`.
 
 ## Criterios de aceptación
-- [ ] Prueba de navegador nueva `tests/browser/sifts.mjs` (ordenador y `MOBILE=1`): con tipo, profundidad y una capa quitada aparecen tres botones bajo el buscador; cada × quita solo el suyo y la cifra vuelve a la de antes; con la ficha de filtros abierta la franja no se ve.
-- [ ] Prueba unitaria: un FIT de ejemplo sin `local_timestamp` da la marca `deviceTime`, y `finished` no la guarda.
-- [ ] Zonas: ampliar `tests/zones.test.ts` con una zona sin especies y con una zona en el antimeridiano (longitud cerca de 180), y comprobar en el navegador «Otra zona» cinco veces seguidas sin repetir la anterior.
-- [ ] `new.mjs` y `asks.mjs` pasan cinco veces seguidas cada una. Si el arreglo está en la prueba, se arregla; si el fallo es de la app, se describe en el informe y no se toca `src/`.
+- [x] Prueba de navegador nueva `tests/browser/sifts.mjs` (ordenador y `MOBILE=1`): con tipo, profundidad y una capa quitada aparecen tres botones bajo el buscador; cada × quita solo el suyo y la cifra vuelve a la de antes; con la ficha de filtros abierta la franja no se ve.
+- [x] Prueba unitaria: un FIT de ejemplo sin `local_timestamp` da la marca `deviceTime`, y `finished` no la guarda.
+- [x] Zonas: ampliar `tests/zones.test.ts` con una zona sin especies y con una zona en el antimeridiano (longitud cerca de 180), y comprobar en el navegador «Otra zona» cinco veces seguidas sin repetir la anterior.
+- [x] `new.mjs` y `asks.mjs` pasan cinco veces seguidas cada una. Si el arreglo está en la prueba, se arregla; si el fallo es de la app, se describe en el informe y no se toca `src/`.
 - [ ] Toda la batería pasa: `npx tsc -b`, `npx vitest run` y las pruebas de navegador de `AGENTS.md`, en ordenador y móvil.
 
 ## Pruebas
@@ -33,9 +33,9 @@ Cambiar la app (`src/`). Lo que encuentres va al informe como fallo o mejora.
 ## Informe de Codex
 _Lo rellena Codex al acabar._
 
-- **Commits:**
-- **Qué se ha hecho:**
-- **Pruebas ejecutadas y resultado:**
-- **Fallos encontrados (no arreglados):**
-- **Mejoras propuestas:**
-- **Dudas para Claude o la dueña:**
+- **Commits:** `40114a6` (inicio de tarea; cambios de pruebas pendientes de commit).
+- **Qué se ha hecho:** añadida `tests/browser/sifts.mjs`; ampliadas las pruebas de zonas; `new.mjs` carga sus fixtures con `transformWithOxc` sin levantar un servidor SSR; `asks.mjs` cierra la guía antes de continuar; `nav.mjs` prueba cinco cambios de zona. No se ha tocado `src/`.
+- **Pruebas ejecutadas y resultado:** `npx tsc -b` correcto; `npx vitest run`: 22 archivos y 230 pruebas correctas. `sifts.mjs` escritorio y móvil: TODO BIEN. `new.mjs`: 5/5 TODO BIEN. `asks.mjs`: 5/5 TODO BIEN. `tour`, `screen`, `numbers`, `cards`, `films` y `nav`: TODO BIEN en escritorio y ejecución móvil. `social` escritorio: TODO BIEN; móvil: MAL «previsión sin datos». No se ejecutó el resto de la batería (`offline`, `cloud`, `gate`, `duel`, `points`, `twice`).
+- **Fallos encontrados (no arreglados):** en `tests/browser/social.mjs`, ejecución móvil, comprobación «previsión sin datos» (revisar pasos y línea al recuperar la consola). Puede depender de recursos externos bloqueados; no se pudo inspeccionar el detalle. Las pruebas de navegador registran errores de descarga de teselas externas por `ERR_NETWORK_ACCESS_DENIED`, sin `PAGEERR` asociado en las rondas completas que terminaron bien.
+- **Mejoras propuestas:** ninguna por ahora.
+- **Dudas para Claude o la dueña:** el proceso de Windows rechazó nuevos comandos con `CreateProcessWithLogonW` error 1909 después de las ejecuciones largas. Falta completar la batería, revisar el rojo de `social` móvil, actualizar el tablero al terminar y crear los commits de cambios.

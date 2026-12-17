@@ -11,7 +11,11 @@ const open = async (who, l) => {
   const p = await ctx.newPage(); p.on('pageerror', e => { bad++; console.log('PAGEERR', who, e.message.slice(0, 300)) })
   await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 }); await p.locator('.acts .inbtn').click(); await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', who); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(3000)
-  while (await p.locator('dialog[open]').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400) }
+  for (let i = 0; i < 4; i++) {
+    const out = p.locator('.stepd[open] .out, .coach .link').first()
+    if (await out.count()) { await out.click(); await p.waitForTimeout(250) }
+  }
+  while (await p.locator('dialog[open]').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(250) }
   return p
 }
 const shot = (p, n) => p.screenshot({ path: `${dir}/${phone ? 'm' : 'd'}-${n}.png` })
