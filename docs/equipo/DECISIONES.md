@@ -16,3 +16,5 @@ Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del
 - 2026-12-17 · Solo puede opinar de un punto quien tiene una inmersión registrada en él; los demás ven las opiniones que haya.
 - 2026-12-17 · En la ficha de un punto público no se muestra de qué fuente es ni sus recuentos: nada que no aporte a quien bucea.
 - 2026-12-17 · La sección de espacio en la nube solo se enseña al 80 % del tope o cuando algo ya no cabe.
+
+- 2026-12-17 (la dueña): de momento, **todo el código lo programa Codex**. Claude diseña, escribe los encargos, revisa e integra.
