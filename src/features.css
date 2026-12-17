@@ -258,7 +258,7 @@
 .bars li { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; outline: none }
 .bars li i { width: min(100%, 34px); min-height: 3px; background: var(--w4); border-radius: 4px 4px 0 0 } .bars li:hover i, .bars li:focus-visible i { background: var(--ink) }
 .bars li b { font: 900 15px var(--disp); margin-bottom: 3px; visibility: hidden } .bars li.lab b, .bars li:hover b, .bars li:focus-visible b { visibility: visible }
-.bars li small { position: absolute; top: 100%; padding-top: 4px; font-size: 12px; font-weight: 600 } .bars ol.dense li:nth-child(even):not(:last-child) small { visibility: hidden } .bars { padding-bottom: 22px }
+.bars li small { position: absolute; top: 100%; padding-top: 4px; font-size: 12px; font-weight: 600; visibility: hidden } .bars li.tick small { visibility: visible } .bars { padding-bottom: 22px }
 .seg { display: flex; gap: 6px } .seg .btn { min-height: 42px; padding: 6px 16px } .seg .btn[aria-pressed=true] { background: var(--ink); color: #fff }
 .pts-b .hero { margin: 0; font: 900 22px var(--disp) } .pts-b .hero b { font-size: 64px; line-height: .95; font-stretch: 115%; letter-spacing: -.02em }
 .ptsum { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 } .ptsum li { display: grid; grid-template-columns: 1fr 3.2em 3.4em; align-items: baseline; padding: 6px 0; border-top: 2px solid #fff4 } .ptsum li:last-child { border-bottom: 2px solid #fff4 }
@@ -344,9 +344,11 @@
 .page .where { color: #fff; font: 800 17px/1.3 'Archivo Variable', sans-serif; text-align: center; display: grid; gap: 2px } .page .where small { font-weight: 600; font-size: 14px; opacity: .85 }
 .page .gcards .note { color: #fff; text-align: center; max-width: 44ch } .page .gcards .cards { width: 100%; background: var(--foam); border: 4px solid var(--ink); border-radius: 28px; padding: 14px }
 /* al envolverlo: la foto opcional, y el correo bonito */
-.gphoto { display: grid; gap: 8px; justify-items: start } .gphoto > span { font-weight: 700 } .gphoto .shot { position: relative } .gphoto .shot img { width: 180px; aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid var(--ink); border-radius: 16px } .gphoto .shot .icon { position: absolute; top: -10px; right: -10px }
+.gphoto { display: grid; gap: 8px; justify-items: start } .gphoto > span { font-weight: 700 } .gphoto .shot { position: relative } .gphoto .giftshot { width: fit-content; max-width: 100%; padding: 6px; border: 3px solid var(--ink); border-radius: 18px; background: var(--foam) } .gphoto .giftshot img { display: block; width: auto; height: auto; max-width: min(100%, 360px); max-height: 34dvh; object-fit: contain; border-radius: 10px } .gphoto .giftshot .icon { position: absolute; z-index: 1; top: -15px; right: -15px; border-radius: 50%; box-shadow: 0 0 0 3px var(--foam) }
 .mailbox { display: grid; gap: 6px; justify-items: start; margin-top: 12px } .note.doors { font-weight: 700; background: var(--tank); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 9px 12px }
 .gphoto .shot .icon { background: var(--foam); border: 3px solid var(--ink) }
+.bars li.edge small { visibility: visible }
+@media (max-width: 719px) { .bars li:not(.edge) small { visibility: hidden } }
 /* opiniones */
 .stars5 { display: inline-flex; gap: 1px; vertical-align: -2px } .stars5 svg { color: var(--ink); fill: transparent } .stars5 .on { fill: var(--tank) }
 .reviews h3 small { display: inline-flex; align-items: center; gap: 6px; font-size: 16px } .rate { display: flex; gap: 4px } .rate button { padding: 2px; border-radius: 12px; color: var(--ink) } .rate button svg { fill: var(--foam); stroke-width: 2.4 } .rate .on svg { fill: var(--tank) } .rate button:focus-visible { outline: 3px solid var(--ink) }

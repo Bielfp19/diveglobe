@@ -7,6 +7,7 @@ import { CHART_LAYERS, SAT_LAYERS, label, mapStyle } from '../lib/mapStyle'
 import { greatCircle, km } from '../lib/geo'
 import { spotsOf, type Spot } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
+import { diveLabel } from '../lib/globe'
 import type { Site } from '../types'
 
 setWorkerUrl(workerUrl)
@@ -35,7 +36,7 @@ function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[]
 }
 
 /** En la bola: «12 imm.»; las líneas entre inmersiones se apagan al acercarse a un punto. */
-const WORD = { ca: 'imm.', es: 'inm.', en: 'dives' } as const, DIVES = { ca: 'immersions', es: 'inmersiones', en: 'dives' } as const
+const DIVES = { ca: 'immersions', es: 'inmersiones', en: 'dives' } as const
 export function Globe() {
   const box = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<MLMap | null>(null), ready = useRef(false), spin = useRef(true), medals = useRef<Marker[]>([])
   const { sites, custom, filters, dives, byId, site, fly, base, lang, route, panel, media, play, friends, friendId, here, status } = useStore(), aimed = useRef(false)
@@ -53,13 +54,13 @@ export function Globe() {
     const z = m.getZoom()
     for (const g of bunch(spots, Math.round(z * 2) / 2, m.getPitch(), site?.id)) {
       const all = g.flatMap(s => s.dives), one = g.length === 1 ? g[0] : null, keys = new Set(g.map(s => s.key)), ids = new Set(all.map(d => d.id))
-      const pic = media.find(x => x.thumb && ((x.siteId && keys.has(x.siteId)) || (x.diveId && ids.has(x.diveId)))), deep = Math.max(0, ...all.map(d => d.maxDepth ?? 0))
+      const pic = media.find(x => x.thumb && ((x.siteId && keys.has(x.siteId)) || (x.diveId && ids.has(x.diveId))))
       const name = one ? one.site?.name ?? one.dives[0].name : z >= 8 ? `${g[0].site?.name ?? g[0].dives[0].name} +${g.length - 1}` : [...new Set(g.map(s => s.site?.cc).filter(Boolean))].map(c => country(c!, lang)).slice(0, 2).join(', ')
       const b = document.createElement('button'); b.className = `medal ${z < 4 ? 'far' : ''} ${site && keys.has(site.id) ? 'on' : ''}`; b.setAttribute('aria-label', `${name}: ${all.length} ${DIVES[lang]}`)
-      const face = document.createElement('span'); face.className = 'face'
-      const many = all.length > 1, unit = (x: string) => { const u = document.createElement('small'); u.textContent = x; face.append(u) }
-      if (pic?.thumb) { const i = document.createElement('img'); i.src = thumbUrl(pic.thumb); i.alt = ''; face.append(i) } else if (many) { face.classList.add('n'); face.textContent = String(all.length); unit(WORD[lang]) } else if (deep) { face.textContent = String(Math.round(deep)); unit('m') }
-      b.append(face); if (many && pic?.thumb) { const n = document.createElement('i'); n.textContent = String(all.length); b.append(n) }
+      const face = document.createElement('span'); face.className = 'face'; const count = diveLabel(all.length, lang), unit = document.createElement('small'); unit.textContent = count.slice(count.indexOf(' ') + 1)
+      if (pic?.thumb) { const i = document.createElement('img'); i.src = thumbUrl(pic.thumb); i.alt = ''; face.append(i) }
+      else { face.classList.add('n'); face.textContent = count.slice(0, count.indexOf(' ')); face.append(unit) }
+      b.append(face); if (pic?.thumb) { const n = document.createElement('i'); n.textContent = count; b.append(n) }
       if (z >= 4 && name) { const t = document.createElement('b'); t.textContent = name; b.append(t) }
       b.onclick = e => {
         e.stopPropagation(); spin.current = false; const st = useStore.getState(); if (st.picking) return

@@ -15,6 +15,7 @@ import { Pal } from './Friends'
 import { questOf, useMine } from './Card'
 import { useSpecies } from './Species'
 import { GoogleButton, useGate } from './Account'
+import { yearLabelIndices } from '../lib/yearLabels'
 
 /** «Cifras»: lo que cuenta un buceador. Pasaporte, récords, los años y, con cuenta, los puntos y las clasificaciones. */
 export function StatsPanel() {
@@ -63,11 +64,11 @@ function Rec({ k, v, d }: { k: Key; v: string; d: Dive }) {
   return <div><dt>{t(k)}</dt><dd><button className="go" onClick={() => s.openDive(d.id)}><b>{v}</b><small>{[name, inkDate(d.date, s.lang)].filter(Boolean).join(' · ')}</small></button></dd></div>
 }
 
-/** Barras de inmersiones por año. Una sola serie: sin leyenda; el número del año con más y el del último, y el resto al pasar por encima. */
+/** Barras de inmersiones por año: etiquetas espaciadas y extremos siempre visibles. */
 function Years({ l, label, unit }: { l: [number, number][]; label: string; unit: (x: number) => string }) {
-  const top = Math.max(...l.map(x => x[1])), best = l.findIndex(x => x[1] === top)
+  const top = Math.max(...l.map(x => x[1])), best = l.findIndex(x => x[1] === top), ticks = yearLabelIndices(l.length)
   return <figure className="bars"><figcaption>{label}</figcaption>
-    <ol className={l.length > 12 ? 'dense' : ''}>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={i === best || i === l.length - 1 ? 'lab' : ''}>
+    <ol>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={`${i === best ? 'lab ' : ''}${ticks.has(i) ? 'tick ' : ''}${i === 0 || i === l.length - 1 ? 'edge' : ''}`}>
       <b>{x}</b><i style={{ height: `${x / top * 100}%` }} /><small>{y}</small></li>)}</ol>
   </figure>
 }
