@@ -1,0 +1,11 @@
+# Decisiones
+
+Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del proyecto. Una línea por decisión, con fecha.
+
+- 2026-12-14 · No se consulta `overpass-api.de`: bloqueó nuestras consultas. Se usa la copia de `data/raw`.
+- 2026-12-14 · Diseño con personalidad, sacado del mundo del buceo; nada de interfaz genérica.
+- 2026-12-15 · Antes de publicar, la dueña prueba el cambio en su copia privada. Publicar siempre necesita su sí.
+- 2026-12-17 · Lo importado nunca entra directo al diario: pasa por la revisión, cada inmersión con su punto.
+- 2026-12-17 · En el móvil el globo va despejado: diario, Explorar, cromos y amigos en la barra de abajo; los combates, dentro de Amigos.
+- 2026-12-17 · Explorar va por zonas (islas, cabos, mares con nombre), y cada zona enseña sus mejores puntos.
+- 2026-12-17 · Claude programa y Codex prueba; Codex también puede programar lo que el tablero le asigne.
