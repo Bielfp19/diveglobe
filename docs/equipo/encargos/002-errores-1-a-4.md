@@ -39,9 +39,9 @@ Pon la condición en un solo sitio (un selector) y úsalo en todas partes. Archi
 Archivos: `src/components/Reviews.tsx`, `supabase/migrations/`, `tests/`.
 
 ## 4. Quitar la línea «Immersions de Diveboard…» (`4-diveboard.png`)
-- [ ] La línea de tipo de punto y sus recuentos (`p.tier` en `SitePanel.tsx`) deja de salir en los puntos públicos.
-- [ ] Se conserva el aviso de posición aproximada (`approx`), solo cuando lo es, y la información de los puntos propios.
-- [ ] La leyenda de colores de la ficha de filtros no se toca.
+- [x] La línea de tipo de punto y sus recuentos (`p.tier` en `SitePanel.tsx`) deja de salir en los puntos públicos.
+- [x] Se conserva el aviso de posición aproximada (`approx`), solo cuando lo es, y la información de los puntos propios.
+- [x] La leyenda de colores de la ficha de filtros no se toca.
 
 ## Pruebas
 `npx tsc -b`, `npx vitest run` y las pruebas de navegador de `AGENTS.md` afectadas (nav, social, tour, screen, cloud, gate, asks, duel y la nueva), en ordenador y móvil, con tus puertos. Ajusta las pruebas que den por hecho el comportamiento antiguo y dilo en el informe.
@@ -63,6 +63,13 @@ _Lo rellena Codex al acabar._
   - Apartado 1 completado; apartados 2–4 siguen pendientes para otras llamadas.
   - **Qué se ha hecho:** hover y foco de las listas de Explorar usan texto oscuro sobre fondo claro; `small.best` se muestra en bloque para separar los tres puntos.
   - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run`, 22 archivos y 230 pruebas correctas; `npm.cmd run build` correcto (con aviso existente de chunk grande). No ejecuté pruebas de navegador; queda pendiente la comprobación visual en ordenador y móvil.
+  - **Fallos encontrados (no arreglados):** ninguno conocido.
+  - **Mejoras propuestas:** ninguna.
+  - **Dudas:** ninguna.
+
+  - Apartado 4 completado en esta llamada; los apartados 2 y 3 siguen pendientes.
+  - **Qué se ha hecho:** en puntos públicos se quitó la fila de categoría y recuentos. El aviso `approx` se muestra por separado solo cuando corresponde. Los puntos propios conservan su categoría, información y aviso; no se modificó la leyenda de filtros.
+  - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run`, 22 archivos y 230 pruebas correctas; `npm.cmd run build` correcto, con aviso de chunk grande. No ejecuté pruebas de navegador; la comprobación visual queda pendiente.
   - **Fallos encontrados (no arreglados):** ninguno conocido.
   - **Mejoras propuestas:** ninguna.
   - **Dudas:** ninguna.

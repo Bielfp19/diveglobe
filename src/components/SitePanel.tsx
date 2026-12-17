@@ -108,7 +108,9 @@ export function SitePanel({ site }: { site: Site }) {
       {coverBy && <small className="by">{coverBy}</small>}
       {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>
-      <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}.</b> {[t(`d_${site.tier}`), ...extra].join('. ')}.</span></p>
+      {site.tier === 'custom'
+        ? <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}.</b> {[t(`d_${site.tier}`), ...extra].join('. ')}.</span></p>
+        : site.approx && <p className="note">{t('approx')}</p>}
       {site.tier === 'custom' && <AskedSite site={site} />}
     </Band>
     {form && <DiveForm initial={{ name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: form }} onClose={() => setForm(null)} />}
