@@ -22,6 +22,15 @@ Capturas fuera de git, en `../DiveGlobe/data/cache/errores/` (solo lectura).
 ## Pruebas
 `npx tsc -b`, `npx vitest run`. Si puedes, `tests/browser/numbers.mjs` (hoy falla por el punto 10).
 
+## Apartado 2 · Revisión de Claude: la agrupación de bolitas
+El cambio de `bunch` en `Globe.tsx` del apartado anterior no vale:
+- [ ] El punto seleccionado vuelve a agruparse al acercarse: antes, con `zoom >= 10`, nada se unía a él. Recupéralo.
+- [ ] Al comparar con cualquier miembro del grupo, los puntos se encadenan y una costa entera acaba en una sola bolita. Vuelve a comparar con un solo centro por grupo.
+- [ ] La separación es la que ocupa de verdad una bolita con su distintivo (parte de 56 px y sube lo justo, unos 80 como mucho), no 120. Los nombres de debajo pueden esconderse (`.hid`); el número y la palabra no se tapan.
+- [ ] Saca `bunch` a `src/lib/globe.ts` con pruebas: tres puntos en fila separados menos que la separación no acaban todos juntos; el seleccionado queda solo con zoom 10 o más; al acercarse, dos puntos distintos se separan.
+
+Ejecuta `npx tsc -b` (el paquete de banderas ya está instalado).
+
 ---
 
 ## Informe de Codex
