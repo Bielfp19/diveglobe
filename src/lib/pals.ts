@@ -4,7 +4,7 @@ import { sync } from '../account'
 import { rpc } from './cloud'
 
 /** Alguien en el buscador o en una solicitud. `state`: amigos, pedida por ti, pedida a ti, o nada. */
-export interface Person { id: string; name: string; color: string; dives: number; common: number; state: 'friend' | 'sent' | 'got' | null; at?: string }
+export interface Person { id: string; name: string; color: string; photo?: string; dives: number; common: number; state: 'friend' | 'sent' | 'got' | null; at?: string }
 export interface Asks { got: Person[]; sent: Person[] }
 
 const st = () => useStore.getState()

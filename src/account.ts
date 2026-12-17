@@ -11,7 +11,7 @@ import { loadFound, settle, type Ask, type Wanted } from './lib/wanted'
 export interface Sent { id: string; code: string; to: string; from: string; opensAt?: string; createdAt: string; openedAt?: string; claimedAt?: string; claimedBy?: string; told: boolean }
 export interface Peek { to: string; from: string; color: string; opensAt?: string; locked: boolean; own: boolean; letter?: string; mine?: boolean; taken?: boolean; dives?: Dive[]; /** Foto de quienes bucearon juntos. */ photo?: string; /** Animales que quien regala tiene verificados en esas inmersiones. */ proof?: string[] }
 interface Won { giver: string; from: string; dives: string[] }
-export interface Hello { name: string; color: string; dives: number; self: boolean; friend: boolean }
+export interface Hello { name: string; color: string; photo?: string; dives: number; self: boolean; friend: boolean }
 const st = () => useStore.getState(), set = (p: Parameters<ReturnType<typeof st>['set']>[0]) => st().set(p)
 
 let cut = new AbortController(), busy: Promise<void> | null = null, starting: Promise<void> | null = null, again = false, shut = false, timer = 0
@@ -112,8 +112,14 @@ export async function waitlist(join: boolean) { try { if (join) await rpc('waitl
 export function doors() { if (cloudOn && st().doors === null) void rpc<boolean>('doors_open').then(o => set({ doors: o }), () => {}) }
 export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
-export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
+export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang; photo?: string }) {
   const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
+}
+export async function savePhoto(photo: string) {
+  const a = st().acct; if (!a) return
+  const old = a.photo; set({ acct: { ...a, photo: photo || undefined } })
+  try { const r = await rpc<Profile>('profile_photo', { photo }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } }) }
+  catch (e) { set({ acct: { ...st().acct!, photo: old } }); throw e }
 }
 
 // ───────────── amigos ─────────────

@@ -180,6 +180,7 @@ details > * + * { margin-top: 14px } summary { cursor: pointer; font: 900 22px/1
 .drop { border: 3px dashed currentColor; border-radius: 22px; padding: 18px; display: grid; gap: 12px } .drop.over { background: var(--w3) } .tools .check input { border-color: var(--ink) }
 .review { display: grid; gap: 14px } .review label { display: grid; gap: 5px; font-weight: 600 } .review label b { font-weight: 800 }
 .profile { margin: 0 } .profile figcaption { font: 900 24px var(--disp); font-stretch: 112%; margin-bottom: 10px } .profile svg { width: 100%; height: auto; touch-action: pan-y; display: block; overflow: visible } .profile text { font: 600 13px 'Archivo Variable', sans-serif; fill: #fff } .profile .grid { stroke: rgba(255, 255, 255, .28); stroke-width: 1 } .profile .wt { fill: var(--w2); opacity: .55 } .profile .ln { fill: none; stroke: #fff; stroke-width: 3.500; stroke-linejoin: round } .profile .cur { stroke: var(--smb); stroke-width: 2 } .profile .pt { fill: var(--smb); stroke: var(--ink); stroke-width: 3 } .profile .val { font: 900 16px var(--disp); paint-order: stroke; stroke: var(--w4); stroke-width: 5px }
+.face { display: block; flex: 0 0 auto; object-fit: cover; border: 3px solid var(--ink); border-radius: 50%; background: var(--pal); }
 
 /* pizarras */
 dialog { border: 0; color: var(--ink); margin: auto } dialog::backdrop { background: rgba(3, 29, 56, .78) }

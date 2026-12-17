@@ -287,6 +287,28 @@ describe('puntos y clasificaciones', () => {
   })
 })
 
+describe('foto de perfil', () => {
+  it('solo la cuenta la cambia y la comparten las respuestas de perfiles visibles', async () => {
+    const a = await d.user('Foto Mar'), b = await d.user('Foto Joan'), photo = 'data:image/jpeg;base64,' + 'A'.repeat(100)
+    await d.rpc(a, 'profile_save', { name: 'Foto Mar' }); await d.rpc(b, 'profile_save', { name: 'Foto Joan' })
+    expect(await d.rpc(a, 'profile_photo', { photo })).toMatchObject({ photo })
+    expect((await d.rpc(b, 'people_find', { q: 'Foto Mar' }))[0]).toMatchObject({ name: 'Foto Mar', photo })
+    await d.rpc(a, 'friend_ask', { who: b }); await d.rpc(b, 'friend_answer', { who: a, yes: true })
+    expect((await d.rpc(b, 'friends_pull'))[0]).toMatchObject({ name: 'Foto Mar', photo })
+    expect((await d.rpc(b, 'score_friends', {})).find((p: any) => p.id === a)).toMatchObject({ photo })
+    await d.rpc(b, 'duel_make', { rival: a, site: { id: 'public-reef', name: 'Public reef', lat: 1, lon: 2, cc: 'XX' }, fauna: [['Mola mola', 1]], team: [{ sci: 'Mola mola' }] })
+    expect((await d.rpc(b, 'duels_mine'))[0].rival).toMatchObject({ name: 'Foto Mar', photo })
+    await push(a, { dives: [dive('avatar-review', { siteId: 'public-reef' })] })
+    await d.rpc(a, 'review_save', { site_id: 'public-reef', stars: 5, body: '' })
+    expect((await d.rpc(b, 'reviews_of', { site_id: 'public-reef' })).list[0]).toMatchObject({ name: 'Foto Mar', photo })
+    await fails(d.rpc(null, 'profile_photo', { photo }), /permission denied/)
+    await fails(d.rpc(a, 'profile_photo', { photo: 'data:text/html;base64,abc' }), /check/)
+    expect((await d.rpc(a, 'profile_photo', { photo: '' })).photo).toBeUndefined()
+    await d.rpc(a, 'profile_photo', { photo }); await d.rpc(a, 'account_delete')
+    expect((await d.db.query<any>('select count(*)::int n from public.profiles where id = $1', [a])).rows[0].n).toBe(0)
+  })
+})
+
 describe('peticiones de punto', () => {
   let nil: string, lluc: string
   const KEY = 'k'.repeat(40), ask = (sid: string, name = 'Mashraba', lat = 28.5, lon = 34.5) => ({ site_id: sid, name, cc: 'EG', lat, lon, how: 'trip' })

@@ -8,7 +8,7 @@ import { del, enqueue, getBlob, getKv, loadAll, outbox, putAll, putBlob, putKv, 
 import { light, thumbOf } from './media'
 
 type Row = Record<string, any> & { id: string; edited: string; gone?: boolean }
-export interface Profile { id: string; name: string; color: string; lang: string; guided: boolean; findable?: boolean; ranking?: boolean }
+export interface Profile { id: string; name: string; color: string; photo?: string; lang: string; guided: boolean; findable?: boolean; ranking?: boolean }
 interface Reply { rev: number; dives: Row[]; sites: Row[]; media: Row[]; profile: Profile }
 
 const num = (x: unknown, lo: number, hi: number) => typeof x === 'number' && x >= lo && x <= hi ? x : undefined
@@ -119,7 +119,7 @@ export async function syncAll(uid: string, fresh: boolean): Promise<Synced> {
   do { const list = (await outbox()).filter(o => !o.key.startsWith('blob/')).slice(0, PAGE); last = await push(list, since); await apply(last); since = Math.max(since, last.rev); await putKv('rev', since); if (list.length < PAGE) break } while (true)
   if (gone.length) await dropPhotos(uid, gone).catch(() => {})
   const old = (await loadAll()).friends, live = new Map(old.filter(f => f.live).map(f => [f.id, f])), list = await rpc<(Omit<Friend, 'dives' | 'at'> & { dives?: Dive[]; rev: number })[]>('friends_pull', { known: Object.fromEntries([...live].map(([k, f]) => [k, f.rev])) })
-  const friends = list.map((f): Friend => ({ id: f.id, name: f.name, color: f.color, shown: f.shown, rev: f.rev, live: true, at: new Date().toISOString().slice(0, 10), dives: f.dives ?? live.get(f.id)?.dives ?? [] })), names = new Set(friends.map(f => f.name.toLowerCase()))
+  const friends = list.map((f): Friend => ({ id: f.id, name: f.name, color: f.color, photo: f.photo, shown: f.shown, rev: f.rev, live: true, at: new Date().toISOString().slice(0, 10), dives: f.dives ?? live.get(f.id)?.dives ?? [] })), names = new Set(friends.map(f => f.name.toLowerCase()))
   // quien ya está en directo sustituye a la foto suelta de su diario que hubiera llegado por enlace
   for (const f of old) if (f.live ? !list.some(x => x.id === f.id) : names.has(f.name.toLowerCase())) await del('friends', f.id)
   await putAll('friends', friends); return { profile: last.profile, friends }

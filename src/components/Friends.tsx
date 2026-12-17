@@ -20,6 +20,10 @@ export const Pal = ({ color, size = 58 }: { color: string; size?: number }) => <
   <path d="M10 34C10 12 46 12 46 34C46 54 38 60 28 60S10 54 10 34Z" fill="#0b1a20" stroke="#0b1a20" strokeWidth="5" /><path d="M16 42C18 56 38 56 40 42Z" fill="#f3c6a0" />
   <path d="M11 24H45C49 24 49 40 44 42H34C32 36 24 36 22 42H12C7 40 7 24 11 24Z" fill={color} stroke="#0b1a20" strokeWidth="4" /><path d="M15 28H41C43 28 43 36 41 38H36C33 31 23 31 20 38H15C13 36 13 28 15 28Z" fill="#8fe3d9" /><path d="M18 31l6-1" stroke="#fff" strokeWidth="3" /></svg>
 
+export function Face({ color, photo, size = 58 }: { color: string; photo?: string; size?: number }) {
+  return photo ? <img className="face" src={photo} alt="" width={size} height={size} style={{ width: size, height: size }} /> : <Pal color={color} size={size} />
+}
+
 async function share(name: string, code: string, text: string): Promise<'shared' | 'copied' | 'file' | 'closed'> {
   if (code.length <= LINK_MAX) {
     const url = inviteUrl(code); if (navigator.share && matchMedia('(pointer: coarse)').matches) try { await navigator.share({ title: 'DiveGlobe', text, url }); return 'shared' } catch (e) { if ((e as Error).name === 'AbortError') return 'closed' }
@@ -58,7 +62,7 @@ function PersonRow({ p, onDone }: { p: Person; onDone: () => void }) {
   const s = useStore(), t = useT(), [busy, setBusy] = useState(false), [bad, setBad] = useState(''), n = (k: number, one: Parameters<typeof t>[0], many: Parameters<typeof t>[0]) => `${k} ${t(k === 1 ? one : many)}`
   const run = async (f: () => Promise<unknown>) => { setBusy(true); setBad(''); try { await f(); onDone() } catch (e) { setBad(/too-many/.test(String((e as Error).message)) ? t('askTooMany') : t('netFail')) } finally { setBusy(false) } }
   const open = () => s.set({ friendId: p.id, panel: 'friend', site: null })
-  return <li className="person"><Pal color={p.color} size={54} /><span className="who"><b>{p.name}</b><small>{[n(p.dives, 'dive1', 'dives'), p.common > 0 && n(p.common, 'commonOne', 'commonN')].filter(Boolean).join(' · ')}</small></span>
+  return <li className="person"><Face color={p.color} photo={p.photo} size={54} /><span className="who"><b>{p.name}</b><small>{[n(p.dives, 'dive1', 'dives'), p.common > 0 && n(p.common, 'commonOne', 'commonN')].filter(Boolean).join(' · ')}</small></span>
     <span className="act">{p.state === 'friend' ? <button className="btn" onClick={open}>{t('seeFriend')}</button>
       : p.state === 'got' ? <><button className="btn primary" disabled={busy} onClick={() => void run(() => answerAsk(p.id, true))}><Check />{t('askYes')}</button><button className="btn" disabled={busy} onClick={() => void run(() => answerAsk(p.id, false))}>{t('askNo')}</button></>
       : p.state === 'sent' ? <><i className="rec">{t('askWait')}</i><button className="link" disabled={busy} onClick={() => void run(() => unask(p.id))}>{t('askUndo')}</button></>
@@ -93,7 +97,7 @@ export function FriendsPanel() {
   const read = async (f?: File) => { if (!f) return; setBad(false); try { const j = JSON.parse(await f.text()); if (j?.app !== 'diveglobe-amic' || typeof j.code !== 'string') throw 0; s.set({ invite: j.code }) } catch { setBad(true) } }
   return <Panel title={t('friends')} className="friends" sub={<LogNav at="friends" />}>
     {s.acct && <AsksBand />}
-    {s.friends.length > 0 ? <Band k={1}><ul className="pals">{s.friends.map(f => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><ChevronRight strokeWidth={3} /></button>
+    {s.friends.length > 0 ? <Band k={1}><ul className="pals">{s.friends.map(f => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Face color={f.color} photo={f.photo} /><span><b>{f.name}</b><small>{f.dives.length} {t(f.dives.length === 1 ? 'dive1' : 'dives')}</small></span><ChevronRight strokeWidth={3} /></button>
       <label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span>{t('onGlobe')}</span></label></li>)}</ul></Band>
       : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t(s.acct ? 'friendsNoneC' : 'friendsNone')}</p></Band>}
     {s.acct && <FindBand />}
@@ -116,7 +120,7 @@ export function FriendPanel({ friend: f }: { friend: Friend }) {
   const group = (id: string, l: Spot[], side?: 'theirs' | 'mine') => { const n = more[id] ?? 6; return <><ul className="spots">{l.slice(0, n).map(p => place(p, side))}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 20 })}>{t('more')}</button>}</> }
   const deal = (id: string, l: Got[], own: boolean) => { const n = more[id] ?? 6; return <><ul className="cards">{l.slice(0, n).map(g => <CardButton key={keyOf(g.sp)} sp={g.sp} n={own ? g.n : undefined} raw={own && !g.ok} />)}</ul>{l.length > n && <button className="btn" onClick={() => setMore({ ...more, [id]: n + 30 })}>{t('more')}</button>}</> }
   return <Panel title={f.name} className="friend" sub={<><LogNav at="friends" /><p className="lead2">{f.live ? t('liveNow') : <>{t('asOf')} {day(f.at)}</>}</p></>}>
-    <Band k={1}><div className="vs"><Pal color={f.color} size={92} /><p className="say"><b>{f.dives.length}</b>{' '}{t(f.dives.length === 1 ? 'dive1' : 'dives')}{mins > 59 && <>, <b>{Math.round(mins / 60)} h</b>{' '}{t('hours')}</>}{lands > 1 && <>, <b>{lands}</b>{' '}{t('countriesN')}</>}, <b>{theirs.size}</b>{' '}{t(theirs.size === 1 ? 'card1' : 'cardsN')}.</p></div></Band>
+    <Band k={1}><div className="vs"><Face color={f.color} photo={f.photo} size={92} /><p className="say"><b>{f.dives.length}</b>{' '}{t(f.dives.length === 1 ? 'dive1' : 'dives')}{mins > 59 && <>, <b>{Math.round(mins / 60)} h</b>{' '}{t('hours')}</>}{lands > 1 && <>, <b>{lands}</b>{' '}{t('countriesN')}</>}, <b>{theirs.size}</b>{' '}{t(theirs.size === 1 ? 'card1' : 'cardsN')}.</p></div></Band>
     {f.live && s.acct && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.set({ duel: { rival: f.id } })}><Swords />{t('duelGo')} {f.name}</button></Band>}
     <Band k="note"><h3>{t('met')} {c.both.length > 0 && <small>{c.both.length}</small>}</h3>{c.both.length ? group('both', c.both) : <p>{t('metNone')}</p>}
       {c.onlyTheirs.length > 0 && <><h4>{f.name}: {t('goTogether').toLowerCase()}</h4>{group('theirs', c.onlyTheirs, 'theirs')}</>}{c.onlyMine.length > 0 && <><h4>{t('onlyYou')}</h4>{group('mine', c.onlyMine, 'mine')}</>}</Band>
