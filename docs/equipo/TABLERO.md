@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Encargo 004: errores 5, 7, 9 y 10 | Codex | `codex/004-errores-5-7-9-10` | `GiftPanel`, `Globe`, `Stats`, `styles.css` |
+| Encargo 004: errores 5, 7, 9 y 10 | Codex | `codex/004-errores-5-7-9-10` | `GiftPanel`, `Globe`, `Stats`, `styles.css` | 2026-12-17 |
 
 ## Para probar
 
