@@ -27,7 +27,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| _Nada ahora mismo._ | | |
+| Esconder la sección de espacio hasta el 80 % | Codex | [003](encargos/003-espacio-solo-al-80.md) |
 
 ## Hecho
 
