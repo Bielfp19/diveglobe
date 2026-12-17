@@ -45,7 +45,7 @@ export function Globe() {
   const spots = useMemo(() => spotsOf(own, byId), [own, byId])
   const focus = !out && (MINE.includes(panel) || panel === 'dive' || play !== null)
   const mineAt = useMemo(() => new Set(spots.map(s => s.key)), [spots])
-  const theirs = useMemo(() => friends.filter(f => f.shown || (panel === 'friend' && f.id === friendId)).flatMap(f => spotsOf(f.dives, byId).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { m: mineAt.has(p.key) ? 1 : 0, f: f.id, id: p.site?.id ?? '', c: f.color, l: f.name.trim().slice(0, 1).toUpperCase(), on: panel !== 'friend' || f.id === friendId ? 1 : .25 } }))), [friends, byId, panel, friendId, mineAt])
+  const theirs = useMemo(() => out ? [] : friends.filter(f => f.shown || (panel === 'friend' && f.id === friendId)).flatMap(f => spotsOf(f.dives, byId).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { m: mineAt.has(p.key) ? 1 : 0, f: f.id, id: p.site?.id ?? '', c: f.color, l: f.name.trim().slice(0, 1).toUpperCase(), on: panel !== 'friend' || f.id === friendId ? 1 : .25 } }))), [out, friends, byId, panel, friendId, mineAt])
 
   const drawMedals = useRef(() => {}); drawMedals.current = () => {
     const m = map.current; if (!m || !ready.current) return

@@ -30,7 +30,7 @@ export function SiteReviews({ site }: { site: Site }) {
         <textarea className="field" rows={3} maxLength={800} value={body} onChange={e => setBody(e.target.value)} placeholder={t('rvHint')} aria-label={t('rvHint')} />
         <div className="row"><button className="btn primary" disabled={!stars || busy}>{t('reviewSave')}</button>{mine && <button type="button" className="btn" onClick={() => setEdit(false)}>{t('cancel')}</button>}</div>
       </form>
-      : mine && <div className="rv mine"><Pal color={mine.color} size={42} /><div><p><b>{t('reviewYours')}</b> <Stars n={mine.stars} /></p>{mine.body && <p className="rvtext">{mine.body}</p>}<div className="row"><button className="btn" onClick={() => setEdit(true)}>{t('reviewEdit')}</button><button className="btn" disabled={busy} onClick={() => void drop()}>{t('remove')}</button></div></div></div>}
+      : mine && <div className="rv mine"><Pal color={mine.color} size={42} /><div><p><b>{t('reviewYours')}</b> <Stars n={mine.stars} /></p>{mine.body && <p className="rvtext">{mine.body}</p>}<div className="row">{dived && <button className="btn" onClick={() => setEdit(true)}>{t('reviewEdit')}</button>}<button className="btn" disabled={busy} onClick={() => void drop()}>{t('remove')}</button></div></div></div>}
     {!dived && r?.n ? <p className="note">{t('reviewsDive')}</p> : null}
     {others.length > 0 && <ul className="rvs">{others.map((x, i) => <li key={i} className="rv"><Pal color={x.color} size={42} /><div><p><b>{x.name}</b> <Stars n={x.stars} /> <small>{day(x.at)}</small></p>{x.body && <p className="rvtext">{x.body}</p>}</div></li>)}</ul>}
     {bad && <p className="msg" role="alert">{t('netFail')} {dived && edit ? t('reviewsSync') : null}</p>}

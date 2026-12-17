@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Errores 1 a 4 (apartados 1, 3 y 4 hechos; 2 implementado, navegador pendiente) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/store.ts`, `src/App.tsx`, `src/components/TopBar.tsx`, `src/components/Dock.tsx`, `src/components/Globe.tsx`, docs equipo | 2026-12-17 |
+| Errores 1 a 4 (apartados 1, 3 y 4 hechos; apartado 2 y revisión de Claude implementados, navegador pendiente) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/store.ts`, `src/App.tsx`, `src/components/TopBar.tsx`, `src/components/Dock.tsx`, `src/components/Globe.tsx`, `src/components/SitePanel.tsx`, `src/components/Reviews.tsx`, `tests/browser/sinsesion.mjs`, docs equipo | 2026-12-17 |
 
 ## Para probar
 

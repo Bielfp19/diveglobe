@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AskedSite } from './AskedSite'
 import { SiteReviews } from './Reviews'
 import { ChevronRight, Clapperboard } from 'lucide-react'
-import { country, placeLine, mediaOf, useStore, useT } from '../store'
+import { country, placeLine, mediaOf, signedOut, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
 import { siteStats } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
@@ -48,6 +48,7 @@ const localDay = () => { const d = new Date(), p = (n: number) => String(n).padS
 
 export function SitePanel({ site }: { site: Site }) {
   const s = useStore(), t = useT()
+  const out = signedOut(s.net)
   const [fauna, setFauna] = useState<Fauna | null>(null), [fail, setFail] = useState(false), [seen, setSeen] = useState<Fauna['list']>([])
   const [sea, setSea] = useState<Awaited<ReturnType<typeof seaNow>>>(null)
   const [group, setGroup] = useState<string | null>(null), [max, setMax] = useState(12), [form, setForm] = useState<string[] | null>(null), [photo, setPhoto] = useState<Photo | null>(null), [markId, setMarkId] = useState(''), { find } = useSpecies()
@@ -75,7 +76,7 @@ export function SitePanel({ site }: { site: Site }) {
   const dec = (x: number) => x.toLocaleString(s.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   useEffect(() => { const c = new AbortController(); setPhoto(null); photosNear(site, c.signal).then(p => setPhoto(p[0] ?? null)).catch(() => {}); return () => c.abort() }, [site])
 
-  const mine = s.dives.filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)), day0 = localDay(), todayDive = mine.find(d => d.date.slice(0, 10) === day0), rare = fauna?.list.filter(x => rarity(x.sp) >= 3).length ?? 0
+  const mine = (out ? [] : s.dives).filter(d => d.siteId === site.id).sort((a, b) => b.date.localeCompare(a.date)), day0 = localDay(), todayDive = mine.find(d => d.date.slice(0, 10) === day0), rare = fauna?.list.filter(x => rarity(x.sp) >= 3).length ?? 0
   const st = siteStats(mine), shots = mediaOf(s.media, s.dives, site.id)
   const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' })
   const beast = [...seen, ...fauna?.list ?? []].find(x => x.sp.photo)?.sp, cover = shots.find(m => m.thumb), markDive = mine.find(d => d.id === markId) ?? mine[0], marked = new Set(markDive?.species.map(n => norm(find(n).sci))), ever = new Map<string, number>()
@@ -107,7 +108,9 @@ export function SitePanel({ site }: { site: Site }) {
       <button className="cover" onClick={() => s.set({ dip: { site, start: 0 } })}><Mask src={coverSrc} onBad={() => coverSrc && setLost(l => [...l, coverSrc])} /><span><Hand sign="down" />{t('dipIn')}</span></button>
       {coverBy && <small className="by">{coverBy}</small>}
       {facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-      <div className="row"><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></div>
+      <div className="row">{out
+        ? <button className="btn primary" onClick={() => s.open('account')}>{t('logHere')}</button>
+        : <><button className="btn primary" onClick={() => setForm([])}>{t('logHere')}</button><MediaButton siteId={site.id} /></>}</div>
       {site.tier === 'custom'
         ? <p className="tier"><i className={`dot ${site.tier}`} /><span><b>{t(`t_${site.tier}`)}.</b> {[t(`d_${site.tier}`), ...extra].join('. ')}.</span></p>
         : site.approx && <p className="note">{t('approx')}</p>}

@@ -98,17 +98,17 @@ export function App() {
           {dive && <DivePanel key={dive.id} dive={dive} />}
           {s.panel === 'filters' && <FiltersPanel />}
           {s.panel === 'about' && <AboutPanel />}
-          {s.panel === 'album' && <AlbumPanel />}
-          {s.panel === 'stats' && <StatsPanel />}
-          {s.panel === 'friends' && <FriendsPanel />}
+          {!out && s.panel === 'album' && <AlbumPanel />}
+          {!out && s.panel === 'stats' && <StatsPanel />}
+          {!out && s.panel === 'friends' && <FriendsPanel />}
           {s.panel === 'account' && <AccountPanel />}
-          {s.panel === 'gift' && <GiftPanel />}
-          {s.panel === 'duels' && <DuelsPanel />}
+          {!out && s.panel === 'gift' && <GiftPanel />}
+          {!out && s.panel === 'duels' && <DuelsPanel />}
           {s.panel === 'explore' && <ExplorePanel />}
           {s.panel === 'zone' && s.zone && <ZonePanel key={s.zone.q} zone={s.zone} />}
           {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
-    <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>
+    {!out && <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>}
     {narrow && !quiet && s.status === 'ready' && <Dock />}
     {s.dip && <Dip key={s.dip.site?.id ?? s.dip.start} />}
     {s.incoming && <MediaReview />}

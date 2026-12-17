@@ -53,11 +53,11 @@ Cualquier otro cambio de diseño. No hagas push ni merge.
 
 ## Revisión de Claude
 Huecos tras revisar `43ed5b4` y `e830090`:
-- [ ] `SitePanel.tsx`: con la sesión caducada (`signedOut`) siguen saliendo tus inmersiones, marcas y «He buceado aquí». No deben salir; «He buceado aquí» y añadir fotos abren la ficha de cuenta.
-- [ ] `Globe.tsx`: los puntos de los amigos (`theirs`) siguen en el globo sin sesión. Ocultarlos, igual que tus fotos sobre el globo.
-- [ ] `App.tsx`: ninguna ficha personal se pinta sin sesión (diario, cromos, cifras, amigos, regalo, combates), tampoco si ya estaba abierta al caducar ni al volver «atrás» (`lib/nav.ts` usa `setState` y se salta `open`).
-- [ ] `Reviews.tsx`: quien ya opinó y no tiene la inmersión ve «Cambiarla», que no hace nada. Quitar ese botón en ese caso (borrar la opinión sí se permite).
-- [ ] La prueba de navegador nueva `tests/browser/sinsesion.mjs` (mira `tests/browser/cloud.mjs` para entrar y salir).
+- [x] `SitePanel.tsx`: con la sesión caducada (`signedOut`) siguen saliendo tus inmersiones, marcas y «He buceado aquí». No deben salir; «He buceado aquí» y añadir fotos abren la ficha de cuenta.
+- [x] `Globe.tsx`: los puntos de los amigos (`theirs`) siguen en el globo sin sesión. Ocultarlos, igual que tus fotos sobre el globo.
+- [x] `App.tsx`: ninguna ficha personal se pinta sin sesión (diario, cromos, cifras, amigos, regalo, combates), tampoco si ya estaba abierta al caducar ni al volver «atrás» (`lib/nav.ts` usa `setState` y se salta `open`).
+- [x] `Reviews.tsx`: quien ya opinó y no tiene la inmersión ve «Cambiarla», que no hace nada. Quitar ese botón en ese caso (borrar la opinión sí se permite).
+- [x] La prueba de navegador nueva `tests/browser/sinsesion.mjs` (mira `tests/browser/cloud.mjs` para entrar y salir).
 
 ## Informe de Codex
 _Lo rellena Codex al acabar._
@@ -74,6 +74,13 @@ _Lo rellena Codex al acabar._
   - **Fallos encontrados (no arreglados):** ninguno conocido.
   - **Mejoras propuestas:** ninguna.
   - **Dudas:** ninguna.
+
+  - Revisión de Claude completada en esta llamada.
+  - **Qué se ha hecho:** se ocultan las inmersiones, las marcas y controles para registrar o añadir fotos de `SitePanel` al caducar la sesión; registrar lleva a cuenta. Se filtran los puntos de amigos del globo sin sesión. `App` deja de renderizar vistas personales retenidas y el diario tras caducar, también cuando la navegación atrás cambia el estado directamente. La opinión propia solo ofrece editar si hay una inmersión en ese punto; borrar sigue disponible. Se añadió `tests/browser/sinsesion.mjs` con comprobaciones de cierre de sesión y acceso al punto.
+  - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run`, 22 archivos y 231 pruebas correctas; `npm.cmd run build` correcto (aviso de chunk grande). No ejecuté navegador; queda pendiente la nueva prueba con nube de juguete en escritorio y móvil.
+  - **Fallos encontrados (no arreglados):** ninguno conocido.
+  - **Mejoras propuestas:** ninguna.
+  - **Dudas para Claude o la dueña:** ninguna.
 
   - Apartado 2 trabajado en esta llamada; queda pendiente la prueba de navegador nueva en ordenador y móvil.
   - **Qué se ha hecho:** se centralizó la detección de sesión caducada en `signedOut` y el store redirige al panel de cuenta al intentar abrir paneles personales o combates; abrir una inmersión también lleva a cuenta. Se ocultan las inmersiones propias, rutas, visitas y sus recuentos en el contador, globo y barras de navegación. La copia sin nube (`net === 'off'`) y las sesiones con cuenta no cambian.
