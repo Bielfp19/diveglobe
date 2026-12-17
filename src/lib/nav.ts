@@ -1,11 +1,12 @@
 import { useStore, type Panel } from '../store'
 import type { Site } from '../types'
+import type { Zone } from './data'
 
 /* Volver atrás: cada ficha que se abre desde otra deja la anterior en un rastro, y «atrás» (el botón de la ficha,
    el gesto del móvil o el del navegador) vuelve a ella. Con la última, cierra. */
-export interface View { panel: Panel; site: Site | null; diveId: string | null; friendId: string | null }
-const view = ({ panel, site, diveId, friendId }: View): View => ({ panel, site, diveId, friendId })
-const key = (v: View) => `${v.panel}:${v.panel === 'site' ? v.site?.id : v.panel === 'dive' ? v.diveId : v.panel === 'friend' ? v.friendId : ''}`
+export interface View { panel: Panel; site: Site | null; diveId: string | null; friendId: string | null; zone: Zone | null }
+const view = ({ panel, site, diveId, friendId, zone }: View): View => ({ panel, site, diveId, friendId, zone })
+const key = (v: View) => `${v.panel}:${v.panel === 'site' ? v.site?.id : v.panel === 'dive' ? v.diveId : v.panel === 'friend' ? v.friendId : v.panel === 'zone' ? v.zone?.q : ''}`
 
 let going = false, armed = false, skip = false
 
@@ -18,6 +19,7 @@ export function back() {
   going = true; useStore.setState({ ...last, trail: s.trail.slice(0, -1) })
   const at = last.panel === 'dive' ? s.dives.find(d => d.id === last.diveId) ?? last.site : last.panel === 'site' ? last.site : null
   if (at?.lat !== undefined && at.lon !== undefined) s.go(at.lat, at.lon, 13.6, 58)
+  else if (last.panel === 'zone' && last.zone) s.go(last.zone.lat, last.zone.lon, last.zone.z)
 }
 
 export function startNav() {

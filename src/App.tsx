@@ -7,6 +7,7 @@ import { TopBar } from './components/TopBar'
 import { SitePanel } from './components/SitePanel'
 import { LogPanel } from './components/LogPanel'
 import { FiltersPanel } from './components/FiltersPanel'
+import { ZonePanel } from './components/ZonePanel'
 import { AboutPanel } from './components/AboutPanel'
 import { Gift } from './components/Gift'
 import { DivePanel } from './components/DivePanel'
@@ -103,6 +104,7 @@ export function App() {
           {s.panel === 'gift' && <GiftPanel />}
           {s.panel === 'duels' && <DuelsPanel />}
           {s.panel === 'explore' && <ExplorePanel />}
+          {s.panel === 'zone' && s.zone && <ZonePanel key={s.zone.q} zone={s.zone} />}
           {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
     <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>

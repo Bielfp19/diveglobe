@@ -36,7 +36,7 @@ export function TopBar() {
   const spots = places.filter(p => !known.has(norm(p.name))), nearby = (p: Place) => s.sites.filter(x => x.tier !== 'feature' && Math.abs(x.lat - p.lat) < .14 && Math.abs(x.lon - p.lon) < .18).length
   // un lugar que se llama justo así pasa por delante de puntos solo parecidos
   const loose = found.length > 0 && !found.some(x => [x.name, ...x.alt].some(a => norm(a).includes(norm(q)))), first = spots.some(p => norm(p.name).startsWith(norm(q))) && (loose || spots.some(p => norm(p.name) === norm(q)) && !found.some(x => norm(x.name) === norm(q)))
-  const toZone = (z: Zone) => { s.open(null); s.go(z.lat, z.lon, z.z); done() }
+  const toZone = (z: Zone) => { s.openZone(z); done() }
   const f = s.filters, active = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   const on: [string, string, () => void][] = []
   if (f.species) on.push(['species', commonName(f.species, s.lang) ?? f.species.sci, () => void s.seek(null)])

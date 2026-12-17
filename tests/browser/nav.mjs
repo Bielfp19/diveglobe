@@ -48,7 +48,14 @@ for (const viewport of [{ width: 1366, height: 820 }, { width: 390, height: 844 
   const first = await p.locator('.explore .spots').first().textContent(); ok(`${w} por descubrir`, await p.locator('.explore .spots').first().locator('li').count() >= 3)
   await p.locator('.explore .btn', { hasText: /altres|otros|other/i }).click(); await p.waitForTimeout(300); ok(`${w} «otros» cambia la lista`, (await p.locator('.explore .spots').first().textContent()) !== first)
   ok(`${w} donde han bajado los amigos`, (await p.locator('.explore .spots').last().locator('.who').count()) > 0)
-  await p.locator('.explore .btn.primary').click(); await p.locator('.panel.site').waitFor(); ok(`${w} al azar abre una ficha`, true, await title())
+  // por zonas: «por descubrir» son zonas; la ficha de zona lleva a sus puntos, y atrás vuelve a ella
+  await p.locator('.explore .spots.areas .go').first().click(); await p.locator('.panel.zone').waitFor(); const zt = await title()
+  ok(`${w} la zona tiene sus mejores puntos`, await p.locator('.zone .spots li').count() >= 3, zt); await p.waitForTimeout(600); await p.screenshot({ path: `${dir}/nav-zone-${w}.png` })
+  await p.locator('.zone .spots .go').first().click(); await p.locator('.panel.site').waitFor()
+  await p.locator('.panel .backp >> visible=true').click(); await p.waitForTimeout(400); ok(`${w} del punto vuelve a la zona`, await title() === zt)
+  await p.locator('.zone .btn', { hasText: /altra|otra|another/i }).click(); await p.waitForTimeout(400); ok(`${w} «otra zona» cambia de zona`, await p.locator('.panel.zone').count() === 1 && await title() !== zt, await title())
+  await p.locator('.panel .backp >> visible=true').click(); await p.waitForTimeout(400); await p.locator('.panel .backp >> visible=true').click(); await p.waitForTimeout(400)
+  await p.locator('.explore .btn.primary').click(); await p.locator('.panel.zone').waitFor(); ok(`${w} «llévame a una zona» abre una zona`, true, await title())
   if (w < 720) {
     ok(`${w} barra con cinco destinos`, await p.locator('.dock button').count() === 5)
     const tab = await p.locator('.dock [data-go=album]').boundingBox(), mid = await p.locator('.dock .mylog').boundingBox(); ok(`${w} el diario sobresale`, mid.y < tab.y - 8 && mid.width > tab.width, JSON.stringify([mid, tab])); ok(`${w} sin botón de diario arriba`, await p.locator('.acts .mylog').count() === 0)

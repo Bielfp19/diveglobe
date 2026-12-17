@@ -1,5 +1,6 @@
 import type { Site, Tier } from '../types'
 import { alike, km, norm } from './geo'
+import { zoneKm } from './zones'
 import type { Lang } from '../i18n'
 import { placeTowns, regionKeys, setTowns, type Towns } from './towns'
 
@@ -141,8 +142,6 @@ export function typos(a: string, b: string, max: number): number {
 const RANK: Record<Tier, number> = { custom: 0, dive: 0, diveboard: 2, survey: 3, feature: 4 }
 /** Las zonas con nombre (islas, ciudades, mares), en cuanto se han cargado: sirven para buscar puntos por lugar. */
 let zonesNow: Zone[] = []
-/** Radio de una zona según el zoom con que se enseña. */
-const zoneKm = (z: Zone) => Math.min(400, 20000 / 2 ** z.z)
 export function buildSearch(sites: Site[]) {
   const ix = sites.map(s => ({ s, k: [s.name, ...s.alt].map(norm).filter(Boolean) }))
   return (q: string, max = 8): Site[] => {
