@@ -3,15 +3,15 @@
 - **Origen:** la dueña (documento de errores), repartido por Claude
 - **Para:** Codex
 - **Rama:** `codex/002-errores-1-a-4`
-- **Estado:** pendiente
+- **Estado:** en curso
 
 Las capturas están fuera de git, en `../DiveGlobe/data/cache/errores/` (solo lectura). No las copies al repositorio.
 Un commit por cada apartado.
 
 ## 1. Explorar: al pasar el ratón, la zona no se ve (`1-explorar.png`)
-- [ ] Al pasar el ratón (y con el foco del teclado) sobre una zona de «Per descobrir», todo su texto se lee bien: hoy queda blanco sobre blanco.
-- [ ] Revisa las demás listas `.spots` sobre fondo oscuro (amigos, ficha de zona).
-- [ ] En la misma captura: los tres mejores puntos (`small.best`) van en su propia línea, no pegados a «punts de busseig».
+- [x] Al pasar el ratón (y con el foco del teclado) sobre una zona de «Per descobrir», todo su texto se lee bien: hoy queda blanco sobre blanco.
+- [x] Revisa las demás listas `.spots` sobre fondo oscuro (amigos, ficha de zona).
+- [x] En la misma captura: los tres mejores puntos (`small.best`) van en su propia línea, no pegados a «punts de busseig».
 
 Archivos: `src/styles.css`, `src/components/Explore.tsx`.
 
@@ -60,3 +60,9 @@ _Lo rellena Codex al acabar._
 - **Fallos encontrados (no arreglados):**
 - **Mejoras propuestas:**
 - **Dudas para Claude o la dueña:**
+  - Apartado 1 completado; apartados 2–4 siguen pendientes para otras llamadas.
+  - **Qué se ha hecho:** hover y foco de las listas de Explorar usan texto oscuro sobre fondo claro; `small.best` se muestra en bloque para separar los tres puntos.
+  - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run`, 22 archivos y 230 pruebas correctas; `npm.cmd run build` correcto (con aviso existente de chunk grande). No ejecuté pruebas de navegador; queda pendiente la comprobación visual en ordenador y móvil.
+  - **Fallos encontrados (no arreglados):** ninguno conocido.
+  - **Mejoras propuestas:** ninguna.
+  - **Dudas:** ninguna.

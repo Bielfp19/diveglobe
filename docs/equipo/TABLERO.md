@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| _Nada ahora mismo._ | | | | | |
+| Errores 1 a 4 (apartado 1 hecho; 2–4 pendientes) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/styles.css`, docs equipo | 2026-12-17 |
 
 ## Para probar
 
