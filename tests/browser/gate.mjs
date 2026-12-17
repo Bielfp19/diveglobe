@@ -15,15 +15,15 @@ for (const phone of [false, true]) {
   await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 }); await seed(p, { photos: false, video: true }); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1500); await shut()
 
   ok(`${pre} botón Entra arriba`, await p.locator('.acts .inbtn').isVisible()); ok(`${pre} la barra cabe`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.acts > *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1))); await shot('barra')
+  // sin sesión solo queda el globo: lo personal abre la ficha de la cuenta
   await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(900); await shot('diario-fuera')
-  ok(`${pre} entrar va primero`, await p.locator('.log .inband').evaluate(e => !!(e.compareDocumentPosition(document.querySelector('.log .sum')) & Node.DOCUMENT_POSITION_FOLLOWING)))
-  ok(`${pre} sin botones de apuntar`, await p.locator('.log .sum .addm').count() === 0 && !(await p.locator('.log .sum').textContent()).includes('Apuntar'))
-  ok(`${pre} importar pide entrar`, await p.locator('.log .tools .drop .google').count() === 1 && await p.locator('.log .tools input[type=file]').count() === 0)
-  await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700)
-  await p.locator('.dive .addm > .btn').click(); await p.waitForTimeout(300); ok(`${pre} fotos piden entrar`, await p.locator('.dive .addm-menu .google').count() === 1 && await p.locator('.dive .addm-menu input[type=file]').count() === 0); await shot('fotos-fuera')
-  await p.locator('.dive .link').first().click(); await p.locator('.panel.site').waitFor(); await p.waitForTimeout(800)
-  await p.locator('.site .look .btn.primary').first().click(); await p.waitForTimeout(600); ok(`${pre} apuntar aquí pide entrar`, await p.locator('dialog[open] .google').count() === 1 && await p.locator('dialog[open] input[name=depth]').count() === 0); await shot('apuntar-fuera')
-  await shut(); ok(`${pre} se cierra`, await p.locator('dialog[open]').count() === 0)
+  ok(`${pre} el diario abre la cuenta`, await p.locator('.panel.account .google').count() === 1 && await p.locator('.panel.log').count() === 0)
+  ok(`${pre} sin cifras propias`, await p.locator('.mylog i').count() === 0)
+  await p.goto(url); await p.locator('.count').waitFor(); await p.waitForTimeout(800); await shut()
+  await p.locator('.search input').fill('thistlegorm'); await p.locator('.results button').first().click(); await p.locator('.panel.site').waitFor(); await p.waitForTimeout(800)
+  ok(`${pre} punto sin nada propio`, await p.locator('.panel.site .story, .panel.site .markin, .panel.site input[type=file]').count() === 0)
+  await p.locator('.site .row .primary').first().click(); await p.waitForTimeout(600); ok(`${pre} apuntar aquí pide entrar`, await p.locator('.panel.account .google').count() === 1 && await p.locator('dialog[open] input[name=depth]').count() === 0); await shot('apuntar-fuera')
+  await p.goto(url); await p.locator('.count').waitFor(); await p.waitForTimeout(800); await shut()
 
   // dentro
   await p.locator('.acts .inbtn').click(); await p.waitForTimeout(600); await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor()

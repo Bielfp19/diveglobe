@@ -18,7 +18,7 @@ const tag = Date.now().toString(36), as = async (q, who) => { const u = new URL(
 const A = await open(), p = A.p
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 60000 }); await seed(p); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1500)
 await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(900); await shot('entrar', p)
-await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor(); await as(p, 'Biel'); await p.locator('.count').waitFor(); await p.waitForTimeout(6000)
+await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor(); await as(p, 'Biel'); await p.locator('.count').waitFor(); await p.waitForTimeout(6000)
 ok('la dirección vuelve limpia', !p.url().includes('code='), p.url()); ok('con diario propio no salta la guía', await p.locator('.stepd').count() === 0)
 await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(800); ok('franja con su nombre', (await p.locator('.me b').textContent()) === 'Biel', await p.locator('.me small').textContent()); await shot('diario-dentro', p)
 await p.locator('.me').click(); await p.waitForTimeout(700); await shot('cuenta', p); await wide('cuenta', p); await p.locator('.masks button').nth(3).click(); await p.waitForTimeout(700)
@@ -55,6 +55,9 @@ await p.reload(); await p.locator('.hello[open]').waitFor({ timeout: 30000 }); a
 
 // ── opiniones: Biel puntúa un punto y Ona lo ve
 const thistle = async q => { await q.locator('.shut:not(.backp):visible').click().catch(() => {}); await q.locator('.search input').fill('thistlegorm'); await q.locator('.results button').first().click(); await q.locator('.panel.site .reviews').waitFor({ timeout: 15000 }); await q.locator('.panel.site .reviews').scrollIntoViewIfNeeded() }
+// solo opina quien ha buceado el punto: Biel apunta antes una inmersión allí y espera a que suba
+await p.locator('.shut:not(.backp):visible').click().catch(() => {}); await p.locator('.search input').fill('thistlegorm'); await p.locator('.results button').first().click(); await p.locator('.panel.site .row .primary').click(); await p.locator('dialog input[name=depth]').fill('28'); await p.locator('dialog input[name=min]').fill('40'); await p.locator('dialog[open] form .btn.primary').click(); await p.waitForTimeout(6000)
+while (await p.locator('dialog[open]').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400) }
 await thistle(p); await p.locator('.reviews .rate button').nth(3).click(); await p.locator('.reviews textarea').fill('Barco entero a 30 m; mejor a primera hora.'); await p.locator('.reviews .rv-form .primary').click(); await p.locator('.reviews .rv.mine').waitFor({ timeout: 10000 }); await shot('opinion', p); ok('la opinión cabe en la pantalla', await p.locator('.reviews').evaluate(b => [...b.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1 })))
 await thistle(q); await q.locator('.reviews .rvs .rv').first().waitFor({ timeout: 10000 }); ok('Ona ve la opinión de Biel', (await q.locator('.reviews .rvs .rv b').first().textContent()) === 'Biel' && (await q.locator('.reviews .rvs').textContent()).includes('primera hora')); await shot('opinion-otra', q)
 
@@ -68,7 +71,7 @@ await r.goto('about:blank'); await r.goto(hola); await r.locator('.hello .google
 await C.ctx.close()
 
 // ── mismo Biel en otro aparato: diario y fotos
-const D = await open(), s = D.p; await s.goto(url); await s.locator('.count').waitFor({ timeout: 60000 }); await s.locator('.mylog >> visible=true').click(); await s.locator('.log .google >> nth=0').click(); await s.getByText('Entrada de prueba').waitFor(); await as(s, 'Biel'); await s.locator('.count').waitFor({ timeout: 60000 }); const t0 = Date.now(); let got
+const D = await open(), s = D.p; await s.goto(url); await s.locator('.count').waitFor({ timeout: 60000 }); await s.locator('.mylog >> visible=true').click(); await s.locator('.account .google').click(); await s.getByText('Entrada de prueba').waitFor(); await as(s, 'Biel'); await s.locator('.count').waitFor({ timeout: 60000 }); const t0 = Date.now(); let got
 const count = () => s.evaluate(async () => { const n = localStorage.getItem('db') ?? 'diveglobe', d = await new Promise(r => { const o = indexedDB.open(n); o.onsuccess = () => r(o.result) }), all = k => new Promise(r => { const q = d.transaction(k).objectStore(k).getAll(); q.onsuccess = () => r(q.result) }); const m = await all('media'); return { dives: (await all('dives')).length, media: m.length, thumbs: m.filter(x => x.thumb).length } })
 do { await s.waitForTimeout(1500); got = await count() } while (got.thumbs < 5 && Date.now() - t0 < 45000)
 ok('diario y fotos en el segundo aparato', got.dives > 5 && got.thumbs === 5, JSON.stringify(got) + ` en ${Math.round((Date.now() - t0) / 1000)} s`); await s.locator('.mylog >> visible=true').click(); await s.waitForTimeout(1200); await shot('segon', s)
@@ -76,7 +79,7 @@ ok('diario y fotos en el segundo aparato', got.dives > 5 && got.thumbs === 5, JS
 await s.locator('.me').click(); const del = s.locator('.account .danger'); await del.click(); await s.waitForTimeout(300); await shot('esborrar', s); /* con una sincronización en marcha, que es cuando se podía quedar a medias */ await s.evaluate(() => dispatchEvent(new Event('online'))); await s.waitForTimeout(320); await del.click(); await s.locator('.me').waitFor({ state: 'detached', timeout: 20000 }).catch(() => {}); await s.waitForTimeout(2500); ok('cuenta borrada: se sale y no queda diario', await s.locator('.me').count() === 0); await s.locator('.mylog >> visible=true').click(); await s.waitForTimeout(500); ok('diario vacío', await s.locator('.log .dives li').count() === 0)
 await p.evaluate(() => dispatchEvent(new Event('online'))); await p.waitForTimeout(3000)
 // ── alguien sin inmersiones: la guía trae tres de ejemplo y se las lleva al acabar, sin guardarlas nunca
-const E = await open(), e = E.p; await e.goto(url); await e.locator('.count').waitFor({ timeout: 60000 }); await e.locator('.mylog >> visible=true').click(); await e.locator('.log .google >> nth=0').click(); await e.getByText('Entrada de prueba').waitFor(); await as(e, 'Nil')
+const E = await open(), e = E.p; await e.goto(url); await e.locator('.count').waitFor({ timeout: 60000 }); await e.locator('.mylog >> visible=true').click(); await e.locator('.account .google').click(); await e.getByText('Entrada de prueba').waitFor(); await as(e, 'Nil')
 await e.locator('.suit').waitFor({ timeout: 30000 }); await e.locator('.suit .masks button').nth(1).click(); await e.locator('.suit .huge2').click(); await e.locator('.coach.at-globe').waitFor(); await e.locator('.panel.site').waitFor({ timeout: 15000 })
 const stored = () => e.evaluate(async () => { const n = localStorage.getItem('db') ?? 'diveglobe', d = await new Promise(r => { const o = indexedDB.open(n); o.onsuccess = () => r(o.result) }); return new Promise(r => { const q = d.transaction('dives').objectStore('dives').getAll(); q.onsuccess = () => r(q.result.length) }) })
 await e.locator('.coach .primary').click(); await e.locator('.coach.at-log').waitFor(); await e.locator('.coach .primary').click(); await e.locator('.coach.at-diary').waitFor(); await e.waitForTimeout(900); await shot('guia-ejemplo', e)
