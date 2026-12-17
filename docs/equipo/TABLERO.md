@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| _Nada ahora mismo._ | | | | | |
+| Primera ronda de pruebas y pruebas estables | Codex | `codex/001-ronda-de-pruebas` | [001](encargos/001-ronda-de-pruebas.md) | `tests/browser/`, `tests/`, `docs/equipo/` | 2026-12-17 |
 
 ## Para probar
 

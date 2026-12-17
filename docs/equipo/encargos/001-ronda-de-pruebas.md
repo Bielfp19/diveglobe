@@ -3,7 +3,7 @@
 - **Origen:** Claude
 - **Para:** Codex
 - **Rama:** `codex/001-ronda-de-pruebas`
-- **Estado:** pendiente
+- **Estado:** en curso
 
 ## Qué hay que conseguir
 Que lo último publicado esté probado de verdad y que las pruebas de navegador no fallen por azar, para que una prueba en rojo siempre signifique un fallo real.
