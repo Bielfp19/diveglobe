@@ -27,6 +27,9 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Tarea | Para | Encargo |
 |---|---|---|
+| Errores 5, 7, 9 y 10 (foto del regalo, bolitas del globo, sellos, años) | Codex | [004](encargos/004-errores-5-7-9-10.md) |
+| Foto de perfil (fila 8) | Codex | [005](encargos/005-foto-de-perfil.md) |
+| Regalo que explica DiveGlobe (6), dibujos de especies (11), comentarios con IA (12), datos avanzados (13) | Claude, con plan aprobado | — |
 | Esconder la sección de espacio hasta el 80 % | Codex | [003](encargos/003-espacio-solo-al-80.md) |
 
 ## Hecho
