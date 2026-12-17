@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AskedSite } from './AskedSite'
 import { SiteReviews } from './Reviews'
+import { Face } from './Friends'
 import { ChevronRight, Clapperboard } from 'lucide-react'
 import { country, placeLine, mediaOf, signedOut, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
@@ -17,7 +18,6 @@ import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
 import { WhoButton } from './Who'
 import { Mission, SiteQuest } from './Card'
-import { Pal } from './Friends'
 import type { Site } from '../types'
 
 const ORDER = ['shark', 'ray', 'turtle', 'mammal', 'seahorse', 'octopus', 'fish', 'slug', 'coral', 'crab', 'star', 'jelly', 'snake', 'bird', 'mollusc', 'sponge', 'tunicate', 'worm', 'other']
@@ -125,7 +125,7 @@ export function SitePanel({ site }: { site: Site }) {
       {shots.length > 0 && <><h4>{t('mediaT')}</h4><MediaGrid items={shots} site={site} /><div className="row"><WhoButton items={shots} />{shots.length > 1 && <button className="btn" onClick={() => s.set({ reel: { dives: mine.map(d => d.id), loose: [site.id], title: site.name } })}><Clapperboard />{t('filmSite')}</button>}</div></>}
       {ever.size > 0 && <><h4>{t('seenBy')}</h4><ul className="fauna">{[...ever].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, c]) => <Animal key={k} sp={find(st.seen.find(([n]) => norm(find(n).sci) === k)![0])} note={mine.length > 1 ? `${c} / ${mine.length}` : undefined} />)}</ul></>}
     </Band>}
-    {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
+    {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Face color={f.color} photo={f.photo} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
     {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /><WhoButton items={shots} /></Band>}
     {site.tier !== 'custom' && s.net !== 'off' && <SiteReviews site={site} />}
 

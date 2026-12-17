@@ -11,7 +11,7 @@ import { showInWorld } from '../account'
 import { Band, Panel } from './Panel'
 import { LogNav, ReefFloor } from './Album'
 import { Stamp, inkDate } from './Gear'
-import { Pal } from './Friends'
+import { Face } from './Friends'
 import { questOf, useMine } from './Card'
 import { useSpecies } from './Species'
 import { GoogleButton, useGate } from './Account'
@@ -90,7 +90,7 @@ function Points() {
       {a.unverified > 0 && <p className="note nwarn"><b>{a.unverified}</b> {t(a.unverified === 1 ? 'unverified1' : 'unverifiedN')}: {t('unverifiedHint')}</p>}
     </Band>
     <Band k={4} className="board"><h3>{t('friendsBoard')}</h3>
-      {b.friends.length > 1 ? <ol className="ranks">{b.friends.map((f, i) => <Rank key={f.id} r={{ rank: i + 1, name: f.name, color: f.color, points: f.points, missions: f.missions, me: f.me }} />)}</ol> : <p>{t('friendsBoardNone')}</p>}
+      {b.friends.length > 1 ? <ol className="ranks">{b.friends.map((f, i) => <Rank key={f.id} r={{ rank: i + 1, name: f.name, color: f.color, photo: f.photo, points: f.points, missions: f.missions, me: f.me }} />)}</ol> : <p>{t('friendsBoardNone')}</p>}
     </Band>
     <Band k={5} className="board"><h3>{t('worldBoard')}</h3>
       <p className="note">{t('worldHint')}</p>
@@ -105,5 +105,5 @@ function Points() {
 
 function Rank({ r }: { r: Row }): ReactNode {
   const t = useT(), lang = useStore(s => s.lang)
-  return <li className={r.me ? 'you' : ''}><i className="nrk">{r.rank}</i><Pal color={r.color} size={40} /><span><b>{r.name}{r.me && <small> ({t('youT')})</small>}</b><small>{r.missions > 0 && `${r.missions} ${t(r.missions === 1 ? 'missionDone1' : 'missionsDone')}`}</small></span><em>{r.points.toLocaleString(lang)}</em></li>
+  return <li className={r.me ? 'you' : ''}><i className="nrk">{r.rank}</i><Face color={r.color} photo={r.photo} size={40} /><span><b>{r.name}{r.me && <small> ({t('youT')})</small>}</b><small>{r.missions > 0 && `${r.missions} ${t(r.missions === 1 ? 'missionDone1' : 'missionsDone')}`}</small></span><em>{r.points.toLocaleString(lang)}</em></li>
 }

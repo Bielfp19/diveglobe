@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, RefreshCw } from 'lucide-react'
+import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, ImagePlus, RefreshCw, X } from 'lucide-react'
 import { useStore, useT } from '../store'
-import { accept, doors, forget, login, logout, saveProfile, startGuide, sync, waitlist, type Hello } from '../account'
+import { accept, doors, forget, login, logout, savePhoto, saveProfile, startGuide, sync, waitlist, type Hello } from '../account'
 import { pendingGift, rpc, type Errand, type Space } from '../lib/cloud'
 import { showSpace } from '../lib/space'
 import type { Full, Profile } from '../lib/sync'
 import { COLORS } from '../lib/friends'
 import { Band, Panel, useCalm } from './Panel'
 import { Hand } from './Gear'
-import { Pal } from './Friends'
+import { Face, Pal } from './Friends'
+import { shrinkAvatar } from '../lib/avatar'
 
 /** Sin el amarillo: en el globo es siempre lo tuyo, y los amigos te ven con tu color. */
 export const MASKS = ['#ff9ac1', '#b8f06a', '#4fd8ff', '#c9a8ff', '#ffb066', '#ff5126', '#3b7bff', '#ffffff']
@@ -43,7 +44,7 @@ export const useGate = () => useStore(s => s.net !== 'off' && !s.acct)
 /** Franja del diario: entrar, o quién eres y si está todo guardado. */
 export function AccountBand() {
   const s = useStore(), t = useT(), ago = useAgo(); if (s.net === 'off') return null
-  return s.acct ? <Band k="mine" className="meband"><button className="go me" onClick={() => s.open('account')}><Pal color={s.acct.color} size={60} /><span><b>{s.acct.name}</b><small>{s.net === 'offline' && <CloudOff size={15} />} {ago}</small></span><ChevronRight strokeWidth={3} /></button></Band>
+  return s.acct ? <Band k="mine" className="meband"><button className="go me" onClick={() => s.open('account')}><Face color={s.acct.color} photo={s.acct.photo} size={60} /><span><b>{s.acct.name}</b><small>{s.net === 'offline' && <CloudOff size={15} />} {ago}</small></span><ChevronRight strokeWidth={3} /></button></Band>
     : <Band k="mine" className="inband"><h3>{t('acctT')}</h3><p className="say">{t('acctP')}</p><p>{t('inFirstP')}</p>{s.dives.length > 0 && <p><b>{t('inFirstHave')}</b></p>}<DoorNote /><GoogleButton /></Band>
 }
 
@@ -67,8 +68,10 @@ export function AccountPanel() {
   if (!a) return <Panel title={t('acct')} className="account"><Band k={1}><p className="say">{t('acctP')}</p><DoorNote /><GoogleButton /></Band></Panel>
   const save = (p: Parameters<typeof saveProfile>[0]) => { setBad(false); saveProfile(p).catch(() => setBad(true)) }, rename = (e?: FormEvent) => { e?.preventDefault(); const n = name.trim(); if (n && n !== a.name) save({ name: n }) }
   const run = async (f: () => Promise<void>) => { setBusy(true); setBad(false); try { await f() } catch { setBad(true); setBusy(false) } }
+  const photo = async (file?: File) => { if (!file) return; await run(async () => { const data = await shrinkAvatar(file); await savePhoto(data); setBusy(false) }) }
   return <Panel title={a.name} className="account" sub={<p className="lead2">{a.email}</p>}>
-    <Band k={1}><div className="vs"><Pal color={a.color} size={110} /><div className="col2"><p className="say">{ago}</p><button className="btn" disabled={s.net === 'busy'} onClick={() => void sync()}><RefreshCw className={s.net === 'busy' ? 'spin' : ''} />{t('syncDo')}</button></div></div>{bad && <p className="msg" role="alert">{t('netFail')}</p>}</Band>
+    <Band k={1}><div className="vs"><Face color={a.color} photo={a.photo} size={110} /><div className="col2"><p className="say">{ago}</p><button className="btn" disabled={s.net === 'busy'} onClick={() => void sync()}><RefreshCw className={s.net === 'busy' ? 'spin' : ''} />{t('syncDo')}</button></div></div>{bad && <p className="msg" role="alert">{t('netFail')}</p>}</Band>
+    <Band k="note" className="avatar-edit"><h3>{t('avatarT')}</h3><div className="row"><Face color={a.color} photo={a.photo} size={72} /><label className="btn"><ImagePlus />{t(a.photo ? 'avatarChange' : 'avatarAdd')}<input type="file" accept="image/*" hidden disabled={busy} onChange={e => { void photo(e.target.files?.[0]); e.currentTarget.value = '' }} /></label>{a.photo && <button className="btn" disabled={busy} onClick={() => void run(async () => { await savePhoto(''); setBusy(false) })}><X />{t('avatarRemove')}</button>}</div>{bad && <p className="msg" role="alert">{t('netFail')}</p>}</Band>
     {s.space && showSpace(s.space) && <SpaceBand sp={s.space} />}
     <Band k="note"><h3>{t('maskT')}</h3><MaskPicker value={a.color} onPick={color => save({ color })} />
       <form className="review" onSubmit={rename}><label><span>{t('yourName')}</span><input className="field" value={name} onChange={e => setName(e.target.value)} onBlur={() => rename()} required maxLength={40} autoComplete="given-name" /></label></form></Band>
@@ -116,7 +119,7 @@ export function HelloLive({ job }: { job: Errand }) {
     {job.wait || (d === undefined && !bad) ? <><Hand sign="ok" size={110} /><p id="hl" className="say big" role="status">{t('loading')}</p></>
       : bad ? <><Hand sign="up" size={110} /><p id="hl" className="say big">{t('netFail')}</p><button className="btn primary" onClick={shut}>{t('close')}</button></>
       : !d || d.self || d.friend ? <><Hand sign={d ? 'ok' : 'down'} size={110} /><p id="hl" className="say big">{t(!d ? 'helloGone' : d.self ? 'inSelf' : 'helloAlready')}</p><button className="btn primary" onClick={shut}>{t('close')}</button></>
-      : <><Pal color={color} size={150} /><h2 id="hl">{d.name}</h2><p className="say big">{t('helloT')}</p><p>{t('helloP')}</p>
+      : <><Face color={color} photo={d.photo} size={150} /><h2 id="hl">{d.name}</h2><p className="say big">{t('helloT')}</p><p>{t('helloP')}</p>
         {s.acct ? <div className="row"><button className="btn primary" autoFocus disabled={busy} onClick={take}><Hand sign="ok" />{t('helloYes')}</button><button className="btn" onClick={shut}>{t('later')}</button></div> : <><GoogleButton job={job} /><button className="link" onClick={shut}>{t('later')}</button></>}</>}
   </dialog>
 }
