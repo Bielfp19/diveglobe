@@ -3,6 +3,7 @@ import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, RefreshCw } from '
 import { useStore, useT } from '../store'
 import { accept, doors, forget, login, logout, saveProfile, startGuide, sync, waitlist, type Hello } from '../account'
 import { pendingGift, rpc, type Errand, type Space } from '../lib/cloud'
+import { showSpace } from '../lib/space'
 import type { Full, Profile } from '../lib/sync'
 import { COLORS } from '../lib/friends'
 import { Band, Panel, useCalm } from './Panel'
@@ -68,7 +69,7 @@ export function AccountPanel() {
   const run = async (f: () => Promise<void>) => { setBusy(true); setBad(false); try { await f() } catch { setBad(true); setBusy(false) } }
   return <Panel title={a.name} className="account" sub={<p className="lead2">{a.email}</p>}>
     <Band k={1}><div className="vs"><Pal color={a.color} size={110} /><div className="col2"><p className="say">{ago}</p><button className="btn" disabled={s.net === 'busy'} onClick={() => void sync()}><RefreshCw className={s.net === 'busy' ? 'spin' : ''} />{t('syncDo')}</button></div></div>{bad && <p className="msg" role="alert">{t('netFail')}</p>}</Band>
-    {s.space && <SpaceBand sp={s.space} />}
+    {s.space && showSpace(s.space) && <SpaceBand sp={s.space} />}
     <Band k="note"><h3>{t('maskT')}</h3><MaskPicker value={a.color} onPick={color => save({ color })} />
       <form className="review" onSubmit={rename}><label><span>{t('yourName')}</span><input className="field" value={name} onChange={e => setName(e.target.value)} onBlur={() => rename()} required maxLength={40} autoComplete="given-name" /></label></form></Band>
     <Band k={2}><div className="row"><button className="btn primary" onClick={() => s.open('gift')}><GiftIcon />{t('giftMake')}</button><button className="btn" onClick={() => startGuide('', [])}>{t('guideAgain')}</button></div></Band>

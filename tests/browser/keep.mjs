@@ -44,9 +44,10 @@ if (process.env.FULL) {
 const t0 = Date.now(), wait = Number(process.env.WAIT ?? 360000); let said = 0; while (Date.now() - t0 < wait) { l = await media(); if (l.length && l.every(m => m.kept)) break; if (Date.now() - t0 > said + 30000) { said = Date.now() - t0; console.log(`   … ${Math.round(said / 1000)} s: ${l.filter(m => m.kept).length} de ${l.length} con copia`) } await p.waitForTimeout(4000) }
 ok('cada foto y cada vídeo tiene su copia en la nube', l.length > 0 && l.every(m => m.kept), `${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(l.map(m => [m.kind, m.from, m.kept]))}`)
 // 3. el espacio usado, en la cuenta
-await shut(); await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.meband .go').click(); await p.locator('.account .tank').waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800)
-const used = await p.locator('.account .tank').getAttribute('aria-valuenow').catch(() => null); ok('la cuenta enseña lo que ocupa', used !== null && Number(used) >= 0, `${used} MB · ${await p.locator('.account .tank + .say').textContent().catch(() => '')}`)
-await p.locator('.account .tank').scrollIntoViewIfNeeded().catch(() => {}); await shot('espacio')
+await shut(); await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.meband .go').click(); await p.locator('.account').waitFor({ timeout: 20000 }); await p.waitForTimeout(1800)
+const tank = p.locator('.account .tank'), used = await tank.getAttribute('aria-valuenow').catch(() => null), quota = await tank.getAttribute('aria-valuemax').catch(() => null)
+ok('la cuenta reserva el espacio para cuando hace falta', used === null || quota !== null && Number(used) / Number(quota) >= .79, used === null ? 'oculto' : `${used} MB / ${quota} MB`)
+if (used !== null) { await tank.scrollIntoViewIfNeeded(); await shot('espacio') }
 
 // 4. se rompen los enlaces: GoPro y Google dejan de responder
 await ctx.route(/functions\/v1\/nube\?.*do=(fresh|get)/, r => r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"item"}' }))
