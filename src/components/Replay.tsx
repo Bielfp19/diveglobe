@@ -95,7 +95,7 @@ export function Replay({ dive: d }: { dive: Dive }) {
     <header><div><h2 id="rp-t">{name}</h2><p>{new Date(d.date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'long' })}</p></div><button className="icon" onClick={() => dlg.current?.close()} aria-label={t('close')}><X /></button></header>
     <div className="wrist" aria-hidden="true"><p><b ref={dep}>0</b> m</p><p><span><b ref={clk}>0:00</b></span>{d.temp !== undefined && <span><b>{num(d.temp)}</b> °C</span>}</p></div>
     {shot && <button className="print" key={shot.m.id} onClick={on} aria-label={t('next')}><Clip m={shot} done={() => { st.current.hold = 1 }} /><span>{min(shot.at)}, {num(depthAt(track.pts, shot.at))} m{!shot.exact && <small>{t('about1')}</small>}</span></button>}
-    {over && <div className="up"><Stamp name={name} place={country(site?.cc ?? '', s.lang)} date={inkDate(d.date, s.lang)} type={site?.type} depth={d.maxDepth ? `${num(d.maxDepth)} m` : undefined} /><h2>{t('surfaced')}</h2>
+    {over && <div className="up"><Stamp name={name} place={country(site?.cc ?? '', s.lang)} date={inkDate(d.date, s.lang)} type={site?.type} cc={site?.cc} depth={d.maxDepth ? `${num(d.maxDepth)} m` : undefined} /><h2>{t('surfaced')}</h2>
       {beings.length > 0 && <ul>{[...beings].sort((a, b) => byRarity(a.sp, b.sp)).slice(0, 5).map(b => <li key={b.sp.sci}><Face sp={b.sp} plain /></li>)}</ul>}
       <div className="row"><button className="btn primary" autoFocus onClick={() => seek(0, true)}><RotateCcw />{t('again')}</button><button className="btn" onClick={() => dlg.current?.close()}><Hand sign="ok" />{t('close')}</button></div></div>}
     <footer>

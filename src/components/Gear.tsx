@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactNode, useEffect, useState } from 'react'
 
 /* Todo el equipo está dibujado aquí, con la misma mano: contorno de neopreno, colores planos y puntas redondas. */
 const INK = '#0b1a20', TANK = '#ffd426', SMB = '#ff5126'
@@ -57,15 +57,24 @@ const EDGE = ['M80 4A76 76 0 1 1 79.900 4Z', `M152 80${scallop}Z`, 'M52 5H108L15
 /** Fecha corta de tampón, sin las preposiciones del catalán y del castellano. */
 export const inkDate = (d: string, lang: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ (de|del) /g, ' ').replace(/ d’/g, ' ')
 
-/** Sello de tampón para el diario. Cada punto tiene el suyo: forma, tinta, giro y dibujo salen de su nombre y su tipo. */
-export function Stamp({ name, place, date, depth, type, n = 1 }: { name: string; place?: string; date: string; depth?: string; type?: string | null; n?: number }) {
-  const id = useId(), h = hash(name), size = (s: string) => Math.min(17, 225 / Math.max(8, s.length) * 1.15)
+/** Bandera del país como imagen. Van en un trozo aparte que se pide al pintar el primer sello (y queda guardado para cuando no hay cobertura). */
+function useFlag(cc?: string) {
+  const [all, setAll] = useState<Record<string, string>>()
+  useEffect(() => { if (cc) import('country-flag-icons/string/3x2').then(f => setAll(f as unknown as Record<string, string>)).catch(() => {}) }, [cc])
+  const svg = cc ? all?.[cc] : undefined
+  return svg && `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+/** Sello de tampón para el diario. Cada punto tiene el suyo: forma, tinta y giro salen de su nombre; en el centro, la bandera del país (o el dibujo del tipo si no se sabe cuál es). */
+export function Stamp({ name, place, date, depth, type, cc, n = 1 }: { name: string; place?: string; date: string; depth?: string; type?: string | null; cc?: string; n?: number }) {
+  const id = useId(), flag = useFlag(cc), h = hash(name), size = (s: string) => Math.min(17, 225 / Math.max(8, s.length) * 1.15)
   return <svg className="stamp" viewBox="0 0 160 160" style={{ color: INKS[(h >>> 3) % 4], rotate: `${h % 19 - 9}deg` }} role="img" aria-label={[name, place, date, depth].filter(Boolean).join(', ')}>
     <defs><path id={id + 't'} d="M22 80A58 58 0 0 1 138 80" /><path id={id + 'b'} d="M10.500 80A69.500 69.500 0 0 0 149.500 80" /></defs>
     <path d={EDGE[h % 4]} fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /><circle cx="80" cy="80" r="50" fill="none" stroke="currentColor" strokeWidth="1.800" />
     <g className="st"><text textAnchor="middle" style={{ fontSize: size(name) }}><textPath href={`#${id}t`} startOffset="50%">{name}</textPath></text>
       {place && <text textAnchor="middle" style={{ fontSize: Math.min(14, size(place)) }}><textPath href={`#${id}b`} startOffset="50%">{place}</textPath></text>}</g>
-    <svg x="58" y="36" width="44" height="44"><TypeMark type={type} /></svg>
+    {flag ? <><image href={flag} x="51" y="42" width="58" height="38.700" /><rect x="51" y="42" width="58" height="38.700" fill="none" stroke="currentColor" strokeWidth="2.500" /></>
+      : <svg x="58" y="36" width="44" height="44"><TypeMark type={type} /></svg>}
     <path d="M18 86H142V108H18Z" fill="currentColor" /><text className="sd" x="80" y="102.500" textAnchor="middle">{date}</text>
     <text className="sm" x="80" y="120.500" textAnchor="middle">{[depth, n > 1 ? `×${n}` : ''].filter(Boolean).join('  ')}</text>
   </svg>

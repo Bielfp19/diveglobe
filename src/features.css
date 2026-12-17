@@ -348,7 +348,7 @@
 .mailbox { display: grid; gap: 6px; justify-items: start; margin-top: 12px } .note.doors { font-weight: 700; background: var(--tank); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 9px 12px }
 .gphoto .shot .icon { background: var(--foam); border: 3px solid var(--ink) }
 .bars li.edge small { visibility: visible }
-@media (max-width: 719px) { .bars li:not(.edge) small { visibility: hidden } }
+@media (max-width: 719px) { .bars ol.dense li:not(.edge) small { visibility: hidden } }
 /* opiniones */
 .stars5 { display: inline-flex; gap: 1px; vertical-align: -2px } .stars5 svg { color: var(--ink); fill: transparent } .stars5 .on { fill: var(--tank) }
 .reviews h3 small { display: inline-flex; align-items: center; gap: 6px; font-size: 16px } .rate { display: flex; gap: 4px } .rate button { padding: 2px; border-radius: 12px; color: var(--ink) } .rate button svg { fill: var(--foam); stroke-width: 2.4 } .rate .on svg { fill: var(--tank) } .rate button:focus-visible { outline: 3px solid var(--ink) }

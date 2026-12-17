@@ -18,7 +18,7 @@ export function Journey() {
   const d = cur.spot.dives, ids = new Set(d.map(x => x.id)), pics = s.media.filter(m => m.thumb && (m.siteId === cur.spot.site?.id || (m.diveId && ids.has(m.diveId)))).slice(0, 5), deep = Math.max(0, ...d.map(x => x.maxDepth ?? 0)), seen = [...new Set(d.flatMap(x => x.species))]
   return <section className="journey" aria-label={t('relive')} aria-live="polite">
     <div className="card" key={i}>
-      <Stamp name={cur.spot.site?.name ?? d[0].name} place={country(cur.tr.cc, s.lang)} date={inkDate(d[0].date, s.lang)} depth={deep ? `${deep.toLocaleString(s.lang)} m` : undefined} type={cur.spot.site?.type} />
+      <Stamp name={cur.spot.site?.name ?? d[0].name} place={country(cur.tr.cc, s.lang)} date={inkDate(d[0].date, s.lang)} depth={deep ? `${deep.toLocaleString(s.lang)} m` : undefined} type={cur.spot.site?.type} cc={cur.tr.cc} />
       <div><p>{[country(cur.tr.cc, s.lang), new Date(d[0].date.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { month: 'long', year: 'numeric' })].filter(Boolean).join(', ')}</p>
         <h2>{cur.spot.site?.name ?? (d[0].name || t('undated'))}</h2>
         <p>{[`${d.length} ${t(d.length === 1 ? 'dive1' : 'dives')}`, deep ? `${deep.toLocaleString(s.lang)} m` : '', seen.slice(0, 3).map(name).join(', ')].filter(Boolean).join(', ')}</p></div>

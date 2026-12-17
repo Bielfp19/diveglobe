@@ -36,7 +36,7 @@ export function StatsPanel() {
     </Band>
 
     {pass.length > 0 && <Band k="note" className="pass"><h3>{t('passportT')}</h3>
-      <div className="stamps">{pass.map(c => <Stamp key={c.cc} name={country(c.cc, s.lang)} place={[`${c.n} ${t(c.n === 1 ? 'dive1' : 'dives')}`, c.zones > 1 && `${c.zones} ${t('zonesN')}`].filter(Boolean).join(' · ')} date={inkDate(c.first, s.lang)} type={c.type} depth={m(c.deep)} />)}</div>
+      <div className="stamps">{pass.map(c => <Stamp key={c.cc} name={country(c.cc, s.lang)} place={[`${c.n} ${t(c.n === 1 ? 'dive1' : 'dives')}`, c.zones > 1 && `${c.zones} ${t('zonesN')}`].filter(Boolean).join(' · ')} date={inkDate(c.first, s.lang)} type={c.type} cc={c.cc} depth={m(c.deep)} />)}</div>
     </Band>}
 
     {s.dives.length > 0 && <Band k="note" className="recs"><h3>{t('recordsT')}</h3>
@@ -68,7 +68,7 @@ function Rec({ k, v, d }: { k: Key; v: string; d: Dive }) {
 function Years({ l, label, unit }: { l: [number, number][]; label: string; unit: (x: number) => string }) {
   const top = Math.max(...l.map(x => x[1])), best = l.findIndex(x => x[1] === top), ticks = yearLabelIndices(l.length)
   return <figure className="bars"><figcaption>{label}</figcaption>
-    <ol>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={`${i === best ? 'lab ' : ''}${ticks.has(i) ? 'tick ' : ''}${i === 0 || i === l.length - 1 ? 'edge' : ''}`}>
+    <ol className={l.length > 6 ? 'dense' : ''}>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={`${i === best ? 'lab ' : ''}${ticks.has(i) ? 'tick ' : ''}${i === 0 || i === l.length - 1 ? 'edge' : ''}`}>
       <b>{x}</b><i style={{ height: `${x / top * 100}%` }} /><small>{y}</small></li>)}</ol>
   </figure>
 }
