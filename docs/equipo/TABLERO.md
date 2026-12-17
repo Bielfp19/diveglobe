@@ -33,6 +33,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-17 | `11aa904` | Publicado: errores 1 a 4; migraciones de Supabase al día |
 | 2026-12-17 | `6caa45f` | Errores 1 a 4 (encargo 002) |
 | 2026-12-17 | `bf83a6a` | Encargo 001: prueba de la franja de filtros y pruebas estables |
 | 2026-12-17 | `40c5a5f` | Publicado en la web todo lo anterior |
