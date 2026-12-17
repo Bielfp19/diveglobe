@@ -6,7 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Errores 1 a 4 (apartados 1 y 4 hechos; 2–3 pendientes) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/styles.css`, `src/components/SitePanel.tsx`, docs equipo | 2026-12-17 |
+| Errores 1 a 4 (apartados 1, 3 y 4 hechos; 2 pendiente) | Codex | `codex/002-errores-1-a-4` | [002](encargos/002-errores-1-a-4.md) | `src/components/Reviews.tsx`, `src/i18n.ts`, `supabase/migrations/`, `tests/backend.test.ts`, docs equipo | 2026-12-17 |
 
 ## Para probar
 
@@ -27,7 +27,7 @@ _Todavía ninguna._
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Errores 1 a 4 (apartados 2 y 3 pendientes) | Codex | [002](encargos/002-errores-1-a-4.md) |
+| Errores 1 a 4 (apartado 2 pendiente) | Codex | [002](encargos/002-errores-1-a-4.md) |
 | Primera ronda de pruebas y pruebas estables (`new`, `asks`) | Codex | [001](encargos/001-ronda-de-pruebas.md) |
 
 ## Hecho

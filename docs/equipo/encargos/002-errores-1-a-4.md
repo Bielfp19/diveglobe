@@ -30,11 +30,11 @@ Decisión de la dueña: en la web con nube, quien no ha entrado solo ve el globo
 Pon la condición en un solo sitio (un selector) y úsalo en todas partes. Archivos: `src/store.ts`, `src/account.ts`, `App.tsx`, `TopBar.tsx`, `Dock.tsx`, `Globe.tsx`, `SitePanel.tsx`, `ZonePanel.tsx`, `Explore.tsx`.
 
 ## 3. Solo opina quien ha buceado allí (`3-opiniones.png`)
-- [ ] Sin ninguna inmersión registrada en ese punto: no hay estrellas ni caja de texto. Se ven la media y los comentarios si los hay; si no hay ninguno, la sección de opiniones no sale.
-- [ ] Con una inmersión en el punto: como hoy.
-- [ ] El servidor también lo exige: migración nueva en `supabase/migrations/` (nombre posterior al último) para que `review_save` rechace a quien no tiene una inmersión con ese `site_id` en `public.dives`, y lo mismo en el servidor de juguete si hace falta. Cuida que una inmersión recién guardada y aún sin subir no dé un error confuso.
-- [ ] Prueba de la base de datos en `tests/backend.test.ts`.
-- [ ] En el informe, avisa de que la dueña tiene que ejecutar la migración en Supabase antes de publicar.
+- [x] Sin ninguna inmersión registrada en ese punto: no hay estrellas ni caja de texto. Se ven la media y los comentarios si los hay; si no hay ninguno, la sección de opiniones no sale.
+- [x] Con una inmersión en el punto: como hoy.
+- [x] El servidor también lo exige: migración nueva en `supabase/migrations/` para que `review_save` rechace a quien no tiene una inmersión con ese `site_id` en `public.dives`. Si la inmersión local aún no se ha sincronizado, el aviso indica que espere a la sincronización.
+- [x] Prueba de la base de datos en `tests/backend.test.ts`.
+- [x] En el informe, avisa de que la dueña tiene que ejecutar la migración en Supabase antes de publicar.
 
 Archivos: `src/components/Reviews.tsx`, `supabase/migrations/`, `tests/`.
 
@@ -66,6 +66,13 @@ _Lo rellena Codex al acabar._
   - **Fallos encontrados (no arreglados):** ninguno conocido.
   - **Mejoras propuestas:** ninguna.
   - **Dudas:** ninguna.
+
+  - Apartado 3 completado en esta llamada; el apartado 2 sigue pendiente.
+  - **Qué se ha hecho:** se oculta la sección si no hay inmersiones propias ni opiniones públicas; sin inmersión propia se muestran las opiniones existentes en modo lectura. La migración `20261224120000_opiniones_buceadas.sql` protege `review_save` y rechaza también inmersiones borradas. Si una inmersión local aún no llegó a la nube, el aviso de error explica que espere a sincronizar.
+  - **Pruebas ejecutadas y resultado:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run tests/backend.test.ts`, 46 pruebas correctas. No ejecuté navegador; comprobación visual pendiente.
+  - **Fallos encontrados (no arreglados):** ninguno conocido.
+  - **Mejoras propuestas:** ninguna.
+  - **Dudas:** la dueña debe ejecutar la migración en Supabase antes de publicar. No se creó commit por instrucción; el lanzador lo hará al terminar.
 
   - Apartado 4 completado en esta llamada; los apartados 2 y 3 siguen pendientes.
   - **Qué se ha hecho:** en puntos públicos se quitó la fila de categoría y recuentos. El aviso `approx` se muestra por separado solo cuando corresponde. Los puntos propios conservan su categoría, información y aviso; no se modificó la leyenda de filtros.
