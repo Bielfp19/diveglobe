@@ -27,4 +27,7 @@ Aplicar la migración en Supabase y publicar: lo hace Claude cuando la dueña lo
 - **Pruebas:** `npx.cmd tsc -b` pasa; `npx.cmd vitest run tests/backend.test.ts` pasa (47 pruebas), con cobertura de búsqueda, amigos, combates, opiniones, rechazo sin sesión, datos inválidos y borrado en cascada; `npm.cmd run build` pasa. Vite muestra el aviso existente de paquetes grandes (>1,5 MB). `git diff --check` pasa.
 - **Fallos encontrados:** ninguno pendiente.
 - **Mejoras propuestas:** hacer una ronda visual en navegador con dos cuentas; quedó apuntada en «Para probar» del tablero.
-- **Dudas y límites:** la migración `20261224120000_foto_perfil.sql` está lista y el servidor de juguete la aplica, pero no se ha aplicado en Supabase, según el alcance del encargo.
+- **Dudas y límites:** la migración `20261225120000_foto_perfil.sql` está lista y el servidor de juguete la aplica, pero no se ha aplicado en Supabase, según el alcance del encargo.
+
+## Revisión de Claude
+- La migración pasa a `20261225120000`: el número `20261224120000` ya lo usa `opiniones_buceadas`, aplicada en producción.

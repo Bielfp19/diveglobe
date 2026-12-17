@@ -6,7 +6,6 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Encargo 004: errores 5, 7, 9 y 10 (parcial; falta la bandera del pasaporte) | Codex | `codex/004-errores-5-7-9-10` | `GiftPanel`, `Globe`, `Stats`, `Gear`, `features.css`, `lib/globe`, `lib/yearLabels`, pruebas | 2026-12-17 |
 
 ## Para probar
 
@@ -14,7 +13,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
-| Pendiente del lanzador | Encargo 005: foto de perfil, recortada en el navegador y visible para personas con cuenta en amigos, solicitudes, buscador, combates, opiniones y clasificaciones. | En el navegador: poner, cambiar y quitar una foto; comprobar el recorte cuadrado, la alternativa de máscara, y la visibilidad en cada pantalla con dos cuentas. Confirmar que sin sesión no se obtiene la foto. La migración aún no se aplica en Supabase. |
+| `b5f1be7` | Encargo 005: foto de perfil, recortada en el navegador y visible para personas con cuenta en amigos, solicitudes, buscador, combates, opiniones y clasificaciones. | En el navegador: poner, cambiar y quitar una foto; comprobar el recorte cuadrado, la alternativa de máscara, y la visibilidad en cada pantalla con dos cuentas. Confirmar que sin sesión no se obtiene la foto. La migración aún no se aplica en Supabase. |
 | `2c380e0` | El espacio de nube solo aparece cuando se usa al menos el 80 % o algo no cabe. | En `keep.mjs`, probar el recorrido `FULL` (el aviso abre la cuenta con el medidor); con espacio inferior al 80 %, confirmar que el medidor no aparece. La prueba de navegador requiere `G` y `P`. |
 | `9929d5c` | Explorar por zonas: «Por descubrir» y el azar eligen zonas; ficha de zona con mejores puntos, lo que se ve y tus inmersiones; el buscador abre la ficha. | Zonas sin especies o con pocos puntos; «Otra zona» varias veces seguidas; atrás desde un punto y desde una inmersión; los tres idiomas; móvil y ordenador. |
 | `54bf91e` | Franja de filtros activos bajo el buscador, cada uno con su ×. Aviso en la revisión de importación cuando un FIT no trae la hora del lugar. | Combinaciones de filtros en móvil y ordenador (que la franja no tape nada, que cada × quite solo el suyo). Un FIT real sin `local_timestamp`: aviso arriba y en la fila, y que la marca no se guarde en la inmersión. |
@@ -37,7 +36,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Fecha | Commit | Qué |
 |---|---|---|
-| 2026-12-17 | Lo crea el lanzador | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |
+| 2026-12-17 | `b5f1be7` | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |
 | 2026-12-17 | `2c380e0` | Encargo 003: ocultar la sección de espacio hasta el 80 %, salvo que algo ya no quepa. |
 | 2026-12-17 | `11aa904` | Publicado: errores 1 a 4; migraciones de Supabase al día |
 | 2026-12-17 | `6caa45f` | Errores 1 a 4 (encargo 002) |
