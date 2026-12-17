@@ -71,7 +71,7 @@ export function TopBar() {
     </div>
     <div className="acts">
       <button className={s.panel === 'filters' || active ? 'on' : ''} onClick={() => toggle('filters')} aria-label={t('filters')}><SlidersHorizontal /><span>{t('filters')}</span></button>
-      {s.net !== 'off' && <button className={`duelbtn ${s.panel === 'duels' ? 'on' : ''}`} onClick={() => toggle('duels')} aria-label={news ? `${t('duelT')}: ${t('duelYours')} (${news})` : t('duelT')} title={t('duelT')}><Swords /><span>{t('duelT')}</span>{news > 0 && <i className="ping" aria-hidden="true">{news}</i>}</button>}
+      {s.net !== 'off' && !narrow && <button className={`duelbtn ${s.panel === 'duels' ? 'on' : ''}`} onClick={() => toggle('duels')} aria-label={news ? `${t('duelT')}: ${t('duelYours')} (${news})` : t('duelT')} title={t('duelT')}><Swords /><span>{t('duelT')}</span>{news > 0 && <i className="ping" aria-hidden="true">{news}</i>}</button>}
       {s.net === 'out' && <button className={`inbtn ${s.panel === 'account' ? 'on' : ''}`} onClick={() => toggle('account')} aria-label={t('signInGo')} title={t('acctT')}><LogIn /><span>{t('signInGo')}</span></button>}
       {!narrow && <button className={`mylog ${MINE.includes(s.panel) ? 'on' : ''}`} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span>{s.dives.length > 0 && <i>{s.dives.length}</i>}{asks > 0 && <i className="ping" aria-label={`${asks} ${t('asksN')}`}>{asks}</i>}</button>}
       <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>

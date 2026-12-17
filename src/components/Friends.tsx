@@ -97,7 +97,7 @@ export function FriendsPanel() {
       <label className="check"><input type="checkbox" checked={f.shown} onChange={e => void s.saveFriend({ ...f, shown: e.target.checked })} /><span>{t('onGlobe')}</span></label></li>)}</ul></Band>
       : <Band k={1}><div className="duo" aria-hidden="true"><Pal color={COLORS[0]} size={104} /><Hand sign="ok" size={84} /><Pal color="#ffd426" size={104} /></div><p className="say big">{t(s.acct ? 'friendsNoneC' : 'friendsNone')}</p></Band>}
     {s.acct && <FindBand />}
-    {s.acct && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.open('duels')}><Swords />{t('duelList')}{news > 0 && <i className="ping">{news}</i>}</button></Band>}
+    {s.net !== 'off' && <Band k={2} className="duels-b"><button className="btn primary" onClick={() => s.open('duels')}><Swords />{t('duelList')}{news > 0 && <i className="ping">{news}</i>}</button></Band>}
     <Band k="mine">{s.acct ? <><h3>{t('notFound')}</h3><InviteLive /></> : <><Invite label="invite" /><p>{t('inviteHint')} {t('inviteFresh')}</p></>}</Band>
     {s.net !== 'off' && <Band k={2}><h3>{t('giftMake')}</h3><p>{t('giftP')}</p><button className="btn" onClick={() => s.open('gift')}><GiftIcon />{t('giftGo')}</button></Band>}
     <Band k={3}><label className="btn"><FolderOpen />{t('openFile')}<input className="sr" type="file" accept=".json,application/json" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} /></label>{bad && <p className="msg" role="alert">{t('inBad')}</p>}</Band>

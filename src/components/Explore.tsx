@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Shuffle, Users } from 'lucide-react'
+import { Sailboat, Shuffle, Users } from 'lucide-react'
+import { useNarrow } from '../lib/narrow'
 import { placeLine, useStore, useT, visible } from '../store'
 import { Band, Panel } from './Panel'
 import { Hand } from './Gear'
@@ -21,7 +22,7 @@ function draw(l: Site[], n: number) {
 
 /** Explorar: bajar al azar, puntos conocidos de países nuevos y los sitios de los amigos. */
 export function ExplorePanel() {
-  const s = useStore(), t = useT(), [turn, setTurn] = useState(0)
+  const s = useStore(), t = useT(), [turn, setTurn] = useState(0), narrow = useNarrow()
   const been = useMemo(() => new Set(s.dives.flatMap(d => { const x = d.siteId ? s.byId.get(d.siteId) : undefined; return x?.cc ? [x.cc] : [] })), [s.dives, s.byId])
   const known = useMemo(() => s.sites.filter(x => x.tier !== 'feature' && x.cc && !been.has(x.cc) && fame(x) >= 3).sort((a, b) => fame(b) - fame(a)).slice(0, 400), [s.sites, been])
   const pick = useMemo(() => draw(known, 6), [known, turn])
@@ -37,6 +38,7 @@ export function ExplorePanel() {
   const random = () => { const l = visible(s.sites, s.filters, new Set()), good = l.filter(x => x.tier === 'dive' && (x.depth || x.type || x.wiki)), from = good.length ? good : l; if (from.length) s.select(from[Math.floor(Math.random() * from.length)]) }
   const row = (x: Site, extra?: ReactNode) => <li key={x.id}><button className="go" onClick={() => s.select(x)}>{extra}<span><b>{x.name}</b><small>{placeLine(x, s.lang)}</small></span></button></li>
   return <Panel title={t('exploreT')} className="explore" sub={<p>{t('exploreP')}</p>}>
+    {narrow && <Band k={1}><button className="btn boatgo" onClick={() => s.set({ boat: true })}><Sailboat /><span>{t('boatGo')}<small>{t('boatLine')}</small></span></button></Band>}
     <Band k={2}><button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button></Band>
     {pick.length > 0 && <Band k={3}>
       <h3>{t('discoverT')}</h3><p>{t('discoverP')}</p>

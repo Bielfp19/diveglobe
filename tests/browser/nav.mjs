@@ -37,14 +37,21 @@ for (const viewport of [{ width: 1366, height: 820 }, { width: 390, height: 844 
   await p.goBack(); await p.waitForTimeout(500); ok(`${w} gesto: cierra el formulario y deja la ficha`, await p.locator('dialog.modal[open]').count() === 0 && await p.locator('.panel:visible').count() === 1)
   // explorar y la barra de abajo
   await p.locator('.shut:not(.backp):visible').click().catch(() => {}); await p.waitForTimeout(400)
-  ok(`${w} portada: el azar ya no está a la vista`, await p.locator('.count .btn', { hasText: /zar|random/i }).count() === 0); ok(`${w} barco solo en el móvil`, await p.locator('.boatgo').count() === (w < 720 ? 1 : 0))
-  await p.locator('.explink').click(); await p.locator('.panel.explore').waitFor(); await p.waitForTimeout(600); await p.screenshot({ path: `${dir}/nav-explore-${w}.png` })
+  ok(`${w} portada: el azar ya no está a la vista`, await p.locator('.count .btn', { hasText: /zar|random/i }).count() === 0); ok(`${w} el barco no está en la portada`, await p.locator('.boatgo').count() === 0)
+  if (w < 720) {
+    // el globo despejado: ni botones bajo la cifra, ni combate arriba, y solo tres botones de mapa
+    ok(`${w} sin botones bajo la cifra`, await p.locator('.count button').count() === 0); ok(`${w} sin combate arriba`, await p.locator('.top .duelbtn').count() === 0)
+    ok(`${w} tres botones de mapa`, await p.locator('.mapctl button').count() === 3, `${await p.locator('.mapctl button').count()}`); await p.screenshot({ path: `${dir}/nav-globe-${w}.png` })
+    await p.locator('.dock [data-go=explore]').click()
+  } else await p.locator('.explink').click()
+  await p.locator('.panel.explore').waitFor(); await p.waitForTimeout(600); await p.screenshot({ path: `${dir}/nav-explore-${w}.png` }); ok(`${w} el barco dentro de Explorar, solo en el móvil`, await p.locator('.explore .boatgo').count() === (w < 720 ? 1 : 0))
   const first = await p.locator('.explore .spots').first().textContent(); ok(`${w} por descubrir`, await p.locator('.explore .spots').first().locator('li').count() >= 3)
   await p.locator('.explore .btn', { hasText: /altres|otros|other/i }).click(); await p.waitForTimeout(300); ok(`${w} «otros» cambia la lista`, (await p.locator('.explore .spots').first().textContent()) !== first)
   ok(`${w} donde han bajado los amigos`, (await p.locator('.explore .spots').last().locator('.who').count()) > 0)
   await p.locator('.explore .btn.primary').click(); await p.locator('.panel.site').waitFor(); ok(`${w} al azar abre una ficha`, true, await title())
   if (w < 720) {
-    ok(`${w} barra con cuatro destinos`, await p.locator('.dock button').count() === 4); ok(`${w} sin botón de diario arriba`, await p.locator('.acts .mylog').count() === 0)
+    ok(`${w} barra con cinco destinos`, await p.locator('.dock button').count() === 5)
+    const tab = await p.locator('.dock [data-go=album]').boundingBox(), mid = await p.locator('.dock .mylog').boundingBox(); ok(`${w} el diario sobresale`, mid.y < tab.y - 8 && mid.width > tab.width, JSON.stringify([mid, tab])); ok(`${w} sin botón de diario arriba`, await p.locator('.acts .mylog').count() === 0)
     await p.locator('.dock [data-go=album]').click(); await p.locator('.panel.album').waitFor(); await p.waitForTimeout(700); ok(`${w} cromos desde la barra`, await p.locator('.dock [data-go=album]').getAttribute('aria-current') === 'page')
     const box = await p.locator('.dock').boundingBox(), pan = await p.locator('.panel.album').boundingBox(); ok(`${w} la ficha no tapa la barra`, pan.y + pan.height <= box.y + 1, JSON.stringify([pan, box])); await p.screenshot({ path: `${dir}/nav-dock-${w}.png` })
     await p.locator('.dock [data-go=album]').click(); await p.waitForTimeout(400); ok(`${w} otra vez cierra`, await p.locator('.panel:visible').count() === 0)

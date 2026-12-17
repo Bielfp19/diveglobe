@@ -42,7 +42,7 @@ await p.reload(); await p.locator('.count').waitFor(); await p.locator('.mylog >
 await tools(p); await p.getByRole('button', { name: /añad.*punto|punto propio/i }).click(); await p.locator('.pickbar .primary').click(); await p.locator('input[name=n]').fill('Mi cala secreta'); await p.locator('.review .btn.primary').click(); await p.waitForTimeout(1500)
 ok('punto propio', (await p.locator('.panel h2').first().textContent()) !== null && await p.locator('.panel.site h2').textContent() === 'Mi cala secreta')
 
-await p.locator('.mapctl button').nth(3).click(); await p.waitForTimeout(6000); await shot('t7-carta')
+await p.locator('.mapctl button:has(.lucide-layers)').click(); await p.waitForTimeout(6000); await shot('t7-carta')
 await p.keyboard.press('Escape'); ok('Escape cierra', await p.locator('.panel:visible').count() === 0)
 await p.locator('.acts button').nth(0).click(); await p.waitForTimeout(1500); await shot('t8-filtros')
 await p.locator('.acts button[title]').last().click(); await p.waitForTimeout(500); await shot('t9-acerca')

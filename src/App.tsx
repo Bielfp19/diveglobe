@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useState } from 'react'
-import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route, Sailboat } from 'lucide-react'
+import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route } from 'lucide-react'
 import { useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
@@ -68,18 +68,20 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p><div className="row">
-      <button className="btn primary" onClick={() => s.open('log')}><BookOpen />{t(s.dives.length ? 'logbook' : 'logFirst')}</button>
-      <button className="btn" onClick={nearMe} disabled={near === 'busy'}><LocateFixed />{t(near === 'busy' ? 'finding' : 'nearMe')}</button>
-      {narrow && <button className="btn boatgo" onClick={() => s.set({ boat: true })}><Sailboat /><span>{t('boatGo')}<small>{t('boatLine')}</small></span></button>}
-    </div>{near === 'fail' && <p className="nearfail" role="status">{t('nearFail')}</p>}<button className="explink" onClick={() => s.open('explore')}><Compass />{t('exploreT')}</button></div>}
+    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p>
+      {/* en el móvil el globo va despejado: diario y Explorar están en la barra de abajo, cerca de mí en los botones del mapa */}
+      {!narrow && <div className="row">
+        <button className="btn primary" onClick={() => s.open('log')}><BookOpen />{t(s.dives.length ? 'logbook' : 'logFirst')}</button>
+        <button className="btn" onClick={nearMe} disabled={near === 'busy'}><LocateFixed />{t(near === 'busy' ? 'finding' : 'nearMe')}</button>
+      </div>}{near === 'fail' && <p className="nearfail" role="status">{t('nearFail')}</p>}{!narrow && <button className="explink" onClick={() => s.open('explore')}><Compass />{t('exploreT')}</button>}</div>}
     {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
-      <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>
-      <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus strokeWidth={3} /></button>
-      <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={32} /></button>
+      {!narrow && <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>}
+      {!narrow && <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus strokeWidth={3} /></button>}
+      <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={narrow ? 27 : 32} /></button>
+      {narrow && <button className="near" onClick={nearMe} disabled={near === 'busy'} aria-label={t(near === 'busy' ? 'finding' : 'nearMe')} title={t('nearMe')}><LocateFixed /></button>}
       <button onClick={() => s.set({ base: s.base === 'chart' ? 'satellite' : 'chart' })} aria-label={baseLabel} title={baseLabel}><Layers /></button>
-      {s.dives.length > 1 && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
+      {s.dives.length > 1 && !narrow && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
     </div>
     {s.picking
       ? <div className="picker">
