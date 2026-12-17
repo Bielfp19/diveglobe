@@ -44,6 +44,8 @@ Archivos del equipo, en `docs/equipo/`:
 
 En Windows no hay `rg`: busca con `git grep -n`. **Si un comando falla, no abandones la tarea:** busca otra manera y sigue; solo se para si no hay ninguna, y entonces se explica en el informe.
 
+Cuando Claude lanza a Codex con `scripts/equipo/codex.sh`, Codex no hace commits (su entorno no le deja escribir en `.git`): los hace el lanzador al terminar.
+
 ## Reglas del código
 
 - Comentarios y textos en castellano; nombres de código breves, como el resto del proyecto.
