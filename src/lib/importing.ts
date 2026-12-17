@@ -93,7 +93,7 @@ export function choose(list: Draft[], i: number, site: Site | '-' | ''): Draft[]
 
 /** Lo que se guarda: las marcadas, cada una con su punto (y su nombre, si no traía). */
 export function finished(list: Draft[], byId: Map<string, Site>): Dive[] {
-  return list.filter(x => x.on && x.pick).map(({ d, pick }) => { const s = pick !== '-' ? byId.get(pick) : undefined; return s ? { ...d, siteId: s.id, lat: s.lat, lon: s.lon, name: d.name || s.name } : d })
+  return list.filter(x => x.on && x.pick).map(({ d: { deviceTime: _, ...d }, pick }) => { const s = pick !== '-' ? byId.get(pick) : undefined; return s ? { ...d, siteId: s.id, lat: s.lat, lon: s.lon, name: d.name || s.name } : d })
 }
 /** Cuántas marcadas faltan por situar. */
 export const missing = (list: Draft[]) => list.filter(x => x.on && !x.pick).length

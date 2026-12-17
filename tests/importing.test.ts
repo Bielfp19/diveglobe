@@ -1,3 +1,4 @@
+import { fitToDive } from '../src/lib/parsers'
 import { describe, expect, it } from 'vitest'
 import { choose, drafts, finished, missing, nearest } from '../src/lib/importing'
 import type { Dive, Site } from '../src/types'
@@ -34,5 +35,23 @@ describe('revisar lo importado antes de guardarlo', () => {
     l = choose(l, 0, sites[1]); expect(l.map(x => x.pick)).toEqual(['vaca', 'vaca', ''])
     l = choose(l, 2, '-'); expect(missing(l)).toBe(0)
     expect(finished(l, byId).map(d => [d.id, d.siteId, d.name])).toEqual([['a', 'vaca', 'La Vaca'], ['b', 'vaca', 'La Vaca'], ['c', undefined, '']])
+  })
+})
+
+describe('hora de un FIT sin hora local', () => {
+  const session = { sport: 'diving', start_time: '2026-05-12T10:31:00Z', total_elapsed_time: 2400 }
+  const byId = new Map<string, any>()
+
+  it('se marca para avisar en la revisión y la marca no se guarda', () => {
+    const [d] = fitToDive({ sessions: [session] })
+    expect(d.deviceTime).toBe(true)
+    const [kept] = finished([{ d, c: [], pick: '-', why: 'none', on: true }], byId)
+    expect(kept).not.toHaveProperty('deviceTime')
+  })
+
+  it('con la hora local del archivo no hay marca', () => {
+    const [d] = fitToDive({ sessions: [session], activity: [{ timestamp: '2026-05-12T11:00:00Z', local_timestamp: '2026-05-12T14:00:00Z' }] })
+    expect(d.date).toBe('2026-05-12T13:31')
+    expect(d).not.toHaveProperty('deviceTime')
   })
 })

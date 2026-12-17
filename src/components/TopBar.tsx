@@ -38,6 +38,12 @@ export function TopBar() {
   const loose = found.length > 0 && !found.some(x => [x.name, ...x.alt].some(a => norm(a).includes(norm(q)))), first = spots.some(p => norm(p.name).startsWith(norm(q))) && (loose || spots.some(p => norm(p.name) === norm(q)) && !found.some(x => norm(x.name) === norm(q)))
   const toZone = (z: Zone) => { s.open(null); s.go(z.lat, z.lon, z.z); done() }
   const f = s.filters, active = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
+  const on: [string, string, () => void][] = []
+  if (f.species) on.push(['species', commonName(f.species, s.lang) ?? f.species.sci, () => void s.seek(null)])
+  if (f.type) on.push(['type', t(f.type as Parameters<typeof t>[0]), () => s.patch({ type: null })])
+  if (f.depth) on.push(['depth', `${t('upTo')} ${f.depth} m`, () => s.patch({ depth: 0 })])
+  if (f.mine) on.push(['mine', t('onlyMine'), () => s.patch({ mine: false })])
+  for (const x of Object.keys(f.tiers) as (keyof typeof f.tiers)[]) if (!f.tiers[x]) on.push([x, `${t('without')} ${t(`t_${x}`).toLocaleLowerCase(s.lang)}`, () => s.patch({ tiers: { ...f.tiers, [x]: true } })])
   const toggle = (p: 'filters' | 'log' | 'about' | 'duels' | 'account') => s.open(s.panel === p || (p === 'log' && MINE.includes(s.panel)) ? null : p)
 
   const exact = found.some(x => x.tier !== 'feature' && norm(x.name) === norm(q)), siteList = found.length > 0 && <><h3>{t('sites')}</h3>{found.map(x =>
@@ -77,6 +83,8 @@ export function TopBar() {
       <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>
       <select value={s.lang} onChange={e => s.setLang(e.target.value as Lang)} aria-label="Idioma / Language"><option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option></select>
     </div>
-    {f.species && s.panel !== 'filters' && <button className="chip" onClick={() => s.seek(null)}>{commonName(f.species, s.lang) ?? f.species.sci}<X size={15} aria-label={t('clear')} /></button>}
+    {/* lo que está filtrando el globo, a la vista y cada uno con su × (en la ficha de filtros ya se ve) */}
+    {active && s.panel !== 'filters' && <ul className="sifts" aria-label={t('filters')}>{on.map(([key, label, off]) =>
+      <li key={key}><button className="chip" onClick={off} aria-label={`${t('unsift')}: ${label}`}>{label}<X size={15} aria-hidden="true" /></button></li>)}</ul>}
   </nav>
 }

@@ -12,6 +12,8 @@ export interface Dive {
   species: string[]; source: 'uddf' | 'subsurface' | 'fit' | 'csv' | 'manual'
   /** Perfil: [segundo, metros], reducido a unas 240 muestras. */
   profile?: [number, number][]
+  /** Solo al importar: el archivo no trae la hora del sitio y se ha puesto la de este aparato. */
+  deviceTime?: boolean
   /** Minutos que se corrige el reloj de la cámara al revivirla. */
   shift?: number
 }

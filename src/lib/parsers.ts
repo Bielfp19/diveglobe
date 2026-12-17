@@ -146,7 +146,7 @@ export function fitToDive(f: any): Dive[] {
     const d = new Date(s.start_time), p = (n: number) => String(n).padStart(2, '0'), secs = sum.bottom_time ?? s.total_elapsed_time
     const at = shift === null ? `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}` : new Date(+d + shift).toISOString().slice(0, 16)
     return clean({
-      id: uid(), date: at, name: '', ...fitPlace(s, ses.length === 1 ? arr<any>(f.laps) : [], ses.length === 1 ? rec : []),
+      id: uid(), date: at, ...shift === null && { deviceTime: true }, name: '', ...fitPlace(s, ses.length === 1 ? arr<any>(f.laps) : [], ses.length === 1 ? rec : []),
       maxDepth: r1(sum.max_depth ?? s.max_depth ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
       temp: r1(temps.length ? Math.min(...temps) : s.min_temperature ?? s.avg_temperature), species: [], source: 'fit',
       profile: ses.length === 1 ? thin(rec.filter(r => Number.isFinite(r.depth)).map(r => [(+new Date(r.timestamp) - +new Date(s.start_time)) / 1000, r.depth])) : undefined,
