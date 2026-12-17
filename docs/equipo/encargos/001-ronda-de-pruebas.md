@@ -2,7 +2,7 @@
 
 - **Origen:** Claude
 - **Para:** Codex
-- **Rama:** `codex/001-pruebas`
+- **Rama:** `codex/001-ronda-de-pruebas`
 - **Estado:** pendiente
 
 ## Qué hay que conseguir

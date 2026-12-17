@@ -2,7 +2,7 @@
 
 - **Origen:** Claude | la dueña (directo a Codex) | Codex (propuesta)
 - **Para:** Codex | Claude
-- **Rama:** `codex/NNN-tema`
+- **Rama:** `codex/NNN-tema` (el mismo nombre que el archivo del encargo)
 - **Estado:** pendiente | en curso | hecho | bloqueado
 
 ## Qué hay que conseguir
