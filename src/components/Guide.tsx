@@ -11,15 +11,27 @@ import { Pal } from './Friends'
 import { Hand } from './Gear'
 import { MediaButton } from './MediaBits'
 import { useSpecies } from './Species'
-import type { Dive } from '../types'
+import type { Dive, Site } from '../types'
 
-const STEPS = ['mask', 'seen', 'pack', 'reef', 'relive', 'pal', 'yours'] as const
+const STEPS = ['mask', 'seen', 'globe', 'log', 'diary', 'cards', 'friends', 'yours'] as const
 type Step = typeof STEPS[number]
 
-/** La guía no explica: hace hacer. Cada paso es una cosa real de la web, con lo que quien regala ya ha puesto. */
+/** Perfil inventado para las inmersiones de ejemplo: baja, se queda, sube y para a 5 m. */
+const prof = (deep: number, min: number): [number, number][] => Array.from({ length: 90 }, (_, i) => { const t = i / 89; return [Math.round(t * min * 60), Math.round(10 * (i === 89 ? 0 : deep * Math.min(1, t * 7) * (t > .55 ? Math.max(.12, 1 - (t - .55) * 2) : 1))) / 10] })
+/** Sin inmersiones, la guía trae tres de ejemplo para enseñarlo todo; se van al acabar y nunca se guardan ni suben. */
+function demos(sites: Site[], search: (q: string, n?: number) => Site[]): Dive[] {
+  const pick = (q: string, cc: string) => search(q, 6).find(x => x.cc === cc && x.tier !== 'feature') ?? sites.find(x => x.cc === cc && x.tier === 'dive' && x.wiki)
+  const l: [string, string, string, number, number, string[]][] = [['Medes', 'ES', '-06-14T10:20', 24, 48, ['Epinephelus marginatus', 'Muraena helena', 'Octopus vulgaris']], ['Ras Mohammed', 'EG', '-10-05T09:00', 28, 52, ['Chelonia mydas', 'Pterois miles', 'Cheilinus undulatus']], ['Blue Corner', 'PW', '-04-11T08:30', 22, 55, ['Carcharhinus amblyrhynchos', 'Mobula alfredi']]]
+  const y = new Date().getFullYear() - 1
+  return l.flatMap(([q, cc, at, deep, min, species], i) => { const x = pick(q, cc); return x ? [{ id: `demo-${i}`, date: `${y}${at}`, name: x.name, siteId: x.id, lat: x.lat, lon: x.lon, maxDepth: deep, duration: min, temp: 22, species, source: 'manual' as const, profile: prof(deep, min) }] : [] })
+}
+
+/** La guía no explica: hace hacer. Cinco paradas por la web de verdad: el globo, apuntar, el diario, los cromos y los amigos. */
 export function Guide() {
   const s = useStore(), t = useT(), g = s.guide!, giver = s.friends.find(f => f.id === g.by), from = g.from
-  const dive = g.dives.map(i => s.dives.find(d => d.id === i)).find(Boolean) ?? s.dives.find(d => d.siteId), can: Record<Step, boolean> = { mask: !!s.acct, seen: !!dive, pack: true, reef: s.dives.some(d => d.species.length), relive: !!dive && !!trackOf(dive), pal: !!giver, yours: true }
+  useEffect(() => { if (!s.dives.length) s.set({ dives: demos(s.sites, s.search) }) }, [])
+  const gift = g.dives.map(i => s.dives.find(d => d.id === i)).find(Boolean), dive = gift ?? s.dives.find(d => d.siteId && trackOf(d)) ?? s.dives.find(d => d.siteId)
+  const can: Record<Step, boolean> = { mask: !!s.acct, seen: !!gift, globe: true, log: true, diary: s.dives.length > 0, cards: true, friends: true, yours: true }
   const step = STEPS[g.step], next = () => { let k = g.step + 1; while (k < STEPS.length && !can[STEPS[k]]) k++; k < STEPS.length ? guideTo({ step: k }) : guideTo(null) }
   useEffect(() => { if (!step) guideTo(null); else if (!can[step]) next() }, [g.step])
   if (!step || !can[step]) return null
@@ -27,6 +39,7 @@ export function Guide() {
   return step === 'mask' ? <Mask key="m" {...p} /> : step === 'seen' ? <Seen key="s" {...p} /> : step === 'yours' ? <Yours key="y" {...p} /> : <Coach key={step} step={step} {...p} color={giver?.color} pal={giver?.id} />
 }
 interface P { next: () => void; from: string; dive?: Dive }
+const demo = (d?: Dive) => !!d?.id.startsWith('demo-')
 
 function Full({ className, children, label }: { className: string; children: ReactNode; label: string }) {
   const ref = useRef<HTMLDialogElement>(null), t = useT()
@@ -58,20 +71,23 @@ function Coach({ step, next, from, dive, color, pal }: P & { step: Step; color?:
   const s = useStore(), t = useT(), [done, setDone] = useState(false), was = useRef(false)
   const busy = !!(s.reef || s.replay)
   useEffect(() => {
-    if (step === 'pack') {
-      // el sobre de la inmersión regalada: los que acaba de marcar ya salen sellados. Sin inmersión, un buen punto y su «¿Vas a bucear aquí?»
+    if (step === 'globe') {
+      // un punto conocido con su ficha: la de la inmersión, o uno con artículo y profundidad
       const home = dive?.siteId ? s.byId.get(dive.siteId) : undefined, good = visible(s.sites, s.filters, new Set()).filter(x => x.tier === 'dive' && x.depth && x.wiki), site = home ?? good[Math.floor(Math.random() * good.length)]
-      if (dive && home) s.openDive(dive.id); else if (site) { s.select(site); setDone(true) }
-      const ok = () => setDone(true); addEventListener('dg-pack', ok); const look = setInterval(() => { const e = document.querySelector('.quest .sealed, .gohere'); if (e) { clearInterval(look); setTimeout(() => e.scrollIntoView({ block: 'center', behavior: 'smooth' }), 900) } else if (document.querySelector('.quest li')) { clearInterval(look); setDone(true); document.querySelector('.quest')!.scrollIntoView({ block: 'start', behavior: 'smooth' }) } }, 300)
-      return () => { removeEventListener('dg-pack', ok); clearInterval(look) }
+      if (site) s.select(site); setDone(true); return
     }
-    if (step === 'pal' && pal) s.set({ friendId: pal, panel: 'friend', site: null }); else s.open(null)
+    if (step === 'log') { s.open('log'); const h = setTimeout(() => { const d = document.querySelector<HTMLDetailsElement>('.tools details'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }) } }, 500); return () => clearTimeout(h) }
+    if (step === 'diary') { s.open('log'); const h = setTimeout(() => document.querySelector('.log .chron')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 500); return () => clearTimeout(h) }
+    if (step === 'cards') return s.open('album')
+    if (step === 'friends' && pal) s.set({ friendId: pal, panel: 'friend', site: null }); else s.open('friends')
   }, [step])
   useEffect(() => { if (was.current && !busy) next(); was.current = busy }, [busy])
-  const go = () => { if (step === 'reef') s.set({ reef: { title: t('myReef'), dives: s.dives } }); else if (step === 'relive') s.set({ replay: dive!.id }); else next() }
-  const text = step === 'pack' ? t(done ? 'gPack2' : 'gPack') : step === 'reef' ? t('gReef') : step === 'relive' ? t('gRelive') : t('gPal')
+  const relive = step === 'diary' && !!dive && !!trackOf(dive)
+  const go = () => { if (relive) s.set({ replay: dive!.id }); else next() }
+  const text = step === 'globe' ? t('gGlobe') : step === 'log' ? t('gLog') : step === 'diary' ? `${t('gDiary')}${relive ? ` ${t('gRelive')}` : ''}` : step === 'cards' ? t('gCards') : pal ? t('gPal') : t('gFriends')
   return <aside className={`coach at-${step}`} role="status">{from ? <Pal color={color ?? '#ffd426'} size={74} /> : <Hand sign="ok" size={66} />}<div><p>{from && <b>{from}</b>} {text}</p>
-    <div className="row"><button className={`btn ${step !== 'pack' || done ? 'primary' : ''}`} onClick={go}>{step === 'reef' ? t('reefIn') : step === 'relive' ? t('reliveOne') : t('gNext')}</button><button className="link" onClick={() => guideTo(null)}>{t('guideOut')}</button></div></div></aside>
+    {demo(dive) && step !== 'globe' && step !== 'log' && <p className="note">{t('gDemo')}</p>}
+    <div className="row"><button className={`btn ${done || step !== 'globe' ? 'primary' : ''}`} onClick={go}>{relive ? t('reliveOne') : t('gNext')}</button>{relive && <button className="btn" onClick={next}>{t('gNext')}</button>}<button className="link" onClick={() => guideTo(null)}>{t('guideOut')}</button></div></div></aside>
 }
 
 function Yours({ from }: P) {

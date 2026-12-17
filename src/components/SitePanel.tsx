@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AskedSite } from './AskedSite'
+import { SiteReviews } from './Reviews'
 import { ChevronRight, Clapperboard } from 'lucide-react'
 import { country, placeLine, mediaOf, useStore, useT } from '../store'
 import { photosNear, type Photo } from '../lib/photos'
@@ -121,6 +122,7 @@ export function SitePanel({ site }: { site: Site }) {
     </Band>}
     {pals.length > 0 && <Band k="note" className="also"><h3>{t('friendsHere')}</h3><ul className="pals">{pals.map(({ f, l }) => <li key={f.id}><button className="go" onClick={() => s.set({ friendId: f.id, panel: 'friend', site: null })}><Pal color={f.color} size={46} /><span><b>{f.name}</b><small>{[day(l[0].date), l.length > 1 && `${l.length} ${t('dives')}`, l[0].maxDepth && `${dec(l[0].maxDepth)} m`].filter(Boolean).join(', ')}</small></span><ChevronRight strokeWidth={3} /></button></li>)}</ul></Band>}
     {!mine.length && shots.length > 0 && <Band k="mine"><h3>{t('mediaT')}</h3><MediaGrid items={shots} site={site} /><WhoButton items={shots} /></Band>}
+    {site.tier !== 'custom' && s.net !== 'off' && <SiteReviews site={site} />}
 
     {todayDive ? <Mission dive={todayDive} site={site} onUpload={() => s.openDive(todayDive.id)} />
       : fauna && <SiteQuest site={site} fauna={fauna} onLog={() => setForm([])} lead={<p className="note"><b>{total.toLocaleString(s.lang)}</b> {t('species')} {t('hereSeen')}{rare > 0 && <>, <b>{rare.toLocaleString(s.lang)}</b> {t('hereRare')}</>}.</p>} />}

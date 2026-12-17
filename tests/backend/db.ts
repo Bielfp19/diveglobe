@@ -28,6 +28,8 @@ export async function database(dir?: string) {
   await db.exec(`alter table storage.objects add column if not exists metadata jsonb`)
   if (!fresh && !(await db.query('select 1 from toy.done limit 1')).rows.length) for (const f of files.filter(f => f < '20261216120000')) await db.query('insert into toy.done values ($1)', [f])
   for (const f of files) if (!(await db.query('select 1 from toy.done where name = $1', [f])).rows.length) { await db.exec(readFileSync(folder + f, 'utf8')); await db.query('insert into toy.done values ($1)', [f]) }
+  // en pruebas la puerta está abierta (cualquiera crea cuenta), salvo DOORS=closed: así se prueba entrar solo con regalo
+  await db.query('update public.doors set open = $1', [process.env.DOORS !== 'closed'])
   /** Ejecuta algo como lo haría la API: con el rol y la identidad de quien llama, en su transacción. */
   const as = <T>(uid: string | null, run: (q: (sql: string, p?: unknown[]) => Promise<any[]>) => Promise<T>) => db.transaction(async tx => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [uid ? JSON.stringify({ sub: uid, role: 'authenticated' }) : '{}']); await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`)

@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { CalendarPlus, X } from 'lucide-react'
 import { country, useStore, useT } from '../store'
 import { claim, type Peek } from '../account'
 import { pendingGift, rpc, type Errand } from '../lib/cloud'
 import { GoogleButton } from './Account'
 import { Pal } from './Friends'
-import { Hand, Stamp, inkDate } from './Gear'
+import { Hand } from './Gear'
+import { Face } from './Card'
+import { GiftMap } from './GiftMap'
+import { useSpecies } from './Species'
+import { byRarity, collect, keyOf } from '../lib/cards'
 
 const INK = '#0b1a20'
 /** Cabo de escalada blanco y rojo, como el de los paneles. */
@@ -48,7 +52,11 @@ export function Present({ job }: { job: Errand }) {
   /** Sin arrastrar (teclado o un toque), el cabo se tira solo. */
   const auto = () => { if (at !== 'tied') return; if (g?.locked) return setNo(no + 1); if (still) return burst(); let k = 0; const f = () => { k += .05; setPull({ x: 30 * k, y: 125 * k }); k < 1 ? requestAnimationFrame(f) : burst() }; f() }
   const open = async () => { setBusy(true); try { await claim(job.code) } catch { setBad(true); setBusy(false) } }
-  const when = g?.opensAt ? new Date(g.opensAt) : null, days = when ? Math.ceil((+when - Date.now()) / 864e5) : 0, dives = g?.dives ?? []
+  const when = g?.opensAt ? new Date(g.opensAt) : null, days = when ? Math.ceil((+when - Date.now()) / 864e5) : 0, dives = g?.dives ?? [], { ready, find } = useSpecies()
+  // los cromos que llegan con el regalo: a color los que quien regala tiene verificados en una foto suya
+  const cards = useMemo(() => ready ? [...collect(dives, find, new Set((g?.proof ?? []).map(n => keyOf(find(n))))).values()].sort((a, b) => byRarity(a.sp, b.sp)) : [], [ready, dives, g?.proof])
+  const spots = dives.flatMap(d => { const x = d.siteId ? s.byId.get(d.siteId) : undefined, lat = x?.lat ?? d.lat, lon = x?.lon ?? d.lon; return lat !== undefined && lon !== undefined ? [{ at: [lon, lat] as [number, number], name: x?.name ?? d.name, cc: x?.cc ?? '' }] : [] })
+  const names = [...new Set(spots.map(x => x.name).filter(Boolean))]
   const plain = (text: string, more?: React.ReactNode) => <div className="plain"><Hand sign="ok" size={120} /><p id="pr" className="say big" role="status">{text}</p>{more}</div>
   return <dialog ref={ref} tabIndex={-1} className={`present ${at} ${job.wait ? 'wait' : ''}`} aria-labelledby="pr" onCancel={e => { if (held) e.preventDefault() }} onClose={() => s.set({ errand: null })}>
     {!held && <button className="icon out" onClick={shut} aria-label={t('close')}><X /></button>}
@@ -65,8 +73,10 @@ export function Present({ job }: { job: Errand }) {
         <i className="pw p2" aria-hidden="true" /><i className="pw p3" aria-hidden="true" />
         {at !== 'letter' && <div className="hint">{g.locked ? <><p className="big">{t('giftOpensOn')} <b>{when!.toLocaleDateString(s.lang, { day: 'numeric', month: 'long' })}</b></p><p>{days > 1 ? `${t('giftIn')} ${new Intl.NumberFormat(s.lang, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(days)}` : t('giftSoon')}. {t('giftBy')} {g.from}.</p><button className="btn" onClick={() => calendar(g, t('giftCal'))}><CalendarPlus />{t('giftCalB')}</button></> : at === 'tied' && <p className="big">{t('giftPull')}</p>}</div>}
         {at === 'letter' && <div className="page"><div className="sheet">
-          <p className="hi">{g.to},</p><p className="words">{g.letter || t('giftDefault')}</p><p className="sig"><Pal color={g.color} size={74} /><b>{g.from}</b></p></div>
-          {dives.length > 0 && <section><h3>{t(dives.length === 1 ? 'giftDive1' : 'giftDives')}</h3><div className="stamps">{dives.slice(0, 6).map(d => { const x = d.siteId ? s.byId.get(d.siteId) : undefined; return <Stamp key={d.id} name={x?.name ?? d.name} place={country(x?.cc ?? '', s.lang)} date={inkDate(d.date, s.lang)} type={x?.type} depth={d.maxDepth ? `${d.maxDepth.toLocaleString(s.lang)} m` : undefined} /> })}</div></section>}
+          {g.photo && <img className="gphoto" src={g.photo} alt={t('giftPhotoAlt')} />}<p className="hi">{g.to},</p><p className="words">{g.letter || t('giftDefault')}</p><p className="sig"><Pal color={g.color} size={74} /><b>{g.from}</b></p></div>
+          {spots.length > 0 && <section className="gmap"><h3>{t(dives.length === 1 ? 'giftDive1' : 'giftDives')}</h3><GiftMap points={spots.map(x => x.at)} label={names.join(', ')} />
+            <p className="where">{names.slice(0, 5).join(' · ')}{names.length > 5 ? ' …' : ''}{[...new Set(spots.map(x => x.cc).filter(Boolean))].length > 0 && <small>{[...new Set(spots.map(x => x.cc).filter(Boolean))].map(c => country(c, s.lang)).join(', ')}</small>}</p></section>}
+          {cards.length > 0 && <section className="gcards"><h3>{t('giftCardsT')}</h3><p className="note">{t(cards.some(c => c.ok) ? 'giftCardsP' : 'giftCardsRaw')}</p><ul className="cards">{cards.slice(0, 9).map(c => <li key={keyOf(c.sp)}><Face sp={c.sp} n={c.n} raw={!c.ok} /></li>)}</ul>{cards.length > 9 && <p className="note">+{cards.length - 9}</p>}</section>}
           <div className="last">{g.own ? <><p>{t('giftOwn')}</p><button className="btn primary" onClick={shut}>{t('close')}</button></> : s.acct ? <button className="btn primary huge2" disabled={busy} onClick={open}><Hand sign="down" size={44} />{t('giftOpen')}</button> : <><GoogleButton job={job} label={t('giftGoogle')} /><p className="note">{t('giftWhy')}</p></>}</div>
         </div>}
       </>}

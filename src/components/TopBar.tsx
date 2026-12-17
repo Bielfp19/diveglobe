@@ -6,11 +6,12 @@ import { country, placeLine, MINE, useStore, useT } from '../store'
 import { commonName, loadSpecies, loadZones, searchSpecies, searchZones, zoneName, type Species, type Zone } from '../lib/data'
 import { heart, norm } from '../lib/geo'
 import { findPlaces, type Place } from '../lib/places'
+import { useNarrow } from '../lib/narrow'
 import type { Site } from '../types'
 import type { Lang } from '../i18n'
 
 export function TopBar() {
-  const s = useStore(), t = useT(), box = useRef<HTMLDivElement>(null), news = useDuelBadge(), asks = useAskBadge()
+  const s = useStore(), t = useT(), box = useRef<HTMLDivElement>(null), news = useDuelBadge(), asks = useAskBadge(), narrow = useNarrow()
   const [q, setQ] = useState(''), [open, setOpen] = useState(false), [sp, setSp] = useState<Species[]>([]), [zones, setZones] = useState<Zone[]>([])
   const found = useMemo(() => s.search(q, 7), [q, s.search])
   const byCountry = useMemo(() => {
@@ -72,7 +73,7 @@ export function TopBar() {
       <button className={s.panel === 'filters' || active ? 'on' : ''} onClick={() => toggle('filters')} aria-label={t('filters')}><SlidersHorizontal /><span>{t('filters')}</span></button>
       {s.net !== 'off' && <button className={`duelbtn ${s.panel === 'duels' ? 'on' : ''}`} onClick={() => toggle('duels')} aria-label={news ? `${t('duelT')}: ${t('duelYours')} (${news})` : t('duelT')} title={t('duelT')}><Swords /><span>{t('duelT')}</span>{news > 0 && <i className="ping" aria-hidden="true">{news}</i>}</button>}
       {s.net === 'out' && <button className={`inbtn ${s.panel === 'account' ? 'on' : ''}`} onClick={() => toggle('account')} aria-label={t('signInGo')} title={t('acctT')}><LogIn /><span>{t('signInGo')}</span></button>}
-      <button className={`mylog ${MINE.includes(s.panel) ? 'on' : ''}`} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span>{s.dives.length > 0 && <i>{s.dives.length}</i>}{asks > 0 && <i className="ping" aria-label={`${asks} ${t('asksN')}`}>{asks}</i>}</button>
+      {!narrow && <button className={`mylog ${MINE.includes(s.panel) ? 'on' : ''}`} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span>{s.dives.length > 0 && <i>{s.dives.length}</i>}{asks > 0 && <i className="ping" aria-label={`${asks} ${t('asksN')}`}>{asks}</i>}</button>}
       <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>
       <select value={s.lang} onChange={e => s.setLang(e.target.value as Lang)} aria-label="Idioma / Language"><option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option></select>
     </div>

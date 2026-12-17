@@ -210,7 +210,7 @@
 @media (max-width: 700px) { .duelbox .sides { grid-template-columns: 1fr } .verdict { font-size: 34px } .duelbox .vs2 h2 { font-size: 24px } .slate .stick { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
 .score2 { width: 100%; border-collapse: collapse; margin-top: 12px } .score2 th, .score2 td { padding: 6px 4px; text-align: left; border-bottom: 2px solid rgba(11, 26, 32, .2) } .score2 thead th { font: 900 20px/1 var(--disp) } .score2 thead td { font-weight: 700; text-align: center } .score2 tbody td { font: 900 26px/1 var(--disp); text-align: center; width: 60px } .score2 td.win { color: var(--smb) }
 /* añadir fotos: un botón que abre las dos vías, y en la revisión la inmersión de cada rato */
-.addm { display: contents } .addm-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border: 3px dashed var(--ink); border-radius: 22px; animation: rise .3s var(--out) } .addm-menu > .note { margin: 0; flex-basis: 100% }
+.addm, .adds { display: contents } .addm-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border: 3px dashed var(--ink); border-radius: 22px; animation: rise .3s var(--out) } .addm-menu > .note { margin: 0; flex-basis: 100% }
 .pickdive { display: grid; gap: 2px; border: 0; padding: 0; margin: 0 } .pickdive legend { font: 900 17px var(--disp); padding: 0; margin-bottom: 4px } .pickdive .check { min-height: 44px; align-items: center } .pickdive .check input { border-radius: 50% } .pickdive .check input::after { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); rotate: 0deg; translate: 0 } .pickdive .check span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px } .pickdive select { margin-top: 6px }
 .rec { font: 800 12px 'Archivo Variable', system-ui, sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .04em; background: var(--tank); border: 2px solid var(--ink); border-radius: 99px; padding: 1px 8px }
 .review2 .where { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center } .review2 .where svg { flex: none } .review2 .where b { font: 900 18px var(--disp) } .review2 .where span { opacity: .8 }
@@ -305,4 +305,47 @@
 @media (max-width: 700px) { .imp footer { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px 16px } }
 .imp > .cord { right: 84px }
 @media (max-width: 700px) { .imp > .cord { display: none } .imp .mh h2 { font-size: 27px; font-stretch: 105% } .imp .say b { font-size: 20px } }
-@media (max-width: 700px) { .where .other span { display: none } .where .other { padding-inline: 14px } }
+/* en el móvil, la lista de propuestos y «buscar otro» una debajo de otra y con palabras: la lupa sola no se entendía */
+.where .cap { grid-column: 1 / -1; font-size: 13px; font-weight: 700; opacity: .75; margin-bottom: -4px }
+@media (max-width: 700px) { .imps .where { grid-template-columns: minmax(0, 1fr) } .where .other { justify-content: center } }
+
+/* portada: el diario primero, cerca de mí, el barco solo en el móvil y Explorar como enlace */
+.count .boatgo span { display: grid; text-align: left; line-height: 1.1 } .count .boatgo small { font-size: 13px; font-weight: 600; opacity: .8 }
+.count .explink, .count .nearfail { pointer-events: auto } .count .explink { display: inline-flex; align-items: center; gap: 7px; color: #fff; font: 800 17px 'Archivo Variable', sans-serif; text-decoration: underline 2px; text-underline-offset: 5px; text-shadow: 0 1px 8px #04121d; padding: 4px 0 }
+.count .explink svg { width: 20px; height: 20px } .count .nearfail { max-width: 320px; font: 700 15px/1.3 'Archivo Variable', sans-serif; background: var(--foam); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; text-shadow: none }
+.explore .spots .who { display: flex; flex: none } .explore .spots .who .pal + .pal { margin-left: -14px } .explore .band > .btn { margin-top: 10px }
+/* en el ordenador, el diario es el botón grande de arriba */
+@media (min-width: 720px) { .acts .mylog { font-size: 19px; padding: 0 22px; height: 56px; border-radius: 20px } .acts .mylog svg { width: 26px; height: 26px } }
+/* en el móvil: barra fija abajo con cuatro destinos */
+.dock { display: none }
+@media (max-width: 719px) {
+  :root { --dock: calc(64px + env(safe-area-inset-bottom)) }
+  .dock { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--dock); padding: 7px 8px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--ink); border-top: 3px solid var(--ink) }
+  .dock button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; color: var(--w1); font: 700 13px/1.1 'Archivo Variable', sans-serif; border-radius: 15px; transition: background-color .15s }
+  .dock button svg { width: 23px; height: 23px } .dock button[aria-current] { background: var(--foam); color: var(--ink) } .dock .mylog[aria-current] { background: var(--tank) }
+  .dock .mylog i { position: absolute; top: 2px; left: calc(50% + 6px); font-size: 12px; line-height: 19px; min-width: 21px; padding: 0 5px; margin: 0 } .dock .ping { position: absolute; top: 0; left: calc(50% + 8px); background: var(--smb); color: #fff; font: 900 12px/19px var(--disp); min-width: 19px; border-radius: 10px }
+  .panel { bottom: var(--dock) } .count { bottom: calc(var(--dock) + 40px) } .mapctl { bottom: calc(var(--dock) + 14px) } .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--dock) !important }
+  .leaves .far { display: none }
+}
+
+/* regalo: la foto pegada a la carta, el trozo de globo con la ruta y los cromos que llegan */
+.sheet .gphoto { display: block; width: calc(100% + 8px); margin: -4px -4px 18px; aspect-ratio: 4 / 3; object-fit: cover; border: 4px solid var(--ink); border-radius: 22px; rotate: -1.2deg; box-shadow: 6px 6px 0 var(--ink) }
+.page .gmap, .page .gcards { width: min(560px, 100%) } .giftmap { width: 100%; height: clamp(240px, 42dvh, 340px); border: 4px solid var(--ink); border-radius: 28px; overflow: hidden; background: #072235 }
+.page .where { color: #fff; font: 800 17px/1.3 'Archivo Variable', sans-serif; text-align: center; display: grid; gap: 2px } .page .where small { font-weight: 600; font-size: 14px; opacity: .85 }
+.page .gcards .note { color: #fff; text-align: center; max-width: 44ch } .page .gcards .cards { width: 100%; background: var(--foam); border: 4px solid var(--ink); border-radius: 28px; padding: 14px }
+/* al envolverlo: la foto opcional, y el correo bonito */
+.gphoto { display: grid; gap: 8px; justify-items: start } .gphoto > span { font-weight: 700 } .gphoto .shot { position: relative } .gphoto .shot img { width: 180px; aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid var(--ink); border-radius: 16px } .gphoto .shot .icon { position: absolute; top: -10px; right: -10px }
+.mailbox { display: grid; gap: 6px; justify-items: start; margin-top: 12px } .note.doors { font-weight: 700; background: var(--tank); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 9px 12px }
+.gphoto .shot .icon { background: var(--foam); border: 3px solid var(--ink) }
+/* opiniones */
+.stars5 { display: inline-flex; gap: 1px; vertical-align: -2px } .stars5 svg { color: var(--ink); fill: transparent } .stars5 .on { fill: var(--tank) }
+.reviews h3 small { display: inline-flex; align-items: center; gap: 6px; font-size: 16px } .rate { display: flex; gap: 4px } .rate button { padding: 2px; border-radius: 12px; color: var(--ink) } .rate button svg { fill: var(--foam); stroke-width: 2.4 } .rate .on svg { fill: var(--tank) } .rate button:focus-visible { outline: 3px solid var(--ink) }
+.rv-form { display: grid; gap: 10px; margin: 8px 0 14px } .rvs { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px } .rv { display: flex; gap: 10px; align-items: flex-start } .rv > div { flex: 1; min-width: 0 } .rv p { margin: 0 } .rv small { opacity: .75; font-size: 13px } .rv .rvtext { margin-top: 4px; overflow-wrap: anywhere; white-space: pre-line } .rv.mine { margin: 8px 0; background: var(--foam); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px } .rv.mine .row { margin-top: 8px }
+
+/* la bola de un grupo: cuántas inmersiones, con la palabra debajo */
+.medal .face.n { flex-direction: column; line-height: .9; font-size: 18px } .medal .face.n small { font-size: 9.5px; font-weight: 800; margin: 1px 0 0; letter-spacing: .02em }
+.mapctl button.on { background: var(--tank) } .mapctl button.on:hover { background: #ffe066 }
+.pals-in .palq { margin-bottom: 8px } .givebuddy { margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--tank) 30%, transparent) } .givebuddy small { display: block; font-weight: 400 }
+.oops h2 { margin-bottom: 4px; font-size: clamp(26px, 7.5vw, 36px) } .adddive .pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center } .adddive .pick .note { margin: 0; flex: 1 1 220px }
+
+.medal.far .face.n small { display: block; font-size: 7.5px; margin-top: 0 } .medal.far .face.n { font-size: 14px }

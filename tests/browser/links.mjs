@@ -15,11 +15,11 @@ p.on('console', m => { if (/error/.test(m.type()) && !/favicon|ERR_ABORTED|Faile
 const shot = n => p.screenshot({ path: `${dir}/${pre}-${n}.png` }), diary = () => p.evaluate(() => new Promise(r => { const o = indexedDB.open('diveglobe'); o.onsuccess = () => { const t = o.result.transaction(['dives', 'media']), d = t.objectStore('dives').getAll(), m = t.objectStore('media').getAll(); t.oncomplete = () => r({ dives: d.result, media: m.result.map(x => ({ ...x, thumb: x.thumb?.size })) }) } }))
 
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 60000 }); await seed(p, { photos: false }); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1200)
-await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
 const u = new URL(p.url()); u.searchParams.set('as', `Biel ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000)
 
 // 1. en una inmersión ya apuntada: pegar el álbum de Google
-await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700)
+await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700)
 await p.locator('.dive .addm > .btn').click(); await p.locator('.addm-menu .linkin input').fill(G); await shot('enlace-pegar'); await p.locator('.addm-menu .linkin .btn.primary').click()
 await p.locator('.review2 .btn.primary').waitFor({ timeout: 60000 }); await p.waitForTimeout(1500); await shot('enlace-revisar'); ok('se ve la miniatura de la nube', await p.locator('.review2 .strip img').evaluate(i => i.complete && i.naturalWidth > 0))
 await p.locator('.review2 .btn.primary').click(); await p.locator('.review2').waitFor({ state: 'detached', timeout: 60000 }); await p.waitForTimeout(1500)
@@ -39,7 +39,7 @@ d = await diary(); g = d.media.find(m => m.link?.from === 'gphotos'); ok('se apu
 while (await p.locator('dialog[open]').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400) }
 
 // 2. al dar de alta una inmersión nueva, con el enlace de GoPro
-await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.getByRole('button', { name: /Añadir una a mano|Afegeix-ne una a mà|Add one by hand/ }).click(); await p.locator('dialog.modal form').waitFor()
+await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.getByRole('button', { name: /Añadir una a mano|Afegeix-ne una a mà|Add one by hand/ }).click(); await p.locator('dialog.modal form').waitFor()
 await p.locator('dialog.modal .field').first().fill('Cova de la Vaca'); await p.waitForTimeout(600); await p.locator('dialog.modal .hints button').first().click().catch(() => {})
 await p.locator('dialog.modal input[name=date]').fill('2026-01-09'); await p.locator('.media-in .lnk input').fill(P); await shot('alta-con-enlace'); await p.locator("dialog.modal .row .btn.primary").click()
 await p.locator('.review2 .btn.primary').waitFor({ timeout: 60000 }); await p.waitForTimeout(1500); await shot('alta-revisar'); await p.locator('.review2 .btn.primary').click(); await p.locator('.review2').waitFor({ state: 'detached', timeout: 60000 }); await p.waitForTimeout(1500)

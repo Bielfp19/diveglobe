@@ -15,7 +15,7 @@ const open = async (who, l) => {
   return p
 }
 const shot = (p, n) => p.screenshot({ path: `${dir}/${phone ? 'm' : 'd'}-${n}.png` })
-const friends = async p => { await p.locator('.mylog').click(); await p.waitForTimeout(500); await p.locator('.leaves button').nth(3).click(); await p.locator('.panel.friends').waitFor(); await p.waitForTimeout(500) }
+const friends = async p => { await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(500); await p.locator('[data-go=friends] >> visible=true').click(); await p.locator('.panel.friends').waitFor(); await p.waitForTimeout(500) }
 
 const a = await open(A, 'es'), q = await open(B, 'ca')
 await friends(a); await a.locator('.find input').fill(B.toLowerCase()); await a.locator('.find .people .person').filter({ hasText: B }).waitFor({ timeout: 10000 }); await shot(a, 'buscar')
@@ -27,10 +27,10 @@ ok('pedir no hace amigos', await a.locator('.pals li').count() === 0)
 
 // la otra persona ve el aviso (se mira cada medio minuto o al volver a la pestaña)
 await q.reload(); await q.locator('.count').waitFor(); await q.waitForTimeout(3000)
-ok('aviso en el botón del diario', await q.locator('.acts .mylog .ping').textContent().catch(() => '') === '1'); await shot(q, 'aviso')
+ok('aviso en el botón del diario', await q.locator('.acts .mylog .ping, .dock .ping').textContent().catch(() => '') === '1'); await shot(q, 'aviso')
 await friends(q); ok('la solicitud, arriba', (await q.locator('.asks').textContent()).includes(A) && await q.locator('.leaves .ping').count() >= 1, JSON.stringify([await q.locator('.asks').textContent(), A, await q.locator('.leaves .ping').count()])); await shot(q, 'solicitud')
 await q.locator('.asks .person .btn.primary').click(); await q.waitForTimeout(2500)
-ok('al aceptar desaparece la solicitud', await q.locator('.asks').count() === 0 && await q.locator('.acts .mylog .ping').count() === 0)
+ok('al aceptar desaparece la solicitud', await q.locator('.asks').count() === 0 && await q.locator('.acts .mylog .ping, .dock .ping').count() === 0)
 ok('y ya son amigos aquí', (await q.locator('.pals').textContent().catch(() => '')).includes(A)); await shot(q, 'amigos')
 
 // quien pidió se entera solo

@@ -9,7 +9,7 @@ import type { Board, Mine, Pal, Points, World } from './lib/points'
 import { loadFound, settle, type Ask, type Wanted } from './lib/wanted'
 
 export interface Sent { id: string; code: string; to: string; from: string; opensAt?: string; createdAt: string; openedAt?: string; claimedAt?: string; claimedBy?: string; told: boolean }
-export interface Peek { to: string; from: string; color: string; opensAt?: string; locked: boolean; own: boolean; letter?: string; mine?: boolean; taken?: boolean; dives?: Dive[] }
+export interface Peek { to: string; from: string; color: string; opensAt?: string; locked: boolean; own: boolean; letter?: string; mine?: boolean; taken?: boolean; dives?: Dive[]; /** Foto de quienes bucearon juntos. */ photo?: string; /** Animales que quien regala tiene verificados en esas inmersiones. */ proof?: string[] }
 interface Won { giver: string; from: string; dives: string[] }
 export interface Hello { name: string; color: string; dives: number; self: boolean; friend: boolean }
 const st = () => useStore.getState(), set = (p: Parameters<ReturnType<typeof st>['set']>[0]) => st().set(p)
@@ -69,7 +69,9 @@ export async function showInWorld(on: boolean) {
 
 async function settleIn() {
   const u = await currentUser(), job = errand(); if (!u) { keepErrand(null); set({ errand: job }); if (navigator.onLine || !st().acct) set({ acct: null, net: 'out' }); return }
-  const p = await rpc<Profile | null>('profile_mine') ?? await rpc<Profile>('profile_save', { name: firstName(u), lang: st().lang })
+  let p = await rpc<Profile | null>('profile_mine')
+  // la primera vez, con la puerta cerrada, solo entra quien trae un regalo; si no, se le ofrece la lista de espera
+  if (!p) { const gift = job?.kind === 'gift' ? job.code : pendingGift(); try { p = await rpc<Profile>('profile_save', { name: firstName(u), lang: st().lang, ...(gift && { gift }) }) } catch (e) { if ((e as Error).message !== 'closed') throw e; keepErrand(null); set({ shut: firstName(u), net: 'out', acct: null, errand: null }); return } }
   // el regalo o la amistad van primero: así las inmersiones regaladas ya están al unir diarios
   let won: Won | null = null, pal: string | null = null, sorry = false
   if (job) { try { if (job.kind === 'gift') { won = await rpc('gift_claim', { code: job.code }); pendingGift(null) } else pal = await rpc<string>('invite_accept', { code: job.code }) } catch (e) { console.warn('errand', e); sorry = true } keepErrand(null) }
@@ -104,6 +106,10 @@ export function boot() {
 
 /** Se va a Google; lo que hubiera a medias espera la vuelta. */
 export async function login(job?: Errand) { keepErrand(job ?? null); await signIn() }
+/** Quien quiso entrar sin regalo: a la lista de espera (o no) y fuera. */
+export async function waitlist(join: boolean) { try { if (join) await rpc('waitlist_join', { name: st().shut ?? '', lang: st().lang }) } finally { await signOut(); set({ net: 'out' }) } }
+/** ¿Se puede crear cuenta sin regalo? Se mira una vez, para avisar antes de ir a Google. */
+export function doors() { if (cloudOn && st().doors === null) void rpc<boolean>('doors_open').then(o => set({ doors: o }), () => {}) }
 export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang }) {
@@ -145,6 +151,6 @@ export async function claim(code: string) { const r = await rpc<Won>('gift_claim
 export interface Guide { step: number; from: string; by?: string; dives: string[] }
 const keepGuide = (g: Guide | null) => { try { g ? localStorage.setItem('guide', JSON.stringify(g)) : localStorage.removeItem('guide') } catch { /* modo privado */ } }
 export function startGuide(from: string, dives: string[], by?: string) { const g = { step: 0, from, by, dives }; keepGuide(g); set({ guide: g, panel: null, site: null, boat: false }) }
-export function guideTo(p: Partial<Guide> | null) { const g = p && st().guide ? { ...st().guide!, ...p } : null; keepGuide(g); set({ guide: g }); if (!g && st().acct && !st().acct!.guided) void saveProfile({ guided: true }).catch(() => {}) }
+export function guideTo(p: Partial<Guide> | null) { const g = p && st().guide ? { ...st().guide!, ...p } : null; keepGuide(g); set({ guide: g }); if (!g) set({ dives: st().dives.filter(d => !d.id.startsWith('demo-')) }); if (!g && st().acct && !st().acct!.guided) void saveProfile({ guided: true }).catch(() => {}) }
 export const savedGuide = (): Guide | null => { try { const g = JSON.parse(localStorage.getItem('guide') ?? 'null'); return g && typeof g.step === 'number' && Array.isArray(g.dives) ? g : null } catch { return null } }
 export { client }

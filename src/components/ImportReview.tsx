@@ -12,7 +12,7 @@ import type { Site } from '../types'
  * Las que ya estaban salen señaladas y sin marcar; las marcadas no se guardan hasta que todas tienen punto
  * (o se dejan sin él a propósito).
  */
-export function ImportReview({ list: first, from, onClose }: { list: Draft[]; from: 'file' | 'screen'; onClose: (saved: number) => void }) {
+export function ImportReview({ list: first, from, warn = [], onClose }: { list: Draft[]; from: 'file' | 'screen'; warn?: string[]; onClose: (saved: number) => void }) {
   const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), [list, setList] = useState(first), [q, setQ] = useState<{ i: number; text: string } | null>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   const on = list.filter(x => x.on).length, dups = list.filter(x => x.dup).length, left = missing(list)
@@ -36,12 +36,14 @@ export function ImportReview({ list: first, from, onClose }: { list: Draft[]; fr
     <i className="cord" aria-hidden="true" />
     <header className="mh"><h2>{t('impT')}</h2><button type="button" className="icon" onClick={() => onClose(0)} aria-label={t('close')}><X /></button></header>
     <p className="say">{from === 'screen' ? t('impScreen') : t('impFile')} <b>{list.length - dups}</b> {t(list.length - dups === 1 ? 'impNew1' : 'impNew')}{dups > 0 && <>, <b>{dups}</b> {t(dups === 1 ? 'impHad1' : 'impHad')}</>}.</p>
+    {warn.length > 0 && <div className="msg" role="alert">{warn.map(x => <p key={x}>{x}</p>)}</div>}
     <p className="note">{t('impHint')}</p>
     <ol className="imps">{list.map((x, i) => <li key={x.d.id} className={`${x.on ? 'on' : ''} ${x.dup ? 'dup' : ''} ${x.on && !x.pick ? 'need' : ''}`}>
       <label className="pickd"><input type="checkbox" checked={x.on} onChange={e => setList(list.map((y, j) => j === i ? { ...y, on: e.target.checked } : y))} />
         <span><b>{x.d.name || t('noName')}</b><small>{day(x.d.date)}{what(x) && `, ${what(x)}`}</small></span></label>
       {x.dup && <p className="had">{t('impDup')}: {x.dup.name || s.byId.get(x.dup.siteId ?? '')?.name || t('noName')}, {day(x.dup.date)}</p>}
       {x.on && <div className="where">
+        <span className="cap">{t(x.c.length ? 'impNearL' : 'impNoNearL')}</span>
         <select className="field" value={x.pick} aria-label={t('impWhere')} onChange={e => { const v = e.target.value; setList(choose(list, i, v === '' || v === '-' ? v : s.byId.get(v) ?? '')) }}>
           <option value="">{x.c.length ? t('impChoose') : t('impNone')}</option>
           {x.c.map(c => <option key={c.id} value={c.id}>{label(x, c)}</option>)}
@@ -52,7 +54,7 @@ export function ImportReview({ list: first, from, onClose }: { list: Draft[]; fr
               {found.map(c => <button key={c.id} type="button" className="btn" onClick={() => { setList(choose(list, i, c)); setQ(null) }}>{c.name}<small>{country(c.cc, s.lang)}</small></button>)}
               <button type="button" className="btn want" onClick={() => void want(i, q.text)}><MapPinPlus aria-hidden="true" /><span><b>{t('wantBtn')}</b><small>{t(s.acct ? 'wantWhat' : 'wantLocal')}</small></span></button>
               {lost === i && <p className="note" role="status">{t('wantNoZone')}</p>}</div>
-          : <button type="button" className="btn ghost other" aria-label={t('impOther')} onClick={() => setQ({ i, text: x.d.name })}><Search aria-hidden="true" /><span>{t('impOther')}</span></button>}
+          : <button type="button" className="btn ghost other" aria-label={t('impOther')} onClick={() => setQ({ i, text: x.d.name })}><Search aria-hidden="true" /><span>{t('impSeekB')}</span></button>}
       </div>}
       {x.on && x.asked && <p className="note asked">{t(s.acct ? 'wantDone' : 'wantMine')} {zone(x)}, {t('wantAbout')} {Math.round(x.asked.r).toLocaleString(s.lang)} km.</p>}
     </li>)}</ol>

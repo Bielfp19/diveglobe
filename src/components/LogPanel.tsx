@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Films } from './Films'
 import type { Dive, Site } from '../types'
 import { country, useStore, useT } from '../store'
@@ -7,7 +7,7 @@ import { norm, validCoord } from '../lib/geo'
 import { questOf } from './Card'
 import { logged } from '../lib/cards'
 import { useSpecies } from './Species'
-import { ChevronDown, Clapperboard, FileUp, Play, ScanText, Search, X } from 'lucide-react'
+import { ChevronDown, Clapperboard, FileUp, PenLine, Play, Plus, ScanText, Search, X } from 'lucide-react'
 import { tripsOf } from '../lib/trips'
 import { chronicle, diveWords, findDives, placeOf, placesLike, yearsOf } from '../lib/numbers'
 import { regionIn } from '../lib/towns'
@@ -31,7 +31,7 @@ const newSite = (name: string, lat: number, lon: number, id = 'u' + crypto.rando
 
 export function LogPanel() {
   const s = useStore(), t = useT(), gate = useGate(), { find, ready } = useSpecies()
-  const [msg, setMsg] = useState<string[]>([]), [review, setReview] = useState<{ list: Draft[]; from: 'file' | 'screen' } | null>(null), [reading, setReading] = useState<{ done: number; seen: number; stop: AbortController } | null>(null), [edit, setEdit] = useState<Partial<Dive> | null>(null)
+  const [msg, setMsg] = useState<string[]>([]), [oops, setOops] = useState<string[] | null>(null), [addOpen, setAddOpen] = useState(false), [review, setReview] = useState<{ list: Draft[]; from: 'file' | 'screen'; warn?: string[] } | null>(null), [reading, setReading] = useState<{ done: number; seen: number; stop: AbortController } | null>(null), [edit, setEdit] = useState<Partial<Dive> | null>(null)
   const tools = useRef<HTMLDetailsElement>(null), [openTools, setOpenTools] = useState(false)
   const [busy, setBusy] = useState(false), [over, setOver] = useState(false), [adding, setAdding] = useState<[number, number] | null>(null)
   const st = useMemo(() => stats(s.dives, d => d.siteId ? s.byId.get(d.siteId)?.cc : undefined), [s.dives, s.byId])
@@ -67,9 +67,10 @@ export function LogPanel() {
       } catch (e) { out.push(`${t('badFile')} ${f.name}${(e as Error).message === 'csv-date' ? `: ${t('badCsv')}` : ''}`) }
     }
     // nada entra directamente: todo pasa por la revisión, cada inmersión con su punto
-    setMsg(out); setBusy(false)
-    if (incoming.length) { const now = useStore.getState(); setReview({ list: drafts(incoming, { ...now, sites: [...new Set(now.byId.values())] }), from: 'file' }) }
-    else if (out.length) { setOpenTools(true); requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+    // lo que no se ha podido leer sale en un aviso encima, no al fondo del diario
+    setMsg([]); setBusy(false); setAddOpen(false)
+    if (incoming.length) { const now = useStore.getState(); setReview({ list: drafts(incoming, { ...now, sites: [...new Set(now.byId.values())] }), from: 'file', warn: out }) }
+    else if (out.length) setOops(out)
   }
   // una grabación de la pantalla (o capturas) del diario de otra app: se lee aquí, en el propio aparato
   async function look(files: File[]) {
@@ -82,10 +83,10 @@ export function LogPanel() {
       const pages = await readScreens(files, (done, seen) => setReading(r => r && { ...r, done, seen }), stop.signal)
       if (stop.signal.aborted) return
       const found = sl.merge(pages.map(sl.cardsOf), true, sl.countryOf), now = useStore.getState()
-      if (!found.length) { setMsg([t('screenNone')]); setOpenTools(true); show(); return }
+      if (!found.length) { setOops([t('screenNone')]); return }
       const name = (d: Dive) => d.name || now.byId.get(d.siteId ?? '')?.name || ''
       setReview({ from: 'screen', list: drafts(found.map(sl.toDive), { ...now, sites: [...new Set(now.byId.values())] }, { cc: i => found[i].cc, dup: (_, i) => sl.alreadyIn(found[i], now.dives, name) }) })
-    } catch (e) { if (!stop.signal.aborted) { setMsg([t(e instanceof Error && e.message === 'video' ? 'screenVideo' : 'screenFail')]); setOpenTools(true); show() } }
+    } catch (e) { if (!stop.signal.aborted) setOops([t(e instanceof Error && e.message === 'video' ? 'screenVideo' : 'screenFail')]) }
     finally { setReading(null) }
   }
   const shots = <input className="sr" type="file" multiple accept="video/*,image/*" disabled={!!reading} onChange={e => { const l = [...e.target.files ?? []]; e.target.value = ''; if (l.length) void look(l) }} />
@@ -114,9 +115,15 @@ export function LogPanel() {
     {gate && <AccountBand />}
     <Band k={1} className="sum">
       <p className="say big">{s.dives.length > 0 ? <><b>{st.count}</b>{'\u00a0'}{t(st.count === 1 ? 'dive1' : 'dives')}{m > 0 && <>, <b>{time}</b>{'\u00a0'}{t('hours')}</>}{st.countries > 1 && <>, <b>{st.countries}</b>{'\u00a0'}{t('countriesN')}</>}{st.species > 0 && <>, <b>{st.species}</b>{'\u00a0'}{t(st.species === 1 ? 'speciesOne' : 'species')}</>}{!!s.points?.ever.mine.all.points && <>, <button className="ptlink" onClick={() => s.open('stats')}><b>{s.points.ever.mine.all.points.toLocaleString(s.lang)}</b>{'\u00a0'}{t('pointsN')}</button></>}.</> : t(gate ? 'emptyIn' : 'emptyLog')}</p>
-      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><label className="btn"><FileUp />{busy ? t('loading') : t('fromFile')}{picker}</label><label className="btn"><ScanText />{t('fromScreen')}{shots}</label><button className="btn" onClick={() => setEdit({})}>{t('addManual')}</button></>}</div>}
+      {(!gate || trips.length > 0) && <div className="row">{trips.length > 0 && <button className="btn primary" onClick={() => s.set({ play: 0, site: null })}><Play fill="currentColor" />{t('relive')}</button>}{!gate && <><MediaButton primary={!trips.length} /><div className="adds"><button className="btn" aria-expanded={addOpen} onClick={() => setAddOpen(!addOpen)}><Plus />{t('addDive')}</button>
+        {addOpen && <div className="addm-menu adddive">
+          <div className="pick"><label className="btn"><FileUp />{busy ? t('loading') : t('fromFile')}{picker}</label><p className="note">{t('addFileP')}</p></div>
+          <div className="pick"><label className="btn"><ScanText />{t('fromScreen')}{shots}</label><p className="note">{t('addScreenP')}</p></div>
+          <div className="pick"><button className="btn" onClick={() => { setAddOpen(false); setEdit({}) }}><PenLine />{t('addManual')}</button><p className="note">{t('addHandP')}</p></div>
+        </div>}</div></>}</div>}
     </Band>
     {!gate && <AccountBand />}
+    {oops && <Oops lines={oops} onClose={() => setOops(null)} />}
     <Films />
     {!!deep && <Band k={3} className="hang"><Drops dives={s.dives} /></Band>}
 
@@ -152,7 +159,7 @@ export function LogPanel() {
           </div><p className="note">{t('screenHint')}</p></div>}
 
     {s.dives.length > 0 && <>
-      <label className="check"><input type="checkbox" checked={s.route} onChange={e => s.set({ route: e.target.checked })} /><span><b>{t('route')}</b></span></label>
+      <label className="check"><input type="checkbox" checked={s.route} onChange={e => s.setRoute(e.target.checked)} /><span><b>{t('route')}</b></span></label>
       <h3>{t('exportT')}</h3><p className="note">{t(s.acct ? 'backupHintC' : 'backupHint')} {s.media.length > 0 && t('noMediaBackup')}</p>
       <div className="row">
         <button className="btn primary" onClick={() => saveFile(`diveglobe-${day}.json`, JSON.stringify({ app: 'diveglobe', v: 1, dives: s.dives, custom: s.custom }), 'application/json')}>{t('backup')}</button>
@@ -167,6 +174,16 @@ export function LogPanel() {
       <div className="row"><button className="btn primary">{t('save')}</button><button type="button" className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button></div></form>}
     <p className="note">{t(s.acct ? 'privacyC' : 'privacy')}</p></Band>
     {edit && <DiveForm initial={edit} onClose={() => setEdit(null)} />}
-    {review && <ImportReview list={review.list} from={review.from} onClose={reviewed} />}
+    {review && <ImportReview list={review.list} from={review.from} warn={review.warn} onClose={reviewed} />}
   </Panel>
+}
+
+/** Un archivo o una grabación que no se ha podido leer: se dice encima de todo, con qué hacer. */
+function Oops({ lines, onClose }: { lines: string[]; onClose: () => void }) {
+  const t = useT(), ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
+  return <dialog ref={ref} className="hello oops" onClose={onClose} aria-labelledby="oo" role="alertdialog">
+    <h2 id="oo">{t('oopsT')}</h2>{lines.map(x => <p key={x} className="say">{x}</p>)}<p className="note">{t('oopsP')}</p>
+    <button className="btn primary" onClick={() => ref.current?.close()}>{t('gotIt')}</button>
+  </dialog>
 }

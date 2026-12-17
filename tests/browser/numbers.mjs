@@ -10,7 +10,7 @@ const shot = n => p.screenshot({ path: `${dir}/${pre}-${n}.png` }), wait = ms =>
 const wide = async () => ok('sin desbordamiento', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.panel:not([hidden] *) .body')].every(e => e.scrollWidth <= e.clientWidth + 1)))
 await p.goto(url); await p.locator('.count').waitFor(); await seed(p, { photos: false }); await p.reload(); await p.locator('.count').waitFor(); await wait(1500)
 
-await p.locator('.acts .mylog').click(); await wait(800)
+await p.locator('.mylog >> visible=true').click(); await wait(800)
 const all = await p.evaluate(async () => (await new Promise(ok => { const r = indexedDB.open('diveglobe'); r.onsuccess = () => { const q = r.result.transaction('dives').objectStore('dives').count(); q.onsuccess = () => ok(q.result) } })))
 const years = await p.locator('.log .chron .yr h3 span').allTextContents(), rows = () => p.locator('.log .chron .dives li').count()
 ok('el diario por años, el más nuevo arriba', years.length >= 2 && years[0] > years.at(-1), years.join(' | '))

@@ -8,7 +8,7 @@ const b = await launch(), ctx = await b.newContext({ viewport: phone ? { width: 
 const p = await ctx.newPage(); p.on('pageerror', e => { bad++; console.log('PAGEERR', e.message.slice(0, 300)) }); const shot = n => p.screenshot({ path: `${dir}/${pre}-${n}.png` })
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 60000 }); await seed(p, { photos: true, seen: true }); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(2500)
 ok('al abrir no avisa de lo que ya tenías', await p.locator('.won[open]').count() === 0)
-await p.locator('.mylog').click(); await p.locator('.leaves:visible button').nth(2).click(); await p.locator('.album .cards .cbtn').first().waitFor({ timeout: 30000 }); await p.waitForTimeout(1200); await shot('cromos-album')
+await p.locator('.mylog >> visible=true').click(); await p.locator('[data-go=album] >> visible=true').click(); await p.locator('.album .cards .cbtn').first().waitFor({ timeout: 30000 }); await p.waitForTimeout(1200); await shot('cromos-album')
 const raw = await p.locator('.album .cards .cromo.raw').count(), all = await p.locator('.album .cards .cromo.got').count()
 // en la siembra, el coral vermell (Carall Bernat) i la tortuga (Shaab) no surten a cap foto
 ok('dos sin verificar, en blanco y negro', raw === 2, `${raw} de ${all}`); ok('los demás a color', all - raw >= 6)

@@ -28,10 +28,10 @@ await p.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('diveg
 await p.reload(); await p.locator('.count').waitFor()
 const api = process.env.API
 if (api) { // entrar con la cuenta de prueba, como en points.mjs
-  await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+  await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', `Pau ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(4000)
 }
-await p.locator('.acts .mylog').click(); await p.waitForTimeout(500)
+await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(500)
 const t0 = Date.now()
 await p.locator('.log label.btn:has(.lucide-scan-text) input[type=file]').first().setInputFiles({ name: 'diario.png', mimeType: 'image/png', buffer: png })
 await p.locator('.reading').waitFor({ timeout: 5000 }).then(() => ok('se ve que está leyendo', true), () => ok('se ve que está leyendo', false))

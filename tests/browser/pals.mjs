@@ -14,7 +14,7 @@ for (const viewport of [{ width: 1366, height: 820 }, { width: 390, height: 844 
       const g = t.objectStore('dives').getAll(); g.onsuccess = () => g.result.forEach(d => t.objectStore('dives').put({ ...d, buddy: 'ona, Pau' })); t.oncomplete = ok })
   })
   await p.reload(); await p.locator('.count').waitFor()
-  await p.locator('.acts .mylog').click(); await p.locator('.dives .go').first().click()
+  await p.locator('.mylog >> visible=true').click(); await p.locator('.dives .go').first().click()
   await p.locator('.dive button', { hasText: /^(Edita|Editar|Edit)$/ }).first().click()
   const box = p.locator('dialog.modal .pals-in'); await box.waitFor()
   const on = async n => (await box.locator('button', { hasText: n }).getAttribute('aria-pressed')) === 'true'

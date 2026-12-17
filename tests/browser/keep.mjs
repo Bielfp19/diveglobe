@@ -19,10 +19,10 @@ p.on('requestfailed', r => { if (/storage\/v1|nube/.test(r.url())) console.log('
 // cierra lo que haya abierto, salvo el aviso de espacio: ese se mira aparte
 const shut = async () => { for (let i = 0; i < 6; i++) { const top = await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].at(-1)?.className ?? ''); if (!top || /spacenews/.test(top)) return; await p.keyboard.press('Escape'); await p.waitForTimeout(400) } }
 const paste = async link => { await p.locator('.dive .addm > .btn').click(); await p.locator('.addm-menu .linkin input').fill(link); await p.locator('.addm-menu .linkin .btn.primary').click(); await p.locator('.review2 .btn.primary').waitFor({ timeout: 60000 }); await p.waitForTimeout(800); await p.locator('.review2 .btn.primary').click(); await p.locator('.review2').waitFor({ state: 'detached', timeout: 60000 }); await p.waitForTimeout(800); await shut() }
-const dive = async () => { await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700) }
+const dive = async () => { await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .dives .go').first().click(); await p.locator('.dive').waitFor(); await p.waitForTimeout(700) }
 
 await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 }); await seed(p, { photos: false }); await p.reload(); await p.locator('.count').waitFor(); await p.waitForTimeout(1200)
-await p.locator('.mylog').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(800); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
 const u = new URL(p.url()); u.searchParams.set('as', `Rita ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000); await shut()
 
 // FULL=1: la nube dice que ya casi no queda sitio para vídeos. Las fotos se guardan igual y se avisa una vez.
@@ -44,7 +44,7 @@ if (process.env.FULL) {
 const t0 = Date.now(), wait = Number(process.env.WAIT ?? 360000); let said = 0; while (Date.now() - t0 < wait) { l = await media(); if (l.length && l.every(m => m.kept)) break; if (Date.now() - t0 > said + 30000) { said = Date.now() - t0; console.log(`   … ${Math.round(said / 1000)} s: ${l.filter(m => m.kept).length} de ${l.length} con copia`) } await p.waitForTimeout(4000) }
 ok('cada foto y cada vídeo tiene su copia en la nube', l.length > 0 && l.every(m => m.kept), `${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(l.map(m => [m.kind, m.from, m.kept]))}`)
 // 3. el espacio usado, en la cuenta
-await shut(); await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.meband .go').click(); await p.locator('.account .tank').waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800)
+await shut(); await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.meband .go').click(); await p.locator('.account .tank').waitFor({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800)
 const used = await p.locator('.account .tank').getAttribute('aria-valuenow').catch(() => null); ok('la cuenta enseña lo que ocupa', used !== null && Number(used) >= 0, `${used} MB · ${await p.locator('.account .tank + .say').textContent().catch(() => '')}`)
 await p.locator('.account .tank').scrollIntoViewIfNeeded().catch(() => {}); await shot('espacio')
 

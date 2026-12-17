@@ -319,3 +319,43 @@ describe('peticiones de punto', () => {
     await d.rpc(x, 'account_delete'); expect((await d.db.query<any>('select count(*)::int n from site_requests where owner = $1', [x])).rows[0].n).toBe(0)
   })
 })
+
+describe('puerta del regalo y opiniones', () => {
+  let rosa: string, quim: string, tina: string
+  beforeAll(async () => { [rosa, quim, tina] = await Promise.all(['Rosa', 'Quim', 'Tina'].map(n => d.user(n))); await d.rpc(rosa, 'profile_save', { name: 'Rosa' }) })
+  it('con la puerta cerrada solo entra quien trae un regalo; quien ya tenía cuenta, sigue', async () => {
+    await d.db.query('update public.doors set open = false')
+    try {
+      expect(await d.rpc(null, 'doors_open')).toBe(false)
+      await fails(d.rpc(quim, 'profile_save', { name: 'Quim' }), /closed/)
+      await fails(d.rpc(quim, 'profile_save', { name: 'Quim', gift: 'no-existe' }), /closed/)
+      await d.rpc(quim, 'waitlist_join', { name: 'Quim', lang: 'es' })
+      expect((await d.db.query('select name, lang from public.waitlist')).rows).toEqual([{ name: 'Quim', lang: 'es' }])
+      const g = await d.rpc(rosa, 'gift_make', { to_name: 'Tina', from_name: 'Rosa', letter: 'Hola' })
+      await d.rpc(tina, 'profile_save', { name: 'Tina', gift: g.code })
+      expect(await d.rpc(rosa, 'profile_save', { name: 'Rosa' })).toEqual(expect.objectContaining({ name: 'Rosa' }))
+      await d.rpc(tina, 'gift_claim', { code: g.code })
+      await fails(d.rpc(quim, 'profile_save', { name: 'Quim', gift: g.code }), /closed/)
+      await d.db.query('update public.doors set open = true')
+      await d.rpc(quim, 'profile_save', { name: 'Quim' })
+      expect((await d.db.query('select 1 from public.waitlist')).rows).toHaveLength(0)
+    } finally { await d.db.query('update public.doors set open = true') }
+  })
+  it('la foto del regalo y los cromos verificados salen al abrir el enlace', async () => {
+    const g = await d.rpc(rosa, 'gift_make', { to_name: 'Quim', from_name: 'Rosa' }), photo = 'data:image/jpeg;base64,' + 'A'.repeat(100)
+    await d.rpc(quim, 'gift_photo', { id: g.id, photo }); expect((await d.rpc(null, 'gift_peek', { code: g.code })).photo).toBeUndefined()
+    await d.rpc(rosa, 'gift_photo', { id: g.id, photo }); expect(await d.rpc(null, 'gift_peek', { code: g.code })).toEqual(expect.objectContaining({ photo, proof: [] }))
+    await fails(d.rpc(rosa, 'gift_photo', { id: g.id, photo: 'data:text/html,hola' }), /check/)
+  })
+  it('opiniones: una por persona y punto, se cambian y se borran; sin cuenta no se ven', async () => {
+    await d.rpc(rosa, 'review_save', { site_id: 'on123', stars: 5, body: ' Meros y morenas ' }); await d.rpc(quim, 'review_save', { site_id: 'on123', stars: 3 })
+    await d.rpc(quim, 'review_save', { site_id: 'on123', stars: 4, body: 'Corriente fuerte' })
+    const r = await d.rpc(quim, 'reviews_of', { site_id: 'on123' })
+    expect(r).toEqual(expect.objectContaining({ n: 2, avg: 4.5 })); expect(r.list[0]).toEqual(expect.objectContaining({ name: 'Quim', stars: 4, body: 'Corriente fuerte', mine: true }))
+    expect(r.list[1]).toEqual(expect.objectContaining({ name: 'Rosa', body: 'Meros y morenas', mine: false }))
+    await fails(d.rpc(rosa, 'review_save', { site_id: 'on123', stars: 6 }), /check/); await fails(d.rpc(rosa, 'review_save', { site_id: 'u-propio', stars: 4 }), /check/)
+    await fails(d.rpc(null, 'reviews_of', { site_id: 'on123' }), /permission denied|signed-out/)
+    await d.rpc(quim, 'review_drop', { site_id: 'on123' }); expect(await d.rpc(rosa, 'reviews_of', { site_id: 'on123' })).toEqual(expect.objectContaining({ n: 1, avg: 5 }))
+    expect(await d.rpc(rosa, 'reviews_of', { site_id: 'nada' })).toEqual({ n: 0, avg: null, list: [] })
+  })
+})

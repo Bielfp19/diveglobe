@@ -11,7 +11,7 @@ const open = async () => { const ctx = await b.newContext(opt); await ctx.addIni
 const shot = (n, q) => q.screenshot({ path: `${dir}/${pre}-${n}.png` })
 const tag = Date.now().toString(36)
 const enter = async (p, who) => {
-  await p.locator('.mylog').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+  await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', `${who} ${tag}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000)
 }
 // la misma llamada que hace la web, con la sesión de esa persona
@@ -19,7 +19,7 @@ const rpc = (p, fn, args = {}) => p.evaluate(async ([api, fn, args]) => {
   const tok = JSON.parse(localStorage.getItem('dg-auth')).access_token
   const r = await fetch(`${api}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { authorization: `Bearer ${tok}`, apikey: 'x', 'content-type': 'application/json' }, body: JSON.stringify(args) }); return r.json()
 }, [api, fn, args])
-const stats = async p => { if (!await p.locator('.panel.nums').count()) { if (!await p.locator('.panel:visible .leaves').count()) await p.locator('.mylog').click(); await p.locator('.panel:visible .leaves button').nth(1).click() } await p.locator('.panel.nums').waitFor(); await p.waitForTimeout(800) }
+const stats = async p => { if (!await p.locator('.panel.nums').count()) { if (!await p.locator('.panel:visible .leaves').count()) await p.locator('.mylog >> visible=true').click(); await p.locator('.panel:visible .leaves button').nth(1).click() } await p.locator('.panel.nums').waitFor(); await p.waitForTimeout(800) }
 
 // ── Mar, con diario: tiene puntos
 const A = await open()

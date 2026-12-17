@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Crosshair, Layers, Minus, Plus, Sailboat } from 'lucide-react'
+import { useState } from 'react'
+import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route, Sailboat } from 'lucide-react'
 import { useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
@@ -22,7 +23,7 @@ import { Replay } from './components/Replay'
 import { Boat } from './components/Boat'
 import { inviteIn } from './lib/friends'
 import { arrive, boot } from './account'
-import { AccountPanel, HelloLive, SpaceNews } from './components/Account'
+import { AccountPanel, Closed, HelloLive, SpaceNews } from './components/Account'
 import { GiftNews, GiftPanel } from './components/GiftPanel'
 import { Present } from './components/Present'
 import { Guide } from './components/Guide'
@@ -30,11 +31,14 @@ import { Reel } from './components/Reel'
 import { Who } from './components/Who'
 import { DuelBox, DuelNews, DuelsPanel, useDuelLink, useDuelWatch } from './components/Duel'
 import { useAskWatch } from './lib/pals'
+import { useNarrow } from './lib/narrow'
+import { Dock } from './components/Dock'
+import { ExplorePanel } from './components/Explore'
 
 const zoom = (k: number) => dispatchEvent(new CustomEvent('globe-zoom', { detail: k }))
 
 export function App() {
-  const s = useStore(), t = useT(); useDuelWatch(); useDuelLink(); useAskWatch()
+  const s = useStore(), t = useT(), narrow = useNarrow(), [near, setNear] = useState<'' | 'busy' | 'fail'>(''); useDuelWatch(); useDuelLink(); useAskWatch()
   useEffect(() => { let off = () => {}; const gone = arrive(); void s.init().then(() => { off = boot() }); return () => { off(); gone() } }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -51,8 +55,11 @@ export function App() {
   const been = new Set(s.dives.flatMap(d => d.siteId ? [d.siteId] : [])).size
   const f = s.filters, sifted = !!(f.species || f.type || f.depth || f.mine || Object.values(f.tiers).some(x => !x))
   useEffect(() => { if (!s.ok) return; const h = setTimeout(() => s.set({ ok: 0 }), 1900); return () => clearTimeout(h) }, [s.ok])
-  /** Bajar a un sitio cualquiera: puntos confirmados y con algo que contar, si los hay. */
-  const random = () => { const l = visible(s.sites, f, new Set()), good = l.filter(x => x.tier === 'dive' && (x.depth || x.type || x.wiki)), from = good.length ? good : l; if (from.length) s.select(from[Math.floor(Math.random() * from.length)]) }
+  /** Cerca de mí: la ubicación se pide solo al tocar, y el globo baja a los puntos de alrededor. */
+  const nearMe = () => {
+    if (!navigator.geolocation) return setNear('fail'); setNear('busy')
+    navigator.geolocation.getCurrentPosition(p => { setNear(''); s.set({ here: { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy } }); s.go(p.coords.latitude, p.coords.longitude, 9.5) }, () => setNear('fail'), { timeout: 15000, maximumAge: 300000 })
+  }
   const baseLabel = s.base === 'chart' ? t('satellite') : t('chart')
   return <div className={`app ${s.base} ${s.panel && !quiet ? 'has-panel' : ''} ${s.play !== null ? 'playing' : ''} ${s.guide ? 'guided' : ''}`}>
     <div className="stars" aria-hidden="true" />
@@ -61,13 +68,18 @@ export function App() {
     {s.status === 'loading' && <p className="toast" role="status">{t('loading')}</p>}
     {s.status === 'error' && <div className="toast" role="alert"><p>{t('loadError')}</p><button className="btn" onClick={() => s.init()}>{t('retry')}</button></div>}
     {s.saveError && <div className="toast warn" role="alert"><p>{t('saveFail')}</p><button className="btn" onClick={() => s.set({ saveError: false })}>{t('close')}</button></div>}
-    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p><div className="row">{n > 0 && <button className="btn primary" onClick={random}><Hand sign="down" />{t('random')}</button>}<button className="btn" onClick={() => s.set({ boat: true })}><Sailboat />{t('boat')}</button></div></div>}
+    {s.status === 'ready' && !s.panel && !quiet && !s.guide && <div className="count"><p>{been && !sifted ? <><b>{been.toLocaleString(s.lang)}<small> / {n.toLocaleString(s.lang)}</small></b> {t('visitedOf')}</> : <><b>{n.toLocaleString(s.lang)}</b> {t(sifted ? 'shown' : 'toDive')}</>}</p><div className="row">
+      <button className="btn primary" onClick={() => s.open('log')}><BookOpen />{t(s.dives.length ? 'logbook' : 'logFirst')}</button>
+      <button className="btn" onClick={nearMe} disabled={near === 'busy'}><LocateFixed />{t(near === 'busy' ? 'finding' : 'nearMe')}</button>
+      {narrow && <button className="btn boatgo" onClick={() => s.set({ boat: true })}><Sailboat /><span>{t('boatGo')}<small>{t('boatLine')}</small></span></button>}
+    </div>{near === 'fail' && <p className="nearfail" role="status">{t('nearFail')}</p>}<button className="explink" onClick={() => s.open('explore')}><Compass />{t('exploreT')}</button></div>}
     {s.ok > 0 && <p className="okay" key={s.ok} role="status"><Hand sign="ok" size={132} />{t('okSaved')}</p>}
     <div className="mapctl">
       <button onClick={() => zoom(1)} aria-label={t('zoomIn')} title={t('zoomIn')}><Plus strokeWidth={3} /></button>
       <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus strokeWidth={3} /></button>
       <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={32} /></button>
       <button onClick={() => s.set({ base: s.base === 'chart' ? 'satellite' : 'chart' })} aria-label={baseLabel} title={baseLabel}><Layers /></button>
+      {s.dives.length > 1 && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
     </div>
     {s.picking
       ? <div className="picker">
@@ -88,9 +100,11 @@ export function App() {
           {s.panel === 'account' && <AccountPanel />}
           {s.panel === 'gift' && <GiftPanel />}
           {s.panel === 'duels' && <DuelsPanel />}
+          {s.panel === 'explore' && <ExplorePanel />}
           {friend && <FriendPanel key={friend.id} friend={friend} />}
         </>}
     <div hidden={s.panel !== 'log' || quiet}><LogPanel /></div>
+    {narrow && !quiet && s.status === 'ready' && <Dock />}
     {s.dip && <Dip key={s.dip.site?.id ?? s.dip.start} />}
     {s.incoming && <MediaReview />}
     <Gift />
@@ -109,5 +123,6 @@ export function App() {
     {s.acct && <DuelNews />}
     {s.acct && <SpaceNews />}
     {s.invite !== null && s.status === 'ready' && <Incoming key={s.invite.length} />}
+    {s.shut && <Closed />}
   </div>
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { ChevronRight, CloudOff, Gift as GiftIcon, HardDrive, RefreshCw } from 'lucide-react'
 import { useStore, useT } from '../store'
-import { accept, forget, login, logout, saveProfile, startGuide, sync, type Hello } from '../account'
-import { rpc, type Errand, type Space } from '../lib/cloud'
+import { accept, doors, forget, login, logout, saveProfile, startGuide, sync, waitlist, type Hello } from '../account'
+import { pendingGift, rpc, type Errand, type Space } from '../lib/cloud'
 import type { Full, Profile } from '../lib/sync'
 import { COLORS } from '../lib/friends'
 import { Band, Panel, useCalm } from './Panel'
@@ -19,6 +19,21 @@ export function GoogleButton({ job, label }: { job?: Errand; label?: string }) {
   return <div className="gbox"><button className="btn google" disabled={at === 'busy'} onClick={() => { setAt('busy'); login(job).catch(() => setAt('bad')) }}><G />{label ?? t('withGoogle')}</button>{at === 'bad' && <p className="msg" role="alert">{t('netFail')}</p>}</div>
 }
 
+/** Con la puerta cerrada, antes de ir a Google: sin regalo, de momento, solo la lista de espera. */
+export function DoorNote() { const s = useStore(), t = useT(); useEffect(doors, []); return s.doors === false && !pendingGift() && !s.errand ? <p className="note doors">{t('doorsNote')}</p> : null }
+
+/** Quien llega sin regalo con la puerta cerrada: la lista de espera, o salir. */
+export function Closed() {
+  const s = useStore(), t = useT(), ref = useRef<HTMLDialogElement>(null), [at, setAt] = useState<'' | 'busy' | 'done'>('')
+  useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
+  const go = async (join: boolean) => { setAt('busy'); await waitlist(join).catch(() => {}); if (join) setAt('done'); else ref.current?.close() }
+  return <dialog ref={ref} className="hello" onClose={() => { if (at === '') void waitlist(false).catch(() => {}); s.set({ shut: null }) }} aria-labelledby="sh">
+    <Hand sign={at === 'done' ? 'ok' : 'up'} size={110} /><h2 id="sh">{t(at === 'done' ? 'shutDone' : 'shutT')}</h2>
+    {at === 'done' ? <><p className="say big">{t('shutDoneP')}</p><button className="btn primary" autoFocus onClick={() => ref.current?.close()}>{t('close')}</button></>
+      : <><p className="say big">{t('shutP')}</p><p>{t('shutP2')}</p><div className="row"><button className="btn primary" autoFocus disabled={at === 'busy'} onClick={() => void go(true)}><Hand sign="ok" />{t('shutJoin')}</button><button className="btn" disabled={at === 'busy'} onClick={() => void go(false)}>{t('shutNo')}</button></div></>}
+  </dialog>
+}
+
 const useAgo = () => { const s = useStore(), t = useT(), [, tick] = useState(0); useEffect(() => { const h = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(h) }, []); const m = Math.round((Date.now() - s.syncedAt) / 6e4); return s.net === 'busy' ? t('syncing') : s.net === 'offline' ? t('syncOff') : s.net === 'fail' ? t('syncBad') : !s.syncedAt || m < 1 ? t('syncNow') : t('syncAt') + ' ' + new Intl.RelativeTimeFormat(s.lang, { numeric: 'auto' }).format(m < 60 ? -m : -Math.round(m / 60), m < 60 ? 'minute' : 'hour') }
 
 /** Con servidor y sin cuenta, no se apunta nada nuevo: se quedaría en este navegador y se perdería al cambiar de aparato. */
@@ -28,7 +43,7 @@ export const useGate = () => useStore(s => s.net !== 'off' && !s.acct)
 export function AccountBand() {
   const s = useStore(), t = useT(), ago = useAgo(); if (s.net === 'off') return null
   return s.acct ? <Band k="mine" className="meband"><button className="go me" onClick={() => s.open('account')}><Pal color={s.acct.color} size={60} /><span><b>{s.acct.name}</b><small>{s.net === 'offline' && <CloudOff size={15} />} {ago}</small></span><ChevronRight strokeWidth={3} /></button></Band>
-    : <Band k="mine" className="inband"><h3>{t('acctT')}</h3><p className="say">{t('acctP')}</p><p>{t('inFirstP')}</p>{s.dives.length > 0 && <p><b>{t('inFirstHave')}</b></p>}<GoogleButton /></Band>
+    : <Band k="mine" className="inband"><h3>{t('acctT')}</h3><p className="say">{t('acctP')}</p><p>{t('inFirstP')}</p>{s.dives.length > 0 && <p><b>{t('inFirstHave')}</b></p>}<DoorNote /><GoogleButton /></Band>
 }
 
 /** Lo que sale al intentar apuntar algo sin cuenta: por qué hace falta entrar, y el botón. */
@@ -37,7 +52,7 @@ export function SignInFirst({ onClose }: { onClose: () => void }) {
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
   return <dialog ref={ref} className="hello" onClose={onClose} aria-labelledby="inf">
     <Hand sign="up" size={110} /><h2 id="inf">{t('inFirstT')}</h2><p className="say big">{t('acctP')}</p><p>{t('inFirstP')}</p>{have && <p><b>{t('inFirstHave')}</b></p>}
-    <GoogleButton /><button className="link" onClick={() => ref.current?.close()}>{t('later')}</button>
+    <DoorNote /><GoogleButton /><button className="link" onClick={() => ref.current?.close()}>{t('later')}</button>
   </dialog>
 }
 
@@ -48,7 +63,7 @@ export function MaskPicker({ value, onPick }: { value: string; onPick: (c: strin
 
 export function AccountPanel() {
   const s = useStore(), t = useT(), a = s.acct, ago = useAgo(), [name, setName] = useState(a?.name ?? ''), [sure, setSure] = useState(0), [bad, setBad] = useState(false), [busy, setBusy] = useState(false)
-  if (!a) return <Panel title={t('acct')} className="account"><Band k={1}><p className="say">{t('acctP')}</p><GoogleButton /></Band></Panel>
+  if (!a) return <Panel title={t('acct')} className="account"><Band k={1}><p className="say">{t('acctP')}</p><DoorNote /><GoogleButton /></Band></Panel>
   const save = (p: Parameters<typeof saveProfile>[0]) => { setBad(false); saveProfile(p).catch(() => setBad(true)) }, rename = (e?: FormEvent) => { e?.preventDefault(); const n = name.trim(); if (n && n !== a.name) save({ name: n }) }
   const run = async (f: () => Promise<void>) => { setBusy(true); setBad(false); try { await f() } catch { setBad(true); setBusy(false) } }
   return <Panel title={a.name} className="account" sub={<p className="lead2">{a.email}</p>}>
