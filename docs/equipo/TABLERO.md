@@ -13,6 +13,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 006: corrige las etiquetas de años, el marco de la foto del regalo y la agrupación de medallones. | Repetir `numbers.mjs` y revisar foto/medallones en móvil y escritorio cuando esté instalada `country-flag-icons`. |
 | `b5f1be7` | Encargo 005: foto de perfil, recortada en el navegador y visible para personas con cuenta en amigos, solicitudes, buscador, combates, opiniones y clasificaciones. | En el navegador: poner, cambiar y quitar una foto; comprobar el recorte cuadrado, la alternativa de máscara, y la visibilidad en cada pantalla con dos cuentas. Confirmar que sin sesión no se obtiene la foto. La migración aún no se aplica en Supabase. |
 | `2c380e0` | El espacio de nube solo aparece cuando se usa al menos el 80 % o algo no cabe. | En `keep.mjs`, probar el recorrido `FULL` (el aviso abre la cuenta con el medidor); con espacio inferior al 80 %, confirmar que el medidor no aparece. La prueba de navegador requiere `G` y `P`. |
 | `9929d5c` | Explorar por zonas: «Por descubrir» y el azar eligen zonas; ficha de zona con mejores puntos, lo que se ve y tus inmersiones; el buscador abre la ficha. | Zonas sin especies o con pocos puntos; «Otra zona» varias veces seguidas; atrás desde un punto y desde una inmersión; los tres idiomas; móvil y ordenador. |
@@ -24,6 +25,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 - 2026-12-17 · Codex · Encargo 001 parcial: tipos y unitarias pasan (22 archivos, 230 pruebas); `sifts` pasa en escritorio y móvil; `new` y `asks` pasan cinco veces; `tour`, `screen`, `numbers`, `cards`, `films` y `nav` pasan en las dos ejecuciones. `social` pasa en escritorio y falla en móvil («previsión sin datos»). Batería de nube y `offline` pendientes; proceso de Windows bloqueó nuevos comandos (error 1909). Detalle en [001](encargos/001-ronda-de-pruebas.md).
 - 2026-12-17 · Codex · Encargo 003: unitarias (234), tipos y compilación pasan; prueba de navegador pendiente porque requiere enlaces públicos `G` y `P`. Detalle en [003](encargos/003-espacio-solo-al-80.md).
+- 2026-12-18 · Codex · Encargo 006: unitarias 239/239 y `git diff --check` pasan. Tipos y navegador bloqueados porque falta `country-flag-icons/string/3x2`; prueba visual pendiente. Detalle en [006](encargos/006-repaso-de-5-7-10.md).
 - 2026-12-17 · Codex · Encargo 005: tipos y compilación pasan; backend 47/47, incluida la propagación a búsquedas, amigos, combates y opiniones, el acceso autenticado y el borrado en cascada. Pendiente ronda visual en navegador; detalle en [005](encargos/005-foto-de-perfil.md).
 
 ## Siguiente
@@ -36,7 +38,8 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Fecha | Commit | Qué |
 |---|---|---|
-| 2026-12-17 | `b5f1be7` | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |
+| 2026-12-18 | Pendiente del lanzador | Encargo 006: correcciones de años, foto del regalo y agrupación de medallones; revisión visual pendiente. |
+| `b5f1be7` | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |
 | 2026-12-17 | `2c380e0` | Encargo 003: ocultar la sección de espacio hasta el 80 %, salvo que algo ya no quepa. |
 | 2026-12-17 | `11aa904` | Publicado: errores 1 a 4; migraciones de Supabase al día |
 | 2026-12-17 | `6caa45f` | Errores 1 a 4 (encargo 002) |

@@ -27,10 +27,11 @@ export function homeOf(dives: { siteId?: string; lat?: number; lon?: number }[],
 
 /** Agrupa lugares propios que se tocarían en pantalla a este zoom. */
 function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[][] {
-  const gap = 56 / (512 * 2 ** zoom / 360), flat = Math.cos(pitch * Math.PI / 180), out: { x: number; y: number; s: Spot[] }[] = []
+  // A un zoom cercano se dibujan etiquetas de hasta 150 px bajo cada medallón.
+  const gap = (zoom >= 4 ? 120 : 56) / (512 * 2 ** zoom / 360), flat = Math.cos(pitch * Math.PI / 180), out: { s: Spot[] }[] = []
   for (const s of [...spots].sort((a, b) => +(b.key === sel) - +(a.key === sel) || b.dives.length - a.dives.length)) {
-    const y = s.lat / Math.cos(s.lat * Math.PI / 180), g = out.find(o => (zoom < 10 || o.s[0].key !== sel) && Math.hypot(o.x - s.lon, (o.y - y) * flat) < gap)
-    if (g) g.s.push(s); else out.push({ x: s.lon, y, s: [s] })
+    const y = s.lat / Math.cos(s.lat * Math.PI / 180), g = out.find(o => o.s.some(p => Math.hypot(p.lon - s.lon, (p.lat / Math.cos(p.lat * Math.PI / 180) - y) * flat) < gap))
+    if (g) g.s.push(s); else out.push({ s: [s] })
   }
   return out.map(o => o.s)
 }

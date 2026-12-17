@@ -3,16 +3,16 @@
 - **Origen:** la ronda de navegador sobre el encargo 004, repartido por Claude
 - **Para:** Codex
 - **Rama:** `codex/006-repaso-de-5-7-10`
-- **Estado:** pendiente
+- **Estado:** hecho
 
 Capturas fuera de git, en `../DiveGlobe/data/cache/errores/` (solo lectura).
 
-## 10. Años (`m-anos-18.png`) — roto
-- [ ] `Stats.tsx` pone a la primera y última barra la clase `edge`, que ya es la de la ola animada (`styles.css`, `.edge`: `position:absolute; left:-320px; height:28px` y máscara). Usa otro nombre, también en `features.css`.
+## 10. Años (`m-anos-18.png`)
+- [x] `Stats.tsx` pone a la primera y última barra la clase `edge`, que ya es la de la ola animada (`styles.css`, `.edge`: `position:absolute; left:-320px; height:28px` y máscara). Usa otro nombre, también en `features.css`.
 - [ ] La primera y la última barra y su año se ven con 1, 2, 8, 18 y 30 años, en móvil y ordenador, sin solaparse (mira las dos etiquetas junto a cada extremo).
-- [ ] El último año vuelve a enseñar su número encima, además del año con más inmersiones.
+- [x] El último año vuelve a enseñar su número encima, además del año con más inmersiones.
 
-## 5. Foto del regalo (`d-regalo-vertical.png`, `m-regalo-horizontal.png`) — sigue mal
+## 5. Foto del regalo (`d-regalo-vertical.png`, `m-regalo-horizontal.png`)
 - [ ] El marco conserva la clase `.shot`, y `styles.css` le impone `aspect-ratio:1; overflow:hidden`. Que la foto se vea entera, vertical, horizontal o panorámica, con el marco ajustado y centrado (hoy `.gphoto { justify-items:start }` lo pega a la izquierda).
 - [ ] El botón × se ve entero.
 
@@ -25,4 +25,10 @@ Capturas fuera de git, en `../DiveGlobe/data/cache/errores/` (solo lectura).
 ---
 
 ## Informe de Codex
-_Lo rellena Codex al acabar._
+
+- **Commits:** ninguno; por indicación de la dueña, el lanzador hará el commit al terminar.
+- **Hecho:** el gráfico anual usa `year-first` y `year-last` en lugar de `edge`; se mantiene visible el número sobre la última barra. La foto del regalo conserva `.shot`, pero su marco ya no recorta, se ajusta a la imagen y se centra; el botón de quitar puede salir del marco. Los medallones se agrupan con una separación de 120 px cuando hay etiquetas y se unen grupos conectados para que no se tapen sus números ni palabras.
+- **Pruebas:** `git diff --check` pasó. `npx.cmd vitest run`: 25 archivos y 239 pruebas pasaron. `npx.cmd tsc -b` no pudo terminar porque falta `country-flag-icons/string/3x2` en `node_modules`. `tests/browser/numbers.mjs` tampoco pudo abrir la app: Vite falla al resolver la misma dependencia y Playwright agota el tiempo de carga. La revisión visual en móvil y escritorio queda pendiente por ese bloqueo.
+- **Fallos encontrados:** falta la dependencia indicada en la instalación local; no es un fallo producido por este encargo.
+- **Mejoras propuestas:** ninguna.
+- **Dudas:** repetir la comprobación visual cuando `country-flag-icons` esté instalado.
