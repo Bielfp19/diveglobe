@@ -42,6 +42,8 @@ Archivos del equipo, en `docs/equipo/`:
 - **Puertos:** Claude usa 4191 (solo), 4183 (nube-dist), 54329 (servidor) y 4180/54321 (copia privada de la dueña: no tocar). **Codex usa 4291, 4283 y 54429**, con sus copias en `data/cache/codex-*`, para no pisarse.
 - No recompiles una copia mientras se ejecutan pruebas contra ella: da fallos falsos.
 
+En Windows no hay `rg`: busca con `git grep -n`. **Si un comando falla, no abandones la tarea:** busca otra manera y sigue; solo se para si no hay ninguna, y entonces se explica en el informe.
+
 ## Reglas del código
 
 - Comentarios y textos en castellano; nombres de código breves, como el resto del proyecto.
