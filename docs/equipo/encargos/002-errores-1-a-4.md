@@ -1,0 +1,62 @@
+# 002 · Errores 1 a 4: Explorar, sin sesión, opiniones y leyenda del punto
+
+- **Origen:** la dueña (documento de errores), repartido por Claude
+- **Para:** Codex
+- **Rama:** `codex/002-errores-1-a-4`
+- **Estado:** pendiente
+
+Las capturas están fuera de git, en `../DiveGlobe/data/cache/errores/` (solo lectura). No las copies al repositorio.
+Un commit por cada apartado.
+
+## 1. Explorar: al pasar el ratón, la zona no se ve (`1-explorar.png`)
+- [ ] Al pasar el ratón (y con el foco del teclado) sobre una zona de «Per descobrir», todo su texto se lee bien: hoy queda blanco sobre blanco.
+- [ ] Revisa las demás listas `.spots` sobre fondo oscuro (amigos, ficha de zona).
+- [ ] En la misma captura: los tres mejores puntos (`small.best`) van en su propia línea, no pegados a «punts de busseig».
+
+Archivos: `src/styles.css`, `src/components/Explore.tsx`.
+
+## 2. Sin sesión no hay diario ni nada de la nube (`2-sin-sesion.png`)
+Decisión de la dueña: en la web con nube, quien no ha entrado solo ve el globo y se le anima a entrar. Hoy, al caducar la sesión, sigue viendo «El meu diari 634».
+
+- [ ] Con `net === 'out'` (hay nube y no hay sesión): no se ven el número de inmersiones, ni las inmersiones en el globo y sus líneas, ni «visitados»; diario, cromos, amigos, combates, cifras y regalar no se pueden abrir por ningún camino (barra de arriba, barra de abajo, cifra del globo, fichas de punto y de zona, «atrás», enlaces).
+- [ ] En su lugar, al tocarlos se abre la ficha de cuenta, que anima a entrar.
+- [ ] El globo, el buscador, los filtros, Explorar y las fichas de punto y zona siguen funcionando.
+- [ ] **No se borra nada** del aparato: al entrar de nuevo, todo vuelve a estar.
+- [ ] Con sesión pero sin cobertura (`offline`/`fail` con `acct`) todo sigue funcionando como hoy.
+- [ ] En la copia sin nube (`net === 'off'`) no cambia nada.
+- [ ] Siguen funcionando los enlaces de regalo, de amigo y de combate, y la puerta cerrada.
+- [ ] Prueba de navegador nueva (con nube de juguete, ordenador y móvil) que entre, salga y compruebe lo anterior.
+
+Pon la condición en un solo sitio (un selector) y úsalo en todas partes. Archivos: `src/store.ts`, `src/account.ts`, `App.tsx`, `TopBar.tsx`, `Dock.tsx`, `Globe.tsx`, `SitePanel.tsx`, `ZonePanel.tsx`, `Explore.tsx`.
+
+## 3. Solo opina quien ha buceado allí (`3-opiniones.png`)
+- [ ] Sin ninguna inmersión registrada en ese punto: no hay estrellas ni caja de texto. Se ven la media y los comentarios si los hay; si no hay ninguno, la sección de opiniones no sale.
+- [ ] Con una inmersión en el punto: como hoy.
+- [ ] El servidor también lo exige: migración nueva en `supabase/migrations/` (nombre posterior al último) para que `review_save` rechace a quien no tiene una inmersión con ese `site_id` en `public.dives`, y lo mismo en el servidor de juguete si hace falta. Cuida que una inmersión recién guardada y aún sin subir no dé un error confuso.
+- [ ] Prueba de la base de datos en `tests/backend.test.ts`.
+- [ ] En el informe, avisa de que la dueña tiene que ejecutar la migración en Supabase antes de publicar.
+
+Archivos: `src/components/Reviews.tsx`, `supabase/migrations/`, `tests/`.
+
+## 4. Quitar la línea «Immersions de Diveboard…» (`4-diveboard.png`)
+- [ ] La línea de tipo de punto y sus recuentos (`p.tier` en `SitePanel.tsx`) deja de salir en los puntos públicos.
+- [ ] Se conserva el aviso de posición aproximada (`approx`), solo cuando lo es, y la información de los puntos propios.
+- [ ] La leyenda de colores de la ficha de filtros no se toca.
+
+## Pruebas
+`npx tsc -b`, `npx vitest run` y las pruebas de navegador de `AGENTS.md` afectadas (nav, social, tour, screen, cloud, gate, asks, duel y la nueva), en ordenador y móvil, con tus puertos. Ajusta las pruebas que den por hecho el comportamiento antiguo y dilo en el informe.
+
+## Fuera de alcance
+Cualquier otro cambio de diseño. No hagas push ni merge.
+
+---
+
+## Informe de Codex
+_Lo rellena Codex al acabar._
+
+- **Commits:**
+- **Qué se ha hecho:**
+- **Pruebas ejecutadas y resultado:**
+- **Fallos encontrados (no arreglados):**
+- **Mejoras propuestas:**
+- **Dudas para Claude o la dueña:**

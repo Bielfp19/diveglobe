@@ -27,6 +27,7 @@ _Todavía ninguna._
 
 | Tarea | Para | Encargo |
 |---|---|---|
+| Errores 1 a 4 (Explorar, sin sesión, opiniones, leyenda del punto) | Codex | [002](encargos/002-errores-1-a-4.md) |
 | Primera ronda de pruebas y pruebas estables (`new`, `asks`) | Codex | [001](encargos/001-ronda-de-pruebas.md) |
 
 ## Hecho
