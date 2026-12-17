@@ -41,3 +41,12 @@ Ejecuta `npx tsc -b` (el paquete de banderas ya está instalado).
 - **Fallos encontrados:** falta la dependencia indicada en la instalación local; no es un fallo producido por este encargo.
 - **Mejoras propuestas:** ninguna.
 - **Dudas:** repetir la comprobación visual cuando `country-flag-icons` esté instalado.
+
+### Apartado 2 · Revisión de la agrupación de medallones
+
+- **Commits:** ninguno; por indicación de la dueña, el lanzador hará el commit al terminar.
+- **Hecho:** `bunch` está ahora en `src/lib/globe.ts`. Cada grupo compara los puntos nuevos con un único centro, el seleccionado queda solo desde zoom 10 y la separación usa 56 px lejos y 72 px cuando aparece el distintivo (antes llegaba a 120 px). Esto corrige y sustituye la descripción previa del agrupador de 120 px y grupos conectados.
+- **Pruebas:** `node node_modules/vitest/vitest.mjs run tests/globe.test.ts`: 4 pruebas pasaron, incluidas las tres nuevas. `node node_modules/typescript/bin/tsc -b`: pasó.
+- **Fallos encontrados:** ninguno en este apartado.
+- **Mejoras propuestas:** ninguna.
+- **Dudas / pendiente:** queda pendiente la revisión visual general ya anotada arriba; no se ejecutó prueba de navegador para este apartado.

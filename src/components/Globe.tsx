@@ -5,9 +5,9 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { country, MINE, signedOut, useStore, visible } from '../store'
 import { CHART_LAYERS, SAT_LAYERS, label, mapStyle } from '../lib/mapStyle'
 import { greatCircle, km } from '../lib/geo'
-import { spotsOf, type Spot } from '../lib/trips'
+import { spotsOf } from '../lib/trips'
 import { thumbUrl } from '../lib/media'
-import { diveLabel } from '../lib/globe'
+import { bunch, diveLabel } from '../lib/globe'
 import type { Site } from '../types'
 
 setWorkerUrl(workerUrl)
@@ -23,17 +23,6 @@ export function homeOf(dives: { siteId?: string; lat?: number; lon?: number }[],
   const n = new Map<string, number>(); for (const d of dives) if (d.siteId && byId.has(d.siteId)) n.set(d.siteId, (n.get(d.siteId) ?? 0) + 1)
   const top = [...n].sort((a, b) => b[1] - a[1])[0]; if (top) { const x = byId.get(top[0])!; return [x.lat, x.lon] }
   const g = dives.find(d => d.lat !== undefined && d.lon !== undefined); return g ? [g.lat!, g.lon!] : null
-}
-
-/** Agrupa lugares propios que se tocarían en pantalla a este zoom. */
-function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[][] {
-  // A un zoom cercano se dibujan etiquetas de hasta 150 px bajo cada medallón.
-  const gap = (zoom >= 4 ? 120 : 56) / (512 * 2 ** zoom / 360), flat = Math.cos(pitch * Math.PI / 180), out: { s: Spot[] }[] = []
-  for (const s of [...spots].sort((a, b) => +(b.key === sel) - +(a.key === sel) || b.dives.length - a.dives.length)) {
-    const y = s.lat / Math.cos(s.lat * Math.PI / 180), g = out.find(o => o.s.some(p => Math.hypot(p.lon - s.lon, (p.lat / Math.cos(p.lat * Math.PI / 180) - y) * flat) < gap))
-    if (g) g.s.push(s); else out.push({ s: [s] })
-  }
-  return out.map(o => o.s)
 }
 
 /** En la bola: «12 imm.»; las líneas entre inmersiones se apagan al acercarse a un punto. */
