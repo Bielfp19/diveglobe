@@ -189,3 +189,17 @@ La alternativa genérica es la selección por GROUP cuando ninguna regla válida
 | mammal | 46 |
 | bird | 24 |
 | turtle | 7 |
+
+### Apartado B de Codex (2026-12-18)
+
+- A?adidas cuatro variantes animadas: caracola, pez de arrecife, cangrejo ara?a y liebre de mar, para las alternativas gen?ricas de moluscos, peces, cangrejos y babosas. Las reglas espec?ficas conservan prioridad; las variantes se eligen de forma determinista. Sin commits: los realiza el lanzador.
+- Hoja `data/cache/codex-critters/hoja.png` generada y examinada: las cuatro formas se ven completas; el pez es una variante de la silueta existente.
+- Ejecutados: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con los tiempos solicitados. Build sin nube correcto. Cards y screen: salida correcta en escritorio y m?vil en servidor preview propio (4292). Critters: la ejecuci?n contra preview fall? al importar TypeScript; ejecutado con ?xito en servidor Vite propio (4293). Registros en `data/cache/codex-015b-*.log`.
+- El puerto 4291 estaba ocupado y Windows deneg? identificar su proceso; se usaron 4292 y 4293. Pendientes los apartados C y D, la comparaci?n de cobertura y tama?o y la prueba de determinismo del cierre. No se ha publicado.
+
+### Apartado C de Codex (2026-12-18)
+
+- A?adidas cuatro variantes animadas para las alternativas gen?ricas de esponja, estrella, coral y gusano; las reglas espec?ficas mantienen prioridad y la elecci?n usa el hash existente. Hoja `data/cache/codex-critters/hoja.png` generada y revisada: las cuatro figuras se ven completas. Sin commits ni publicaci?n; el lanzador hace el commit.
+- Pruebas ejecutadas: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con los tiempos solicitados. Build sin nube completado; JS principal 1.931,89 kB (586,85 kB gzip).
+- Navegador: critters gener? la hoja; cards y screen dieron TODO BIEN en escritorio y m?vil. Servidor Vite propio en 4293 porque 4291 ya estaba ocupado; critters necesita el servidor de desarrollo para importar TypeScript. `MOBILE=1` no cambia el viewport fijo de critters. Registros en `data/cache/codex-015c2-*.log`.
+- Pendiente apartado D: grupos 9 y 10, prueba de determinismo, cobertura final y comparaci?n del paquete. El encargo global sigue en curso.

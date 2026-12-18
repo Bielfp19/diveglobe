@@ -179,6 +179,56 @@ const frog: Draw = (c, [a, b], t) => {
   path(c, 'M34 -18C26 -20 22 -26 24 -30', undefined, 4); eye(c, 18, -34, 5); path(c, 'M-6 -8C-12 -4 -14 0 -18 0H2C4 -2 2 -6 2 -8Z', b, 4); path(c, 'M18 -6L14 0H28L26 -6Z', b, 4)
 }
 
+// Variantes para especies que todav?a usan la alternativa gen?rica del grupo.
+const conch: Draw = (c, [a, b], t) => {
+  const s = Math.sin(t * 1.4) * 2
+  path(c, `M-35 0Q-38 -8 -12 -9H28Q44 ${-14-s} 43 0Z`, b)
+  line(c, `M34 -8L${40+s} -20`, b, 3)
+  skin(c, 'M-42 -5L-29 -14L-26 -24L-16 -27L-10 -38L4 -35C22 -34 30 -22 24 -7Q0 3 -42 -5Z', a, () => {
+    bare(c, 'M-30 -12Q-10 -20 17 -13M-23 -22Q-7 -29 10 -24M-10 -33L2 -29', b, 4)
+  })
+}
+const reefFish: Draw = (c, p, t) => fish({ H: 30, tail: 'fork', mark: 'spots', fin: .55, L: 88 })(c, p, t)
+const spiderCrab: Draw = (c, [a, b], t) => {
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const w = Math.sin(t * 2 + i) * 2
+    line(c, `M${s*14} -19L${s*(30+i*3)} ${-35+i*4+w}L${s*(43+i*2)} 0`, a, 3)
+  }
+  skin(c, 'M-22 -15Q-22 -32 0 -36Q22 -32 22 -15L12 -5H-12Z', a, () => dots(c, [[-10,-20],[0,-27],[10,-20],[0,-12]], 3, b))
+  for (const x of [-8, 8]) eye(c, x, -34, 4)
+}
+const seaHare: Draw = (c, [a, b], t) => {
+  const s = Math.sin(t * 1.5) * 2
+  path(c, `M-48 0Q-52 -16 -25 -19Q-10 -35 14 -24Q32 -27 43 -12L48 0Z`, a)
+  skin(c, 'M-30 -4Q-35 -24 -15 -25Q-2 -27 2 -12Q12 -30 29 -21L34 -4Z', b, () => dots(c, [[-20,-14],[-10,-19],[14,-15],[23,-12]], 3, a))
+  line(c, `M31 -17L${30+s} -35M39 -14L${43+s} -32`, a, 4)
+}
+
+// Variantes para los siguientes grupos con selecci?n gen?rica.
+const vaseSponge: Draw = (c, [a, b], t) => {
+  const w = Math.sin(t * 1.2) * 2
+  skin(c, `M-24 0C-22 -15 -34 -30 ${-35+w} -46Q0 -53 ${35+w} -46C34 -30 22 -15 24 0Z`, a, () => dots(c, [[-19,-26],[-8,-12],[4,-33],[16,-18],[0,-22]], 3, b))
+  oval(c, w, -46, 35, 8, b, 4)
+}
+const cushionStar: Draw = (c, [a, b], t) => {
+  const w = Math.sin(t) * 1.5
+  skin(c, `M0 -50Q9 -37 17 -35Q33 -37 39 -30Q34 -19 40 -9Q44 0 34 0Q20 -3 13 3Q0 10 -13 3Q-20 -3 -34 0Q-44 0 -40 -9Q-34 -19 -39 -30Q-33 -37 -17 -35Q-9 -37 ${w} -50Z`, a, () => dots(c, [[0,-30],[-19,-26],[19,-26],[-20,-10],[20,-10],[0,-12]], 4, b))
+}
+const plateCoral: Draw = (c, [a, b], t) => {
+  const w = Math.sin(t) * 1.5
+  line(c, 'M0 0V-25M-19 -3H19', a, 8)
+  path(c, `M-44 -29Q-35 -37 -22 -35Q-12 -42 0 -37Q15 -43 26 -35Q39 -36 44 -29Q35 -21 20 -23Q8 -17 0 -23Q-14 -18 -24 -23Q-38 -21 -44 -29Z`, a)
+  bare(c, `M-32 -29Q${w} -35 32 -29`, b, 4)
+  dots(c, [[-20,-30],[0,-31],[20,-30]], 2, b)
+}
+const tubeWorm: Draw = (c, [a, b], t) => {
+  path(c, 'M-12 0L-8 -31H8L12 0Z', b)
+  for (let i = 0; i < 9; i++) {
+    const q = Math.PI + i * Math.PI / 8, w = Math.sin(t * 1.5 + i) * 2
+    line(c, `M0 -30Q${Math.cos(q)*17} -36 ${Math.cos(q)*34+w} ${-34+Math.sin(q)*22}`, i % 2 ? a : b, 4)
+  }
+}
+
 /** `floor`: vive posado. `size`: cuánto ocupa en la escena, exagerando poco. `low`/`high`: franja del agua donde nada (0 arriba, 1 abajo). */
 export interface Kind { draw: Draw; size: number; floor?: boolean; low: number; high: number; speed: number; pal: Pal[] }
 const V = {
@@ -191,6 +241,8 @@ const swim = (draw: Draw, size: number, pal: Pal[], low: number, high: number, s
 const sit = (draw: Draw, size: number, pal: Pal[]): Kind => ({ draw, size, pal, low: 1, high: 1, speed: 0, floor: true })
 const f = (o: F, size: number, pal = V.fish, low = .25, high = .85): Kind => swim(fish(o), size, pal, low, high)
 const K: Record<string, Kind> = {
+  vaseSponge: sit(vaseSponge, 72, V.coral), cushionStar: sit(cushionStar, 42, V.warm), plateCoral: sit(plateCoral, 70, V.coral), tubeWorm: sit(tubeWorm, 48, V.warm),
+  conch: sit(conch, 36, V.brown), reefFish: swim(reefFish, 48, V.fish, .25, .85), spiderCrab: sit(spiderCrab, 46, V.warm), seaHare: sit(seaHare, 40, V.slug),
   oval: f({ H: 42, tail: 'fork', mark: 'half' }, 46), banded: f({ H: 44, tail: 'fork', mark: 'bands' }, 46), wrasse: f({ H: 25, tail: 'fan', mark: 'lines' }, 48), disc: f({ H: 70, tail: 'fan', mark: 'bands', L: 78 }, 46), angel: f({ H: 68, tail: 'fan', mark: 'lines', L: 86 }, 56), anthias: f({ H: 34, tail: 'moon', mark: 'none' }, 36),
   grouper: f({ H: 46, tail: 'fan', mark: 'spots', blunt: true }, 96, V.brown, .6, .92), jack: f({ H: 40, tail: 'moon', mark: 'none' }, 72, V.grey, .1, .5), tuna: f({ H: 33, tail: 'moon', mark: 'half', fin: .2 }, 120, [['#2b5f8a', '#e3edf0']], .08, .4), barracuda: f({ H: 17, tail: 'fork', mark: 'spots', fin: .5 }, 110, V.grey, .1, .45),
   goby: f({ H: 20, tail: 'fan', mark: 'bands', blunt: true, L: 84 }, 32, V.fish, .9, .97), rock: f({ H: 42, tail: 'fan', mark: 'spots', blunt: true, spikes: true, L: 88 }, 48, V.warm, .9, .96), puffer: f({ H: 62, tail: 'fan', mark: 'spots', blunt: true, spikes: true, L: 86, fin: .12 }, 46, V.brown, .45, .9), box: f({ H: 54, tail: 'fan', mark: 'spots', blunt: true, L: 80, fin: .1 }, 40, [['#ffd426', '#33424a']], .45, .9),
@@ -223,7 +275,9 @@ const GROUP: Record<string, string[]> = { shark: ['shark'], ray: ['sting'], turt
 const FAMILY: Record<string, string> = { shark: 'shark hammer whaleshark zebra', ray: 'manta eagle torpedo sting', mammal: 'orca hump whale seal dolphin', seahorse: 'dragon pipe horse', octopus: 'squid octopus', crab: 'lobster clawed shrimp crab', star: 'urchin cucumber star', coral: 'anemone brain fan branch', slug: 'aeolid dorid', mollusc: 'clam snail', turtle: 'turtle', snake: 'snake', bird: 'penguin', jelly: 'jelly', sponge: 'sponge', tunicate: 'tunicate', worm: 'feather' }
 export function kindOf(s: Species): string {
   const n = `${s.sci} ${s.en ?? ''}`.toLowerCase(), g = GROUP[s.group] ?? GROUP.other, ok = FAMILY[s.group]?.split(' ')
-  return RULES.find(([r, k]) => (!ok || ok.includes(k)) && r.test(n))?.[1] ?? g[hash(s.sci) % g.length]
+  const specific = RULES.find(([r, k]) => (!ok || ok.includes(k)) && r.test(n))?.[1]
+  const extra: Record<string, string> = { mollusc: 'conch', fish: 'reefFish', crab: 'spiderCrab', slug: 'seaHare', sponge: 'vaseSponge', star: 'cushionStar', coral: 'plateCoral', worm: 'tubeWorm' }
+  return specific ?? (extra[s.group] && hash(s.sci) % 2 === 0 ? extra[s.group] : g[hash(s.sci) % g.length])
 }
 export const kind = (k: string) => K[k]
 export const KINDS = Object.keys(K)
