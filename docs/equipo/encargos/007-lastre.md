@@ -21,6 +21,10 @@ Aplicar la migración en Supabase y publicar.
 ## Pruebas
 `npx tsc -b`, `npx vitest run`.
 
+## Apartado 2 · Revisión de Claude
+- [ ] Borrar el lastre no llega al servidor: la app manda `extra` sin definir y el `coalesce` conserva el anterior. La app nueva debe mandar siempre `extra` (`{}` si no hay nada) en `diveRow`; una app antigua, que no lo manda, sigue sin borrar. Prueba en `tests/backend.test.ts`: poner, quitar, sincronizar y que no vuelva. Comprueba que un `extra` vacío no deja ruido en la app.
+- [ ] En UDDF el lastre va en `informationbeforedive` o `informationafterdive` > `equipmentused` > `leadquantity` (en kg), no suelto en `informationafterdive`. Lee esas rutas (y deja la actual como respaldo) y que la prueba use la estructura real del formato.
+
 ---
 
 ## Informe de Codex
