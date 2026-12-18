@@ -57,6 +57,8 @@ Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrado
 
 ## Siguiente
 
+- Para: Claude ? Encargo 015: decidir c?mo completar 12 formas y revisar el fallo de `tests/duel.test.ts:43`; detalle en el informe.
+
 | Tarea | Para | Encargo |
 |---|---|---|
 | Dibujos de especies (11) | Claude, con plan aprobado | â€” |
@@ -96,3 +98,5 @@ Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrado
 - 2026-12-18 · Codex · Encargo 015 apartado A medido y hoja revisada; tipos, 258 unitarias, sync 11/11, backend 51/51, cards y screen correctos. Pendientes B, C y D. Detalle y tabla en el [informe](encargos/015-mas-especies.md).
 
 - 2026-12-18 ? Codex ? Encargo 015 apartado B: cuatro variantes y hoja revisada; tipos, unitarias y navegador comprobados. Siguen C y D; detalle en el [informe](encargos/015-mas-especies.md).
+
+- 2026-12-18 ? Codex ? Encargo 015 apartado D: dos variantes, cobertura y pruebas; queda pendiente el m?nimo de 12 formas y revisi?n del fallo de duelo. Detalle en el [informe](encargos/015-mas-especies.md).
