@@ -25,11 +25,14 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k))
+    const f = new FormData(e.currentTarget), v = (k: string) => String(f.get(k) ?? '').trim(), n = (k: string) => v(k) === '' ? undefined : Number(v(k).replace(',', '.'))
+    const weight = n('weight'), extra = { ...initial.extra }
+    if (weight !== undefined && weight >= 0 && weight <= 40) extra.weight = Math.round(weight * 10) / 10
+    else delete extra.weight
     const id = initial.id ?? crypto.randomUUID()
     void s.saveDives([{
       ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id, source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
-      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), buddy: buddyJoin(picked, other), notes: v('notes') || undefined, species: seen,
+      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), extra: Object.keys(extra).length ? extra : undefined, buddy: buddyJoin(picked, other), notes: v('notes') || undefined, species: seen,
     }])
     s.set({ ok: Date.now() }); onClose()
     // un compañero sin DiveGlobe: con la inmersión ya guardada, se abre el regalo para él con ella marcada
@@ -48,6 +51,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label className="num">{t('depthM')}<input className="field" type="number" placeholder="–" name="depth" min="0" max="350" step="0.1" inputMode="decimal" defaultValue={initial.maxDepth} /></label>
     <label className="num">{t('minutes')}<input className="field" type="number" placeholder="–" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
     <label className="num">{t('tempC')}<input className="field" type="number" placeholder="–" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
+    <label className="num">{t('weightKg')}<input className="field" type="number" placeholder="–" name="weight" min="0" max="40" step="0.1" inputMode="decimal" defaultValue={initial.extra?.weight} /></label>
     <fieldset className="wide pals-in"><legend>{t('buddy')}</legend>
       {pals.length > 8 && <input className="field palq" type="search" value={palQ} onChange={e => setPalQ(e.target.value)} placeholder={t('palFind')} aria-label={t('palFind')} />}
       {pals.length > 0 ? <div className="pills" role="group" aria-label={t('buddy')}>{pals.filter(p => !palQ.trim() || picked.includes(p.name) || norm(p.name).includes(norm(palQ))).map(p => <button type="button" key={p.id} aria-pressed={picked.includes(p.name)} onClick={() => setPicked(picked.includes(p.name) ? picked.filter(x => x !== p.name) : [...picked, p.name])}><i className="dot" style={{ background: p.color }} />{p.name}</button>)}</div>

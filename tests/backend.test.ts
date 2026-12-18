@@ -16,9 +16,9 @@ beforeAll(async () => {
 
 describe('sincronizar', () => {
   it('lo que sube vuelve igual en otro dispositivo', async () => {
-    await push(biel, { dives: [dive('a')], sites: [{ id: 'u1', name: 'La meva cala', lat: 41.9, lon: 3.2, edited: T(1) }], media: [{ id: 'm1', kind: 'photo', name: 'x.jpg', size: 10, diveId: 'a', taken: '2026-08-02T10:31:00', edited: T(1) }] })
+    await push(biel, { dives: [dive('a', { extra: { weight: 6.5 } })], sites: [{ id: 'u1', name: 'La meva cala', lat: 41.9, lon: 3.2, edited: T(1) }], media: [{ id: 'm1', kind: 'photo', name: 'x.jpg', size: 10, diveId: 'a', taken: '2026-08-02T10:31:00', edited: T(1) }] })
     const r = await push(biel, {}); expect(r.dives).toHaveLength(1)
-    const { edited, ...got } = r.dives[0], { edited: _, ...sent } = dive('a'); expect(got).toEqual(sent); expect(Date.parse(edited)).toBe(Date.parse(T(1)))
+    const { edited, ...got } = r.dives[0], { edited: _, ...sent } = dive('a', { extra: { weight: 6.5 } }); expect(got).toEqual(sent); expect(Date.parse(edited)).toBe(Date.parse(T(1)))
     expect(r.sites[0]).toMatchObject({ id: 'u1', name: 'La meva cala' }); expect(r.media[0]).toMatchObject({ taken: '2026-08-02T10:31:00', diveId: 'a', small: false })
   })
   it('guarda el enlace de la nube y los segundos de cada animal; un enlace ajeno no entra', async () => {
@@ -35,6 +35,12 @@ describe('sincronizar', () => {
   it('gana la edición más reciente, llegue cuando llegue', async () => {
     await push(biel, { dives: [dive('a', { notes: 'nueva', species: ['Octopus vulgaris'], edited: T(9) })] }); await push(biel, { dives: [dive('a', { notes: 'vieja', edited: T(5) })] })
     const a = (await push(biel, {})).dives.find((x: any) => x.id === 'a'); expect(a.notes).toBe('nueva'); expect(a.species).toEqual(['Octopus vulgaris'])
+  })
+  it('conserva el lastre si una app antigua guarda la misma inmersión sin extra', async () => {
+    await push(biel, { dives: [dive('a', { extra: { weight: 6.5 }, edited: T(10) })] })
+    await push(biel, { dives: [dive('a', { notes: 'edición antigua', edited: T(11) })] })
+    expect((await push(biel, {})).dives.find((x: any) => x.id === 'a')).toMatchObject({ extra: { weight: 6.5 }, notes: 'edición antigua' })
+    await fails(push(biel, { dives: [dive('large-extra', { extra: { note: 'x'.repeat(3000) } })] }), /dives_extra_check/)
   })
   it('lo borrado no deja rastro, solo el aviso', async () => {
     await push(biel, { dives: [dive('c')] }); await push(biel, { dives: [{ id: 'c', gone: true, edited: T(20) }] })
@@ -102,7 +108,7 @@ describe('amigos', () => {
     expect(await d.rpc(null, 'invite_peek', { code })).toMatchObject({ name: 'Biel', dives: 2, self: false, friend: false }); expect(await d.rpc(biel, 'invite_peek', { code })).toMatchObject({ self: true })
     expect(await d.rpc(ona, 'invite_accept', { code })).toBe(biel); await d.rpc(ona, 'invite_accept', { code })
     const [f] = await d.rpc(ona, 'friends_pull', { known: {} }); expect(f).toMatchObject({ id: biel, name: 'Biel', shown: true }); expect(f.dives).toHaveLength(2)
-    expect(Object.keys(f.dives[0]).sort()).toEqual(['date', 'duration', 'id', 'lat', 'lon', 'maxDepth', 'name', 'siteId', 'source', 'species']); expect(f.dives[0].date).toBe('2026-08-02'); expect(JSON.stringify(f)).not.toMatch(/Secret|nueva|Privat/)
+    expect(Object.keys(f.dives[0]).sort()).toEqual(['date', 'duration', 'id', 'lat', 'lon', 'maxDepth', 'name', 'siteId', 'source', 'species']); expect(f.dives[0].date).toBe('2026-08-02'); expect(JSON.stringify(f)).not.toMatch(/Secret|nueva|Privat|extra|weight/)
     expect((await d.rpc(biel, 'friends_pull', { known: {} })).map((x: any) => x.name)).toEqual(['Ona'])
   })
   it('no vuelve a mandar un diario que no ha cambiado', async () => {

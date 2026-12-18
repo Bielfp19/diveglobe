@@ -7,6 +7,13 @@ import { norm, validCoord } from './geo'
 const arr = <T,>(x: T | T[] | undefined | null): T[] => x === undefined || x === null || (x as unknown) === '' ? [] : Array.isArray(x) ? x : [x]
 const num = (x: unknown) => { const m = String(x ?? '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : undefined }
 const r1 = (x?: number) => x === undefined || !Number.isFinite(x) ? undefined : Math.round(x * 10) / 10
+const mass = (x: any): number | undefined => {
+  const raw = typeof x === 'object' && x !== null ? x['@weight'] ?? x['#text'] ?? x.weight ?? x.value : x
+  const n = num(raw); if (n === undefined) return undefined
+  const unit = String(typeof x === 'object' && x !== null ? x['@unit'] ?? x.unit ?? raw : raw).toLowerCase()
+  return /\b(lb|lbs|pound)\b/.test(unit) ? n * 0.45359237 : /\b(g|gram)\b/.test(unit) && !/kg/.test(unit) ? n / 1000 : n
+}
+const ballast = (kg?: number) => kg !== undefined && kg >= 0 && kg <= 40 ? { extra: { weight: r1(kg) } } : {}
 /** Reduce el perfil a un máximo de 240 muestras sin perder el punto más profundo. */
 export function thin(p: [number, number][], max = 240): [number, number][] | undefined {
   const ok = p.filter(([t, d]) => Number.isFinite(t) && Number.isFinite(d) && t >= 0 && d >= 0).map(([t, d]): [number, number] => [Math.round(t), Math.round(d * 10) / 10])
@@ -36,6 +43,7 @@ export function parseUDDF(src: string): Dive[] {
     return [clean({
       id: uid(), date, name: (text(site?.name) || text(g.location)).trim(), ...place(num(g.latitude), num(g.longitude)),
       maxDepth: r1(num(a.greatestdepth) ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
+      ...ballast(mass(a.leadquantity)),
       temp: k !== undefined && k > 200 ? r1(k - 273.15) : undefined, notes: text(a.notes).trim(), species: [], source: 'uddf', profile: thin(w.map(p => [num(p.divetime) ?? NaN, num(p.depth) ?? NaN])),
     })]
   })
@@ -51,9 +59,11 @@ export function parseSubsurface(src: string): Dive[] {
     const gps = String(s?.['@gps'] ?? loc?.['@gps'] ?? '').trim().split(/[\s,]+/).map(Number)
     const [m, sec] = String(d['@duration'] ?? '').split(':').map(x => num(x) ?? 0), ms = arr<any>(dc.sample).map(x => num(x['@depth'])).filter((x): x is number => x !== undefined)
     const t = num(dc.temperature?.['@water'] ?? d.divetemperature?.['@water'])
+    const weights = [...arr<any>(d.weightsystem), ...arr<any>(dc.weightsystem)].map(mass).filter((x): x is number => x !== undefined)
     return [clean({
       id: uid(), date: d['@date'] + (d['@time'] ? 'T' + String(d['@time']).slice(0, 5) : ''), name: String(s?.['@name'] ?? text(loc)).trim(), ...(gps.length === 2 ? place(gps[0], gps[1]) : {}),
       maxDepth: r1(num(dc.depth?.['@max']) ?? (ms.length ? Math.max(...ms) : undefined)), duration: m || sec ? Math.round(m + sec / 60) : undefined,
+      ...ballast(weights.length ? weights.reduce((sum, x) => sum + x, 0) : undefined),
       temp: r1(t), buddy: text(d.buddy).trim(), notes: text(d.notes).trim(), species: [], source: 'subsurface',
       profile: thin(arr<any>(dc.sample).filter(x => x['@depth']).map(x => { const [a, b] = String(x['@time'] ?? '').split(':').map(v => num(v) ?? 0); return [a * 60 + (b ?? 0), num(x['@depth'])!] })),
     })]
@@ -95,6 +105,7 @@ const COLS: Record<string, string[]> = {
   maxDepth: ['maxdepth', 'max depth', 'maximum depth', 'depth', 'profundidad', 'profunditat', 'prof max', 'profundidad maxima', 'profunditat maxima'],
   duration: ['duration', 'dive time', 'divetime', 'bottom time', 'duracion', 'durada', 'temps', 'tiempo', 'minutes'],
   temp: ['watertemp', 'water temp', 'water temperature', 'temperature', 'temp', 'temperatura', 'min temp', 'temperatura agua'], buddy: ['buddy', 'company', 'companero', 'company de busseig', 'buddies'],
+  weight: ['weight', 'weight kg', 'weightsystem', 'leadquantity', 'ballast', 'lastre', 'lastre kg', 'peso', 'pes'],
   notes: ['notes', 'notas', 'comments', 'comentaris', 'comentarios', 'observaciones'], species: ['species', 'especies', 'fauna', 'wildlife', 'marine life'],
 }
 export function detectColumns(headers: string[]): Record<string, string> {
@@ -126,6 +137,7 @@ export function parseCSV(src: string, onSkip?: () => void): Dive[] {
     return [clean({
       id: uid(), date, name: g(r, 'name'), ...(c.lat && c.lon ? place(num(g(r, 'lat')), num(g(r, 'lon'))) : gps.length === 2 ? place(gps[0], gps[1]) : {}),
       maxDepth: r1(d), duration: g(r, 'duration') ? Math.round(minutes(g(r, 'duration')) ?? 0) || undefined : undefined, temp: r1(temp), buddy: g(r, 'buddy'), notes: g(r, 'notes'),
+      ...ballast(mass(g(r, 'weight'))),
       species: g(r, 'species').split(/[;|]/).map(s => s.trim()).filter(Boolean), source: 'csv',
     })]
   })
