@@ -2,6 +2,7 @@
 
 Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del proyecto. Una línea por decisión, con fecha.
 
+- 2026-12-19 · La dueña aprueba el plan de la película (023). Se implementa por apartados: primero la línea base (025); B a H, cada uno tras revisar el anterior. La banda de profundidad sale apagada por defecto y la aprueba la dueña antes de activarla.
 - 2026-12-14 · No se consulta `overpass-api.de`: bloqueó nuestras consultas. Se usa la copia de `data/raw`.
 - 2026-12-14 · Diseño con personalidad, sacado del mundo del buceo; nada de interfaz genérica.
 - 2026-12-15 · Antes de publicar, la dueña prueba el cambio en su copia privada. Publicar siempre necesita su sí.
