@@ -12,3 +12,8 @@ Los dos primeros intentos se quedaron en leer y pasar pruebas sin dibujar. **Cad
 - **B. Dibujar 1.** Las formas de los 4 primeros grupos genéricos de la tabla. Hoja de contacto, míralas, corrige.
 - **C. Dibujar 2.** Las formas de los grupos 5.º a 8.º. Igual.
 - **D. Cerrar.** Grupos 9.º y 10.º, prueba unitaria de elección determinista (misma especie, mismo dibujo; ninguna sin dibujo), tabla de cobertura después, KB de más en el paquete, `cards.mjs` y `screen.mjs` en escritorio y móvil.
+
+## Ronda 2 (apartado E) — revisión de Claude
+1. **Regresión tuya:** `npx vitest run tests/duel.test.ts` falla de forma determinista en tu rama (`quién se come a quién`, línea 43: esperaba `true`, recibió `false`) y pasa en `nube`. Descubre qué de tus cambios en `src/lib/critters.ts` (o `cobertura-critters.mjs`/`critters.test.ts`) lo rompe y arréglalo **sin cambiar la prueba de duelo**. No des el apartado por hecho con ese fallo.
+2. Añade **2 formas más** (hasta 12 en total) de los siguientes grupos genéricos de `cobertura.md`, con hoja de contacto revisada.
+3. La rama contiene también cambios de otros encargos; ignóralos.

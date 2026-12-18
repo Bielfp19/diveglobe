@@ -212,3 +212,11 @@ La alternativa genérica es la selección por GROUP cuando ninguna regla válida
 - `npx tsc -b` correcto. `npx vitest run`: 27 archivos correctos, uno fallido; 258 pruebas correctas y una fallida en `tests/duel.test.ts:43` (el caso ?qui?n se come a qui?n? esperaba true y recibi? false). Sync aislada 11/11 y backend aislada 51/51 con los tiempos solicitados. `npm run build` correcto: JS principal 1.932,43 kB (587,07 gzip), +2,85 kB (+1,18 gzip) frente a 1.929,58 kB (585,89 gzip) del apartado A.
 - Build sin nube correcto; navegador en Vite propio 4291: critters gener? la hoja; cards y screen terminaron en TODO BIEN en escritorio y m?vil. Registros `data/cache/codex-015d-*.log`.
 - Pendiente para Claude: revisar el fallo de duelo y decidir c?mo completar el m?nimo de 12 formas de la aclaraci?n: B, C y D aportan diez, y los otros apartados est?n fuera del alcance de esta llamada. La cobertura por reglas no aumenta; las variantes son alternativas, no dibujos exclusivos. El encargo global sigue en curso. No se ha publicado.
+
+
+### Apartado E de Codex (2026-12-18)
+
+- Corregida la regresi?n del duelo: el c?lculo vuelve a usar la selecci?n original de dibujo, pues las variantes visuales no estaban incluidas en sus categor?as y dietas. No se modific? la prueba de duelo.
+- A?adidas dos variantes animadas para tunicados y rayas (colony y spottedRay), con selecci?n estable. Hoja generada y examinada: ambas figuras est?n completas. La hoja solapa el ?ltimo dibujo anterior con los ejemplos inferiores; queda pendiente ajustar su distribuci?n. Cobertura regenerada en `data/cache/codex-critters/cobertura.md`.
+- Ejecutados: `npx tsc -b` correcto; Vitest completo 28 archivos y 259 pruebas correctas; sync aislado 11/11 y backend aislado 51/51 con los tiempos solicitados. Build sin nube correcto. Critters gener? la hoja; cards y screen terminaron en TODO BIEN en escritorio y m?vil en 4291. Registros `data/cache/codex-015e-*.log`.
+- Sin commits ni publicaci?n; el lanzador har? el commit. Queda la revisi?n de Claude y corregir la distribuci?n de la hoja de contacto.

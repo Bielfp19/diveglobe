@@ -133,6 +133,16 @@ const seaSquirt: Draw = (c, [a, b], t) => {
   skin(c, `M-35 0 C-38 -18 -27 -33 -14 -31 C-6 -44 9 -42 14 -30 C30 -31 40 -16 35 0Z`, a, () => { dots(c, [[-19,-13], [0,-19], [20,-12]], 3, b) })
   oval(c, -14 + s, -30, 7, 4, b, 3); oval(c, 14 - s, -28, 7, 4, b, 3)
 }
+const colony: Draw = (c, [a, b], t) => {
+  const s = Math.sin(t * 1.5) * 2
+  for (const x of [-22, 0, 22]) { path(c, `M${x-10} 0 Q${x-14+s} -35 ${x} -40 Q${x+14+s} -35 ${x+10} 0Z`, a); oval(c, x+s, -38, 6, 3, b, 3) }
+}
+const spottedRay: Draw = (c, [a, b], t) => {
+  const s = Math.sin(t * 2) * 4
+  line(c, `M-30 0 Q-44 ${8+s} -55 ${14+s}`, b, 3)
+  skin(c, `M-32 0 Q-18 ${-12-s} 0 -28 Q20 ${-14-s} 42 0 Q20 ${14+s} 0 28 Q-18 ${12+s} -32 0Z`, a, () => dots(c, [[-12,-6],[2,-12],[10,0],[-8,8],[2,14]], 3, b))
+  eye(c, 27, -4, 4)
+}
 const crab: Draw = (c, [a, b], t) => {
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) line(c, `M${s * 18} ${-14 + i * 3}L${s * (34 + i * 3)} ${-18 + i * 5 + Math.sin(t * 5 + i * 2 + s) * 2.5}L${s * (40 + i * 2)} 0`, a, 4)
@@ -251,6 +261,7 @@ const swim = (draw: Draw, size: number, pal: Pal[], low: number, high: number, s
 const sit = (draw: Draw, size: number, pal: Pal[]): Kind => ({ draw, size, pal, low: 1, high: 1, speed: 0, floor: true })
 const f = (o: F, size: number, pal = V.fish, low = .25, high = .85): Kind => swim(fish(o), size, pal, low, high)
 const K: Record<string, Kind> = {
+  colony: sit(colony, 40, V.warm), spottedRay: swim(spottedRay, 100, V.warm, .82, .92, .5),
   bellJelly: swim(bellJelly, 60, V.slug, .1, .6, .25), seaSquirt: sit(seaSquirt, 40, V.warm),
   vaseSponge: sit(vaseSponge, 72, V.coral), cushionStar: sit(cushionStar, 42, V.warm), plateCoral: sit(plateCoral, 70, V.coral), tubeWorm: sit(tubeWorm, 48, V.warm),
   conch: sit(conch, 36, V.brown), reefFish: swim(reefFish, 48, V.fish, .25, .85), spiderCrab: sit(spiderCrab, 46, V.warm), seaHare: sit(seaHare, 40, V.slug),
@@ -284,11 +295,11 @@ const RULES: [RegExp, string][] = [
 const GROUP: Record<string, string[]> = { shark: ['shark'], ray: ['sting'], turtle: ['turtle'], mammal: ['dolphin'], seahorse: ['horse'], octopus: ['octopus'], fish: ['oval', 'banded', 'wrasse'], slug: ['dorid'], coral: ['branch', 'fan', 'brain'], crab: ['crab'], star: ['star'], jelly: ['jelly'], snake: ['snake'], bird: ['penguin'], mollusc: ['snail'], sponge: ['sponge'], tunicate: ['tunicate'], worm: ['feather'], other: ['oval'] }
 /** Dibujos válidos para cada grupo: evita que un «crab» con «anemone» en el nombre salga con forma de anémona. */
 const FAMILY: Record<string, string> = { shark: 'shark hammer whaleshark zebra', ray: 'manta eagle torpedo sting', mammal: 'orca hump whale seal dolphin', seahorse: 'dragon pipe horse', octopus: 'squid octopus', crab: 'lobster clawed shrimp crab', star: 'urchin cucumber star', coral: 'anemone brain fan branch', slug: 'aeolid dorid', mollusc: 'clam snail', turtle: 'turtle', snake: 'snake', bird: 'penguin', jelly: 'jelly', sponge: 'sponge', tunicate: 'tunicate', worm: 'feather' }
-export function kindOf(s: Species): string {
+export function kindOf(s: Species, original = false): string {
   const n = `${s.sci} ${s.en ?? ''}`.toLowerCase(), g = GROUP[s.group] ?? GROUP.other, ok = FAMILY[s.group]?.split(' ')
   const specific = RULES.find(([r, k]) => (!ok || ok.includes(k)) && r.test(n))?.[1]
-  const extra: Record<string, string> = { mollusc: 'conch', fish: 'reefFish', crab: 'spiderCrab', slug: 'seaHare', sponge: 'vaseSponge', star: 'cushionStar', coral: 'plateCoral', worm: 'tubeWorm', jelly: 'bellJelly', other: 'seaSquirt' }
-  return specific ?? (extra[s.group] && hash(s.sci) % 2 === 0 ? extra[s.group] : g[hash(s.sci) % g.length])
+  const extra: Record<string, string> = { mollusc: 'conch', fish: 'reefFish', crab: 'spiderCrab', slug: 'seaHare', sponge: 'vaseSponge', star: 'cushionStar', coral: 'plateCoral', worm: 'tubeWorm', jelly: 'bellJelly', other: 'seaSquirt', tunicate: 'colony', ray: 'spottedRay' }
+  return specific ?? (!original && extra[s.group] && hash(s.sci) % 2 === 0 ? extra[s.group] : g[hash(s.sci) % g.length])
 }
 export const kind = (k: string) => K[k]
 export const KINDS = Object.keys(K)

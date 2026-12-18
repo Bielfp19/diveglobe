@@ -32,6 +32,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 ## Resultados de prueba
 
+- 2026-12-18 ? Codex ? Encargo 015 apartado E: duelo corregido, dos formas a?adidas, 259 unitarias y navegador correctos; hoja revisada con solapamiento en ejemplos. Detalle en el [informe](encargos/015-mas-especies.md).
+
 - 2026-12-18 ? Codex ? Encargo 015 apartado C: cuatro variantes y hoja revisada; tipos, 258 unitarias, sync 11/11, backend 51/51, cards y screen correctos. Pendiente D; detalle en el [informe](encargos/015-mas-especies.md).
 
 - 2026-12-18 · Codex · Encargo 015, apartado C bloqueado: no está definido. Tipos y 258 unitarias correctos; sync 11/11 y backend 51/51; build correcto. Cards y screen pasan contra un servidor ya existente en 4291; critters falla por puerto fijo. Detalle en el [informe](encargos/015-mas-especies.md).
