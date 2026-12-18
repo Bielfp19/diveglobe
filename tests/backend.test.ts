@@ -41,8 +41,8 @@ describe('sincronizar', () => {
     expect(diveRow(dive('row', { extra: {} }) as never)?.extra).toEqual({})
     await push(biel, { dives: [dive('clear-ballast', { extra: { weight: 6.5 } })] })
     const cleared = await push(biel, { dives: [dive('clear-ballast', { extra: {}, edited: T(11) })] })
-    expect(cleared.dives.find((x: any) => x.id === 'clear-ballast')?.extra).toEqual({})
-    expect((await push(biel, {})).dives.find((x: any) => x.id === 'clear-ballast')?.extra).toEqual({})
+    expect(cleared.dives.find((x: any) => x.id === 'clear-ballast')?.extra).toBeUndefined()
+    expect((await push(biel, {})).dives.find((x: any) => x.id === 'clear-ballast')?.extra).toBeUndefined()
     await push(biel, { dives: [{ id: 'clear-ballast', gone: true, edited: T(12) }] })
   })
   it('conserva el lastre si una app antigua guarda la misma inmersión sin extra', async () => {

@@ -3,7 +3,7 @@ alter table public.dives add column extra jsonb
 
 create or replace function public.dive_json(d public.dives) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_strip_nulls(jsonb_build_object('id', d.id, 'date', d.day::text || coalesce('T' || to_char(d.at, 'HH24:MI'), ''), 'name', d.name, 'siteId', d.site_id, 'lat', d.lat, 'lon', d.lon,
-      'maxDepth', d.max_depth, 'duration', d.duration, 'temp', d.temp, 'extra', d.extra, 'buddy', d.buddy, 'notes', d.notes, 'source', d.source, 'profile', d.profile, 'shift', d.shift))
+      'maxDepth', d.max_depth, 'duration', d.duration, 'temp', d.temp, 'extra', nullif(d.extra, '{}'::jsonb), 'buddy', d.buddy, 'notes', d.notes, 'source', d.source, 'profile', d.profile, 'shift', d.shift))
     || jsonb_build_object('species', coalesce((select jsonb_agg(s.sci order by s.sci) from public.dive_species s where s.owner = d.owner and s.dive_id = d.id), '[]'::jsonb))
 $$;
 
