@@ -9,6 +9,7 @@ import { buddyJoin, buddySplit } from '../lib/logbook'
 import { norm } from '../lib/geo'
 import { AdvancedInputs, readAdvanced } from './DiveAdvanced'
 import { withAdvanced } from '../lib/advanced'
+import { MediaGrid } from './MediaBits'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
@@ -63,9 +64,10 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
       {newcomer && s.acct && <label className="check givebuddy"><input type="checkbox" checked={giveIt} onChange={e => setGiveIt(e.target.checked)} /><span><b>{t('giveBuddy').replace('{name}', newcomer)}</b><small>{t('giveBuddyP')}</small></span></label>}</fieldset>
     <SpeciesPicker value={seen} onChange={setSeen} site={site.siteId ? s.byId.get(site.siteId) : undefined} />
     <fieldset className="wide media-in"><legend>{t('diveMedia')}</legend>
+      {initial.id && <MediaGrid items={s.media.filter(m => m.diveId === initial.id)} />}
       {linksOn && s.acct ? <><label className="lnk"><Link2 aria-hidden="true" /><input className="field" type="url" inputMode="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://gopro.com/v/…" aria-label={t('linkAsk')} /></label><small><em className="rec">{t('recT')}</em> {t('linkBest')}</small></>
         : <small><Link2 size={15} aria-hidden="true" /> {t(linksOn ? 'linkOut' : 'linkNoServer')}</small>}
-      <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => setFiles([...e.target.files ?? []])} /></label>
+      <label className="btn"><Camera />{files.length ? `${files.length} ${t('filesN')}` : t('fromDevice')}<input className="sr" type="file" multiple accept="image/*,video/*,.lrv,.360,.heic" onChange={e => { const added = [...e.target.files ?? []]; setFiles(old => [...old, ...added]); e.target.value = '' }} /></label>
       {linksOn && s.acct && <small>{t('deviceOnly')}</small>}
       <small>{t('diveMediaHint')}</small></fieldset>
     <label className="wide">{t('notes')}<textarea className="field" name="notes" rows={3} defaultValue={initial.notes} /></label>
