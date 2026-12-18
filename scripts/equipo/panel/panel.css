@@ -26,7 +26,7 @@ time, .num { font-variant-numeric: tabular-nums }
 .band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding: 22px 28px; background: var(--w1); border-bottom: 4px solid var(--ink) }
 .band.work { background: var(--w2) } .band.halt { background: var(--tank) } .band.bad { background: var(--smb) }
 .say { flex: 1 1 420px; min-width: 0 } .say h1 { font-size: clamp(28px, 3.6vw, 48px); font-stretch: 118%; letter-spacing: -.02em }
-.say p { margin: 8px 0 14px; font-size: 17px; max-width: 72ch; overflow-wrap: anywhere }
+.say h1.long { font-size: clamp(22px, 2.3vw, 32px) } .say p { margin: 8px 0 14px; font-size: 17px; max-width: 72ch; overflow-wrap: anywhere }
 .air { display: flex; flex-wrap: wrap; gap: 22px } .dial { display: grid; grid-template-columns: 96px auto; gap: 12px; align-items: center } .dial svg { width: 96px; height: 96px }
 .dial b { display: block; font: 850 25px/1 var(--disp) } .dial span { display: block; font-size: 13px }
 .alert { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 28px; background: var(--flag); color: #fff; font-weight: 600 } .alert span { flex: 1 1 300px } .alert .btn { color: var(--ink) }
@@ -36,6 +36,9 @@ time, .num { font-variant-numeric: tabular-nums }
 .links { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding: 8px 0; font-size: 14px }
 main { padding: 22px 28px 60px }
 
+#say { display: grid; gap: 8px; padding: 14px 20px 16px; background: var(--w6); font-size: 14px } #say label { font-weight: 700; color: #fff } #say textarea { width: 100%; padding: 9px 12px; border: 2px solid var(--w2); border-radius: 8px; background: var(--foam); color: var(--ink); font: inherit; font-size: 15px; resize: vertical } #say .item { align-items: center } #say .btn { color: var(--ink) } #say :disabled { opacity: .5 }
+.top { margin-bottom: 16px; flex-wrap: wrap } .ask { min-width: 260px; max-width: 70ch } .ask details { margin-top: 4px } .ask summary { cursor: pointer; font-size: 13px; color: var(--ink2) } .steps { padding-left: 20px; margin-bottom: 10px; list-style: decimal }
+.week > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center } .week h3 { font: 600 15px Archivo, sans-serif } .bar2 { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px } .bar2 span { width: 46px } .bar2 i { height: 14px; min-width: 2px; border-radius: 0 4px 4px 0 } .bar2 .claude { background: var(--smb) } .bar2 .codex { background: var(--w3) } .gauges { margin: 8px 0 12px }
 /* el día como una inmersión: cada hilo baja tanto como gasta */
 .day { margin-bottom: 24px } .day header, .box > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; margin-bottom: 10px }
 .sea { display: block; width: 100%; height: 178px; background: var(--w5); border-top: 5px solid var(--w2) }
@@ -52,7 +55,7 @@ main { padding: 22px 28px 60px }
 @keyframes puls { 50% { box-shadow: 0 0 0 5px #35c3c955 } }
 
 .feed { background: var(--abyss); color: #dceef0; border-radius: 12px; overflow: hidden } .feed > header { padding: 16px 20px; background: var(--w6) } .feed h2 { color: #fff; overflow-wrap: anywhere } .feed header p { margin-top: 5px; color: #a9cbd3; font-size: 14px }
-.flow { height: 660px; overflow: auto; padding: 6px 20px 20px; overscroll-behavior: contain }
+.flow { height: 540px; overflow: auto; padding: 6px 20px 20px; overscroll-behavior: contain }
 .ev { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid #12303f } .ev > time { color: #84aab5; font-size: 13px; padding-top: 1px }
 .ev p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 78ch } .ev.dice p { color: #fff } .ev.error p { color: #ff9b80; font-weight: 600 } .ev.fin { border-bottom: 0 } .ev.fin .md { padding: 12px 14px; background: var(--w5); border-radius: 8px; color: #fff }
 .ev details summary { cursor: pointer; font: 13px/1.5 var(--mono); color: #a9cbd3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ev summary em { font-style: normal; color: #ff9b80 } .ev summary:hover { color: #fff }
@@ -73,5 +76,5 @@ dialog { margin: auto; width: min(920px, calc(100vw - 32px)); max-height: calc(1
 .form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 16px 0 } .form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700 } .form select, .form input { height: 40px; padding: 0 10px; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; font-weight: 500; font-size: 15px }
 #toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; max-width: 90vw } #toast:empty { display: none }
 @media (max-width: 1240px) { .now { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) } .side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px } }
-@media (max-width: 800px) { .now, .papers, .side { grid-template-columns: minmax(0, 1fr) } .band, main { padding-inline: 16px } .bar { padding-inline: 4px } .air { gap: 14px; flex-wrap: nowrap } .dial { grid-template-columns: 58px auto; gap: 8px } .dial svg { width: 58px; height: 58px } .dial b { font-size: 20px } .say p { font-size: 15px } .links { padding-inline: 12px } .list { max-height: 330px } .flow { height: 70vh; padding-inline: 14px } .tabs button { padding-inline: 12px } .ev { grid-template-columns: minmax(0, 1fr); gap: 2px } }
+@media (max-width: 800px) { .now, .papers, .side { grid-template-columns: minmax(0, 1fr) } .band, main { padding-inline: 16px } .bar { padding-inline: 4px } .air { gap: 14px } .tabs { overflow-x: auto } .tabs button { white-space: nowrap } .week > div { grid-template-columns: minmax(0, 1fr); gap: 2px } .dial { grid-template-columns: 58px auto; gap: 8px } .dial svg { width: 58px; height: 58px } .dial b { font-size: 20px } .say p { font-size: 15px } .links { padding-inline: 12px } .list { max-height: 330px } .flow { height: 70vh; padding-inline: 14px } .tabs button { padding-inline: 12px } .ev { grid-template-columns: minmax(0, 1fr); gap: 2px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important } }

@@ -27,3 +27,5 @@ Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del
 - 2026-12-18 (Claude): el tablero conserva solo los 3 últimos resultados de prueba y las 6 últimas filas de «Hecho»; lo anterior va a `docs/equipo/archivo/`. Se archiva cuando el tablero pase de unos 8 KB, para que cada sesión lea menos.
 - 2026-12-18 (Claude, encargo 017): los cromos con el mismo género y nombre mostrado se agrupan con la rareza máxima; si coinciden nombres de géneros distintos se muestra el nombre científico. Las verificaciones y avisos se conservan.
 - 2026-12-18 (la dueña): los agentes se gobiernan desde un panel local (`scripts/equipo/panel/`, solo en 127.0.0.1). La pausa (`data/cache/PAUSA`) frena también las colas de Claude. Desde el panel no se publica.
+- 2026-12-18 (la dueña): desde el panel se ponen en cola todas las filas de «Errores y mejoras». Las fichas de las filas nuevas las escribe Codex (terra, sin tocar archivos), para ahorrar Claude. Lo que pide Sol o Astra espera el permiso de la dueña, y una ficha con «Tipo: plan» no toca código.
+- 2026-12-18 (Claude): el estado en «Repartido» lo escribe el panel a partir de git; no se cambia a mano.

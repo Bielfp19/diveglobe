@@ -36,4 +36,4 @@ Dónde está cada cosa, para no tener que explorar. Si mueves o creas un módulo
 - Unitarias: `tests/*.test.ts` (Vitest). Servidor de juguete de la nube: `tests/backend/`.
 - Navegador: `tests/browser/*.mjs` (Playwright); `launch.mjs` abre el navegador y `seed.mjs` siembra un diario de ejemplo.
 - Datos: `scripts/data/*.py` construyen `public/data/` desde `data/raw`. Nunca contra `overpass-api.de`.
-- Panel de los agentes: `scripts/equipo/panel/` (`server.mjs` lee registros, git y procesos y lleva la cola; `panel.js` pinta). Se abre con `panel.cmd`. El título de una cola `data/cache/X.sh` sale de `X.txt`. Tras tocar `server.mjs`, reiniciarlo.
+- Panel de los agentes: `scripts/equipo/panel/` (`server.mjs` lee registros, git y procesos y lleva la cola; `panel.js` pinta). Se abre con `panel.cmd`. El título de una cola `data/cache/X.sh` sale de `X.txt`. Tras tocar `server.mjs`, reiniciarlo. `doc.mjs` lee y escribe «Errores y mejoras» a través de Claude (Haiku); el documento se configura en `data/cache/panel-doc.json`. Para avisar a un hilo: `CODEX_HILO` y `CODEX_MENSAJE` en `codex.sh`.
