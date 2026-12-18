@@ -3,7 +3,7 @@
 - **Origen:** la ronda de navegador sobre los encargos 004 y 006, repartido por Claude
 - **Para:** Codex
 - **Rama:** `codex/009-bolitas-y-foto-del-regalo`
-- **Estado:** pendiente
+- **Estado:** hecho
 
 Capturas fuera de git, en `../DiveGlobe/data/cache/errores/` (`d-globo-zona.png`, `d-regalo-horizontal.png`).
 
@@ -23,4 +23,11 @@ Marco de 394 px con imagen de 360 px: 8 px de hueco a la izquierda y 22 a la der
 ---
 
 ## Informe de Codex
-_Lo rellena Codex al acabar._
+
+- **Commits:** ninguno; el lanzador hará el commit.
+- **Hecho:** el agrupador mide la latitud con Mercator en grados; añadida prueba para dos puntos a 48 px y 91 px aproximados a 42°. Los nombres ocultos de los medallones no capturan clics y recuperan eventos al mostrar el nombre. La foto del regalo usa una cuadrícula centrada para repartir el espacio a ambos lados, manteniendo el botón de quitar en su posición.
+- **Pruebas:** `npx.cmd vitest run tests/globe.test.ts` (5/5); `npx.cmd tsc -b`; `git diff --check`. Todo pasa.
+- **Pendiente:** revisión visual de fotos horizontales, verticales y panorámicas en escritorio y móvil; confirmar que la × queda entera. No se pudo hacer desde esta ronda sin arrancar la copia de navegador.
+- **Fallos encontrados:** ninguno.
+- **Mejoras propuestas:** ninguna.
+- **Dudas:** ninguna.

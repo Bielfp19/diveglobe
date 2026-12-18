@@ -10,13 +10,14 @@ export const diveLabel = (n: number, lang: Lang) => `${n} ${lang === 'en' && n =
 export function bunch(spots: Spot[], zoom: number, pitch: number, sel?: string): Spot[][] {
   const px = zoom >= 4 ? 72 : 56
   const gap = px / (512 * 2 ** zoom / 360), flat = Math.cos(pitch * Math.PI / 180), out: Spot[][] = []
+  const mercator = (lat: number) => 180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))
   for (const s of [...spots].sort((a, b) => +(b.key === sel) - +(a.key === sel) || b.dives.length - a.dives.length)) {
-    const y = s.lat / Math.cos(s.lat * Math.PI / 180)
+    const y = mercator(s.lat)
     const g = out.find(group => {
       const center = group[0]
       if (zoom >= 10 && center.key === sel) return false
       if (zoom >= 10 && s.key === sel) return false
-      return Math.hypot(center.lon - s.lon, (center.lat / Math.cos(center.lat * Math.PI / 180) - y) * flat) < gap
+      return Math.hypot(center.lon - s.lon, (mercator(center.lat) - y) * flat) < gap
     })
     if (g) g.push(s); else out.push([s])
   }
