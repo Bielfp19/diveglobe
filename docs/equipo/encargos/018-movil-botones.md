@@ -1,0 +1,44 @@
+# 018 · Móvil: los botones ocupan media pantalla del globo (fila 20)
+
+- **Origen:** la dueña (captura en `../DiveGlobe/data/cache/errores/e20-movil-botones.png`, iPhone, copia privada)
+- **Para:** Codex
+- **Rama:** `codex/018-movil-botones`
+- **Estado:** pendiente
+
+## Qué hay que conseguir
+En el móvil, la pantalla de inicio (globo) sigue teniendo **los botones flotantes ocupando media pantalla**: «El meu diari» (naranja), «A prop meu», «A la barca / el punt més proper i el seu rumb» y «Explora», apilados a la izquierda, más la columna de controles a la derecha, más la cifra grande «267 /21.985 llocs on has baixat» **encima de ellos y de las bolitas del mapa** (el texto «llocs on has baixat» se pisa con las bolitas y con «El meu diari»). Ya se hizo una limpieza en `d16e9ad` (barra inferior de cinco destinos) y sigue sin bastar. Hay que dejar el globo despejado: lo que no se necesita a la vista, se esconde o se compacta, sin quitar funciones.
+
+## Qué se pide (decisiones cerradas)
+1. «El meu diari» **desaparece del globo en móvil**: ya está en la barra inferior (Diari). Solo en pantalla estrecha (`src/lib/narrow.ts`); en escritorio no cambia.
+2. «A prop meu» y «A la barca» pasan a **botones redondos de solo icono** (con `aria-label` y tooltip largo en los tres idiomas), en la columna de controles de la derecha o en una fila baja junto a Explora, sin texto ni subtítulo. «Explora» queda como un solo enlace pequeño.
+3. La cifra «267 /21.985 llocs on has baixat» pasa a **una sola línea pequeña** (≈ 14–16 px de alto de texto) en una esquina que no pise bolitas ni botones; o se muestra dentro de la ficha «Diari»/«Cifras» si no cabe. No puede tapar el mapa.
+4. Con la ficha de un punto o cualquier panel abierto, nada se solapa con ella (revisa `Dock.tsx`, `App.tsx`, `styles.css`, `features.css`).
+
+## Criterios de aceptación (medibles con Playwright, viewport 390×844 y 360×640)
+- [ ] La suma de las áreas de **todos** los elementos flotantes sobre el globo (botones, cifra, controles) es **≤ 15 %** del viewport; hoy ronda el 35–40 %. Mídelo en la prueba y pega los números antes/después en el informe.
+- [ ] Ningún par de elementos flotantes se solapa entre sí (comprueba bounding boxes) ni con la barra inferior.
+- [ ] «A prop meu», «A la barca», «Explora» y la cifra siguen accesibles (click funciona, `aria-label` en ca/es/en).
+- [ ] Escritorio (1280×800): sin cambios visuales (compara captura antes y después).
+- [ ] Prueba de navegador nueva `tests/browser/mobilehome.mjs` con esas mediciones, y `tour.mjs`, `nav.mjs`, `screen.mjs` en `MOBILE=1` siguen pasando.
+- [ ] Capturas de antes y después en `data/cache/codex-movil/` (mira las capturas tú y corrige lo feo).
+
+## Modelo y esfuerzo
+gpt-6.1-terra, medio: es CSS/maquetación y se juzga mirando capturas.
+
+## Pruebas
+`npx tsc -b`; `npx vitest run`; build sin nube (`data/cache/codex-solo`, puerto 4291) y `URL=http://localhost:4291/diveglobe/ MOBILE=1 node tests/browser/mobilehome.mjs` (también `tour`, `nav`, `screen`).
+
+## Fuera de alcance
+Publicar, migraciones, `main`.
+
+---
+
+## Informe de Codex
+_Lo rellena quien hace el encargo al acabar._
+
+- **Commits:**
+- **Qué se ha hecho:**
+- **Pruebas ejecutadas y resultado:**
+- **Fallos encontrados (no arreglados):**
+- **Mejoras propuestas:**
+- **Dudas para Claude o la dueña:**
