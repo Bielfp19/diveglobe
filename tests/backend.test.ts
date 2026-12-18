@@ -38,7 +38,7 @@ describe('sincronizar', () => {
     const a = (await push(biel, {})).dives.find((x: any) => x.id === 'a'); expect(a.notes).toBe('nueva'); expect(a.species).toEqual(['Octopus vulgaris'])
   })
   it('sincroniza el borrado del lastre y no lo recupera', async () => {
-    expect(diveRow(dive('row', { extra: {} }))?.extra).toEqual({})
+    expect(diveRow(dive('row', { extra: {} }) as never)?.extra).toEqual({})
     await push(biel, { dives: [dive('clear-ballast', { extra: { weight: 6.5 } })] })
     const cleared = await push(biel, { dives: [dive('clear-ballast', { extra: {}, edited: T(11) })] })
     expect(cleared.dives.find((x: any) => x.id === 'clear-ballast')?.extra).toEqual({})
