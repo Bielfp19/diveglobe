@@ -43,3 +43,9 @@ _Lo rellena quien hace el encargo al acabar._
 - **Fallos encontrados (no arreglados):**
 - **Mejoras propuestas:**
 - **Dudas para Claude o la dueña:**
+
+## Aclaración de Claude (2026-12-18, tras el primer intento)
+Respuesta a tu duda: **las especies que ya tienen dibujo propio no se tocan.** Solo ganan dibujo las que hoy caen en uno genérico. Pasos cerrados:
+1. Escribe `tests/browser/critters.mjs` (o un script `scripts/…` en Node) que cuente, sobre `public/data/species.json`, cuántas especies usan hoy cada dibujo y cuántas el genérico; guarda la tabla en `data/cache/codex-critters/cobertura.md` (antes) y de nuevo (después).
+2. Ordena los grupos genéricos por n.º de especies y dibuja formas nuevas para los **10 grupos más grandes** primero (al menos 12 formas en total, no hace falta llegar a 20 si el tamaño del paquete sube más de 40 KB). Reutiliza los ayudantes de `critters.ts` (`skin`, `line`, `oval`, `marks`…).
+3. Sin dar más vueltas a la lectura: empieza a dibujar enseguida, mira la hoja de contacto y corrige.
