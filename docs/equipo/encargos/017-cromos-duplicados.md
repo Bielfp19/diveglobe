@@ -3,7 +3,7 @@
 - **Origen:** la dueña (fila 19 del documento de errores)
 - **Para:** Codex
 - **Rama:** `codex/017-cromos-duplicados`
-- **Estado:** pendiente
+- **Estado:** en curso (apartado 1)
 
 ## Qué hay que conseguir
 Con el detector de animales (y en el álbum) aparecen **dos cromos que son prácticamente la misma especie** (incluso con la misma traducción), a veces con distinta rareza. No puede haber cromos duplicados.
@@ -32,6 +32,15 @@ Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté 
 
 ## Informe de Codex
 _Lo rellena quien hace el encargo al acabar._
+
+### Diagnóstico parcial del apartado 1 (2026-12-18)
+
+- **Commits:** ninguno; el lanzador los hará. No se han modificado datos ni código de la aplicación.
+- **Diagnóstico:** `keyOf` normaliza `sci` y `collect` agrupa por esa clave; `rarity` toma `r` del registro. Dos nombres científicos distintos producen claves distintas y pueden tener rarezas diferentes. El catálogo contiene 24.112 registros: se han detectado 508 grupos de coincidencia por campo de nombre normalizado y 940 grupos de nombres mostrados al aplicar los respaldos de `commonName`, contando cada idioma por separado. Hay 45 grupos que comparten las dos primeras palabras científicas; incluyen híbridos y no implican sinonimia. No se hallaron `sp.`, `cf.` ni `aff.` con punto. La lista completa de candidatos está en `data/cache/017-candidatos.md`, generada por `data/cache/017-diagnostico.cjs`.
+- **Reproducción mediante datos:** «bacallà» corresponde a `Gadus morhua` (rareza 0) y `Gadus macrocephalus` (2): se muestra el mismo nombre pero son especies distintas. Igual sucede con «llenguado», `Solea solea` (2) y `Microchirus variegatus` (1). Sus claves científicas son distintas. No se deben fusionar automáticamente por nombre común.
+- `speciesIndex` indexa los nombres por texto y sobrescribe coincidencias con el último registro; `commonName` usa nombres de otros idiomas como respaldo. `naming.rank` clasifica por ID y `eye` devuelve ese resultado; no agrupan sinónimos. `proof` también deriva claves mediante `find` y `keyOf`, por lo que la futura unificación debe preservar verificaciones y regalos.
+- **Pruebas reales:** `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 27 archivos y 258 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51, ambas con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube correcto. `cards.mjs` y `films.mjs` terminaron en `TODO BIEN` en 4291, pero el puerto ya estaba ocupado y el nuevo preview no pudo arrancar: no se pudo verificar qué copia servía el proceso existente, así que esas dos pruebas no acreditan el build recién generado.
+- **Pendiente:** el apartado 1 no está completo: las coincidencias por nombre y por prefijo son candidatos, no una identificación exhaustiva de sinónimos taxonómicos entre géneros ni una reproducción visual del detector. Hace falta contrastar una fuente taxonómica y revisar los candidatos antes de decidir fusiones. Quedan los apartados 2 y 3 y todos sus criterios de aceptación; no se ha unificado ningún grupo. Repetir las pruebas de navegador con un servidor de la copia verificado.
 
 - **Commits:**
 - **Qué se ha hecho:**
