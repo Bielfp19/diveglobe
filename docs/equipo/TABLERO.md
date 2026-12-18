@@ -8,6 +8,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 |---|---|---|---|---|---|
 | Auditoría profunda del código (solo lectura; informe fuera de git), desde las 00:00 | Codex (sol alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
 | Línea base y corpus de la película (plan 023, apartado A) | Codex (luna alto) | `codex/025-linea-base-pelicula` (worktree `../DiveGlobe-codex`) | [025](encargos/025-linea-base-pelicula.md) | `tests/browser/` (nuevo banco), `scripts/equipo/` | 2026-12-19 |
+| Terminar las pendientes en cadena, una tras otra (comparten puertos de prueba): 019, 021, 018, 020 y 024, en `codex/0NN-…` con worktrees `../DiveGlobe-cp-NNN`. `data/cache/cadena-pendientes.sh` | Codex (luna/terra/sol) | `codex/019…` a `codex/024…` | [019](encargos/019-companeros-detalle-inmersion.md), [021](encargos/021-solicitar-animal-ausente.md), [018](encargos/018-movil-botones.md), [020](encargos/020-precarga-detector-videos.md), [024](encargos/024-pelicula-estado-reproduccion.md) | `nube` ya unido en cada rama | 2026-12-19 |
 
 ## Para probar
 
@@ -49,19 +50,15 @@ Lo anterior está en [archivo/resultados-2026-12.md](archivo/resultados-2026-12.
 | Probar lo que falta del 016: mover una inmersión con fotos a otro punto y vídeo añadido desde el formulario | Codex (terra) | [016](encargos/016-fotos-y-videos.md) |
 | Contrastar datos avanzados con exportaciones reales, en especial variantes propietarias | Claude | [013](encargos/013-avanzado.md) |
 | Validar 022 contra Supabase real (Auth, PostgREST y migración `20261228120000`); no hay Docker ni CLI en este Windows. Antes de unirlo | Claude, con la dueña | [022](encargos/022-administracion-segura.md) |
-| Terminar 018: el solape móvil con la atribución desplegada, y el límite del 15 % (18,18 % y 32,67 %) | Codex | [018](encargos/018-movil-botones.md) |
-| Terminar 019: idiomas, vista sin compañeros, nombres largos y comportamiento con sesión (la implementación y `social`/`buddies` ya pasan) | Codex | [019](encargos/019-companeros-detalle-inmersion.md) |
-| Terminar 020: prueba de navegador del detector, cancelación y cambios rápidos (`src/lib/detectQueue.ts`) | Codex | [020](encargos/020-precarga-detector-videos.md) |
-| Terminar 021: la prueba `asks` falla en ambos formatos; falta el modelo local `public/ia/index.json` | Codex | [021](encargos/021-solicitar-animal-ausente.md) |
-| Terminar 024: exportación, descarga, cancelación, audio desde el inicio y transiciones con varios vídeos | Codex | [024](encargos/024-pelicula-estado-reproduccion.md) |
 | Encargos B a H del plan 023, en orden de dependencias (B y C dependen de A, es decir, de 025) | Codex | [023](encargos/023-plan-pelicula.md) |
-| Migraciones escritas y no aplicadas en Supabase: `20261225120000` (005, foto de perfil), `20261226120000` (007, lastre). La dueña decide cuándo; las aplica Claude | la dueña (decide), Claude (aplica) | [005](encargos/005-foto-de-perfil.md), [007](encargos/007-lastre.md) |
+| Migración de 022 (`20261228120000`, administración): sin aplicar, a propósito. Hace falta validarla contra Supabase real antes (permisos, TOTP, RPC). Solo está en su rama, no en `nube` | la dueña (decide), Claude (aplica) | [022](encargos/022-administracion-segura.md) |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
 | 2026-12-19 | `nube` | Plan 023 (película) aprobado por la dueña. Su apartado A entra como encargo 025. Los apartados B a H esperan a 025. |
+| 2026-12-19 | `e4aa967` | Publicado en `main` (avance limpio desde `11aa904`, 121 commits de `nube`). Tests: `tsc -b`, 260 unitarias y compilación pasan; no se ha corrido el navegador. Migraciones: `supabase migration list --remote` muestra todas las de `nube` ya aplicadas en producción (incluidas 005 y 007, que el tablero decía pendientes). |
 | 2026-12-18 | `nube` | Panel de los agentes (`scripts/equipo/panel/`): hilos de Codex en directo, cola, límites, procesos, tareas, encargos y documentos. |
 | 2026-12-18 | `nube` | Encargos 015, 016, 017 y 018 unidos y en la copia privada. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 014: comentarios con capturas en ca/es/en y revisión local. Migración aplicada en Supabase. |
