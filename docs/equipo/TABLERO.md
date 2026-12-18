@@ -13,6 +13,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 007: lastre en kg en el diario, importadores UDDF/Subsurface/CSV y sincronización propia; apartado 2 corrige borrado y ruta UDDF. | Revisión visual en escritorio y móvil; confirmar formulario, edición y ficha en ca/es/en. La migración no está aplicada en Supabase. |
 | Pendiente del lanzador | Encargo 006: corrige las etiquetas de años y el marco de la foto del regalo; agrupa medallones por un centro, mantiene solo el seleccionado desde zoom 10 y usa 56/72 px de separación. | Repetir `numbers.mjs` y revisar foto/medallones en móvil y escritorio cuando esté instalada `country-flag-icons`. |
 | `b5f1be7` | Encargo 005: foto de perfil, recortada en el navegador y visible para personas con cuenta en amigos, solicitudes, buscador, combates, opiniones y clasificaciones. | En el navegador: poner, cambiar y quitar una foto; comprobar el recorte cuadrado, la alternativa de máscara, y la visibilidad en cada pantalla con dos cuentas. Confirmar que sin sesión no se obtiene la foto. La migración aún no se aplica en Supabase. |
 | `2c380e0` | El espacio de nube solo aparece cuando se usa al menos el 80 % o algo no cabe. | En `keep.mjs`, probar el recorrido `FULL` (el aviso abre la cuenta con el medidor); con espacio inferior al 80 %, confirmar que el medidor no aparece. La prueba de navegador requiere `G` y `P`. |
@@ -27,6 +28,8 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 - 2026-12-17 · Codex · Encargo 003: unitarias (234), tipos y compilación pasan; prueba de navegador pendiente porque requiere enlaces públicos `G` y `P`. Detalle en [003](encargos/003-espacio-solo-al-80.md).
 - 2026-12-18 · Codex · Encargo 006: unitarias 239/239 y `git diff --check` pasan. Tipos y navegador bloqueados porque falta `country-flag-icons/string/3x2`; prueba visual pendiente. Detalle en [006](encargos/006-repaso-de-5-7-10.md).
 - 2026-12-18 · Codex · Encargo 006, apartado 2: pruebas del agrupador (4/4) y `tsc -b` pasan. Revisión visual de navegador pendiente, como se indica en el informe. Detalle en [006](encargos/006-repaso-de-5-7-10.md).
+- 2026-12-18 · Codex · Encargo 007: tipos, build y 243 pruebas pasan; importación de lastre en UDDF, Subsurface y CSV; sincronización propia probada y excluida del diario de amigos. Pendiente revisión visual. Detalle en [007](encargos/007-lastre.md).
+- 2026-12-18 · Codex · Encargo 007, apartado 2: `diveRow` manda `{}` para borrar el lastre; UDDF lee `equipmentused/leadquantity` antes y después, con respaldo antiguo. `git diff --check` pasa. En backend, las pruebas del apartado pasaron, pero seis casos posteriores acusaron el registro de prueba compartido; se añadió limpieza y no se pudo repetir porque Vitest y Node quedaron colgados al arrancar. Revisión visual y repetición de pruebas pendientes. Detalle en [007](encargos/007-lastre.md).
 - 2026-12-17 · Codex · Encargo 005: tipos y compilación pasan; backend 47/47, incluida la propagación a búsquedas, amigos, combates y opiniones, el acceso autenticado y el borrado en cascada. Pendiente ronda visual en navegador; detalle en [005](encargos/005-foto-de-perfil.md).
 
 ## Siguiente
@@ -39,6 +42,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-18 | Pendiente del lanzador | Encargo 007: lastre en kg en formulario, ficha, importadores, sincronización y corrección del apartado 2. En «Para probar» queda la revisión visual; migración Supabase pendiente. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 006: correcciones de años, foto del regalo y agrupación de medallones; revisión visual pendiente. |
 | `b5f1be7` | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |
 | 2026-12-17 | `2c380e0` | Encargo 003: ocultar la sección de espacio hasta el 80 %, salvo que algo ya no quepa. |

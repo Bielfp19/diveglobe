@@ -9,6 +9,8 @@ export interface Site {
 export interface Dive {
   id: string; date: string; name: string; lat?: number; lon?: number; siteId?: string
   maxDepth?: number; duration?: number; temp?: number; buddy?: string; notes?: string
+  /** Datos adicionales de la inmersión; el lastre se guarda en kg. */
+  extra?: { weight?: number; [key: string]: unknown }
   species: string[]; source: 'uddf' | 'subsurface' | 'fit' | 'csv' | 'manual'
   /** Perfil: [segundo, metros], reducido a unas 240 muestras. */
   profile?: [number, number][]

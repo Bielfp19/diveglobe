@@ -20,7 +20,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
   useEffect(() => { if (s.fill === d.id) { setEdit(true); s.set({ fill: null }) } }, [s.fill, d.id])
   const site = d.siteId ? s.byId.get(d.siteId) : undefined, here = site ? s.dives.filter(x => x.siteId === site.id) : [d], rest = here.filter(x => x.id !== d.id), avg = siteStats(rest)
   const num = (x: number) => x.toLocaleString(s.lang, { maximumFractionDigits: 1 }), facts: [string, string][] = []
-  if (d.maxDepth) facts.push([t('depth'), `${num(d.maxDepth)} m`]); if (d.duration) facts.push([t('hours'), `${d.duration} min`]); if (d.temp !== undefined) facts.push([t('water'), `${num(d.temp)} °C`])
+  if (d.maxDepth) facts.push([t('depth'), `${num(d.maxDepth)} m`]); if (d.duration) facts.push([t('hours'), `${d.duration} min`]); if (d.temp !== undefined) facts.push([t('water'), `${num(d.temp)} °C`]); if (d.extra?.weight !== undefined) facts.push([t('weightKg'), `${num(d.extra.weight)} kg`])
   const diff: string[] = []
   if (d.maxDepth && avg.avgDepth) { const x = d.maxDepth - avg.avgDepth; if (Math.abs(x) >= 1) diff.push(`${num(Math.abs(x))} ${t(x > 0 ? 'vsDeeper' : 'vsShallower')}`) }
   if (d.duration && avg.avgMin) { const x = Math.round(d.duration - avg.avgMin); if (Math.abs(x) >= 2) diff.push(`${Math.abs(x)} ${t(x > 0 ? 'vsLonger' : 'vsShorter')}`) }
