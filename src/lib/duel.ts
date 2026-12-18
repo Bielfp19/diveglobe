@@ -56,7 +56,7 @@ const DIET: Record<string, string> = {
 const PLANKTON = /^(Heteroconger|Gorgasia|Rhincodon|Cetorhinus|Megachasma|Mobula|Manta)\b/
 /** ¿`a` se come a `b`? */
 export function eats(a: Species, b: Species): boolean {
-  const ka = kindOf(a), kb = kindOf(b), cat = CAT[kb]; if (!cat || SAFE.has(kb) || keyOf(a) === keyOf(b) || PLANKTON.test(a.sci) || !DIET[ka]?.split(' ').includes(cat)) return false
+  const ka = kindOf(a, true), kb = kindOf(b, true), cat = CAT[kb]; if (!cat || SAFE.has(kb) || keyOf(a) === keyOf(b) || PLANKTON.test(a.sci) || !DIET[ka]?.split(' ').includes(cat)) return false
   return GRAZE.has(cat) || kind(kb).size * 1.15 <= kind(ka).size
 }
 
