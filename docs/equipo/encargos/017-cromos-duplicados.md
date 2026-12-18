@@ -3,7 +3,7 @@
 - **Origen:** la dueña (fila 19 del documento de errores)
 - **Para:** Codex
 - **Rama:** `codex/017-cromos-duplicados`
-- **Estado:** en curso (apartado 1)
+- **Estado:** en curso (apartado 2 bloqueado)
 
 ## Qué hay que conseguir
 Con el detector de animales (y en el álbum) aparecen **dos cromos que son prácticamente la misma especie** (incluso con la misma traducción), a veces con distinta rareza. No puede haber cromos duplicados.
@@ -31,6 +31,12 @@ Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté 
 ---
 
 ## Informe de Codex
+### Apartado 2: comprobaci?n y bloqueo (2026-12-18)
+
+- El diagn?stico entregado no contiene equivalencias taxon?micas verificadas ni una regla aplicable: sus coincidencias son candidatos y agrupan incluso especies distintas. Sin esa entrada no es posible aplicar la unificaci?n pedida sin adivinar ni garantizar la conservaci?n de cromos. No se ha modificado la aplicaci?n ni migrado claves; faltan la regla contrastada, la implementaci?n, la lista de grupos y las pruebas espec?ficas de diario, verificaciones y regalos. Claude debe resolver o proporcionar las equivalencias verificadas.
+- Pruebas ejecutadas en esta llamada sobre el c?digo existente: `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube correcto; `cards.mjs` y `films.mjs` terminaron en TODO BIEN contra el preview propio de `data/cache/codex-solo` en 4292, al estar 4291 ocupado. Estas pruebas no validan la unificaci?n pendiente.
+- Sin commits, staging ni publicaci?n.
+
 ### Apartado 1: detector reproducible (2026-12-18)
 
 - Se a?adi? `scripts/data/cromos-duplicados.cjs`, que genera `data/cache/cromos-duplicados.md`: 24.112 registros, 508 grupos por campo, 940 por nombre mostrado con respaldos y 45 por base cient?fica; no encontr? marcadores `sp.`, `cf.` o `aff.` con punto. Cada lista identifica especies, IDs y rarezas; son candidatos, no equivalencias demostradas. Propone confirmar identidad taxon?mica antes de unificar y no fusionar especies distintas por nombre com?n. La b?squeda no identifica sinonimias entre g?neros: queda pendiente contrastar una fuente taxon?mica y revisar los candidatos; no se puede afirmar exhaustividad ni decidir fusiones autom?ticamente.

@@ -32,6 +32,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 ## Resultados de prueba
 
+- 2026-12-18 ? Codex ? 017 apartado 2: tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y films correctos sobre c?digo existente; unificaci?n bloqueada por falta de equivalencias verificadas. Detalle en [017](encargos/017-cromos-duplicados.md).
+
 - 2026-12-18 ? Codex ? 017: tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y films correctos; diagn?stico y l?mites en [017](encargos/017-cromos-duplicados.md).
 
 - 2026-12-18 · Codex · 017 apartado 2 bloqueado por falta de equivalencias verificadas; tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y films correctos sobre código sin cambios. Detalle en [017](encargos/017-cromos-duplicados.md).
@@ -61,6 +63,7 @@ Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrado
 
 | Tarea | Para | Encargo |
 |---|---|---|
+| Confirmar equivalencias taxon?micas para desbloquear 017 apartado 2 | Claude | [017](encargos/017-cromos-duplicados.md) |
 | Dibujos de especies (11) | Claude, con plan aprobado | â€” |
 | Contrastar datos avanzados con exportaciones reales, en especial variantes propietarias | Claude | [013](encargos/013-avanzado.md) |
 
