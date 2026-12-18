@@ -27,6 +27,8 @@ const csp = { name: 'csp', apply: 'build' as const, transformIndexHtml: (html: s
 export default defineConfig({
   define: { __EYE__: eye, 'import.meta.env.VITE_WEB_VERSION': JSON.stringify(webVersion), 'import.meta.env.VITE_BUILT': JSON.stringify(built) }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
   base: '/diveglobe/',
+  // la copia privada se enseña por la tailnet con otro nombre de host
+  preview: { allowedHosts: true },
   plugins: [react(), csp, ocr, VitePWA({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],
     manifest: { name: 'DiveGlobe', short_name: 'DiveGlobe', lang: 'ca', description: 'Els punts de busseig del món en una bola 3D', theme_color: '#05375f', background_color: '#04121d', display: 'standalone', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
