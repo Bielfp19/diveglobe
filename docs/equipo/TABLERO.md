@@ -86,3 +86,5 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 - 2026-12-18 · Codex · 016 apartado 18: galería de la inmersión en el formulario; tipos, 258 unitarias, sync 11/11 y backend 51/51 correctos; screen escritorio y móvil TODO BIEN. Falta validar el recorrido de fotos: photoflow no existe y new quedó sin resultado. Detalles en el [informe](encargos/016-fotos-y-videos.md).
 
 - 2026-12-18 · Codex · 016 apartado 15 sigue parcial: creada prueba de ausencia de propuestas con GPS, correcta en escritorio y móvil; tipos, 258 unitarias, sync 11/11, backend 51/51 y screen correctos. `new` sin resultado final. Pendientes y capturas en el [informe](encargos/016-fotos-y-videos.md).
+
+- 2026-12-18 · Codex · 016 apartado 16: selección de punto para inmersión existente y coordenadas manuales implementadas; validación parcial, faltan casos sin GPS y con inmersión existente. Véase el [informe](encargos/016-fotos-y-videos.md).

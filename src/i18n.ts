@@ -291,6 +291,8 @@ const T = {
   screenVideo: ['Aquest navegador no m’ha deixat obrir el vídeo. Prova-ho amb captures de pantalla de la llista.', 'Este navegador no me ha dejado abrir el vídeo. Prueba con capturas de pantalla de la lista.', 'This browser would not let me open the video. Try screenshots of the list instead.'], savedN: ['desades al diari', 'guardadas en el diario', 'saved to your log'],
   wantBtn: ['No el trobo: demana que l’afegim', 'No lo encuentro: pide que lo añadamos', 'Not here? Ask us to add it'],
   photoWantGps: ['Per demanar un punt cal una foto amb ubicació.', 'Para pedir un punto hace falta una foto con ubicación.', 'A photo with location is needed to request a site.'],
+  photoLat: ['Latitud', 'Latitud', 'Latitude'],
+  photoLon: ['Longitud', 'Longitud', 'Longitude'],
   wantWhat: ['De moment es queda com a punt teu; cada dia mirem si existeix i on és.', 'De momento se queda como punto tuyo; cada día miramos si existe y dónde está.', 'For now it stays as your own site; every day we check whether it exists and where.'],
   wantLocal: ['Es queda com a punt teu. Amb compte, també el demanem i el comprovem.', 'Se queda como punto tuyo. Con cuenta, además lo pedimos y lo comprobamos.', 'It stays as your own site. With an account, we also ask for it and check it.'],
   wantNoZone: ['No sé on situar-lo: tria abans el punt de les altres d’aquells dies.', 'No sé dónde situarlo: elige antes el punto de las otras de esos días.', 'I cannot tell where it is: pick the site of the other dives from those days first.'],

@@ -17,6 +17,11 @@ try {
   await p.locator('.sitepick input').waitFor()
   await p.screenshot({ path: `${dir}/sin-puntos-${mobile ? 'movil' : 'escritorio'}.png` })
   if (!await p.locator('.sitepick .note').count()) throw new Error('Falta aviso de ausencia de puntos')
+  await p.locator('.sitepick input[type=search]').fill('Punto de prueba')
+  await p.locator('.sitepick .btn').click()
+  await p.locator('.review2 .where').getByText('Punto de prueba').waitFor()
+  if (await p.locator('.review2 .strip img').count() !== 1) throw new Error('Se perdió la foto al pedir el punto')
+  await p.screenshot({ path: `${dir}/punto-pedido-${mobile ? 'movil' : 'escritorio'}.png`, animations: 'disabled' })
   console.log('TODO BIEN: GPS sin puntos y búsqueda manual visible')
 } finally { await b.close() }
 

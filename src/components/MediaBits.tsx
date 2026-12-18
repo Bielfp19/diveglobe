@@ -48,10 +48,10 @@ export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
     <button className={`kill ${sure === m.id ? 'sure' : ''}`} onBlur={() => setSure('')} onClick={() => sure === m.id ? void s.removeMedia(m.id) : setSure(m.id)} aria-label={t(sure === m.id ? 'removeSure' : 'remove')}><Trash2 size={15} />{sure === m.id && t('removeSure')}</button></li>)}</ul>
 }
 
-function SitePick({ near, reason, onPick, onWant, canWant }: { near: Site[]; reason: (site: Site) => string; onPick: (s: Site) => void; onWant: (name: string) => void; canWant: boolean }) {
-  const s = useStore(), t = useT(), [q, setQ] = useState(''), list = q.trim().length > 1 ? s.search(q, 30) : near
+function SitePick({ near, reason, onPick, onWant, canWant }: { near: Site[]; reason: (site: Site) => string; onPick: (s: Site) => void; onWant: (name: string, lat?: number, lon?: number) => void; canWant: boolean }) {
+  const s = useStore(), t = useT(), [q, setQ] = useState(''), [lat, setLat] = useState(''), [lon, setLon] = useState(''), list = q.trim().length > 1 ? s.search(q, 30) : near
   return <div className="sitepick"><input className="field" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('pickSite')} aria-label={t('pickSite')} />
-    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}<small>{q.trim().length > 1 ? placeLine(x, s.lang) : reason(x)}</small></button>)}</div>}{!list.length && q.trim().length <= 1 && <p className="note">{t('photoNoSites')}</p>}<button type="button" className="btn" disabled={!canWant || q.trim().length < 2} onClick={() => onWant(q.trim())}>{t('wantBtn')}</button>{!canWant && <p className="note">{t('photoWantGps')}</p>}</div>
+    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}<small>{q.trim().length > 1 ? placeLine(x, s.lang) : reason(x)}</small></button>)}</div>}{!list.length && q.trim().length <= 1 && <p className="note">{t('photoNoSites')}</p>}{!canWant && <div><label>{t('photoLat')}<input className="field" type="number" min="-90" max="90" value={lat} onChange={e => setLat(e.target.value)} /></label><label>{t('photoLon')}<input className="field" type="number" min="-180" max="180" value={lon} onChange={e => setLon(e.target.value)} /></label></div>}<button type="button" className="btn" disabled={q.trim().length < 2 || (!canWant && (!lat || !lon || Math.abs(Number(lat)) > 90 || Math.abs(Number(lon)) > 180))} onClick={() => onWant(q.trim(), canWant ? undefined : Number(lat), canWant ? undefined : Number(lon))}>{t('wantBtn')}</button></div>
 }
 
 /** Un rato de archivos que van juntos: el mismo día, sin huecos de más de una hora y, si hay GPS, del mismo punto.
@@ -117,9 +117,9 @@ export function MediaReview() {
     return () => { ok = false }
   }, [entries])
   const up = (k: string, p: Partial<Group>) => setGroups(gs => gs.map(g => g.key === k ? { ...g, ...p } : g))
-  const want = async (g: Group, name: string) => {
-    if (g.lat === undefined || g.lon === undefined) return
-    const site: Site = { id: 'u' + crypto.randomUUID(), name: name.slice(0, 120), lat: +g.lat.toFixed(5), lon: +g.lon.toFixed(5), tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [], approx: true }
+  const want = async (g: Group, name: string, lat = g.lat, lon = g.lon) => {
+    if (lat === undefined || lon === undefined) return
+    const site: Site = { id: 'u' + crypto.randomUUID(), name: name.slice(0, 120), lat: +lat.toFixed(5), lon: +lon.toFixed(5), tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [], approx: true }
     await s.addSite(site)
     if (s.acct) { s.set({ wanted: { ...useStore.getState().wanted, [site.id]: { siteId: site.id, name: site.name, status: 'pending' } } }); void askSite(site, '', 'pin', askLater) }
     up(g.key, { siteId: site.id }); setEdit('')
@@ -130,6 +130,8 @@ export function MediaReview() {
     for (const g of groups) {
       if (g.skip) continue
       let diveId = g.diveId; const site = g.siteId ? s.byId.get(g.siteId) : undefined
+      const existing = diveId && s.dives.find(d => d.id === diveId)
+      if (existing && site && existing.siteId !== site.id) await s.saveDives([{ ...existing, siteId: site.id, lat: site.lat, lon: site.lon }])
       if (!diveId && g.make) { if (!site || !g.day) continue; const d: Dive = { id: crypto.randomUUID(), date: (g.from ?? g.day).slice(0, 16), name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }; await s.saveDives([d]); diveId = d.id; made.push(d.id) }
       if (!diveId && !site) continue
       for (const i of g.idx) { const e = entries![i]; try { const m = 'f' in e ? await storeFile(e.f, metas[i], { siteId: g.siteId, diveId }) : await storeLink(e.s, e.it, metas[i].taken, { siteId: g.siteId, diveId }); keep.push(m); await useStore.getState().saveMedia([m]) } catch { fail.push('f' in e ? e.f.name : e.s.title || e.it.id) } setDone(++n) }
@@ -172,7 +174,7 @@ export function MediaReview() {
             {others.length > 0 && <select className="field" value="" onChange={e => e.target.value && pickDive(g, e.target.value)} aria-label={t('otherDive')}><option value="">{t('otherDive')}</option>{others.map(v => <option key={v.id} value={v.id}>{day(v.date)} · {v.name}</option>)}</select>}
           </fieldset>}
           {why && <p className="note">{why}</p>}
-          {!g.skip && !g.diveId && (x && edit !== g.key ? <p className="where"><MapPin aria-hidden="true" /><b>{x.name}</b><span>{placeLine(x, s.lang)}</span><button className="link" onClick={() => setEdit(g.key)}>{t('impOther')}</button></p> : <SitePick near={proposals(g).sites} canWant={g.lat !== undefined && g.lon !== undefined} onWant={name => void want(g, name)} reason={site => { const z = proposals(g).zone; if (z) return `${t('photoZone')} ${zoneName(z, s.lang)}`; const m = Math.round(km(g.lat!, g.lon!, site.lat, site.lon) * 1000); return t('photoDistance').replace('{m}', m.toLocaleString(s.lang)) }} onPick={p => { setEdit(''); up(g.key, { siteId: p.id }) }} />)}
+          {!g.skip && (x && edit !== g.key ? <p className="where"><MapPin aria-hidden="true" /><b>{x.name}</b><span>{placeLine(x, s.lang)}</span><button className="link" onClick={() => setEdit(g.key)}>{t('impOther')}</button></p> : <SitePick near={proposals(g).sites} canWant={g.lat !== undefined && g.lon !== undefined} onWant={(name, lat, lon) => void want(g, name, lat, lon)} reason={site => { const z = proposals(g).zone; if (z) return `${t('photoZone')} ${zoneName(z, s.lang)}`; const m = Math.round(km(g.lat!, g.lon!, site.lat, site.lon) * 1000); return t('photoDistance').replace('{m}', m.toLocaleString(s.lang)) }} onPick={p => { setEdit(''); up(g.key, { siteId: p.id }) }} />)}
           {g.why !== 'set' && <label className="check"><input type="checkbox" checked={g.skip} onChange={e => up(g.key, { skip: e.target.checked })} /><span>{t('skip')}</span></label>}
         </section> })}
         <div className="row stick"><button className="btn primary" disabled={!total || waiting} onClick={save}>{t('keepN')} ({total})</button><button className="btn" onClick={close}>{t('cancel')}</button></div></>}

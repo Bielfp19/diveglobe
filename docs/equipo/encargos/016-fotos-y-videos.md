@@ -1,4 +1,4 @@
-# 016 · Añadir fotos y vídeos: zona, punto nuevo, coincidencias y fotos (filas 15 a 18)
+﻿# 016 · Añadir fotos y vídeos: zona, punto nuevo, coincidencias y fotos (filas 15 a 18)
 
 - **Origen:** la dueña (filas 15, 16, 17 y 18 del documento de errores)
 - **Para:** Codex
@@ -79,3 +79,10 @@ _Lo rellena quien hace el encargo al acabar._
 - `npx tsc -b`: correcto. `npx vitest run`: 27 archivos, 258 pruebas correctas. `sync` aislada: 11/11; `backend` aislada: 51/51, ambas con los tiempos solicitados. Build sin nube: correcto. `screen`: TODO BIEN en escritorio y móvil. Puerto 4291 ocupado; se usó 4292.
 - `new` escritorio y móvil: interrumpidas sin resultado final; llegaron a comprobar la creación de la inmersión y tres fotos, pero quedaron esperando tras esa comprobación. No se dan por aprobadas.
 - Pendiente para completar el apartado: pruebas de propuestas por distancia y zona, límite y orden, los tres idiomas, capturas estabilizadas y comprobación con una inmersión existente. La prueba nueva solo cubre ausencia de propuestas; no acredita el resto. No se marca el apartado ni el encargo como hechos. Sin commits: los realiza el lanzador.
+
+### Apartado 16: nueva intervención de Codex (2026-12-18)
+
+- Se permite cambiar el punto con una inmersión existente seleccionada y se actualiza al guardar; para fotos sin GPS se pueden introducir latitud y longitud al pedir un punto. Se conserva el grupo de fotos durante la selección. Textos en ca/es/en. Sin commits: los realiza el lanzador.
+- `tsc -b`: correcto tras el cambio. `vitest run`: 27 archivos y 258 pruebas correctas; `sync`: 11/11 y `backend`: 51/51, aisladas con los tiempos solicitados (ejecutadas antes del último cambio de interfaz). Build sin nube: correcto. Puerto 4291 ocupado; copia en 4292.
+- `screen` escritorio y móvil: TODO BIEN. `photoflow` ampliada para pedir un punto con GPS y conservar la foto: TODO BIEN en escritorio y móvil; capturas de ambos formatos revisadas. `new` falló inicialmente por un selector ambiguo ante los campos nuevos; se corrigió el selector y la repetición se interrumpió tras quedar esperando sin resultado final, por lo que no se da por aprobada.
+- Pendiente para validar el apartado: pruebas del caso sin GPS, cambio de punto de una inmersión existente y persistencia de sus fotos anteriores, con y sin cuenta y en los tres idiomas. No se marca terminado ni se da por completo el flujo; revisar especialmente la coherencia de los medios ya guardados al mover una inmersión.
