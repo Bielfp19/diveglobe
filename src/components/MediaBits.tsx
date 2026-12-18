@@ -4,9 +4,14 @@ import { placeLine, useStore, useT } from '../store'
 import { isPhoto, isVideo, readMeta, type Meta } from '../lib/mediaMeta'
 import { nearest, placeAll, sessions, suggest, tripSites, type Why } from '../lib/placeMedia'
 import { linkMeta, linkPreview, linksOn, readShare, storeLink, type Item, type Shared } from '../lib/remote'
+import { loadZones, zoneName, type Zone } from '../lib/data'
+import { zoneKm, zoneSites } from '../lib/zones'
+import { km } from '../lib/geo'
 import { CloudError } from '../lib/cloud'
 import { storeFile, thumbUrl } from '../lib/media'
 import { twinOf } from '../lib/twins'
+import { askSite } from '../lib/wanted'
+import { askLater } from '../account'
 import { GoogleButton, useGate } from './Account'
 import type { Dive, Media, Site } from '../types'
 
@@ -39,14 +44,14 @@ export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
   const s = useStore(), t = useT(), [sure, setSure] = useState('')
   if (!items.length) return null
   return <ul className="shots">{items.map((m, i) => <li key={m.id}>
-    <button className="shot" onClick={() => s.set({ dip: { site, media: items, start: i } })} aria-label={`${m.kind === 'video' ? 'Vídeo' : 'Foto'} ${m.taken?.slice(0, 10) ?? ''}`}>{m.thumb ? <img src={thumbUrl(m.thumb)} alt="" loading="lazy" /> : <i className="noimg" />}{m.kind === 'video' && <Play className="pl" />}</button>
-    <button className={`kill ${sure === m.id ? 'sure' : ''}`} onBlur={() => setSure('')} onClick={() => sure === m.id ? void s.removeMedia(m.id) : setSure(m.id)} aria-label={t(sure === m.id ? 'removeSure' : 'remove')}><Trash2 size={15} />{sure === m.id && t('removeSure')}</button></li>)}</ul>
+    <button type="button" className="shot" onClick={() => s.set({ dip: { site, media: items, start: i } })} aria-label={`${m.kind === 'video' ? 'Vídeo' : 'Foto'} ${m.taken?.slice(0, 10) ?? ''}`}>{m.thumb ? <img src={thumbUrl(m.thumb)} alt="" loading="lazy" /> : <i className="noimg" />}{m.kind === 'video' && <Play className="pl" />}</button>
+    <button type="button" className={`kill ${sure === m.id ? 'sure' : ''}`} onBlur={() => setSure('')} onClick={() => sure === m.id ? void s.removeMedia(m.id) : setSure(m.id)} aria-label={t(sure === m.id ? 'removeSure' : 'remove')}><Trash2 size={15} />{sure === m.id && t('removeSure')}</button></li>)}</ul>
 }
 
-function SitePick({ near, onPick }: { near: Site[]; onPick: (s: Site) => void }) {
-  const s = useStore(), t = useT(), [q, setQ] = useState(''), list = q.trim().length > 1 ? s.search(q, 30) : near
+function SitePick({ near, reason, onPick, onWant, canWant }: { near: Site[]; reason: (site: Site) => string; onPick: (s: Site) => void; onWant: (name: string, lat?: number, lon?: number) => void; canWant: boolean }) {
+  const s = useStore(), t = useT(), [q, setQ] = useState(''), [lat, setLat] = useState(''), [lon, setLon] = useState(''), list = q.trim().length > 1 ? s.search(q, 30) : near
   return <div className="sitepick"><input className="field" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('pickSite')} aria-label={t('pickSite')} />
-    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}<small>{placeLine(x, s.lang)}</small></button>)}</div>}</div>
+    {list.length > 0 && <div className="hints">{list.map(x => <button type="button" key={x.id} onClick={() => onPick(x)}><i className={`dot ${x.tier}`} />{x.name}<small>{q.trim().length > 1 ? placeLine(x, s.lang) : reason(x)}</small></button>)}</div>}{!list.length && q.trim().length <= 1 && <p className="note">{t('photoNoSites')}</p>}{!canWant && <div><label>{t('photoLat')}<input className="field" type="number" min="-90" max="90" value={lat} onChange={e => setLat(e.target.value)} /></label><label>{t('photoLon')}<input className="field" type="number" min="-180" max="180" value={lon} onChange={e => setLon(e.target.value)} /></label></div>}<button type="button" className="btn" disabled={q.trim().length < 2 || (!canWant && (!lat || !lon || Math.abs(Number(lat)) > 90 || Math.abs(Number(lon)) > 180))} onClick={() => onWant(q.trim(), canWant ? undefined : Number(lat), canWant ? undefined : Number(lon))}>{t('wantBtn')}</button></div>
 }
 
 /** Un rato de archivos que van juntos: el mismo día, sin huecos de más de una hora y, si hay GPS, del mismo punto.
@@ -61,6 +66,8 @@ export function MediaReview() {
   const s = useStore(), t = useT(), inc = s.incoming!, ref = useRef<HTMLDialogElement>(null)
   const files = useMemo(() => inc.files.filter(f => isVideo(f) || isPhoto(f)), [inc]), [entries, setEntries] = useState<Entry[] | null>(inc.urls?.length ? null : files.map(f => ({ f, video: isVideo(f) })))
   const [metas, setMetas] = useState<Meta[]>([]), [groups, setGroups] = useState<Group[]>([]), [read, setRead] = useState(0), [done, setDone] = useState<number | null>(null), [edit, setEdit] = useState(''), [bad, setBad] = useState<string[]>([]), [fail, setFail] = useState(''), [had, setHad] = useState(0), [joined, setJoined] = useState(0), [shift, setShift] = useState(0)
+  const [zones, setZones] = useState<Zone[]>([])
+  useEffect(() => { void loadZones().then(setZones).catch(() => {}) }, [])
   const urls = useMemo(() => (entries ?? []).map(e => 'f' in e ? e.video ? '' : URL.createObjectURL(e.f) : linkPreview(e.s.from, e.it)), [entries])
   useEffect(() => { ref.current?.showModal() }, [])
   useEffect(() => () => urls.forEach(u => u.startsWith('blob:') && URL.revokeObjectURL(u)), [urls])
@@ -110,12 +117,21 @@ export function MediaReview() {
     return () => { ok = false }
   }, [entries])
   const up = (k: string, p: Partial<Group>) => setGroups(gs => gs.map(g => g.key === k ? { ...g, ...p } : g))
+  const want = async (g: Group, name: string, lat = g.lat, lon = g.lon) => {
+    if (lat === undefined || lon === undefined) return
+    const site: Site = { id: 'u' + crypto.randomUUID(), name: name.slice(0, 120), lat: +lat.toFixed(5), lon: +lon.toFixed(5), tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [], approx: true }
+    await s.addSite(site)
+    if (s.acct) { s.set({ wanted: { ...useStore.getState().wanted, [site.id]: { siteId: site.id, name: site.name, status: 'pending' } } }); void askSite(site, '', 'pin', askLater) }
+    up(g.key, { siteId: site.id }); setEdit('')
+  }
   const pickDive = (g: Group, id: string) => { const d = s.dives.find(x => x.id === id); if (d) up(g.key, { diveId: d.id, siteId: d.siteId ?? g.siteId, make: false }) }
   async function save() {
     let n = 0; setDone(0); const fail: string[] = [], keep: Media[] = [], made: string[] = []
     for (const g of groups) {
       if (g.skip) continue
       let diveId = g.diveId; const site = g.siteId ? s.byId.get(g.siteId) : undefined
+      const existing = diveId && s.dives.find(d => d.id === diveId)
+      if (existing && site && existing.siteId !== site.id) await s.saveDives([{ ...existing, siteId: site.id, lat: site.lat, lon: site.lon }])
       if (!diveId && g.make) { if (!site || !g.day) continue; const d: Dive = { id: crypto.randomUUID(), date: (g.from ?? g.day).slice(0, 16), name: site.name, siteId: site.id, lat: site.lat, lon: site.lon, species: [], source: 'manual' }; await s.saveDives([d]); diveId = d.id; made.push(d.id) }
       if (!diveId && !site) continue
       for (const i of g.idx) { const e = entries![i]; try { const m = 'f' in e ? await storeFile(e.f, metas[i], { siteId: g.siteId, diveId }) : await storeLink(e.s, e.it, metas[i].taken, { siteId: g.siteId, diveId }); keep.push(m); await useStore.getState().saveMedia([m]) } catch { fail.push('f' in e ? e.f.name : e.s.title || e.it.id) } setDone(++n) }
@@ -128,8 +144,13 @@ export function MediaReview() {
     s.set({ ok: Date.now() }); close(); if (!inc.siteId && !inc.diveId) { const n = new Map<string, number>(); for (const m of keep) if (m.siteId) n.set(m.siteId, (n.get(m.siteId) ?? 0) + 1); const x = s.byId.get([...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''); if (x) s.select(x) }
   }
   const close = () => ref.current?.close(), live = groups.filter(g => !g.skip), total = live.filter(g => g.diveId || g.siteId).reduce((a, g) => a + g.idx.length, 0), waiting = live.some(g => !g.diveId && !g.siteId)
-  const nearTo = (g: Group): Site[] => g.lat !== undefined ? nearest(g.lat, g.lon!, [...s.custom, ...s.sites], new Set(), 25).slice(0, 6).map(x => x.s)
-    : [...new Set([inc.siteId, ...tripSites(g.day, s.dives)].filter((x): x is string => !!x))].slice(0, 6).flatMap(id => s.byId.get(id) ?? [])
+  const proposals = (g: Group) => {
+    if (g.lat === undefined || g.lon === undefined) return { sites: [] as Site[], zone: undefined as Zone | undefined }
+    const all = [...s.custom, ...s.sites], close = nearest(g.lat, g.lon, all, new Set()).sort((a, b) => a.k - b.k).slice(0, 5).map(x => x.s)
+    if (close.length) return { sites: close, zone: undefined }
+    const zone = zones.filter(z => km(g.lat!, g.lon!, z.lat, z.lon) <= zoneKm(z)).sort((a, b) => zoneKm(a) - zoneKm(b))[0]
+    return { sites: zone ? zoneSites(zone, all).sort((a, b) => km(g.lat!, g.lon!, a.lat, a.lon) - km(g.lat!, g.lon!, b.lat, b.lon)).slice(0, 5) : [], zone }
+  }
   const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString(s.lang, { dateStyle: 'medium' }), hm = (x?: string) => x && x.length > 10 ? x.slice(11, 16) : ''
   const note = (g: Group) => g.diveId ? g.diveId === g.rec ? t(`why_${g.why}` as 'why_time') : '' : !g.day ? t('why_nodate') : !g.make ? '' : !g.siteId ? t('why_pick') : g.gps ? t('why_gps') : t('why_new')
   return <dialog ref={ref} className="modal slate" onClose={() => s.set({ incoming: null })} aria-label={t('addMedia')}><div className="review2">
@@ -153,7 +174,7 @@ export function MediaReview() {
             {others.length > 0 && <select className="field" value="" onChange={e => e.target.value && pickDive(g, e.target.value)} aria-label={t('otherDive')}><option value="">{t('otherDive')}</option>{others.map(v => <option key={v.id} value={v.id}>{day(v.date)} · {v.name}</option>)}</select>}
           </fieldset>}
           {why && <p className="note">{why}</p>}
-          {!g.skip && !g.diveId && (x && edit !== g.key ? <p className="where"><MapPin aria-hidden="true" /><b>{x.name}</b><span>{placeLine(x, s.lang)}</span><button className="link" onClick={() => setEdit(g.key)}>{t('change')}</button></p> : <SitePick near={nearTo(g)} onPick={p => { setEdit(''); up(g.key, { siteId: p.id }) }} />)}
+          {!g.skip && (x && edit !== g.key ? <p className="where"><MapPin aria-hidden="true" /><b>{x.name}</b><span>{placeLine(x, s.lang)}</span><button className="link" onClick={() => setEdit(g.key)}>{t('impOther')}</button></p> : <SitePick near={proposals(g).sites} canWant={g.lat !== undefined && g.lon !== undefined} onWant={(name, lat, lon) => void want(g, name, lat, lon)} reason={site => { const z = proposals(g).zone; if (z) return `${t('photoZone')} ${zoneName(z, s.lang)}`; const m = Math.round(km(g.lat!, g.lon!, site.lat, site.lon) * 1000); return t('photoDistance').replace('{m}', m.toLocaleString(s.lang)) }} onPick={p => { setEdit(''); up(g.key, { siteId: p.id }) }} />)}
           {g.why !== 'set' && <label className="check"><input type="checkbox" checked={g.skip} onChange={e => up(g.key, { skip: e.target.checked })} /><span>{t('skip')}</span></label>}
         </section> })}
         <div className="row stick"><button className="btn primary" disabled={!total || waiting} onClick={save}>{t('keepN')} ({total})</button><button className="btn" onClick={close}>{t('cancel')}</button></div></>}
