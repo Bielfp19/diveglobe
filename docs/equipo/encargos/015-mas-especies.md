@@ -52,3 +52,10 @@ _Lo rellena quien hace el encargo al acabar._
 - Pruebas ejecutadas sobre el c?digo existente: `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 27 archivos y 260 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51 con `--testTimeout=90000 --hookTimeout=300000`. `npm.cmd run build` termin? correctamente; paquete principal 1.930,39 kB (586,17 kB gzip), referencia anterior a cualquier cambio.
 - Pendiente: tabla y recuentos de cobertura, 20 formas nuevas y pruebas de selecci?n, comparaci?n de tama?o, hoja de contacto y revisi?n visual, build de navegador y pruebas `critters`, `cards` y `screen` en escritorio y m?vil. No se han ejecutado estas pruebas de navegador.
 - Duda para Claude: concretar c?mo conciliar la mejora de cobertura de especies que usan dibujos gen?ricos con la conservaci?n del aspecto de las especies ya dibujadas. No se han modificado sus dibujos.
+
+### Nueva comprobación de Codex (2026-12-18)
+
+- Encargo aún sin terminar: pendientes las 20 formas, recuentos, pruebas de selección y revisión visual.
+- Código actual: tsc correcto; Vitest 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con los tiempos solicitados. Build sin nube correcto: paquete principal 1.929,58 kB (585,89 kB gzip).
+- Cards y screen: TODO BIEN en escritorio y móvil en 4291. Critters falló en ambas ejecuciones: el script ignora URL y usa el puerto fijo 4178 (ERR_CONNECTION_REFUSED); no se generó ni revisó la hoja. Hay que adaptar la prueba al puerto de Codex.
+- Sin commits ni publicación; el lanzador hace el commit.

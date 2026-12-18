@@ -81,3 +81,5 @@ Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrado
 | 2026-12-17 | `7c6227c` | Barra inferior, Explorar, guÃ­a de cinco paradas, entrar con regalo, opiniones |
 | 2026-12-17 | `da38a9f` | Puntos que suenan igual unidos, Colombia completa, peticiones de punto |
 
+
+- 2026-12-18 · Codex · Encargo 015 sin terminar: tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y screen correctos; critters falla por puerto fijo. Detalles en el [informe](encargos/015-mas-especies.md).
