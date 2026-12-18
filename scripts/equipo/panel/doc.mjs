@@ -24,6 +24,12 @@ export function ask(prompt, { tools = [], cwd, onLimits }) {
     c.stdin.end(prompt)
   })
 }
+/** El conector tarda a veces en engancharse y Claude contesta sin haber llamado a la herramienta. Solo entonces se repite: si llegó a llamarla, no, para no escribir dos veces. */
+async function call(tool, prompt, opt) {
+  const p = `${prompt}\n\nSi la herramienta no aparece, búscala con ToolSearch (select:${TOOL}${tool}); el conector puede tardar unos segundos, así que repite la búsqueda hasta seis veces antes de rendirte.`
+  for (let i = 0; i < 4; i++) { const ev = await ask(p, { ...opt, tools: [tool] }); if (ev.some(e => e.type === 'assistant' && e.message?.content?.some?.(c => c.type === 'tool_use' && c.name === TOOL + tool))) return ev; await new Promise(ok => setTimeout(ok, 3000)) }
+  throw Error('Claude no consigue conectar con Claude Docs; prueba dentro de un rato')
+}
 /** Todos los textos que hay dentro de un suceso. */
 const texts = x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(texts) : []
 const results = ev => ev.filter(e => e.type === 'user').flatMap(texts)
@@ -39,10 +45,8 @@ export function parse(xml) {
   }
   return out
 }
-/** A veces el conector tarda en engancharse y la primera llamada no llega al documento: se repite una vez. */
-export const read = (conf, opt) => readOnce(conf, opt).catch(() => readOnce(conf, opt))
-async function readOnce(conf, opt) {
-  const ev = await ask(`Usa la herramienta ${TOOL}read una sola vez, con ref {"object":"node","id":"${conf.node}"} y container {"kind":"project","id":"${conf.project}"}. No copies ni resumas el resultado: contesta solo «listo».`, { ...opt, tools: ['read'] })
+export async function read(conf, opt) {
+  const ev = await call('read', `Usa la herramienta ${TOOL}read una sola vez, con ref {"object":"node","id":"${conf.node}"} y container {"kind":"project","id":"${conf.project}"}. No copies ni resumas el resultado: contesta solo «listo».`, opt)
   for (const s of results(ev)) for (const c of [s, ...(() => { try { return texts(JSON.parse(s)) } catch { return [] } })()]) { const i = c.indexOf('<doc '), j = c.lastIndexOf('</doc>'); if (i >= 0 && j > i && !c.slice(0, i).includes('"xml"')) return parse(c.slice(i, j + 6)) }
   // el resultado largo llega como JSON seguido de otro texto: se extrae solo el campo xml
   for (const s of results(ev)) { const m = s.match(/"xml":("(?:[^"\\]|\\.)*")/s); if (m) { const x = JSON.parse(m[1]); if (x.includes('</doc>')) return parse(x) } }
@@ -64,7 +68,7 @@ export function changes(doc, want, states) {
 }
 export async function write(conf, ops, opt) {
   for (let i = 0; i < ops.length; i += 12) {
-    const ev = await ask(`Llama una sola vez a ${TOOL}update con exactamente estos argumentos, sin cambiar nada, y contesta solo «listo»:\n${JSON.stringify({ ref: { object: 'node', id: conf.node }, engine: 'prose', container: { kind: 'project', id: conf.project }, payload: { ops: ops.slice(i, i + 12) } })}`, { ...opt, tools: ['update'] })
+    const ev = await call('update', `Llama una sola vez a ${TOOL}update con exactamente estos argumentos, sin cambiar nada, y contesta solo «listo»:\n${JSON.stringify({ ref: { object: 'node', id: conf.node }, engine: 'prose', container: { kind: 'project', id: conf.project }, payload: { ops: ops.slice(i, i + 12) } })}`, opt)
     const r = results(ev).join('\n'); writeFileSync(join(opt.cwd, 'panel-doc-ultimo.txt'), r)
     if (!/"rev":\s*\d+/.test(r) || /"verdict":\s*"(?!allow)/.test(r)) throw Error(`El documento no ha aceptado los cambios: ${r.match(/"(?:message|reason|code)":\s*"([^"]+)"/)?.[1] ?? 'sin detalle'}`)
   }
