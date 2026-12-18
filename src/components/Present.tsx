@@ -5,7 +5,7 @@ import { claim, type Peek } from '../account'
 import { pendingGift, rpc, type Errand } from '../lib/cloud'
 import { GoogleButton } from './Account'
 import { Pal } from './Friends'
-import { Hand } from './Gear'
+import { Diver, Hand, TypeMark } from './Gear'
 import { Face } from './Card'
 import { GiftMap } from './GiftMap'
 import { useSpecies } from './Species'
@@ -35,6 +35,38 @@ export function Parcel({ name, pull = 0, dx = 0, dy = 0 }: { name: string; pull?
 const calendar = (p: Peek, title: string) => {
   const z = (d: Date) => d.toISOString().replace(/[-:]|\.\d+/g, ''), at = new Date(p.opensAt!), esc = (s: string) => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n')
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DiveGlobe//CA', 'BEGIN:VEVENT', `UID:${z(at)}@diveglobe`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(at)}`, `DTEND:${z(new Date(+at + 18e5))}`, `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(location.origin + location.pathname + '#obre=' + (useStore.getState().errand?.code ?? ''))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); a.download = 'diveglobe.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+
+function GiftWhat({ from, count }: { from: string; count: number }) {
+  const t = useT(), lang = useStore(s => s.lang), ref = useRef<HTMLElement>(null), [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const section = ref.current
+    if (!section) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setSeen(true)
+      observer.disconnect()
+    })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  const entries = [
+    { title: t('giftWhatLog'), text: t('giftWhatLogP'), icon: <Hand sign="down" size={38} /> },
+    ...(count ? [{ title: t(count === 1 ? 'giftWhatDive' : 'giftWhatDives').replace('{n}', count.toLocaleString(lang)).replace('{from}', () => from), text: t(count === 1 ? 'giftWhatDiveP' : 'giftWhatDivesP'), icon: <Diver /> }] : []),
+    { title: t('giftWhatShare'), text: t('giftWhatShareP'), icon: <Pal color="#35c3c9" size={40} /> },
+    { title: t('giftWhatExplore'), text: t('giftWhatExploreP'), icon: <TypeMark type="reef" /> },
+    { title: t('giftWhatPrivacy'), icon: <Hand sign="ok" size={38} /> },
+  ]
+  return <section ref={ref} className={`gift-what ${seen ? 'seen' : ''}`} aria-labelledby="gift-what-title">
+    <h3 id="gift-what-title">{t('giftWhatTitle')}</h3>
+    <ol role="list">
+      {entries.map(({ title, text, icon }, i) => <li key={title} style={{ '--i': i } as CSSProperties}>
+        <div className="gift-what-mark" aria-hidden="true"><span>#{i + 1}</span>{icon}</div>
+        <div className="gift-what-copy"><h4>{title}</h4>{text && <p>{text}</p>}</div>
+      </li>)}
+    </ol>
+  </section>
 }
 
 /** Abrir el regalo: se tira del cabo, salta la tapa, sube el agua y aparece la carta. Luego, Google y abajo. */
@@ -77,6 +109,7 @@ export function Present({ job }: { job: Errand }) {
           {spots.length > 0 && <section className="gmap"><h3>{t(dives.length === 1 ? 'giftDive1' : 'giftDives')}</h3><GiftMap points={spots.map(x => x.at)} label={names.join(', ')} />
             <p className="where">{names.slice(0, 5).join(' · ')}{names.length > 5 ? ' …' : ''}{[...new Set(spots.map(x => x.cc).filter(Boolean))].length > 0 && <small>{[...new Set(spots.map(x => x.cc).filter(Boolean))].map(c => country(c, s.lang)).join(', ')}</small>}</p></section>}
           {cards.length > 0 && <section className="gcards"><h3>{t('giftCardsT')}</h3><p className="note">{t(cards.some(c => c.ok) ? 'giftCardsP' : 'giftCardsRaw')}</p><ul className="cards">{cards.slice(0, 9).map(c => <li key={keyOf(c.sp)}><Face sp={c.sp} n={c.n} raw={!c.ok} /></li>)}</ul>{cards.length > 9 && <p className="note">+{cards.length - 9}</p>}</section>}
+          <GiftWhat from={g.from} count={dives.length} />
           <div className="last">{g.own ? <><p>{t('giftOwn')}</p><button className="btn primary" onClick={shut}>{t('close')}</button></> : s.acct ? <button className="btn primary huge2" disabled={busy} onClick={open}><Hand sign="down" size={44} />{t('giftOpen')}</button> : <><GoogleButton job={job} label={t('giftGoogle')} /><p className="note">{t('giftWhy')}</p></>}</div>
         </div>}
       </>}

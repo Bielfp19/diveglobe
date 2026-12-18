@@ -7,6 +7,8 @@ import { linksOn } from '../lib/remote'
 import { SignInFirst, useGate } from './Account'
 import { buddyJoin, buddySplit } from '../lib/logbook'
 import { norm } from '../lib/geo'
+import { AdvancedInputs, readAdvanced } from './DiveAdvanced'
+import { withAdvanced } from '../lib/advanced'
 
 const today = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
 
@@ -32,7 +34,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     const id = initial.id ?? crypto.randomUUID()
     void s.saveDives([{
       ...(initial.profile ? { profile: initial.profile } : {}), ...(initial.shift ? { shift: initial.shift } : {}), id, source: initial.source ?? 'manual', date: v('date') + (v('time') ? 'T' + v('time') : ''), name: name.trim(), ...site,
-      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), extra: Object.keys(extra).length ? extra : undefined, buddy: buddyJoin(picked, other), notes: v('notes') || undefined, species: seen,
+      maxDepth: n('depth'), duration: n('min'), temp: n('temp'), extra: withAdvanced(extra, readAdvanced(f)), buddy: buddyJoin(picked, other), notes: v('notes') || undefined, species: seen,
     }])
     s.set({ ok: Date.now() }); onClose()
     // un compañero sin DiveGlobe: con la inmersión ya guardada, se abre el regalo para él con ella marcada
@@ -40,7 +42,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     // las fotos se revisan con la inmersión ya guardada, que es a la que van
     if (files.length || link.trim()) s.set({ incoming: { files, urls: link.trim() ? [link.trim()] : [], diveId: id, siteId: site.siteId } })
   }
-  return <dialog ref={ref} className="modal slate" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
+  return <dialog ref={ref} className="modal slate dive-form" onClose={onClose} aria-label={t('editDive')}><form onSubmit={submit}>
     <i className="cord" aria-hidden="true" />
     <header className="mh wide"><h2>{t('editDive')}</h2><button type="button" className="icon" onClick={onClose} aria-label={t('close')}><X /></button></header>
     <label className="wide">{t('place')}<input className="field" value={name} required autoComplete="off"
@@ -52,6 +54,7 @@ export function DiveForm({ initial, onClose }: { initial: Partial<Dive>; onClose
     <label className="num">{t('minutes')}<input className="field" type="number" placeholder="–" name="min" min="0" max="1000" inputMode="numeric" defaultValue={initial.duration} /></label>
     <label className="num">{t('tempC')}<input className="field" type="number" placeholder="–" name="temp" min="-3" max="42" step="0.1" inputMode="decimal" defaultValue={initial.temp} /></label>
     <label className="num">{t('weightKg')}<input className="field" type="number" placeholder="–" name="weight" min="0" max="40" step="0.1" inputMode="decimal" defaultValue={initial.extra?.weight} /></label>
+    <AdvancedInputs value={initial.extra?.adv} />
     <fieldset className="wide pals-in"><legend>{t('buddy')}</legend>
       {pals.length > 8 && <input className="field palq" type="search" value={palQ} onChange={e => setPalQ(e.target.value)} placeholder={t('palFind')} aria-label={t('palFind')} />}
       {pals.length > 0 ? <div className="pills" role="group" aria-label={t('buddy')}>{pals.filter(p => !palQ.trim() || picked.includes(p.name) || norm(p.name).includes(norm(palQ))).map(p => <button type="button" key={p.id} aria-pressed={picked.includes(p.name)} onClick={() => setPicked(picked.includes(p.name) ? picked.filter(x => x !== p.name) : [...picked, p.name])}><i className="dot" style={{ background: p.color }} />{p.name}</button>)}</div>

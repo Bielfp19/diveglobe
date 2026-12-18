@@ -33,6 +33,30 @@ it('el diario que ya tenías sube al entrar y aparece en el otro dispositivo', a
   expect(await a.enter()).toBe(true); await a.sync(); expect(await a.db.outbox()).toHaveLength(0)
   await b.enter(); await b.sync(); const l = (await b.all()).dives; expect(ids(l)).toEqual(['1', '2']); expect(l.find(x => x.id === '2')).toEqual(dive('2', { date: '2026-08-05', notes: 'hola', profile: [[0, 0], [60, 12]] }))
 })
+it('las botellas y los datos avanzados se sincronizan y se borran entre dispositivos, sin llegar al diario de amigos', async () => {
+  const a = await device(), b = await device()
+  await a.enter(); await b.enter()
+  const owner = me.uid, friend = await d.user('adv-' + n)
+  await d.rpc(friend, 'profile_save', { name: 'Amiga de prueba' })
+  await d.rpc(friend, 'invite_accept', { code: await d.rpc(owner, 'invite_mine') })
+  const adv = {
+    gfLow: 30, gfHigh: 80, avgDepth: 15,
+    tanks: [{ oxygen: 32, startPressure: 210, endPressure: 70 }, { oxygen: 50, volume: 7 }],
+    stops: Array.from({ length: 60 }, (_, i) => ({ at: 100 + i * 60, stopDepth: 21 - i % 6 * 3, stopTime: 120 })),
+  }
+  await a.put(dive('advanced', { extra: { weight: 4, adv } }))
+  await a.sync(); await b.sync()
+  expect((await b.all()).dives[0].extra).toEqual({ weight: 4, adv })
+  const [shared] = await d.rpc(friend, 'friends_pull', { known: {} })
+  expect(shared.dives).toHaveLength(1)
+  expect(shared.dives[0]).not.toHaveProperty('extra')
+  await b.put(dive('advanced', { extra: { weight: 4, adv: { avgDepth: 15 } } }))
+  await b.sync(); await a.sync()
+  expect((await a.all()).dives[0].extra).toEqual({ weight: 4, adv: { avgDepth: 15 } })
+  await a.put(dive('advanced'))
+  await a.sync(); await b.sync()
+  expect((await b.all()).dives[0].extra).toBeUndefined()
+})
 it('lo apuntado sin cobertura espera y sale después; los borrados también viajan', async () => {
   const a = await device(), b = await device(); await a.enter(); await b.enter(); await a.put(dive('1')); await a.sync(); await b.sync()
   online = false; await b.put(dive('3', { date: '2026-09-01' })); b.here(); await b.db.del('dives', '1'); await expect(b.sync()).rejects.toThrow(/sin red/); expect(await b.db.outbox()).toHaveLength(2)

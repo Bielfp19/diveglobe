@@ -83,6 +83,48 @@ describe('cada uno lo suyo', () => {
   })
 })
 
+describe('comentarios', () => {
+  const message = '<b>El mapa no carga</b>'
+  // Marcadores de JPEG para comprobar los límites de la RPC. El navegador envía JPEG completos.
+  const jpeg = Buffer.from('ffd8ffe0ffd9', 'hex').toString('base64')
+  const args = { kind: 'bug', message, ctx: { screen: 'site', lang: 'es', width: 390, browser: 'chrome', notes: 'diario', height: '844', version: 'texto' }, shots: [jpeg, jpeg] }
+
+  it('guarda dos capturas y el texto literal, protege la lectura y borra todo con la cuenta', async () => {
+    const user = await d.user('Prueba comentarios'), id = await d.rpc(user, 'feedback_send', args)
+    const read = (uid: string | null, table: string) => d.as(uid, q => q(`select * from ${table}`))
+    expect(await read(user, 'feedback')).toMatchObject([{ id, user_id: user, message, status: 'new', triage: null, ctx: { screen: 'site', lang: 'es', browser: 'chrome', width: 390 } }])
+    expect((await read(user, 'feedback'))[0].ctx).toEqual({ screen: 'site', lang: 'es', browser: 'chrome', width: 390 })
+    expect(await read(user, 'feedback_shots')).toMatchObject([{ feedback_id: id, slot: 1 }, { feedback_id: id, slot: 2 }])
+    expect(await read(ona, 'feedback')).toEqual([])
+    expect(await read(ona, 'feedback_shots')).toEqual([])
+    await fails(read(null, 'feedback'), /permission denied/)
+    await fails(d.rpc(null, 'feedback_send', args), /permission denied/)
+    await fails(d.as(user, q => q("update feedback set status = 'triaged'")), /permission denied/)
+    await fails(d.as(user, q => q("insert into feedback (user_id, kind, message) values ($1, 'bug', $2)", [user, message])), /permission denied/)
+    await d.rpc(user, 'account_delete')
+    expect((await d.db.query('select 1 from feedback where id = $1', [id])).rows).toEqual([])
+    expect((await d.db.query('select 1 from feedback_shots where feedback_id = $1', [id])).rows).toEqual([])
+  })
+
+  it('valida tamaños sin dejar filas parciales y solo acepta cinco envíos por hora', async () => {
+    const user = await d.user('Prueba tasa comentarios'), send = (o = {}) => d.rpc(user, 'feedback_send', { ...args, ctx: null, shots: [], ...o })
+    await fails(send({ message: '       corto       ' }), /feedback-invalid/)
+    await fails(send({ message: 'x'.repeat(2001) }), /feedback-invalid/)
+    await fails(send({ ctx: { junk: 'x'.repeat(2048) } }), /feedback-invalid/)
+    await fails(send({ shots: [jpeg, jpeg, jpeg, jpeg] }), /feedback-shots/)
+    await fails(send({ shots: [jpeg, 'eA=='] }), /feedback-shots/)
+    await fails(send({ shots: [Buffer.alloc(400001).toString('base64')] }), /feedback-shots/)
+    expect(await d.as(user, q => q('select id from feedback'))).toEqual([])
+    const results = await Promise.allSettled(Array.from({ length: 6 }, () => send()))
+    expect(results.filter(x => x.status === 'fulfilled')).toHaveLength(5)
+    expect(results.find(x => x.status === 'rejected')).toMatchObject({ reason: { code: 'P0429', message: 'feedback-rate' } })
+    expect(await d.as(user, q => q('select ctx from feedback'))).toEqual(Array(5).fill({ ctx: null }))
+    await d.db.query("update feedback set created_at = now() - interval '61 minutes' where user_id = $1", [user])
+    expect(await send()).toEqual(expect.any(String))
+    await d.rpc(user, 'account_delete')
+  })
+})
+
 describe('espacio en la nube', () => {
   const put = (u: string, b: 'media' | 'clips', name: string) => d.as(u, q => q(`insert into storage.objects (bucket_id, name) values ($1, $2)`, [b, name]))
   it('sin apartar sitio no se sube nada', async () => {

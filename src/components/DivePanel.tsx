@@ -7,6 +7,7 @@ import { norm } from '../lib/geo'
 import { trackOf } from '../lib/replay'
 import { Band, Panel } from './Panel'
 import { DiveForm } from './DiveForm'
+import { AdvancedFacts } from './DiveAdvanced'
 import { LinkForm, MediaButton, MediaGrid } from './MediaBits'
 import { Animal, useSpecies } from './Species'
 import { Profile } from './Profile'
@@ -30,6 +31,7 @@ export function DivePanel({ dive: d }: { dive: Dive }) {
     {site && <button className="link" onClick={() => s.select(site, false)}>{rest.length ? <ChevronLeft size={18} strokeWidth={3} /> : <MapPin size={18} strokeWidth={2.5} />}{t('back')}</button>}</>}>
     <Band k={2}>{facts.length > 0 && <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {diff.length > 0 && <p>{diff.join(', ')}.</p>}
+      <AdvancedFacts value={d.extra?.adv} />
       <div className="row">{trackOf(d) && <button className="btn primary" onClick={() => s.set({ replay: d.id })}><Play fill="currentColor" />{t('reliveOne')}</button>}<MediaButton siteId={d.siteId} diveId={d.id} primary={!trackOf(d)} /><button className="btn" onClick={() => setEdit(true)}>{t('edit')}</button></div></Band>
     {site && <Mission dive={d} site={site} />}
     <Band k={3} className="prof">{d.profile ? <Profile data={d.profile} /> : <p className="note">{t('noProfile')}</p>}</Band>

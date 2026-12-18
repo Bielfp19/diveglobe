@@ -3,6 +3,8 @@ import Papa from 'papaparse'
 import { unzipSync, gunzipSync } from 'fflate'
 import type { Dive } from '../types'
 import { norm, validCoord } from './geo'
+import { withAdvanced } from './advanced'
+import { csvAdvanced, fitAdvanced, maresAdvanced, subsurfaceAdvanced, suuntoAdvanced, uddfAdvanced } from './advancedImport'
 
 const arr = <T,>(x: T | T[] | undefined | null): T[] => x === undefined || x === null || (x as unknown) === '' ? [] : Array.isArray(x) ? x : [x]
 const num = (x: unknown) => { const m = String(x ?? '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : undefined }
@@ -13,7 +15,7 @@ const mass = (x: any): number | undefined => {
   const unit = String(typeof x === 'object' && x !== null ? x['@unit'] ?? x.unit ?? raw : raw).toLowerCase()
   return /\b(lb|lbs|pound)\b/.test(unit) ? n * 0.45359237 : /\b(g|gram)\b/.test(unit) && !/kg/.test(unit) ? n / 1000 : n
 }
-const ballast = (kg?: number) => kg !== undefined && kg >= 0 && kg <= 40 ? { extra: { weight: r1(kg) } } : {}
+const ballast = (kg?: number) => kg !== undefined && kg >= 0 && kg <= 40 ? { weight: r1(kg) } : undefined
 /** Reduce el perfil a un máximo de 240 muestras sin perder el punto más profundo. */
 export function thin(p: [number, number][], max = 240): [number, number][] | undefined {
   const ok = p.filter(([t, d]) => Number.isFinite(t) && Number.isFinite(d) && t >= 0 && d >= 0).map(([t, d]): [number, number] => [Math.round(t), Math.round(d * 10) / 10])
@@ -43,7 +45,7 @@ export function parseUDDF(src: string): Dive[] {
     return [clean({
       id: uid(), date, name: (text(site?.name) || text(g.location)).trim(), ...place(num(g.latitude), num(g.longitude)),
       maxDepth: r1(num(a.greatestdepth) ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
-      ...ballast(mass(a.equipmentused?.leadquantity ?? b.equipmentused?.leadquantity ?? a.leadquantity ?? b.leadquantity)),
+      extra: withAdvanced(ballast(mass(a.equipmentused?.leadquantity ?? b.equipmentused?.leadquantity ?? a.leadquantity ?? b.leadquantity)), uddfAdvanced(u, d, site)),
       temp: k !== undefined && k > 200 ? r1(k - 273.15) : undefined, notes: text(a.notes).trim(), species: [], source: 'uddf', profile: thin(w.map(p => [num(p.divetime) ?? NaN, num(p.depth) ?? NaN])),
     })]
   })
@@ -63,7 +65,7 @@ export function parseSubsurface(src: string): Dive[] {
     return [clean({
       id: uid(), date: d['@date'] + (d['@time'] ? 'T' + String(d['@time']).slice(0, 5) : ''), name: String(s?.['@name'] ?? text(loc)).trim(), ...(gps.length === 2 ? place(gps[0], gps[1]) : {}),
       maxDepth: r1(num(dc.depth?.['@max']) ?? (ms.length ? Math.max(...ms) : undefined)), duration: m || sec ? Math.round(m + sec / 60) : undefined,
-      ...ballast(weights.length ? weights.reduce((sum, x) => sum + x, 0) : undefined),
+      extra: withAdvanced(ballast(weights.length ? weights.reduce((sum, x) => sum + x, 0) : undefined), subsurfaceAdvanced(d, arr(L.settings?.divecomputerid))),
       temp: r1(t), buddy: text(d.buddy).trim(), notes: text(d.notes).trim(), species: [], source: 'subsurface',
       profile: thin(arr<any>(dc.sample).filter(x => x['@depth']).map(x => { const [a, b] = String(x['@time'] ?? '').split(':').map(v => num(v) ?? 0); return [a * 60 + (b ?? 0), num(x['@depth'])!] })),
     })]
@@ -82,6 +84,7 @@ export function parseMares(src: string): Dive[] {
       id: uid(), date, name: where.get(String(d['@id'])) ?? '', maxDepth: r1(num(d.maxDepth) ?? (p.length ? Math.max(...p.map(s => s[1])) : undefined)),
       duration: last ? Math.round(last / 60) : undefined, temp: r1(num(d.minTemp) ?? (temps.length ? Math.min(...temps) : undefined)), notes: text(d.comment).trim(), species: [], source: 'uddf',
       profile: thin(p.map(s => [s[0], s[1]])),
+      extra: withAdvanced(ballast(mass(d.weight)), maresAdvanced(d, p)),
     })]
   })
 }
@@ -95,6 +98,7 @@ export function parseSuunto(j: any): Dive[] {
   return [clean({
     id: uid(), date, name: '', maxDepth: r1(num(h.Depth?.Max) ?? (s.length ? Math.max(...s.map(x => x.Depth)) : undefined)), duration: num(h.Duration) ? Math.round(num(h.Duration)! / 60) : undefined,
     temp: temps.length ? r1(Math.min(...temps) - 273.15) : undefined, species: [], source: 'uddf', profile: thin(s.map(x => [(Date.parse(x.TimeISO8601) - t0) / 1000, x.Depth])),
+    extra: withAdvanced(undefined, suuntoAdvanced(j.DeviceLog)),
   })]
 }
 
@@ -137,7 +141,7 @@ export function parseCSV(src: string, onSkip?: () => void): Dive[] {
     return [clean({
       id: uid(), date, name: g(r, 'name'), ...(c.lat && c.lon ? place(num(g(r, 'lat')), num(g(r, 'lon'))) : gps.length === 2 ? place(gps[0], gps[1]) : {}),
       maxDepth: r1(d), duration: g(r, 'duration') ? Math.round(minutes(g(r, 'duration')) ?? 0) || undefined : undefined, temp: r1(temp), buddy: g(r, 'buddy'), notes: g(r, 'notes'),
-      ...ballast(mass(g(r, 'weight'))),
+      extra: withAdvanced(ballast(mass(g(r, 'weight'))), csvAdvanced(r, c)),
       species: g(r, 'species').split(/[;|]/).map(s => s.trim()).filter(Boolean), source: 'csv',
     })]
   })
@@ -150,19 +154,28 @@ export function fitPlace(s: any, laps: any[], rec: any[]) {
 }
 /** Convierte la salida de fit-file-parser (modo lista) en una inmersión. */
 export function fitToDive(f: any): Dive[] {
-  const ses = arr<any>(f.sessions ?? f.activity?.sessions), sums = arr<any>(f.dive_summaries ?? f.dive_summary), rec = arr<any>(f.records)
+  const ses = arr<any>(f.sessions ?? f.activity?.sessions), sums = arr<any>(f.dive_summaries ?? f.messages?.dive_summary ?? f.dive_summary), rec = arr<any>(f.records)
   // la hora del sitio de la inmersión: el reloj guarda UTC y, aparte, su hora local; sin ella, la de este aparato
   const act = arr<any>(f.activity)[0] ?? {}, off = +new Date(act.local_timestamp) - +new Date(act.timestamp), shift = Number.isFinite(off) && Math.abs(off) <= 14 * 36e5 ? off : null
-  return ses.filter(s => /div|apnea/i.test(`${s.sport} ${s.sub_sport}`) || sums.length).map((s, i) => {
-    const sum = sums.find(x => x.reference_mesg === 'session') ?? sums[i] ?? {}, depths = rec.map(r => r.depth).filter(Number.isFinite), temps = rec.map(r => r.temperature).filter(Number.isFinite)
+  return ses.flatMap((s, i) => {
+    const sessions = sums.filter(x => x.reference_mesg === 'session' || x.reference_mesg === 18)
+    const sum = sessions.find(x => x.reference_index === (s.message_index ?? i))
+      ?? sessions.filter(x => x.reference_index === undefined)[i] ?? sums.filter(x => x.reference_mesg === undefined)[i] ?? {}
+    if (!/div|apnea/i.test(`${s.sport} ${s.sub_sport}`) && !Object.keys(sum).length && !(ses.length === 1 && sums.length)) return []
+    const records = ses.length === 1 ? rec : rec.filter(r => {
+      const time = +new Date(r.timestamp)
+      return time >= +new Date(s.start_time) && time < +(new Date(ses[i + 1]?.start_time ?? s.timestamp))
+    })
+    const depths = records.map(r => r.depth).filter(Number.isFinite), temps = records.map(r => r.temperature).filter(Number.isFinite)
     const d = new Date(s.start_time), p = (n: number) => String(n).padStart(2, '0'), secs = sum.bottom_time ?? s.total_elapsed_time
     const at = shift === null ? `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}` : new Date(+d + shift).toISOString().slice(0, 16)
-    return clean({
+    return [clean({
       id: uid(), date: at, ...shift === null && { deviceTime: true }, name: '', ...fitPlace(s, ses.length === 1 ? arr<any>(f.laps) : [], ses.length === 1 ? rec : []),
       maxDepth: r1(sum.max_depth ?? s.max_depth ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
       temp: r1(temps.length ? Math.min(...temps) : s.min_temperature ?? s.avg_temperature), species: [], source: 'fit',
       profile: ses.length === 1 ? thin(rec.filter(r => Number.isFinite(r.depth)).map(r => [(+new Date(r.timestamp) - +new Date(s.start_time)) / 1000, r.depth])) : undefined,
-    })
+      extra: withAdvanced(undefined, fitAdvanced(f, s, sum, records, ses.length === 1)),
+    })]
   })
 }
 export async function parseFIT(buf: ArrayBuffer): Promise<Dive[]> {

@@ -10,6 +10,7 @@ import { Band, Panel, useCalm } from './Panel'
 import { Hand } from './Gear'
 import { Face, Pal } from './Friends'
 import { shrinkAvatar } from '../lib/avatar'
+import { FeedbackButton } from './Feedback'
 
 /** Sin el amarillo: en el globo es siempre lo tuyo, y los amigos te ven con tu color. */
 export const MASKS = ['#ff9ac1', '#b8f06a', '#4fd8ff', '#c9a8ff', '#ffb066', '#ff5126', '#3b7bff', '#ffffff']
@@ -65,7 +66,7 @@ export function MaskPicker({ value, onPick }: { value: string; onPick: (c: strin
 
 export function AccountPanel() {
   const s = useStore(), t = useT(), a = s.acct, ago = useAgo(), [name, setName] = useState(a?.name ?? ''), [sure, setSure] = useState(0), [bad, setBad] = useState(false), [busy, setBusy] = useState(false)
-  if (!a) return <Panel title={t('acct')} className="account"><Band k={1}><p className="say">{t('acctP')}</p><DoorNote /><GoogleButton /></Band></Panel>
+  if (!a) return <Panel title={t('acct')} className="account"><Band k={1}><p className="say">{t('acctP')}</p><DoorNote /><GoogleButton /></Band><Band k={4}><FeedbackButton /></Band></Panel>
   const save = (p: Parameters<typeof saveProfile>[0]) => { setBad(false); saveProfile(p).catch(() => setBad(true)) }, rename = (e?: FormEvent) => { e?.preventDefault(); const n = name.trim(); if (n && n !== a.name) save({ name: n }) }
   const run = async (f: () => Promise<void>) => { setBusy(true); setBad(false); try { await f() } catch { setBad(true); setBusy(false) } }
   const photo = async (file?: File) => { if (!file) return; await run(async () => { const data = await shrinkAvatar(file); await savePhoto(data); setBusy(false) }) }
@@ -78,7 +79,7 @@ export function AccountPanel() {
     <Band k={2}><div className="row"><button className="btn primary" onClick={() => s.open('gift')}><GiftIcon />{t('giftMake')}</button><button className="btn" onClick={() => startGuide('', [])}>{t('guideAgain')}</button></div></Band>
     <Band k={4}><h3>{t('whoSees')}</h3><p>{t('whoSeesP')}</p>
       <label className="check"><input type="checkbox" checked={a.findable !== false} onChange={e => { const on = e.target.checked; setBad(false); s.set({ acct: { ...a, findable: on } }); rpc<Profile>('profile_findable', { findable: on }).then(p => s.set({ acct: { ...useStore.getState().acct!, ...p } }), () => { setBad(true); s.set({ acct: { ...useStore.getState().acct!, findable: !on } }) }) }} /><span><b>{t('findMe')}</b> {t('findMeP')}</span></label>
-      <p>{t('privacyC')}</p></Band>
+      <p>{t('privacyC')}</p><FeedbackButton /></Band>
     <Band k={5}><div className="row"><button className="btn" disabled={busy} onClick={() => void run(logout)}>{t('signOut')}</button><button className="btn danger" disabled={busy} onBlur={() => setSure(0)} onClick={() => sure ? void run(forget) : setSure(1)}>{t(sure ? 'forgetSure' : 'forget')}</button></div>{sure > 0 && <p role="alert">{t('forgetP')}</p>}</Band>
   </Panel>
 }

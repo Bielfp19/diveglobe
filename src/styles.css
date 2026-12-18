@@ -184,6 +184,22 @@ details > * + * { margin-top: 14px } summary { cursor: pointer; font: 900 22px/1
 
 /* pizarras */
 dialog { border: 0; color: var(--ink); margin: auto } dialog::backdrop { background: rgba(3, 29, 56, .78) }
+.acts .feedback-top { display: none }
+@media (min-width: 1150px) { .acts .feedback-top { display: flex } }
+.feedback-form { width: min(36rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 22px; background: var(--w1); border-radius: 20px; box-sizing: border-box }
+.feedback-form h2 { margin: 0 48px 16px 0 }
+.feedback-form form { display: grid; gap: 10px }
+.feedback-form fieldset { margin: 0; padding: 0; min-width: 0; border: 0 }
+.feedback-form textarea { box-sizing: border-box; width: 100%; resize: vertical }
+.feedback-form input[type=file] { max-width: 100% }
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+.feedback-kinds label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; background: white; border: 2px solid var(--ink); border-radius: 12px; cursor: pointer }
+.feedback-kinds label:has(:checked) { background: var(--tank) }
+.feedback-shots { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px }
+.feedback-shots li { display: grid; justify-items: center; gap: 4px }
+.feedback-shots img { width: 72px; height: 58px; object-fit: contain; background: var(--ink); border-radius: 6px }
+.feedback-form details dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px }
+.feedback-form dd { margin: 0; font-weight: 700 }
 .slate { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); background: var(--foam); border: 5px solid var(--ink); border-radius: 34px; padding: 24px; overflow: auto } .slate[open] { animation: rise .36s var(--out) }
 .cord { position: absolute; right: 30px; top: -5px; width: 8px; height: 46px; background: repeating-linear-gradient(-52deg, #fff 0 6px, var(--smb) 6px 10px); border: solid var(--ink); border-width: 0 2.5px } .cord::after { content: ''; position: absolute; left: 50%; top: 34px; width: 28px; height: 28px; translate: -50% 0; border-radius: 50%; border: 7px solid var(--ink); background: var(--w3) }
 .slate form { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 12px } .slate h2, .wide { grid-column: 1 / -1 } .slate h2 { font-size: 36px; font-stretch: 130%; letter-spacing: -.02em; padding-right: 60px } .slate label { font-weight: 700; min-width: 0 } .slate form > label { display: grid; gap: 6px; align-content: end } .slate .field { font-weight: 500 } .slate .half { grid-column: span 3 } .slate .num { grid-column: span 3 }
@@ -233,3 +249,15 @@ progress { appearance: none; display: block; width: 100%; height: 16px; border: 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }
 .site .pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -22px 0 calc(var(--gut) * -1); padding: 3px 22px 6px var(--gut); scrollbar-width: none } .site .pills button { flex: none }
 .count b small { font-size: .4em; font-stretch: 100%; letter-spacing: 0; margin-left: .1em; opacity: .82 }
+.dive-form form { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.dive-form .mh h2 { min-width: 0; overflow-wrap: anywhere; }
+.dive-form .mh .icon { flex: none; }
+.advanced { min-width: 0; margin-block: .6rem; }
+.advanced > summary { cursor: pointer; font-weight: 750; padding-block: .4rem; }
+.adv-group, .adv-item { min-width: 0; margin: .65rem 0; }
+.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem; }
+.adv-grid label, .adv-grid input { min-width: 0; width: 100%; overflow-wrap: anywhere; }
+.adv-group > .btn, .adv-item > .btn { margin: .45rem .35rem 0 0; white-space: normal; }
+.adv-facts { margin: .4rem 0; }
+.adv-facts div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; padding-block: .2rem; overflow-wrap: anywhere; }
+.adv-facts dd { margin: 0; font-weight: 700; }

@@ -6,8 +6,8 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Regalo que explica qué es (fila 6), luego años del eje (14), «Avanzado» (13), comentarios (12), más especies (11): en cadena, cada rama sale de la anterior | Codex (sol/luna/terra) | `codex/010-regalo-explica` → `012` → `013` → `014` → `015` | [010](encargos/010-regalo-explica.md), [012](encargos/012-anos-en-el-eje.md), [013](encargos/013-avanzado.md), [014](encargos/014-comentarios.md), [015](encargos/015-mas-especies.md) | ver encargos | 2026-12-18 |
-| Auditoría profunda del código (solo lectura; informe fuera de git) | Codex (sol, alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
+| Más dibujos de especies (fila 11), encargo 015, rama que sale de 017 | Codex (terra medio) | `codex/015-mas-especies` | [015](encargos/015-mas-especies.md) | `src/lib/critters.ts`, pruebas | 2026-12-18 |
+| Auditoría profunda del código (solo lectura; informe fuera de git), desde las 00:00 | Codex (sol alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
 
 ## Para probar
 
@@ -15,6 +15,9 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 014: formulario de comentarios con capturas y revisión local. | Tras integrar, comprobar la migración y el recorrido contra Supabase en la copia privada cuando la dueña lo autorice. Resultados locales en el [informe](encargos/014-comentarios.md). |
+| Pendiente del lanzador | Encargo 013: apartado Avanzado en el diario, importación y sincronización propia. | Tras integrar, contrastar con exportaciones reales de varios ordenadores y probar la migración en la copia privada cuando la dueña lo autorice. La batería local consta en el [informe](encargos/013-avanzado.md). |
+| Pendiente del lanzador | Encargo 010: el regalo explica DiveGlobe en ca/es/en y se conserva al restaurar una sesión. | Al integrar, comprobar el enlace directo y el botón final con y sin sesión. La ronda de Codex y las capturas constan en el [informe](encargos/010-regalo-explica.md). |
 | Pendiente del lanzador | Encargo 009: corrige el agrupado de medallones a 42°, evita que los nombres ocultos tapen bolitas vecinas y centra la foto del regalo. | Revisar fotos horizontales, verticales y panorámicas en escritorio y móvil; comprobar la ×. |
 | Pendiente del lanzador | Encargo 008: al sincronizar se borra la foto quitada; el aviso mundial ya menciona la foto de perfil. | Repetir sincronización de quitar foto entre dos aparatos y revisar el texto ca/es/en. En unitarias queda un fallo previo en `sync.test.ts` por `extra: {}` frente al esperado. |
 | Pendiente del lanzador | Encargo 007: lastre en kg en el diario, importadores UDDF/Subsurface/CSV y sincronización propia; apartado 2 corrige borrado y ruta UDDF. | Revisión visual en escritorio y móvil; confirmar formulario, edición y ficha en ca/es/en. La migración no está aplicada en Supabase. |
@@ -28,6 +31,9 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
 
+- 2026-12-18 · Codex · Encargo 014. Tipos y compilación correctos, 260/260 unitarias, `sync` 11/11 y `backend` 51/51. `feedback`, `gate` y `cloud` terminaron en `TODO BIEN` en escritorio y móvil. El script descargó dos JPEG de un envío y guardó su clasificación contra el servidor de juguete. Detalle en el [informe](encargos/014-comentarios.md).
+- 2026-12-18 · Codex · Encargo 013. Tipos y build correctos, 254/254 unitarias, `sync` 11/11 y `backend` 49/49. `advanced`, `new` y `screen` terminaron en `TODO BIEN` en escritorio y móvil con la nube de juguete. Datos y pendientes en el [informe](encargos/013-avanzado.md).
+- 2026-12-18 · Codex · Encargo 010. Tipos y compilación correctos, 247 unitarias, `sync` 10/10 y `backend` 49/49. `gate`, `asks` y `giftwhat` terminaron con `TODO BIEN` en escritorio y móvil en los puertos de Codex. Revisadas seis capturas. Detalle en [010](encargos/010-regalo-explica.md).
 - 2026-12-18 · Codex · Encargo 007, apartado 2: `diveRow` manda `{}` para borrar el lastre; UDDF lee `equipmentused/leadquantity` antes y después, con respaldo antiguo. `git diff --check` pasa. En backend, las pruebas del apartado pasaron, pero seis casos posteriores acusaron el registro de prueba compartido; se añadió limpieza y no se pudo repetir porque Vitest y Node quedaron colgados al arrancar. Revisión visual y repetición de pruebas pendientes. Detalle en [007](encargos/007-lastre.md).
 - 2026-12-17 · Codex · Encargo 005: tipos y compilación pasan; backend 47/47, incluida la propagación a búsquedas, amigos, combates y opiniones, el acceso autenticado y el borrado en cascada. Pendiente ronda visual en navegador; detalle en [005](encargos/005-foto-de-perfil.md).
 - 2026-12-18 · Codex · Encargo 008: `tsc -b` y prueba nueva de mezcla de perfil pasan. En `sync.test.ts`, 9/10; falla el caso previo por `extra: {}` en el recibido. Suite completa interrumpida al no mostrar progreso. Detalle en [008](encargos/008-foto-de-perfil-repaso.md).
@@ -38,11 +44,17 @@ Lo anterior está en [archivo/resultados-2026-12.md](archivo/resultados-2026-12.
 
 | Tarea | Para | Encargo |
 |---|---|---|
+| Terminar 016: criterios 15, 16 y 18 y el mensaje de «no coincide» (17 ya está a medias en `placeMedia.ts`) | Codex (terra) | [016](encargos/016-fotos-y-videos.md) |
+| Terminar 017: diagnosticar y unificar cromos duplicados (no se ha empezado a cambiar nada) | Codex (luna) | [017](encargos/017-cromos-duplicados.md) |
+| Contrastar datos avanzados con exportaciones reales, en especial variantes propietarias | Claude | [013](encargos/013-avanzado.md) |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-18 | Pendiente del lanzador | Encargo 014: comentarios con capturas en ca/es/en y revisión local. Migración pendiente en Supabase. |
+| 2026-12-18 | Pendiente del lanzador | Encargo 013: campos avanzados plegables, seis formatos de importación, sincronización y pruebas. Migración pendiente en Supabase. |
+| 2026-12-18 | Pendiente del lanzador | Encargo 010: explicación del regalo, recuento de inmersiones y prueba de navegador en ca/es/en con y sin sesión. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 009: Mercator correcto al agrupar bolitas, etiquetas ocultas sin clics y foto del regalo centrada. En «Para probar» queda la revisión visual. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 008: corregir borrado de foto al sincronizar y el aviso de privacidad mundial. En «Para probar» queda la comprobación entre aparatos. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 007: lastre en kg en formulario, ficha, importadores, sincronización y corrección del apartado 2. En «Para probar» queda la revisión visual; migración Supabase pendiente. |

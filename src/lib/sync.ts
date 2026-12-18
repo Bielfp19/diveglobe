@@ -6,6 +6,7 @@ import { CloudError, dropPhotos, getPhoto, putClip, putPhoto, rpc, space, type S
 import { clipGuess, photoCopy, videoCopy } from './copies'
 import { del, enqueue, getBlob, getKv, loadAll, outbox, putAll, putBlob, putKv, settle, tick, type Out, type Store } from './db'
 import { light, thumbOf } from './media'
+import { withAdvanced } from './advanced'
 
 type Row = Record<string, any> & { id: string; edited: string; gone?: boolean }
 export interface Profile { id: string; name: string; color: string; photo?: string; lang: string; guided: boolean; findable?: boolean; ranking?: boolean }
@@ -29,7 +30,12 @@ const bare = ({ edited, gone, ...r }: Row) => r
 export const asSite = (r: Row): Site => ({ id: r.id, name: r.name, lat: r.lat, lon: r.lon, tier: 'custom', type: null, cc: '', depth: null, diff: 0, src: 'custom', alt: [], also: [] })
 
 /** Junta la misma inmersión apuntada en dos sitios: manda la de la nube y se completa con lo que solo tenía la otra. */
-export const joined = (keep: Dive, other: Dive): Dive => ({ ...other, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== '')) as Dive, profile: keep.profile ?? other.profile, date: keep.date.length > 10 ? keep.date : other.date, species: [...new Set([...keep.species, ...other.species])] })
+export const joined = (keep: Dive, other: Dive): Dive => ({
+  ...other, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== '')) as Dive,
+  extra: withAdvanced({ ...other.extra, ...keep.extra }, { ...other.extra?.adv, ...keep.extra?.adv }),
+  profile: keep.profile ?? other.profile, date: keep.date.length > 10 ? keep.date : other.date,
+  species: [...new Set([...keep.species, ...other.species])],
+})
 
 const TABLE: Record<string, 'dives' | 'sites' | 'media'> = { dives: 'dives', custom: 'sites', media: 'media' }
 async function pack(list: Out[]) {

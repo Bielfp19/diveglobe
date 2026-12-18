@@ -29,7 +29,7 @@ describe('importadores', () => {
   it('Subsurface, con viajes y sin punto', () => {
     const r = parseSubsurface(SSRF); expect(r).toHaveLength(2)
     expect(r.find(d => d.date === '2023-08-01T09:15')).toMatchObject({ name: 'El Dofí', lat: 42.0485, maxDepth: 31.2, duration: 48, temp: 17, buddy: 'Anna', notes: 'Meros & corall', extra: { weight: 3.5 } })
-    expect(r.find(d => d.date === '2023-08-02T10:00')).toMatchObject({ maxDepth: 12, duration: 40 }); expect(r.find(d => d.date === '2023-08-02T10:00')?.extra).toBeUndefined()
+    expect(r.find(d => d.date === '2023-08-02T10:00')).toMatchObject({ maxDepth: 12, duration: 40, extra: { adv: { diveNumber: 2 } } })
   })
   it('CSV en español con ; y coma decimal', () => {
     expect(parseCSV('Fecha;Hora;Lugar;Profundidad (m);Duración;Temperatura;Lastre (kg)\n14/07/2024;9:05;Cap de Creus;22,5;48;19;6,5')[0]).toMatchObject({ date: '2024-07-14T09:05', name: 'Cap de Creus', maxDepth: 22.5, duration: 48, temp: 19, extra: { weight: 6.5 } })
@@ -48,6 +48,7 @@ describe('importadores', () => {
     const r = parseMares(MARES); expect(r).toHaveLength(2)
     expect(r[0]).toMatchObject({ date: '2025-06-14T10:20', name: 'Dofí Nord', maxDepth: 24.6, duration: 46, temp: 17, notes: 'Mero & corall', source: 'uddf' })
     expect(r[0].profile).toEqual([[0, 0], [60, 12.5], [1500, 24.6], [2760, 0]])
+    expect(r[0].extra).toMatchObject({ weight: 6, adv: { avgDepth: 17.2, minTemp: 17, maxTemp: 21, diveNumber: 1 } })
     expect(r[1]).toMatchObject({ date: '2025-06-14T12:45', name: '', maxDepth: 30.2 }); expect(r[1].duration).toBeUndefined()
     expect(await parseFile('mares.xml', strToU8(MARES))).toHaveLength(2)
   })
@@ -55,6 +56,7 @@ describe('importadores', () => {
     const j = { DeviceLog: { Header: { DateTime: '2024-10-06T09:33:51.530+02:00', Depth: { Avg: 13.2, Max: 22.65 }, Duration: 3970 }, Samples: [{ Events: [], TimeISO8601: '2024-10-06T09:33:51.530+02:00' }, { Depth: 1.5, Temperature: 302.85, TimeISO8601: '2024-10-06T09:34:01.530+02:00' }, { Depth: 18, Temperature: 300, TimeISO8601: '2024-10-06T09:40:01.530+02:00' }, { Depth: 22, Temperature: 299.15, TimeISO8601: '2024-10-06T09:50:01.530+02:00' }, { Depth: 0, Temperature: 300, TimeISO8601: '2024-10-06T09:55:01.530+02:00' }] } }
     const [d] = parseSuunto(j); expect(d).toMatchObject({ date: '2024-10-06T09:33', maxDepth: 22.7, duration: 66, temp: 26 }); expect(d.profile).toEqual([[10, 1.5], [370, 18], [970, 22], [1270, 0]])
     expect(await parseFile('log.json', strToU8(JSON.stringify(j)))).toHaveLength(1)
+    expect(d.extra?.adv).toMatchObject({ avgDepth: 13.2, minTemp: 26, maxTemp: 29.7 })
     await expect(parseFile('x.json', strToU8('{"otra":1}'))).rejects.toThrow('format')
   })
   it('detecta el formato y abre zip', async () => {

@@ -20,6 +20,7 @@ Dónde está cada cosa, para no tener que explorar. Si mueves o creas un módulo
 - `src/components/LogPanel.tsx`: el diario, importar archivos y grabaciones. `ImportReview.tsx` + `src/lib/importing.ts`: revisión antes de guardar.
 - `src/lib/parsers.ts`: FIT, UDDF, Subsurface, Mares, Suunto, CSV, ZIP. `src/lib/screenlog.ts` + `ocr.ts`: leer capturas de otras apps.
 - `src/components/DiveForm.tsx`, `DivePanel.tsx`, `Profile.tsx`, `Replay.tsx`: crear, ver y revivir una inmersión.
+- `src/components/DiveAdvanced.tsx`: apartado Avanzado. `src/lib/advanced.ts` valida los campos de `Dive.extra.adv`; `advancedImport.ts` convierte las unidades de cada formato.
 - `src/lib/logbook.ts`: duplicados y emparejar con un punto. `src/lib/trips.ts`: viajes. `src/lib/numbers.ts` + `Stats.tsx`: «Cifras».
 - Fotos y vídeos: `MediaBits.tsx`, `src/lib/media.ts`, `mediaMeta.ts`, `remote.ts`, `copies.ts`, `twins.ts`. Reconocer animales: `src/lib/eye.ts`, `eye.worker.ts`, `naming.ts`.
 - Pelis: `Reel.tsx`, `Films.tsx`, `src/lib/reel.ts`, `reelMedia.ts`, `cuts.ts`, `score.ts`.
@@ -28,6 +29,7 @@ Dónde está cada cosa, para no tener que explorar. Si mueves o creas un módulo
 - Cromos: `Card.tsx`, `Album.tsx`, `MyReef.tsx`, `src/lib/cards.ts`, `critters.ts`, `about.ts`.
 - Amigos y combates: `Friends.tsx`, `Duel.tsx`, `src/lib/friends.ts`, `pals.ts`, `duel.ts`. Regalos: `Gift*.tsx`, `Present.tsx`, `src/lib/gift.ts`.
 - Cuenta y nube: `src/account.ts`, `Account.tsx`, `src/lib/cloud.ts`, `sync.ts`, `db.ts` (IndexedDB), `points.ts`, `wanted.ts`, `Reviews.tsx`. Base de datos: `supabase/migrations/`.
+- Comentarios: `Feedback.tsx`, `src/lib/feedback.ts`, RPC `feedback_send` y revisión con `scripts/equipo/feedback.mjs` ([flujo](COMENTARIOS.md)).
 - Guía de bienvenida: `Guide.tsx`. Barra de abajo del móvil: `Dock.tsx`.
 
 ## Pruebas y datos

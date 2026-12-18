@@ -38,6 +38,34 @@ createServer(async (req, res) => {
       const h: Record<string, string> = {}; r.headers.forEach((v, k) => { h[k] = v }); res.writeHead(r.status, h); if (r.body) for await (const c of r.body as any) res.write(c); return res.end()
     }
     const fn = /^\/rest\/v1\/rpc\/(\w+)$/.exec(path); if (fn) { const r = await d.rpc(uid, fn[1], json()); return r === null && /told|cancel|open|remove|set|delete/.test(fn[1]) ? send(204) : send(200, r) }
+    if (path === '/rest/v1/feedback' || path === '/rest/v1/feedback_shots') {
+      const key = process.env.TOY_FEEDBACK_SERVICE_KEY
+      const service = !!key && req.headers.authorization === `Bearer ${key}`
+      const q = url.searchParams
+      if (req.method === 'GET') {
+        const shots = path.endsWith('_shots'), id = q.get(shots ? 'feedback_id' : 'id')
+        const params: unknown[] = []
+        const filters: string[] = []
+        if (id?.startsWith('eq.') || (!shots && id?.startsWith('gt.'))) {
+          params.push(id.slice(3))
+          filters.push(`${shots ? 'feedback_id' : 'id'} ${id.startsWith('gt.') ? '>' : '='} $${params.length}::uuid`)
+        }
+        if (!shots && q.get('status') === 'eq.new') filters.push("status = 'new'")
+        const where = filters.length ? ` where ${filters.join(' and ')}` : ''
+        const sql = shots
+          ? `select feedback_id, slot, chr(92) || 'x' || encode(jpeg, 'hex') jpeg from feedback_shots${where} order by feedback_id, slot`
+          : `select id, kind, message, ctx, status, triage, created_at from feedback${where} order by id limit 100`
+        const rows = service ? (await d.db.query(sql, params)).rows : await d.as(uid, run => run(sql, params))
+        return send(200, rows)
+      }
+      if (service && path.endsWith('/feedback') && req.method === 'PATCH') {
+        const id = q.get('id')?.match(/^eq\.([0-9a-f-]{36})$/i)?.[1], j = json()
+        if (!id || j.status !== 'triaged' || !j.triage || typeof j.triage !== 'object' || Array.isArray(j.triage)) return send(400, { message: 'invalid triage' })
+        const { rows } = await d.db.query("update feedback set status = 'triaged', triage = $2::jsonb where id = $1 and status = 'new' returning id", [id, JSON.stringify(j.triage)])
+        return send(200, rows)
+      }
+      return send(403, { message: 'permission denied' })
+    }
     // dos almacenes: «media» (copias ligeras de fotos, JPEG ≤ 800 kB) y «clips» (vídeos pequeños, MP4 ≤ 45 MB). Las reglas las pone Postgres.
     const one = /^\/storage\/v1\/object\/(?:authenticated\/)?(media|clips)\/(.+)$/.exec(path), root = /^\/storage\/v1\/object\/(media|clips)$/.exec(path)
     if (one || root) {

@@ -11,6 +11,7 @@ describe('etiquetas de años', () => {
     const ticks = [...yearLabelIndices(length)]
     expect(ticks[0]).toBe(0)
     expect(ticks.at(-1)).toBe(length - 1)
-    expect(ticks.length).toBeLessThanOrEqual(6)
+    expect(ticks).toHaveLength(3)
+    expect(ticks[1]).toBe(Math.round((length - 1) / 2))
   })
 })

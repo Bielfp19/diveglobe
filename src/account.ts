@@ -75,7 +75,9 @@ async function settleIn() {
   // el regalo o la amistad van primero: así las inmersiones regaladas ya están al unir diarios
   let won: Won | null = null, pal: string | null = null, sorry = false
   if (job) { try { if (job.kind === 'gift') { won = await rpc('gift_claim', { code: job.code }); pendingGift(null) } else pal = await rpc<string>('invite_accept', { code: job.code }) } catch (e) { console.warn('errand', e); sorry = true } keepErrand(null) }
-  await enter(p.id); await putKv('profile', p); await st().reload(); set({ acct: { ...p, email: u.email }, errand: sorry ? job : null })
+  await enter(p.id); await putKv('profile', p); await st().reload()
+  // El enlace de la dirección puede haber abierto un regalo mientras se restablecía la sesión.
+  set({ acct: { ...p, email: u.email }, ...(job && { errand: sorry ? job : null }) })
   if (won && st().dip) set({ dip: null })
   await sync()
   if (won) startGuide(won.from, won.dives, won.giver); else if (pal) set({ friendId: pal, panel: 'friend', site: null }); else if (savedGuide()) set({ guide: savedGuide() }); else if (!p.guided && !st().dives.length) startGuide('', [])
