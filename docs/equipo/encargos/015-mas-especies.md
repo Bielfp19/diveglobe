@@ -1,0 +1,45 @@
+# 015 · Más variedad de dibujos de especies (fila 11)
+
+- **Origen:** la dueña (fila 11)
+- **Para:** Codex
+- **Rama:** `codex/015-mas-especies`
+- **Estado:** pendiente
+
+## Qué hay que conseguir
+Hoy los animales de los cromos y «Escull» (el arrecife) se dibujan con código en `src/lib/critters.ts` (canvas, contorno de neopreno `INK`, colores planos, cada uno mira a la derecha, ~100 unidades). Hay poca variedad. Hay que **añadir muchos más dibujos con el mismo estilo** (no se copian de ningún sitio: se crean, así no hay problemas de licencia).
+
+## Cómo
+1. Lee `critters.ts` y cómo se elige el dibujo de cada especie (`hash`, familia, grupo en `public/data/species.json`; revisa `Card.tsx`, `MyReef.tsx` y `Album.tsx` para ver dónde se usan). Haz una tabla de qué grupos/familias tienen hoy dibujo propio y cuáles caen en uno genérico, ordenada por **cuántas especies del catálogo afectan**.
+2. Dibuja **al menos 20 formas nuevas** que cubran los mayores huecos (ejemplos: raya águila, manta, tiburón martillo, tiburón de arrecife, pez globo, pez erizo, pez ángel, pez mariposa, pez payaso, pez loro, barracuda, atún, pez luna, caballito de mar, pez aguja, mero, morena (si falta), medusa, nudibranquio, estrella de mar, erizo, pulpo/sepia/calamar (si faltan), langosta, cangrejo, gamba limpiadora, tortuga (si falta), foca/lobo marino, delfín, ballena/orca, coral/anémona). Cada una con variaciones de paleta (`Pal`) para que dos especies de la misma forma no sean idénticas, y marcas (`Mark`) cuando encaje.
+3. Que la elección sea determinista y estable (la misma especie, siempre el mismo dibujo) y que las especies ya dibujadas **no cambien de aspecto**.
+
+## Criterios de aceptación
+- [ ] ≥ 20 formas nuevas, cada una con su función `Draw` y animación suave igual que las existentes (`t`), sin salirse de ±60 unidades.
+- [ ] La cobertura sube: el informe da el antes y el después (n.º de especies del catálogo con dibujo propio frente a genérico).
+- [ ] Hoja de contacto: una página de pruebas (`tests/browser/critters.mjs` genera una captura con todos los dibujos en una rejilla, claros y sobre fondo de agua) en `data/cache/codex-critters/hoja.png`; **míratela tú y corrige lo que se vea mal** (proporciones, ojos, cortes) antes de dar el encargo por hecho.
+- [ ] Pruebas unitarias de la elección determinista (misma especie → mismo dibujo; ninguna especie sin dibujo).
+- [ ] No sube de forma notable el tamaño del paquete (`npm run build`: cuenta los KB de más en el informe).
+
+## Modelo y esfuerzo
+gpt-6.1-terra, medio: trabajo visual; sube a sol solo si la hoja de contacto sale floja.
+
+## Pruebas
+`npx tsc -b`; `npx vitest run`; build sin nube (`data/cache/codex-solo`, 4291) y `tests/browser/critters.mjs`, `cards.mjs`, `screen.mjs`.
+
+## Casos límite a cubrir
+Especie sin grupo conocido, nombres científicos raros, móvil y escritorio, pantallas pequeñas (el dibujo no se corta), `prefers-reduced-motion`.
+
+## Fuera de alcance
+Publicar, aplicar migraciones en Supabase (las escribes, las aplica Claude cuando la dueña lo diga), tocar `main`, `overpass-api.de`.
+
+---
+
+## Informe de Codex
+_Lo rellena quien hace el encargo al acabar._
+
+- **Commits:**
+- **Qué se ha hecho:**
+- **Pruebas ejecutadas y resultado:**
+- **Fallos encontrados (no arreglados):**
+- **Mejoras propuestas:**
+- **Dudas para Claude o la dueña:**

@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Claude manda un encargo a Codex sin pasar por la ventana de Codex: lo hace en su worktree y rellena el informe del encargo.
 # Uso: scripts/equipo/codex.sh docs/equipo/encargos/001-tema.md [esfuerzo: low|medium|high] [apartado] [modelo]
+# Variables: CODEX_TREE=<carpeta del worktree> (para un segundo Codex en paralelo) y CODEX_BASE=<rama de la que sale el encargo; por defecto nube> (para encadenar encargos).
 # Modelo (4.º argumento o variable CODEX_MODEL): gpt-6-luna (por defecto: acotado y pruebas), gpt-6.1-terra (visual), gpt-6.2-sol (varias piezas, base de datos), gpt-6.3-astra (solo atascos).
 # Lo que va haciendo se puede leer en directo en data/cache/codex-actividad.log; la última respuesta, en data/cache/codex-<encargo>.txt.
 set -euo pipefail
-enc="$1"; repo="$(cd "$(dirname "$0")/../.." && pwd)"; tree="$repo/../DiveGlobe-codex"
+enc="$1"; repo="$(cd "$(dirname "$0")/../.." && pwd)"; tree="${CODEX_TREE:-$repo/../DiveGlobe-codex}"; base="${CODEX_BASE:-nube}"
 name="$(basename "$enc" .md)"; branch="codex/${name}"
 codex="$(command -v codex || ls -d "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/windows-x86_64/codex.exe 2>/dev/null | sort | tail -1)"
 [ -x "$codex" ] || { echo "No encuentro Codex (ni en el PATH ni en la extensión de VS Code)"; exit 1; }
 # el worktree de Codex, con su rama del encargo salida de nube
-if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" nube; (cd "$tree" && npm ci --silent)
-elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" nube; else git -C "$tree" switch "$branch"; fi
+if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" "$base"; (cd "$tree" && npm ci --silent)
+elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" "$base"; else git -C "$tree" switch "$branch"; fi
 mkdir -p "$repo/data/cache"
 cd "$tree"
 # Codex no puede escribir en .git desde su entorno protegido: los commits los hace este script cuando termina
