@@ -3,7 +3,7 @@
 - **Origen:** la dueña (filas 15, 16, 17 y 18 del documento de errores)
 - **Para:** Codex
 - **Rama:** `codex/016-fotos-y-videos`
-- **Estado:** pendiente
+- **Estado:** en curso
 
 Las capturas están en el documento de errores y Codex no las ve: descríbelas tú tras reproducir el flujo con `tests/browser/seed.mjs` y fotos de prueba con GPS (crea las que falten con `exif` mínimo en `tests/fixtures/`). Flujo: «Añadir fotos/vídeos» en `LogPanel.tsx` → `src/lib/media.ts`, `mediaMeta.ts`, `logbook.ts`, `twins.ts`, `ImportReview.tsx`, `DiveForm.tsx`.
 
@@ -45,3 +45,11 @@ _Lo rellena quien hace el encargo al acabar._
 - **Fallos encontrados (no arreglados):**
 - **Mejoras propuestas:** (también van a la tabla «Mejoras propuestas por Codex» del documento de errores, la copia Claude)
 - **Dudas para Claude o la dueña:**
+
+### Avance parcial de Codex (2026-12-18)
+
+- **Commits:** ninguno, los hace el lanzador.
+- **Hecho:** recuperada esta ficha de la rama `nube`; `suggest` exige solapamiento horario inclusivo y usa 90 minutos si falta duración. Se ha desactivado la corrección automática del reloj en este flujo porque podía forzar una coincidencia. Pruebas unitarias adaptadas.
+- **Pruebas:** `tsc -b` correcto; `vitest run` 27 archivos y 258 pruebas correctas; `sync` 11/11 y `backend` 51/51 por separado con los tiempos solicitados. Build sin nube correcto. `screen` en escritorio y móvil: TODO BIEN. `new` escritorio y móvil: interrumpidas sin resultado final tras quedarse en la comprobación de persistencia.
+- **Pendiente:** criterios 15, 16 y 18; mensaje de no coincidencia, revisión de zona horaria, fixtures GPS, `photoflow.mjs`, capturas y revisión visual. No se ha completado el encargo y no debe integrarse como terminado.
+- **Dudas para Claude:** revisar el alcance de desactivar la corrección automática del reloj y la representación de la hora local antes de cerrar el criterio 17.

@@ -1,3 +1,4 @@
+import { groupCards } from './cardGroups'
 import type { Site, Tier } from '../types'
 import { alike, km, norm } from './geo'
 import { zoneKm } from './zones'
@@ -47,7 +48,7 @@ export interface Species { id: number; sci: string; group: string; ca?: string; 
   /** Agua dulce, según FishBase o SeaLifeBase: 1 también vive en ella, 2 solo en ella, 3 nunca. Sin dato, no se sabe. */ w?: 1 | 2 | 3
   /** Vive fijo al fondo (coral, anémona, esponja, ascidia, bivalvo, gusano de tubo…): no sale en las misiones. */ f?: true }
 let speciesP: Promise<Map<number, Species>> | undefined
-export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined, f: s[9] === 1 || undefined }]))).catch(e => { speciesP = undefined; throw e })
+export const loadSpecies = () => speciesP ??= json<Record<string, any[]>>('species.json').then(d => new Map(Object.entries(d).map(([id, s]) => [+id, { id: +id, sci: s[0], group: s[1], ca: s[2] || undefined, es: s[3] || undefined, en: s[4] || undefined, photo: s[5] ? s[5].replace('~', 'https://inaturalist-open-data.s3.amazonaws.com/photos/') : undefined, by: s[6] || undefined, r: s[7], w: s[8] || undefined, f: s[9] === 1 || undefined }]))).then(m => { groupCards([...m.values()]); return m }).catch(e => { speciesP = undefined; throw e })
 /** Índice único de nombres (cualquier idioma y científico): son 18.000 especies, se construye una vez. */
 let index: { all: Species[]; by: Map<string, Species> } | undefined
 export const speciesIndex = () => loadSpecies().then(m => { if (!index) { const all = [...m.values()], by = new Map<string, Species>(); for (const s of all) for (const n of [s.en, s.es, s.ca, s.sci]) if (n) by.set(norm(n), s); index = { all, by } } return index })

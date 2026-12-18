@@ -24,7 +24,7 @@ export function ReefFloor() {
 export function AlbumPanel() {
   const s = useStore(), t = useT(), { all } = useSpecies(), got = useMine(), [tier, setTier] = useState<number | null>(null), [max, setMax] = useState(30)
   const list = useMemo(() => [...got.values()].sort((a, b) => byRarity(a.sp, b.sp)), [got]), count = RARE.map((_, r) => list.filter(g => rarity(g.sp) === r).length), shown = tier === null ? list : list.filter(g => rarity(g.sp) === tier)
-  const legends = useMemo(() => all.filter(x => x.r === 4 && x.photo).sort((a, b) => +got.has(keyOf(b)) - +got.has(keyOf(a)) || a.group.localeCompare(b.group)), [all, got]), top = tally(list.map(g => g.sp), t)
+  const legends = useMemo(() => [...new Map(all.filter(x => rarity(x) === 4 && x.photo).map(x => [keyOf(x), x])).values()].sort((a, b) => +got.has(keyOf(b)) - +got.has(keyOf(a)) || a.group.localeCompare(b.group)), [all, got]), top = tally(list.map(g => g.sp), t)
   return <Panel title={t('album')} className="album" line={list.length > 0} sub={<LogNav at="album" />}>
     <Band k={1}>{list.length ? <p className="say big"><b>{list.length.toLocaleString(s.lang)}</b>{' '}{t(list.length === 1 ? 'card1' : 'cardsN')}{top.map(([n, w]) => <span key={w}>, <b>{n}</b>{' '}{w}</span>)}.</p> : <p className="say big">{t('albumNone')}</p>}</Band>
     {list.length > 0 && <Band k="note">

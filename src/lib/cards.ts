@@ -1,13 +1,14 @@
+import { cardKey, cardRank } from './cardGroups'
 import type { Dive, Media } from '../types'
 import type { Fauna, Species } from './data'
-import { norm } from './geo'
+
 
 /** Niveles de rareza, de común a legendario. Se calculan en scripts/data/rarity.py. */
 /** Cuenta de los raros de verdad, de más a menos: «2 llegendaris, 1 èpic». */
 export const tally = (sp: Species[], t: (k: 'r_ultra' | 'r_epic' | 'r_legend' | 'p_ultra' | 'p_epic' | 'p_legend') => string) => ([[4, 'legend'], [3, 'epic'], [2, 'ultra']] as const).flatMap(([r, k]): [number, string][] => { const n = sp.filter(s => rarity(s) === r).length; return n ? [[n, n === 1 ? t(`r_${k}`).toLowerCase() : t(`p_${k}`)]] : [] })
 export const RARE = ['r_common', 'r_rare', 'r_ultra', 'r_epic', 'r_legend'] as const
-export const rarity = (s: Species) => s.r ?? 0
-export const keyOf = (s: Species) => norm(s.sci)
+export const rarity = (s: Species) => cardRank(s)
+export const keyOf = (s: Species) => cardKey(s.sci)
 /** `ok`: verificado, porque sale en una foto o un vídeo tuyo. Sin verificar se ve en blanco y negro y no combate. */
 export interface Got { sp: Species; n: number; first: Dive; last: Dive; ok: boolean }
 
@@ -39,6 +40,7 @@ export interface Won { sp: Species; ok: boolean; up?: boolean }
 export function tell(told: Told, now: Map<string, Got>): Won[] {
   const out: Won[] = []
   for (const [k, g] of now) {
+    for (const old of Object.keys(told)) { const canonical = cardKey(old); if (canonical !== old) { if (told[old] === 'v' || !told[canonical]) told[canonical] = told[old]; delete told[old] } }
     const was = told[k]; if (was === 'v' || (was === 'u' && !g.ok)) continue
     told[k] = g.ok ? 'v' : 'u'; if (g.sp.id) out.push({ sp: g.sp, ok: g.ok, ...(was === 'u' && { up: true }) })
   }
@@ -56,7 +58,7 @@ function dealer(list: Fauna['list'], have: { has(k: string): boolean }, seed: nu
   const roll = dice(seed), groups = new Map<string, number>(), out: Species[] = []
   const pool = list.filter(x => x.sp.photo).map(x => ({ sp: x.sp, w: Math.sqrt(x.n) * (have.has(keyOf(x.sp)) ? .04 : 1) }))
   const draw = (ok: (s: Species) => boolean) => {
-    const c = pool.filter(x => ok(x.sp) && !out.includes(x.sp)), w = (x: typeof c[0]) => x.w / (1 + 2 * (groups.get(x.sp.group) ?? 0)), sum = c.reduce((s, x) => s + w(x), 0); if (!c.length) return false
+    const c = pool.filter(x => ok(x.sp) && !out.some(s => keyOf(s) === keyOf(x.sp))), w = (x: typeof c[0]) => x.w / (1 + 2 * (groups.get(x.sp.group) ?? 0)), sum = c.reduce((s, x) => s + w(x), 0); if (!c.length) return false
     let r = roll() * sum; const hit = c.find(x => (r -= w(x)) <= 0) ?? c.at(-1)!; out.push(hit.sp); groups.set(hit.sp.group, (groups.get(hit.sp.group) ?? 0) + 1); return true
   }
   return { out, draw }
