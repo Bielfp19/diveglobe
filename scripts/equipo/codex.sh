@@ -9,10 +9,12 @@ enc="$1"; repo="$(cd "$(dirname "$0")/../.." && pwd)"; tree="${CODEX_TREE:-$repo
 name="$(basename "$enc" .md)"; branch="codex/${name}"
 codex="$(command -v codex || ls -d "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/windows-x86_64/codex.exe 2>/dev/null | sort | tail -1)"
 [ -x "$codex" ] || { echo "No encuentro Codex (ni en el PATH ni en la extensión de VS Code)"; exit 1; }
+mkdir -p "$repo/data/cache"
+# pausa desde el panel: ninguna llamada nueva arranca hasta que se quite
+while [ -f "$repo/data/cache/PAUSA" ]; do sleep 15; done
 # el worktree de Codex, con su rama del encargo salida de nube
 if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" "$base"; (cd "$tree" && npm ci --silent)
 elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" "$base"; else git -C "$tree" switch "$branch"; fi
-mkdir -p "$repo/data/cache"
 if ls "$repo"/data/cache/ALERTA-* >/dev/null 2>&1 && [ "$name" != "011-auditoria" -o -n "${PARAR_POR_ALERTA:-1}" ]; then echo "NO ARRANCO: hay una alerta sin resolver en data/cache/ALERTA-* (Claude la revisa y la borra)"; exit 4; fi
 # marca de «Codex trabajando» (otros procesos esperan a que no haya ninguna)
 lock="$repo/data/cache/codex-activo-$name"; echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT

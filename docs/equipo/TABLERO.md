@@ -6,7 +6,6 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
-| Portada m?vil, encargo 018 apartado B (solape y mediciones pendientes; ver informe) | Codex | `codex/018-movil-botones` | [018](encargos/018-movil-botones.md) | `src/App.tsx`, `src/features.css`, pruebas | 2026-12-18 |
 | Auditoría profunda del código (solo lectura; informe fuera de git), desde las 00:00 | Codex (sol alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
 
 ## Para probar
@@ -46,16 +45,17 @@ Lo anterior está en [archivo/resultados-2026-12.md](archivo/resultados-2026-12.
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Terminar 016: criterios 15, 16 y 18 y el mensaje de «no coincide» (17 ya está a medias en `placeMedia.ts`) | Codex (terra) | [016](encargos/016-fotos-y-videos.md) |
-| Terminar 017: diagnosticar y unificar cromos duplicados (no se ha empezado a cambiar nada) | Codex (luna) | [017](encargos/017-cromos-duplicados.md) |
+| Probar lo que falta del 016: mover una inmersión con fotos a otro punto y vídeo añadido desde el formulario | Codex (terra) | [016](encargos/016-fotos-y-videos.md) |
 | Contrastar datos avanzados con exportaciones reales, en especial variantes propietarias | Claude | [013](encargos/013-avanzado.md) |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
-| 2026-12-18 | Pendiente del lanzador | Encargo 014: comentarios con capturas en ca/es/en y revisión local. Migración pendiente en Supabase. |
-| 2026-12-18 | Pendiente del lanzador | Encargo 013: campos avanzados plegables, seis formatos de importación, sincronización y pruebas. Migración pendiente en Supabase. |
+| 2026-12-18 | `nube` | Panel de los agentes (`scripts/equipo/panel/`): hilos de Codex en directo, cola, límites, procesos, tareas, encargos y documentos. |
+| 2026-12-18 | `nube` | Encargos 015, 016, 017 y 018 unidos y en la copia privada. |
+| 2026-12-18 | Pendiente del lanzador | Encargo 014: comentarios con capturas en ca/es/en y revisión local. Migración aplicada en Supabase. |
+| 2026-12-18 | Pendiente del lanzador | Encargo 013: campos avanzados plegables, seis formatos de importación, sincronización y pruebas. Migración aplicada en Supabase. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 010: explicación del regalo, recuento de inmersiones y prueba de navegador en ca/es/en con y sin sesión. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 009: Mercator correcto al agrupar bolitas, etiquetas ocultas sin clics y foto del regalo centrada. En «Para probar» queda la revisión visual. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 008: corregir borrado de foto al sincronizar y el aviso de privacidad mundial. En «Para probar» queda la comprobación entre aparatos. |
