@@ -1,4 +1,4 @@
-﻿# Tablero
+# Tablero
 
 Lo que se estÃ¡ haciendo, lo que toca probar y lo que viene. Lo mantienen Claude y Codex (ver `AGENTS.md`). Fechas en AAAA-MM-DD. Lo mÃ¡s nuevo, arriba.
 
@@ -31,6 +31,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 | `54bf91e` | Franja de filtros activos bajo el buscador, cada uno con su Ã—. Aviso en la revisiÃ³n de importaciÃ³n cuando un FIT no trae la hora del lugar. | Combinaciones de filtros en mÃ³vil y ordenador (que la franja no tape nada, que cada Ã— quite solo el suyo). Un FIT real sin `local_timestamp`: aviso arriba y en la fila, y que la marca no se guarde en la inmersiÃ³n. |
 
 ## Resultados de prueba
+
+- 2026-12-18 · Codex · Encargo 015, apartado C bloqueado: no está definido. Tipos y 258 unitarias correctos; sync 11/11 y backend 51/51; build correcto. Cards y screen pasan contra un servidor ya existente en 4291; critters falla por puerto fijo. Detalle en el [informe](encargos/015-mas-especies.md).
 
 Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
 

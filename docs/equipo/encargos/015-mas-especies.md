@@ -73,3 +73,10 @@ _Lo rellena quien hace el encargo al acabar._
 - Ejecutados en esta llamada: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51, ambas con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube en `data/cache/codex-solo` correcto.
 - En 4291, `cards` y `screen` dieron TODO BIEN en escritorio y móvil. `critters` falló en ambos: `tests/browser/critters.mjs:5` usa el puerto fijo 4178 y devuelve `ERR_CONNECTION_REFUSED`; no se generó ni revisó la hoja. Registros en `data/cache/codex-015b-*.log`.
 - Pendiente el alcance B y el resto de criterios del encargo, incluidos dibujos, cobertura y hoja visual. No se afirma que estén hechos.
+
+### Comprobación de Codex: apartado C (2026-12-18)
+
+- El encargo no define ningún apartado C. La petición limita el trabajo a ese apartado y reserva los demás para otras llamadas: no se puede determinar su alcance y no se ha cambiado código. Pendiente identificarlo; el encargo sigue en curso. Sin commits ni publicación.
+- Ejecutados: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; `sync` 11/11 y `backend` 51/51 por separado con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube correcto: 1.929,58 kB, 585,89 kB gzip.
+- Navegador: 4291 ya estaba ocupado y no se pudo iniciar allí un servidor propio; `cards` y `screen` dieron TODO BIEN en escritorio y móvil contra el servidor existente, cuya copia no se pudo identificar. `critters` falló en ambos: `tests/browser/critters.mjs:5` usa el puerto fijo 4178 y devuelve `ERR_CONNECTION_REFUSED`; no se generó ni revisó la hoja. Registros en `data/cache/codex-015c-*.log`.
+- Pendientes: definir el apartado C y realizarlo; siguen pendientes los criterios generales del encargo, incluidos dibujos, cobertura y hoja visual.
