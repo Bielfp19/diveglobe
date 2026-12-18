@@ -13,6 +13,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 010: el regalo explica DiveGlobe en ca/es/en y se conserva al restaurar una sesión. | Al integrar, comprobar el enlace directo y el botón final con y sin sesión. La ronda de Codex y las capturas constan en el [informe](encargos/010-regalo-explica.md). |
 | Pendiente del lanzador | Encargo 009: corrige el agrupado de medallones a 42°, evita que los nombres ocultos tapen bolitas vecinas y centra la foto del regalo. | Revisar fotos horizontales, verticales y panorámicas en escritorio y móvil; comprobar la ×. |
 | Pendiente del lanzador | Encargo 008: al sincronizar se borra la foto quitada; el aviso mundial ya menciona la foto de perfil. | Repetir sincronización de quitar foto entre dos aparatos y revisar el texto ca/es/en. En unitarias queda un fallo previo en `sync.test.ts` por `extra: {}` frente al esperado. |
 | Pendiente del lanzador | Encargo 007: lastre en kg en el diario, importadores UDDF/Subsurface/CSV y sincronización propia; apartado 2 corrige borrado y ruta UDDF. | Revisión visual en escritorio y móvil; confirmar formulario, edición y ficha en ca/es/en. La migración no está aplicada en Supabase. |
@@ -25,6 +26,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 ## Resultados de prueba
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
+
+- 2026-12-18 · Codex · Encargo 010. Tipos y compilación correctos, 247 unitarias, `sync` 10/10 y `backend` 49/49. `gate`, `asks` y `giftwhat` terminaron con `TODO BIEN` en escritorio y móvil en los puertos de Codex. Revisadas seis capturas. Detalle en [010](encargos/010-regalo-explica.md).
 
 - 2026-12-17 · Codex · Encargo 001 parcial: tipos y unitarias pasan (22 archivos, 230 pruebas); `sifts` pasa en escritorio y móvil; `new` y `asks` pasan cinco veces; `tour`, `screen`, `numbers`, `cards`, `films` y `nav` pasan en las dos ejecuciones. `social` pasa en escritorio y falla en móvil («previsión sin datos»). Batería de nube y `offline` pendientes; proceso de Windows bloqueó nuevos comandos (error 1909). Detalle en [001](encargos/001-ronda-de-pruebas.md).
 - 2026-12-17 · Codex · Encargo 003: unitarias (234), tipos y compilación pasan; prueba de navegador pendiente porque requiere enlaces públicos `G` y `P`. Detalle en [003](encargos/003-espacio-solo-al-80.md).
@@ -39,12 +42,13 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Regalo que explica DiveGlobe (6), dibujos de especies (11), comentarios con IA (12), datos avanzados (13) | Claude, con plan aprobado | — |
+| Dibujos de especies (11), comentarios con IA (12), datos avanzados (13) | Claude, con plan aprobado | — |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-18 | Pendiente del lanzador | Encargo 010: explicación del regalo, recuento de inmersiones y prueba de navegador en ca/es/en con y sin sesión. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 009: Mercator correcto al agrupar bolitas, etiquetas ocultas sin clics y foto del regalo centrada. En «Para probar» queda la revisión visual. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 008: corregir borrado de foto al sincronizar y el aviso de privacidad mundial. En «Para probar» queda la comprobación entre aparatos. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 007: lastre en kg en formulario, ficha, importadores, sincronización y corrección del apartado 2. En «Para probar» queda la revisión visual; migración Supabase pendiente. |
