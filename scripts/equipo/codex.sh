@@ -13,6 +13,8 @@ codex="$(command -v codex || ls -d "$HOME"/.vscode/extensions/openai.chatgpt-*/b
 if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" "$base"; (cd "$tree" && npm ci --silent)
 elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" "$base"; else git -C "$tree" switch "$branch"; fi
 mkdir -p "$repo/data/cache"
+# marca de «Codex trabajando» (otros procesos esperan a que no haya ninguna)
+lock="$repo/data/cache/codex-activo-$name"; echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
 cd "$tree"
 # Codex no puede escribir en .git desde su entorno protegido: los commits los hace este script cuando termina
 paso="${3:-}"; que="Haz el encargo $enc"; [ -n "$paso" ] && que="Haz SOLO el apartado $paso del encargo $enc (los demás van en otras llamadas)"
