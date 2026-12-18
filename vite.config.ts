@@ -2,10 +2,13 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 /** Sin cobertura: si ni la red ni la caché habitual responden, se mira en las zonas guardadas desde el modo barco. */
 const offline = { handlerDidError: async ({ request }: { request: Request }) => caches.match(request, { ignoreVary: true }) }
 /** El modelo que reconoce animales no está en git: lo genera scripts/ia/build.py. Si falta, la web sale sin esa función. */
 const eye = existsSync('public/ia/index.json') ? readFileSync('public/ia/index.json', 'utf8') : 'null'
+/** Sello de la compilación (commit y hora), para saber qué versión está viendo quien prueba. */
+const built = (() => { let h = 'sin-git'; try { h = execSync('git rev-parse --short HEAD').toString().trim() } catch { /* sin git */ } return `${h} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}` })()
 const webVersion = JSON.parse(readFileSync('package.json', 'utf8')).version
 /** Política de contenido, solo en lo publicado (el servidor de desarrollo mete scripts en línea). Ningún script que no sea nuestro,
  *  ni en línea ni de otra web: lo que se colara en un nombre o un enlace no se ejecutaría. Imágenes, vídeos y datos sí vienen de fuera. */
@@ -22,7 +25,7 @@ const ocr = {
 }
 const csp = { name: 'csp', apply: 'build' as const, transformIndexHtml: (html: string) => html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`) }
 export default defineConfig({
-  define: { __EYE__: eye, 'import.meta.env.VITE_WEB_VERSION': JSON.stringify(webVersion) }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
+  define: { __EYE__: eye, 'import.meta.env.VITE_WEB_VERSION': JSON.stringify(webVersion), 'import.meta.env.VITE_BUILT': JSON.stringify(built) }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
   base: '/diveglobe/',
   plugins: [react(), csp, ocr, VitePWA({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],

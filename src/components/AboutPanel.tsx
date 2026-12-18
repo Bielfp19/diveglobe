@@ -59,5 +59,6 @@ export function AboutPanel() {
     <Band k={5}><h3>{t('source')}</h3><List of={DATA} />
       <p><a href={`${import.meta.env.BASE_URL}data/sites.json`} download>{t('download')} (ODbL 1.0)</a></p>
       <h3>{t('imagery')}</h3><List of={MAPS} /></Band>
+    <p className="note" style={{ opacity: .6 }}>v{import.meta.env.VITE_WEB_VERSION} · {import.meta.env.VITE_BUILT}</p>
   </Panel>
 }
