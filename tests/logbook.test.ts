@@ -6,7 +6,7 @@ import { chartCoords, greatCircle, km } from '../src/lib/geo'
 import type { Dive, Site } from '../src/types'
 
 const UDDF = `<?xml version="1.0"?><uddf xmlns="http://www.streit.cc/uddf/3.2/" version="3.2.1"><divesite><site id="a"><name>Dofí Nord</name><geography><latitude>42.0485</latitude><longitude>3.2262</longitude></geography></site></divesite>
-<profiledata><repetitiongroup id="r"><dive id="1"><informationbeforedive><link ref="buddy1"/><link ref="a"/><datetime>2024-07-14T10:30:00</datetime></informationbeforedive><samples><waypoint><depth>5</depth><divetime>60</divetime><temperature>294.15</temperature></waypoint><waypoint><depth>28.4</depth><divetime>2700</divetime><temperature>288.15</temperature></waypoint></samples><informationafterdive><leadquantity>5,5</leadquantity></informationafterdive></dive>
+<profiledata><repetitiongroup id="r"><dive id="1"><informationbeforedive><link ref="buddy1"/><link ref="a"/><datetime>2024-07-14T10:30:00</datetime></informationbeforedive><samples><waypoint><depth>5</depth><divetime>60</divetime><temperature>294.15</temperature></waypoint><waypoint><depth>28.4</depth><divetime>2700</divetime><temperature>288.15</temperature></waypoint></samples><informationafterdive><equipmentused><leadquantity>5,5</leadquantity></equipmentused></informationafterdive></dive>
 <dive id="2"><informationbeforedive><datetime>2024-07-14T15:00:00</datetime></informationbeforedive><informationafterdive><greatestdepth>18.25</greatestdepth><diveduration>3000</diveduration></informationafterdive></dive></repetitiongroup></profiledata></uddf>`
 const SSRF = `<divelog program='subsurface' version='3'><divesites><site uuid='1a2b' name='El Dofí' gps='42.04850 3.22620'/></divesites><dives><trip date='2023-08-01'><dive number='1' divesiteid='1a2b' date='2023-08-01' time='09:15:00' duration='47:30 min'><buddy>Anna</buddy><notes>Meros &amp; corall</notes><weightsystem weight='2 kg'/><weightsystem weight='1,5 kg'/><divecomputer model='X'><depth max='31.2 m' mean='15 m'/><temperature water='17.0 C'/></divecomputer></dive></trip><dive number='2' date='2023-08-02' time='10:00:00' duration='40:00 min'><divecomputer><sample time='1:00 min' depth='12.0 m'/></divecomputer></dive></dives></divelog>`
 const MARES = `<?xml version="1.0" encoding="utf-8"?><exportTrak><locations><location id="1"><title>Dofí Nord</title><country>Spain</country></location></locations><logbooks><logbook>
@@ -21,6 +21,10 @@ describe('importadores', () => {
     const [a, b] = parseUDDF(UDDF)
     expect(a).toMatchObject({ date: '2024-07-14T10:30', name: 'Dofí Nord', lat: 42.0485, lon: 3.2262, maxDepth: 28.4, duration: 45, temp: 15, extra: { weight: 5.5 } })
     expect(b).toMatchObject({ name: '', maxDepth: 18.3, duration: 50 }); expect(b.lat).toBeUndefined(); expect(b.extra).toBeUndefined()
+  })
+  it('UDDF: lastre en equipmentused antes y después; conserva respaldo antiguo', () => {
+    const src = `<uddf><profiledata><repetitiongroup><dive><informationbeforedive><datetime>2024-07-14T10:30:00</datetime><equipmentused><leadquantity unit="kg">4</leadquantity></equipmentused></informationbeforedive></dive><dive><informationbeforedive><datetime>2024-07-14T11:30:00</datetime></informationbeforedive><informationafterdive><leadquantity>3</leadquantity></informationafterdive></dive></repetitiongroup></profiledata></uddf>`
+    expect(parseUDDF(src).map(d => d.extra?.weight)).toEqual([4, 3])
   })
   it('Subsurface, con viajes y sin punto', () => {
     const r = parseSubsurface(SSRF); expect(r).toHaveLength(2)

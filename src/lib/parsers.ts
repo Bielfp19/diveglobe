@@ -43,7 +43,7 @@ export function parseUDDF(src: string): Dive[] {
     return [clean({
       id: uid(), date, name: (text(site?.name) || text(g.location)).trim(), ...place(num(g.latitude), num(g.longitude)),
       maxDepth: r1(num(a.greatestdepth) ?? (depths.length ? Math.max(...depths) : undefined)), duration: secs ? Math.round(secs / 60) : undefined,
-      ...ballast(mass(a.leadquantity)),
+      ...ballast(mass(a.equipmentused?.leadquantity ?? b.equipmentused?.leadquantity ?? a.leadquantity ?? b.leadquantity)),
       temp: k !== undefined && k > 200 ? r1(k - 273.15) : undefined, notes: text(a.notes).trim(), species: [], source: 'uddf', profile: thin(w.map(p => [num(p.divetime) ?? NaN, num(p.depth) ?? NaN])),
     })]
   })

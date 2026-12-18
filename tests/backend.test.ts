@@ -1,3 +1,4 @@
+import { diveRow } from '../src/lib/sync'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { database } from './backend/db'
 
@@ -35,6 +36,14 @@ describe('sincronizar', () => {
   it('gana la edición más reciente, llegue cuando llegue', async () => {
     await push(biel, { dives: [dive('a', { notes: 'nueva', species: ['Octopus vulgaris'], edited: T(9) })] }); await push(biel, { dives: [dive('a', { notes: 'vieja', edited: T(5) })] })
     const a = (await push(biel, {})).dives.find((x: any) => x.id === 'a'); expect(a.notes).toBe('nueva'); expect(a.species).toEqual(['Octopus vulgaris'])
+  })
+  it('sincroniza el borrado del lastre y no lo recupera', async () => {
+    expect(diveRow(dive('row', { extra: {} }))?.extra).toEqual({})
+    await push(biel, { dives: [dive('clear-ballast', { extra: { weight: 6.5 } })] })
+    const cleared = await push(biel, { dives: [dive('clear-ballast', { extra: {}, edited: T(11) })] })
+    expect(cleared.dives.find((x: any) => x.id === 'clear-ballast')?.extra).toEqual({})
+    expect((await push(biel, {})).dives.find((x: any) => x.id === 'clear-ballast')?.extra).toEqual({})
+    await push(biel, { dives: [{ id: 'clear-ballast', gone: true, edited: T(12) }] })
   })
   it('conserva el lastre si una app antigua guarda la misma inmersión sin extra', async () => {
     await push(biel, { dives: [dive('a', { extra: { weight: 6.5 }, edited: T(10) })] })

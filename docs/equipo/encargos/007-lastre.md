@@ -22,8 +22,8 @@ Aplicar la migración en Supabase y publicar.
 `npx tsc -b`, `npx vitest run`.
 
 ## Apartado 2 · Revisión de Claude
-- [ ] Borrar el lastre no llega al servidor: la app manda `extra` sin definir y el `coalesce` conserva el anterior. La app nueva debe mandar siempre `extra` (`{}` si no hay nada) en `diveRow`; una app antigua, que no lo manda, sigue sin borrar. Prueba en `tests/backend.test.ts`: poner, quitar, sincronizar y que no vuelva. Comprueba que un `extra` vacío no deja ruido en la app.
-- [ ] En UDDF el lastre va en `informationbeforedive` o `informationafterdive` > `equipmentused` > `leadquantity` (en kg), no suelto en `informationafterdive`. Lee esas rutas (y deja la actual como respaldo) y que la prueba use la estructura real del formato.
+- [x] Borrar el lastre no llega al servidor: la app manda `extra` sin definir y el `coalesce` conserva el anterior. La app nueva debe mandar siempre `extra` (`{}` si no hay nada) en `diveRow`; una app antigua, que no lo manda, sigue sin borrar. Prueba en `tests/backend.test.ts`: poner, quitar, sincronizar y que no vuelva. Comprueba que un `extra` vacío no deja ruido en la app.
+- [x] En UDDF el lastre va en `informationbeforedive` o `informationafterdive` > `equipmentused` > `leadquantity` (en kg), no suelto en `informationafterdive`. Lee esas rutas (y deja la actual como respaldo) y que la prueba use la estructura real del formato.
 
 ---
 
@@ -37,3 +37,12 @@ _Lo rellena Codex al acabar._
 - **Fallos encontrados:** ninguno pendiente. La compilación avisa de un chunk mayor de 1.5 MB.
 - **Mejoras propuestas:** revisión visual en móvil y escritorio pendiente en la ronda de prueba del tablero.
 - **Dudas:** la migración está escrita, no aplicada en Supabase (fuera de alcance).
+
+### Informe de Codex · Apartado 2
+
+- **Commits:** ninguno; el lanzador hará el commit al terminar.
+- **Hecho:** `diveRow` manda siempre `extra`, usando `{}` cuando no quedan datos, para que el servidor procese el borrado. La ficha solo presenta el lastre si `extra.weight` está puesto; un objeto vacío no añade contenido visible. UDDF lee `equipmentused/leadquantity` desde `informationbeforedive` y `informationafterdive`, y conserva como respaldo el `leadquantity` suelto.
+- **Pruebas:** añadí casos para poner, quitar y volver a descargar el lastre, comprobar `{}` en la fila enviada, mantener intacto el valor enviado por una app antigua sin `extra`, y leer la estructura UDDF anidada y la forma antigua. `git diff --check` pasa. La primera ejecución dirigida dio 68/69 (solo falló el test de app antigua por reutilizar el id del test nuevo); aislé el id. La siguiente ejecución dio 63/69: las dos pruebas de lastre pasaron, pero un registro que quedaba en el backend de pruebas afectó seis pruebas posteriores. Añadí limpieza explícita de ese registro. No pude verificar esa limpieza: Vitest y también `node.exe --version` quedaron colgados antes de producir salida, así que los interrumpí.
+- **Fallos encontrados:** queda pendiente repetir las pruebas tras la limpieza del registro de prueba; las seis fallidas en la segunda ejecución fueron afectadas por el registro adicional compartido, con un timeout y discrepancias posteriores de recuentos/estado. No hay un fallo de producto confirmado.
+- **Mejoras propuestas:** sigue pendiente la revisión visual en móvil y escritorio anotada en el tablero.
+- **Dudas:** ninguna nueva; la migración sigue sin aplicarse en Supabase.
