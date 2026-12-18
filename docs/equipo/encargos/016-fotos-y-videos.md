@@ -1,0 +1,47 @@
+# 016 · Añadir fotos y vídeos: zona, punto nuevo, coincidencias y fotos (filas 15 a 18)
+
+- **Origen:** la dueña (filas 15, 16, 17 y 18 del documento de errores)
+- **Para:** Codex
+- **Rama:** `codex/016-fotos-y-videos`
+- **Estado:** pendiente
+
+Las capturas están en el documento de errores y Codex no las ve: descríbelas tú tras reproducir el flujo con `tests/browser/seed.mjs` y fotos de prueba con GPS (crea las que falten con `exif` mínimo en `tests/fixtures/`). Flujo: «Añadir fotos/vídeos» en `LogPanel.tsx` → `src/lib/media.ts`, `mediaMeta.ts`, `logbook.ts`, `twins.ts`, `ImportReview.tsx`, `DiveForm.tsx`.
+
+## 15 · El punto o la zona no se detecta y «los dos puntos que recomienda» no se entienden
+Hoy, con fotos con GPS, a veces no detecta el punto ni la zona, y salen dos puntos recomendados sin explicar de dónde vienen.
+- [ ] A partir del GPS de las fotos, si no hay punto de buceo cercano (usa el radio que ya use el proyecto para emparejar punto), se propone **la zona** (ver `src/lib/zones.ts`) y los puntos de buceo de esa zona, ordenados por distancia.
+- [ ] Cada punto recomendado muestra **por qué**: «a 340 m de tus fotos», o «de la zona X», en ca/es/en. Nunca se muestra un punto sin esa razón. Máximo 5 propuestas; si no hay ninguna, mensaje claro y la opción de elegir a mano o pedir un punto nuevo (16).
+## 16 · No se puede pedir un punto nuevo ni elegir uno a mano desde este apartado
+- [ ] En esa pantalla hay «Elegir otro punto» (buscador de puntos, el mismo que en el diario) y «Pedir un punto nuevo» (usa el mismo flujo de peticiones de punto que ya existe en el proyecto, `points.ts`/`wanted.ts`; sin cuenta o sin nube, solo guarda localmente como ya hace el resto).
+- [ ] Al volver de elegir o pedir el punto, **se regresa a este mismo apartado** con las fotos y la inmersión asignadas al nuevo punto (sin perder las fotos ya cargadas ni el progreso).
+## 17 · Se avisa de «inmersión ya añadida» aunque la hora no coincide
+Hoy se detectan como inmersiones distintas por la hora, pero se recomienda tratarlas como la misma.
+- [ ] Una inmersión del diario solo se propone como la misma si su intervalo (hora de inicio y duración; si no hay duración, **90 min** de margen) se solapa con el de las fotos/vídeos. Si no coincide ninguna, se dice «No coincide con ninguna inmersión tuya» y se ofrece «Añadir una inmersión nueva». Misma regla en zona horaria correcta (usa la hora del lugar si existe).
+- [ ] Pruebas unitarias del emparejado: solapa, justo al borde, separadas 2 h, mismo día distinta hora, sin hora en las fotos.
+## 18 · Al crear la inmersión desde las fotos, la sección de fotos pregunta si quieres añadir fotos
+- [ ] Si la inmersión se crea a partir de fotos/vídeos, el apartado de fotos de la inmersión **muestra esas fotos y vídeos** ya añadidos (y deja quitar o añadir más); no la pregunta «¿quieres añadir fotos?».
+
+## Criterios generales
+- [ ] Móvil (390×844) y escritorio, ca/es/en, textos solo en `src/i18n.ts`.
+- [ ] Prueba de navegador nueva `tests/browser/photoflow.mjs` que cubra 15 a 18 con fixtures; capturas en `data/cache/codex-fotos/`; míralas y corrige lo feo.
+
+## Modelo y esfuerzo
+gpt-6-luna, alto (la dueña quiere gastar lo mínimo y subir de modelo solo si las comprobaciones lo piden). Si algo te desborda, dilo en el informe con el motivo: Claude decidirá si sube a sol.
+
+## Pruebas
+`npx tsc -b`; `npx vitest run`; build sin nube (`data/cache/codex-solo`, puerto 4291) y `photoflow.mjs`, `new.mjs`, `screen.mjs` (también `MOBILE=1`).
+
+## Fuera de alcance
+Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté en este encargo.
+
+---
+
+## Informe de Codex
+_Lo rellena quien hace el encargo al acabar._
+
+- **Commits:**
+- **Qué se ha hecho:**
+- **Pruebas ejecutadas y resultado:**
+- **Fallos encontrados (no arreglados):**
+- **Mejoras propuestas:** (también van a la tabla «Mejoras propuestas por Codex» del documento de errores, la copia Claude)
+- **Dudas para Claude o la dueña:**
