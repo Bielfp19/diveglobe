@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Claude manda un encargo a Codex sin pasar por la ventana de Codex: lo hace en su worktree y rellena el informe del encargo.
-# Uso: scripts/equipo/codex.sh docs/equipo/encargos/001-tema.md [esfuerzo: low|medium|high] [apartado]
+# Uso: scripts/equipo/codex.sh docs/equipo/encargos/001-tema.md [esfuerzo: low|medium|high] [apartado] [modelo]
+# Modelo (4.º argumento o variable CODEX_MODEL): gpt-6-luna (por defecto: acotado y pruebas), gpt-6.1-terra (visual), gpt-6.2-sol (varias piezas, base de datos), gpt-6.3-astra (solo atascos).
 # Lo que va haciendo se puede leer en directo en data/cache/codex-actividad.log; la última respuesta, en data/cache/codex-<encargo>.txt.
 set -euo pipefail
 enc="$1"; repo="$(cd "$(dirname "$0")/../.." && pwd)"; tree="$repo/../DiveGlobe-codex"
@@ -14,7 +15,8 @@ mkdir -p "$repo/data/cache"
 cd "$tree"
 # Codex no puede escribir en .git desde su entorno protegido: los commits los hace este script cuando termina
 paso="${3:-}"; que="Haz el encargo $enc"; [ -n "$paso" ] && que="Haz SOLO el apartado $paso del encargo $enc (los demás van en otras llamadas)"
-"$codex" exec -c model_reasoning_effort="${2:-medium}" -s workspace-write -c sandbox_workspace_write.network_access=true -o "$repo/data/cache/codex-$name.txt" \
-  "Eres Codex, del equipo de DiveGlobe. Lee AGENTS.md, docs/equipo/MAPA.md y docs/equipo/DECISIONES.md. $que en la rama $branch. NO uses git add ni git commit: el lanzador hace el commit cuando terminas. Actualiza el tablero y añade al «Informe de Codex» del encargo lo que has hecho, las pruebas y lo que falte, sin borrar lo que ya haya. No publiques. No contestes solo con un estado ni pares después de leer: nadie te va a responder, así que trabaja hasta terminar (o hasta que algo lo impida, y entonces explícalo en el informe). Al final, resume en cinco líneas como máximo." </dev/null 2>&1 | tee -a "$repo/data/cache/codex-actividad.log"
+modelo="${4:-${CODEX_MODEL:-gpt-6-luna}}"
+"$codex" exec -m "$modelo" -c model_reasoning_effort="${2:-medium}" -s workspace-write -c sandbox_workspace_write.network_access=true -o "$repo/data/cache/codex-$name.txt" \
+  "Eres Codex, del equipo de DiveGlobe. Lee AGENTS.md, docs/equipo/MAPA.md y docs/equipo/DECISIONES.md. $que en la rama $branch. NO uses git add ni git commit: el lanzador hace el commit cuando terminas. Actualiza el tablero y añade al «Informe de Codex» del encargo lo que has hecho, las pruebas y lo que falte, sin borrar lo que ya haya. Antes de terminar, pasa tú las pruebas: npx tsc -b, npx vitest run (las suites sync y backend, solas y con --testTimeout=90000 --hookTimeout=300000) y las de navegador que pida el encargo, en tus puertos; pega en el informe los resultados reales y no des nada por bueno sin ejecutarlo. No publiques. No contestes solo con un estado ni pares después de leer: nadie te va a responder, así que trabaja hasta terminar (o hasta que algo lo impida, y entonces explícalo en el informe). Al final, resume en cinco líneas como máximo." </dev/null 2>&1 | tee -a "$repo/data/cache/codex-actividad.log"
 git add -A && { git diff --cached --quiet || git commit -qm "Codex, encargo $name${paso:+, apartado $paso}"; }
 git log --oneline -1
