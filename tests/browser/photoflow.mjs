@@ -22,6 +22,18 @@ try {
   await p.locator('.review2 .where').getByText('Punto de prueba').waitFor()
   if (await p.locator('.review2 .strip img').count() !== 1) throw new Error('Se perdió la foto al pedir el punto')
   await p.screenshot({ path: `${dir}/punto-pedido-${mobile ? 'movil' : 'escritorio'}.png`, animations: 'disabled' })
+  await p.locator('.review2 .btn.primary').click()
+  await p.locator('dialog.dive-form').waitFor({ timeout: 60000 })
+  const form = p.locator('dialog.dive-form')
+  await form.locator('.media-in .shots li').first().waitFor()
+  await form.locator('.media-in').scrollIntoViewIfNeeded()
+  await p.screenshot({ path: `${dir}/formulario-${mobile ? 'movil' : 'escritorio'}.png`, animations: 'disabled' })
+  await form.locator('.kill').click()
+  if (!await form.isVisible()) throw new Error('Eliminar foto cerró el formulario')
+  await form.locator('.kill').click()
+  await form.locator('.shots li').waitFor({ state: 'detached' })
+  await form.locator('.media-in input[type=file]').setInputFiles({ name: 'otra.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpg) })
+  if (!await form.locator('.media-in').innerText().then(x => x.includes('1'))) throw new Error('No se añadió el archivo')
   console.log('TODO BIEN: GPS sin puntos y búsqueda manual visible')
 } finally { await b.close() }
 

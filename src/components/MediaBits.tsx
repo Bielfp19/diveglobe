@@ -44,8 +44,8 @@ export function MediaGrid({ items, site }: { items: Media[]; site?: Site }) {
   const s = useStore(), t = useT(), [sure, setSure] = useState('')
   if (!items.length) return null
   return <ul className="shots">{items.map((m, i) => <li key={m.id}>
-    <button className="shot" onClick={() => s.set({ dip: { site, media: items, start: i } })} aria-label={`${m.kind === 'video' ? 'Vídeo' : 'Foto'} ${m.taken?.slice(0, 10) ?? ''}`}>{m.thumb ? <img src={thumbUrl(m.thumb)} alt="" loading="lazy" /> : <i className="noimg" />}{m.kind === 'video' && <Play className="pl" />}</button>
-    <button className={`kill ${sure === m.id ? 'sure' : ''}`} onBlur={() => setSure('')} onClick={() => sure === m.id ? void s.removeMedia(m.id) : setSure(m.id)} aria-label={t(sure === m.id ? 'removeSure' : 'remove')}><Trash2 size={15} />{sure === m.id && t('removeSure')}</button></li>)}</ul>
+    <button type="button" className="shot" onClick={() => s.set({ dip: { site, media: items, start: i } })} aria-label={`${m.kind === 'video' ? 'Vídeo' : 'Foto'} ${m.taken?.slice(0, 10) ?? ''}`}>{m.thumb ? <img src={thumbUrl(m.thumb)} alt="" loading="lazy" /> : <i className="noimg" />}{m.kind === 'video' && <Play className="pl" />}</button>
+    <button type="button" className={`kill ${sure === m.id ? 'sure' : ''}`} onBlur={() => setSure('')} onClick={() => sure === m.id ? void s.removeMedia(m.id) : setSure(m.id)} aria-label={t(sure === m.id ? 'removeSure' : 'remove')}><Trash2 size={15} />{sure === m.id && t('removeSure')}</button></li>)}</ul>
 }
 
 function SitePick({ near, reason, onPick, onWant, canWant }: { near: Site[]; reason: (site: Site) => string; onPick: (s: Site) => void; onWant: (name: string, lat?: number, lon?: number) => void; canWant: boolean }) {
