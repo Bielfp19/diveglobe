@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bunch, diveLabel } from '../src/lib/globe'
 
-const spot = (key: string, lon: number) => ({ key, lon, lat: 0, dives: [] })
+const spot = (key: string, lon: number, lat = 0) => ({ key, lon, lat, dives: [] })
 
 describe('etiqueta de inmersiones en el globo', () => {
   it('siempre muestra el número y la palabra en los tres idiomas', () => {
@@ -26,5 +26,13 @@ describe('agrupación de medallones', () => {
     const apart = 60 / (512 * 2 ** 8 / 360)
     expect(bunch([spot('a', 0), spot('b', apart)], 8, 0)).toHaveLength(1)
     expect(bunch([spot('a', 0), spot('b', apart)], 9, 0)).toHaveLength(2)
+  })
+
+  it('usa Mercator para medir la separación vertical a 42°', () => {
+    const gap = 48 / (512 * 2 ** 8 / 360)
+    const mercator = (lat: number) => 180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))
+    const latitudeAt = (y: number) => 360 / Math.PI * Math.atan(Math.exp(y * Math.PI / 180)) - 90
+    expect(bunch([spot('a', 0, 42), spot('b', 0, latitudeAt(mercator(42) + gap))], 8, 0)).toHaveLength(1)
+    expect(bunch([spot('a', 0, 42), spot('b', 0, latitudeAt(mercator(42) + gap * 1.9))], 8, 0)).toHaveLength(2)
   })
 })
