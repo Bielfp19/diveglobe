@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useState } from 'react'
-import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route } from 'lucide-react'
+import { BookOpen, Compass, Crosshair, Layers, LocateFixed, Minus, Plus, Route, Sailboat } from 'lucide-react'
 import { signedOut, useStore, useT, visible } from './store'
 import { Globe } from './components/Globe'
 import { TopBar } from './components/TopBar'
@@ -82,6 +82,7 @@ export function App() {
       {!narrow && <button onClick={() => zoom(-1)} aria-label={t('zoomOut')} title={t('zoomOut')}><Minus strokeWidth={3} /></button>}
       <button onClick={() => zoom(0)} aria-label={t('ascend')} title={t('ascend')}><Hand sign="up" size={narrow ? 27 : 32} /></button>
       {narrow && <button className="near" onClick={nearMe} disabled={near === 'busy'} aria-label={t(near === 'busy' ? 'finding' : 'nearMe')} title={t('nearMe')}><LocateFixed /></button>}
+      {narrow && <button className="boat-home" onClick={() => s.set({ boat: true })} aria-label={`${t('boatGo')}: ${t('boatLine')}`} title={`${t('boatGo')}: ${t('boatLine')}`}><Sailboat /></button>}
       <button onClick={() => s.set({ base: s.base === 'chart' ? 'satellite' : 'chart' })} aria-label={baseLabel} title={baseLabel}><Layers /></button>
       {!out && s.dives.length > 1 && !narrow && <button className={s.route ? 'on' : ''} aria-pressed={s.route} onClick={() => s.setRoute(!s.route)} aria-label={t('route')} title={t('route')}><Route /></button>}
     </div>

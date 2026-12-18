@@ -349,8 +349,9 @@
   .dock .mylog svg { width: 27px; height: 27px } .dock .mylog[aria-current] { background: var(--smb); box-shadow: 0 0 0 3px var(--foam) }
   .dock .mylog i { top: -9px; left: auto; right: -6px; background: var(--tank); color: var(--ink); border: 2px solid var(--ink); line-height: 17px }
   /* el globo despejado: la cifra en una línea pequeña y tres botones de mapa más pequeños */
-  .count { bottom: calc(var(--dock) + 44px); right: 76px; gap: 8px } .count p { font-size: 14px; line-height: 1.15 } .count b { display: inline; font-size: 30px; margin-right: 4px }
+  .count { bottom: calc(var(--dock) + 76px); right: 76px; gap: 8px } .count p { font-size: 14px; line-height: 1.15 } .count b { display: inline; font-size: 15px; margin-right: 4px } .count b small { font-size: 1em } .count p { white-space: nowrap; font-size: 14px }
   .mapctl { bottom: calc(var(--dock) + 16px); border-radius: 16px } .mapctl button { width: 44px; height: 44px } .mapctl button svg { width: 21px; height: 21px }
+  .mapctl { gap: 5px; background: none; border: 0; overflow: visible } .mapctl button { border: 3px solid var(--ink); border-radius: 50% }
   .mapctl .near:disabled { background: var(--tank) }
 }
 

@@ -39,9 +39,9 @@ for (const viewport of [{ width: 1366, height: 820 }, { width: 390, height: 844 
   await p.locator('.shut:not(.backp):visible').click().catch(() => {}); await p.waitForTimeout(400)
   ok(`${w} portada: el azar ya no está a la vista`, await p.locator('.count .btn', { hasText: /zar|random/i }).count() === 0); ok(`${w} el barco no está en la portada`, await p.locator('.boatgo').count() === 0)
   if (w < 720) {
-    // el globo despejado: ni botones bajo la cifra, ni combate arriba, y solo tres botones de mapa
+    // el globo despejado: ni botones bajo la cifra, ni combate arriba, y cuatro botones de mapa
     ok(`${w} sin botones bajo la cifra`, await p.locator('.count button').count() === 0); ok(`${w} sin combate arriba`, await p.locator('.top .duelbtn').count() === 0)
-    ok(`${w} tres botones de mapa`, await p.locator('.mapctl button').count() === 3, `${await p.locator('.mapctl button').count()}`); await p.screenshot({ path: `${dir}/nav-globe-${w}.png` })
+    ok(`${w} cuatro botones de mapa`, await p.locator('.mapctl button').count() === 4, `${await p.locator('.mapctl button').count()}`); await p.screenshot({ path: `${dir}/nav-globe-${w}.png` })
     await p.locator('.dock [data-go=explore]').click()
   } else await p.locator('.explink').click()
   await p.locator('.panel.explore').waitFor(); await p.waitForTimeout(600); await p.screenshot({ path: `${dir}/nav-explore-${w}.png` }); ok(`${w} el barco dentro de Explorar, solo en el móvil`, await p.locator('.explore .boatgo').count() === (w < 720 ? 1 : 0))
