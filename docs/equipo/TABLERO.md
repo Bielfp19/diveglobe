@@ -6,6 +6,8 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
+| Regalo que explica qué es (fila 6), luego años del eje (14), «Avanzado» (13), comentarios (12), más especies (11): en cadena, cada rama sale de la anterior | Codex (sol/luna/terra) | `codex/010-regalo-explica` → `012` → `013` → `014` → `015` | [010](encargos/010-regalo-explica.md), [012](encargos/012-anos-en-el-eje.md), [013](encargos/013-avanzado.md), [014](encargos/014-comentarios.md), [015](encargos/015-mas-especies.md) | ver encargos | 2026-12-18 |
+| Auditoría profunda del código (solo lectura; informe fuera de git) | Codex (sol, alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
 
 ## Para probar
 
@@ -39,7 +41,6 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Regalo que explica DiveGlobe (6), dibujos de especies (11), comentarios con IA (12), datos avanzados (13) | Claude, con plan aprobado | — |
 
 ## Hecho
 
