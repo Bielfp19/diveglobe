@@ -30,6 +30,6 @@ git add -A && { git diff --cached --quiet || git commit -qm "Codex, encargo $nam
 git log --oneline -1
 # vigilancia: una llamada que no cambia código ni pruebas es un fallo (salvo la auditoría, que solo lee)
 if [ "$name" != "011-auditoria" ]; then
-  n=$(git diff --name-only HEAD~1 HEAD -- src tests scripts supabase public 2>/dev/null | grep -v "^scripts/equipo/codex.sh" | wc -l)
+  n=$(git diff --name-only HEAD~1 HEAD -- src tests scripts supabase public 2>/dev/null | { grep -v "^scripts/equipo/codex.sh" || true; } | wc -l)
   if [ "$n" -eq 0 ]; then echo "$(date +%H:%M) $name${paso:+ apartado $paso}: terminó SIN cambiar código ni pruebas" > "$repo/data/cache/ALERTA-$name${paso:+-$paso}.txt"; echo "ALERTA: llamada vacía"; exit 3; fi
 fi
