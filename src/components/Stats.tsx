@@ -68,7 +68,7 @@ function Rec({ k, v, d }: { k: Key; v: string; d: Dive }) {
 function Years({ l, label, unit }: { l: [number, number][]; label: string; unit: (x: number) => string }) {
   const top = Math.max(...l.map(x => x[1])), best = l.findIndex(x => x[1] === top), ticks = yearLabelIndices(l.length)
   return <figure className="bars"><figcaption>{label}</figcaption>
-    <ol className={l.length > 6 ? 'dense' : ''}>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={`${i === best ? 'lab ' : ''}${ticks.has(i) ? 'tick ' : ''}${i === 0 || i === l.length - 1 ? 'edge' : ''}`}>
+    <ol className={l.length > 6 ? 'dense' : ''}>{l.map(([y, x], i) => <li key={y} tabIndex={0} aria-label={`${y}: ${unit(x)}`} className={`${i === best ? 'lab ' : ''}${ticks.has(i) ? 'tick ' : ''}${i === 0 ? 'year-first ' : ''}${i === l.length - 1 ? 'year-last' : ''}`}>
       <b>{x}</b><i style={{ height: `${x / top * 100}%` }} /><small>{y}</small></li>)}</ol>
   </figure>
 }
