@@ -7,10 +7,11 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
 | Portada m?vil, encargo 018 apartado B (solape y mediciones pendientes; ver informe) | Codex | `codex/018-movil-botones` | [018](encargos/018-movil-botones.md) | `src/App.tsx`, `src/features.css`, pruebas | 2026-12-18 |
-| Más dibujos de especies (fila 11), encargo 015, rama que sale de 017 | Codex (terra medio) | `codex/015-mas-especies` | [015](encargos/015-mas-especies.md) | `src/lib/critters.ts`, pruebas | 2026-12-18 |
 | Auditoría profunda del código (solo lectura; informe fuera de git), desde las 00:00 | Codex (sol alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
 
 ## Para probar
+
+Unido a `nube` el 2026-12-18 (copia privada reconstruida): 010, 012, 013, 014, 015 (12 formas nuevas), 016 (apartados 15, 16, 17 y 18; faltan pruebas de mover una inmersión con fotos y de vídeo desde el formulario), 017 (cromos unificados, 225 grupos) y 018 (botones del móvil). Migraciones aplicadas en Supabase.
 
 Lo programado que espera una ronda de pruebas de Codex.
 
