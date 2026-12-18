@@ -92,3 +92,5 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 - 2026-12-18 · Codex · 016 apartado 18: corregido envío accidental del formulario desde la galería; photoflow y screen correctos en escritorio y móvil. `new` sin resultado; vídeo, persistencia y tres idiomas pendientes. Detalle en el [informe](encargos/016-fotos-y-videos.md).
 
 - 2026-12-18 · Codex · 016 apartado F parcial: tipos, 258 unitarias y suites aisladas correctos; photoflow, new y screen TODO BIEN en escritorio y móvil. Faltan casos de cuenta, idiomas, movimiento de inmersión y persistencia de medios; detalle en el [informe](encargos/016-fotos-y-videos.md).
+
+- 2026-12-18 · Codex · 016 apartado G parcial: prueba sin GPS y comprobación de seis claves en tres idiomas; photoflow y screen correctos en ambos tamaños. Faltan traslado con fotos, vídeo desde formulario y completar idiomas; detalle en el [informe](encargos/016-fotos-y-videos.md).

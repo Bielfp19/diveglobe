@@ -9,3 +9,6 @@ Cierra lo que tus informes dejaron pendiente, sin dejar nada «sin aprobar»:
 2. Casos del apartado 16 pendientes: sin GPS, cambio de punto de una inmersión existente (las fotos ya guardadas siguen asociadas; coherencia al moverla), con y sin cuenta, ca/es/en.
 3. Apartado 18: vídeos (no solo fotos) en la galería de la inmersión creada desde medios, y que los archivos añadidos persisten tras recargar.
 4. Pega los resultados reales de `photoflow`, `new`, `screen` en ambos tamaños.
+
+## Apartado G (último) — escribir las pruebas que faltan
+Tu apartado F no cambió nada: dijiste que `photoflow` no cubre varios casos y no los escribiste. **Escríbelos ahora en `tests/browser/photoflow.mjs`** (con fixtures en `tests/fixtures/`, p. ej. un JPEG sin EXIF GPS y otro con GPS; si `exif` no se puede generar a mano, escribe los bytes mínimos en el propio script): (a) fotos sin GPS: no propone punto, ofrece elegir/pedir uno; (b) mover una inmersión existente que ya tiene fotos a otro punto: las fotos siguen asociadas y visibles; (c) añadir un vídeo desde el formulario y ver que persiste tras recargar; (d) ca/es/en: los textos nuevos de 15, 16 y 18 existen en los tres idiomas (comprobación contra `src/i18n.ts`). **Si alguna prueba revela un fallo, arréglalo en el código.** Termina con las pruebas escritas y pasando, no con «pendiente».

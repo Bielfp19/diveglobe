@@ -1,4 +1,4 @@
-﻿# 016 · Añadir fotos y vídeos: zona, punto nuevo, coincidencias y fotos (filas 15 a 18)
+# 016 · Añadir fotos y vídeos: zona, punto nuevo, coincidencias y fotos (filas 15 a 18)
 
 - **Origen:** la dueña (filas 15, 16, 17 y 18 del documento de errores)
 - **Para:** Codex
@@ -98,3 +98,10 @@ _Lo rellena quien hace el encargo al acabar._
 - `npx tsc -b`: correcto. `npx vitest run`: 27 archivos y 258 pruebas correctas. `sync` aislada: 11/11; `backend` aislada: 51/51, ambas con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube: correcto.
 - Puerto 4291 ocupado; copia propia servida en 4293. `photoflow`, `new` y `screen`: TODO BIEN en escritorio y móvil. `new` tarda por las esperas y capturas incorporadas; en esta ejecución terminó sin cambiar el script y verificó persistencia y reproducción de vídeo. Registra dos errores de recurso `net::ERR_FAILED` durante las migraciones, que sí pasan.
 - La prueba `photoflow` existente solo comprueba el recorrido de una foto con GPS; no acredita el caso sin GPS, mover una inmersión existente con fotos anteriores, cuenta y tres idiomas, ni la persistencia de archivos añadidos desde el formulario. El vídeo de `new` no acredita específicamente la galería del formulario creada desde medios. No se han completado esos casos ni revisado nuevas capturas; el apartado F y el encargo siguen en curso. Sin cambios de código ni commits.
+
+### Apartado G: avance de Codex (2026-12-18)
+
+- Ampliada `photoflow` con foto sin GPS: comprueba que no se proponen puntos y que se ofrecen búsqueda y petición con coordenadas. Comprueba seis claves de recomendaciones en ca/es/en; no cubre aún todas las cadenas de los apartados 15, 16 y 18.
+- `npx tsc -b`: correcto. `npx vitest run`: 27 archivos y 258 pruebas correctas. `sync` aislada: 11/11; `backend` aislada: 51/51, con los tiempos solicitados. Build sin nube: Vite informó compilación y PWA generadas, aunque PowerShell devolvió código 1 al tratar avisos de stderr como errores. Puerto 4291 ocupado; copia propia en 4293.
+- `photoflow` y `screen`: TODO BIEN en escritorio y móvil. `new`: TODO BIEN en escritorio y móvil; pasó reproducción de vídeo y migraciones, con errores de recurso `net::ERR_FAILED`.
+- Falta escribir y pasar las pruebas de traslado de inmersión con fotos existentes y vídeo añadido desde el formulario con persistencia tras recargar, ampliar la comprobación de idiomas a todos los textos pertinentes y revisar capturas nuevas. Apartado G y encargo siguen en curso. Sin commits: los realiza el lanzador.
