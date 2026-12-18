@@ -2,6 +2,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import 'fake-indexeddb/auto'
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Dive } from '../src/types'
+import { mergeProfile } from '../src/lib/sync'
 import { database } from './backend/db'
 
 let d: Awaited<ReturnType<typeof database>>, n = 0, online = true
@@ -19,6 +20,11 @@ async function device() {
 }
 const dive = (id: string, o: Partial<Dive> = {}): Dive => ({ id, date: '2026-08-02T10:05', name: 'Dolfi Nord', maxDepth: 24, species: ['Mola mola'], source: 'manual', ...o })
 const ids = (l: { id: string }[]) => l.map(x => x.id).sort()
+it('un perfil recibido borra la foto que ya no tiene', () => {
+  const current = { id: 'u', name: 'Ona', color: '#123456', photo: 'avatar', lang: 'ca', guided: true }, received = { ...current, photo: undefined }
+  expect(mergeProfile(current, received).photo).toBeUndefined()
+  expect(mergeProfile(current, { ...current, photo: 'nova' }).photo).toBe('nova')
+})
 beforeAll(async () => { d = await database() }, 60000)
 beforeEach(async () => { online = true; me.uid = await d.user('U' + ++n); await d.rpc(me.uid, 'profile_save', { name: 'Ona' }) })
 

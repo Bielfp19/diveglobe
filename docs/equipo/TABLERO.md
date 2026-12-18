@@ -13,6 +13,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 008: al sincronizar se borra la foto quitada; el aviso mundial ya menciona la foto de perfil. | Repetir sincronización de quitar foto entre dos aparatos y revisar el texto ca/es/en. En unitarias queda un fallo previo en `sync.test.ts` por `extra: {}` frente al esperado. |
 | Pendiente del lanzador | Encargo 007: lastre en kg en el diario, importadores UDDF/Subsurface/CSV y sincronización propia; apartado 2 corrige borrado y ruta UDDF. | Revisión visual en escritorio y móvil; confirmar formulario, edición y ficha en ca/es/en. La migración no está aplicada en Supabase. |
 | Pendiente del lanzador | Encargo 006: corrige las etiquetas de años y el marco de la foto del regalo; agrupa medallones por un centro, mantiene solo el seleccionado desde zoom 10 y usa 56/72 px de separación. | Repetir `numbers.mjs` y revisar foto/medallones en móvil y escritorio cuando esté instalada `country-flag-icons`. |
 | `b5f1be7` | Encargo 005: foto de perfil, recortada en el navegador y visible para personas con cuenta en amigos, solicitudes, buscador, combates, opiniones y clasificaciones. | En el navegador: poner, cambiar y quitar una foto; comprobar el recorte cuadrado, la alternativa de máscara, y la visibilidad en cada pantalla con dos cuentas. Confirmar que sin sesión no se obtiene la foto. La migración aún no se aplica en Supabase. |
@@ -31,6 +32,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 - 2026-12-18 · Codex · Encargo 007: tipos, build y 243 pruebas pasan; importación de lastre en UDDF, Subsurface y CSV; sincronización propia probada y excluida del diario de amigos. Pendiente revisión visual. Detalle en [007](encargos/007-lastre.md).
 - 2026-12-18 · Codex · Encargo 007, apartado 2: `diveRow` manda `{}` para borrar el lastre; UDDF lee `equipmentused/leadquantity` antes y después, con respaldo antiguo. `git diff --check` pasa. En backend, las pruebas del apartado pasaron, pero seis casos posteriores acusaron el registro de prueba compartido; se añadió limpieza y no se pudo repetir porque Vitest y Node quedaron colgados al arrancar. Revisión visual y repetición de pruebas pendientes. Detalle en [007](encargos/007-lastre.md).
 - 2026-12-17 · Codex · Encargo 005: tipos y compilación pasan; backend 47/47, incluida la propagación a búsquedas, amigos, combates y opiniones, el acceso autenticado y el borrado en cascada. Pendiente ronda visual en navegador; detalle en [005](encargos/005-foto-de-perfil.md).
+- 2026-12-18 · Codex · Encargo 008: `tsc -b` y prueba nueva de mezcla de perfil pasan. En `sync.test.ts`, 9/10; falla el caso previo por `extra: {}` en el recibido. Suite completa interrumpida al no mostrar progreso. Detalle en [008](encargos/008-foto-de-perfil-repaso.md).
 
 ## Siguiente
 
@@ -42,6 +44,7 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-18 | Pendiente del lanzador | Encargo 008: corregir borrado de foto al sincronizar y el aviso de privacidad mundial. En «Para probar» queda la comprobación entre aparatos. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 007: lastre en kg en formulario, ficha, importadores, sincronización y corrección del apartado 2. En «Para probar» queda la revisión visual; migración Supabase pendiente. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 006: correcciones de años, foto del regalo y agrupación de medallones; revisión visual pendiente. |
 | `b5f1be7` | Encargo 005: foto de perfil. Pendiente de la ronda visual indicada en «Para probar». |

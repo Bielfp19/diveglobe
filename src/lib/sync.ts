@@ -9,6 +9,8 @@ import { light, thumbOf } from './media'
 
 type Row = Record<string, any> & { id: string; edited: string; gone?: boolean }
 export interface Profile { id: string; name: string; color: string; photo?: string; lang: string; guided: boolean; findable?: boolean; ranking?: boolean }
+/** Aplica el perfil recibido también cuando la foto se ha borrado. */
+export const mergeProfile = (current: Profile, received: Profile): Profile => ({ ...current, ...received, photo: received.photo })
 interface Reply { rev: number; dives: Row[]; sites: Row[]; media: Row[]; profile: Profile }
 
 const num = (x: unknown, lo: number, hi: number) => typeof x === 'number' && x >= lo && x <= hi ? x : undefined

@@ -3,7 +3,7 @@ import type { Lang } from './i18n'
 import type { Dive, Media } from './types'
 import { client, cloudOn, currentUser, dropAllPhotos, errand, firstName, hold, keepErrand, linkIn, linkOut, maybeIn, pendingGift, release, rpc, signIn, signOut, type Errand } from './lib/cloud'
 import { enter, getKv, leave, ownerOf, putKv, whenWritten, wipe } from './lib/db'
-import { photos, syncAll, type Profile } from './lib/sync'
+import { mergeProfile, photos, syncAll, type Profile } from './lib/sync'
 import { missionList, type Pack } from './lib/numbers'
 import type { Board, Mine, Pal, Points, World } from './lib/points'
 import { loadFound, settle, type Ask, type Wanted } from './lib/wanted'
@@ -27,7 +27,7 @@ export function sync(): Promise<void> {
     try {
       do {
         again = false; const id = st().acct!.id, r = await syncAll(id, false); if (st().acct?.id !== id) return
-        await putKv('profile', r.profile); set({ acct: { ...st().acct!, ...r.profile } }); await st().reload(); set({ net: 'ok', syncedAt: Date.now() })
+        await putKv('profile', r.profile); set({ acct: mergeProfile(st().acct!, r.profile) }); await st().reload(); set({ net: 'ok', syncedAt: Date.now() })
         await score(id)
         await photos(id, (l: Media[]) => { if (st().acct?.id !== id) return; const k = new Set(l.map(m => m.id)); set({ media: [...st().media.filter(x => !k.has(x.id)), ...l] }) }, cut.signal, (sp, full) => { if (st().acct?.id === id) set({ space: { ...sp, full } }) })
       } while (again)
@@ -64,7 +64,7 @@ let packTimer = 0, echo = false
 const packed = () => { if (echo) return; clearTimeout(packTimer); packTimer = window.setTimeout(() => { const a = st().acct; if (a && navigator.onLine && !shut) void score(a.id) }, 800) }
 /** Salir o no en la clasificación mundial. */
 export async function showInWorld(on: boolean) {
-  const r = await rpc<Profile>('profile_ranking', { shown: on }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } }); await score(r.id)
+  const r = await rpc<Profile>('profile_ranking', { shown: on }); await putKv('profile', r); set({ acct: mergeProfile(st().acct!, r) }); await score(r.id)
 }
 
 async function settleIn() {
@@ -113,12 +113,12 @@ export function doors() { if (cloudOn && st().doors === null) void rpc<boolean>(
 export async function logout() { await Promise.race([sync(), new Promise(r => setTimeout(r, 6000))]); await still(async () => { await signOut(); leave(); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function forget() { const id = st().acct!.id; await still(async () => { await dropAllPhotos(id); await rpc('account_delete'); await signOut(); await wipe(id); set({ acct: null, net: 'out', guide: null, sent: [], panel: null, site: null, space: null, points: null, lent: {}, wanted: {} }); await st().reload() }) }
 export async function saveProfile(p: { name?: string; color?: string; guided?: boolean; lang?: Lang; photo?: string }) {
-  const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } })
+  const a = st().acct; if (!a) return; set({ acct: { ...a, ...p } }); const r = await rpc<Profile>('profile_save', { name: p.name ?? a.name, ...(p.color && { color: p.color }), ...(p.guided && { guided: true }), ...(p.lang && { lang: p.lang }) }); await putKv('profile', r); set({ acct: mergeProfile(st().acct!, r) })
 }
 export async function savePhoto(photo: string) {
   const a = st().acct; if (!a) return
   const old = a.photo; set({ acct: { ...a, photo: photo || undefined } })
-  try { const r = await rpc<Profile>('profile_photo', { photo }); await putKv('profile', r); set({ acct: { ...st().acct!, ...r } }) }
+  try { const r = await rpc<Profile>('profile_photo', { photo }); await putKv('profile', r); set({ acct: mergeProfile(st().acct!, r) }) }
   catch (e) { set({ acct: { ...st().acct!, photo: old } }); throw e }
 }
 
