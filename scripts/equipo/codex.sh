@@ -13,6 +13,7 @@ codex="$(command -v codex || ls -d "$HOME"/.vscode/extensions/openai.chatgpt-*/b
 if [ ! -d "$tree" ]; then git -C "$repo" worktree add "$tree" -b "$branch" "$base"; (cd "$tree" && npm ci --silent)
 elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$tree" switch -c "$branch" "$base"; else git -C "$tree" switch "$branch"; fi
 mkdir -p "$repo/data/cache"
+if ls "$repo"/data/cache/ALERTA-* >/dev/null 2>&1 && [ "$name" != "011-auditoria" -o -n "${PARAR_POR_ALERTA:-1}" ]; then echo "NO ARRANCO: hay una alerta sin resolver en data/cache/ALERTA-* (Claude la revisa y la borra)"; exit 4; fi
 # marca de «Codex trabajando» (otros procesos esperan a que no haya ninguna)
 lock="$repo/data/cache/codex-activo-$name"; echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
 # el encargo y sus aclaraciones vienen de la rama de Claude: la rama de Codex puede ser anterior y no tenerlos
@@ -27,3 +28,8 @@ if [ -f "$repo/data/cache/modelo-$name" ]; then read -r modelo esf < "$repo/data
   "Eres Codex, del equipo de DiveGlobe. Lee AGENTS.md, docs/equipo/MAPA.md y docs/equipo/DECISIONES.md. $que en la rama $branch. NO uses git add ni git commit: el lanzador hace el commit cuando terminas. Actualiza el tablero y añade al «Informe de Codex» del encargo lo que has hecho, las pruebas y lo que falte, sin borrar lo que ya haya. Antes de terminar, pasa tú las pruebas: npx tsc -b, npx vitest run (las suites sync y backend, solas y con --testTimeout=90000 --hookTimeout=300000) y las de navegador que pida el encargo, en tus puertos; pega en el informe los resultados reales y no des nada por bueno sin ejecutarlo. No publiques. No contestes solo con un estado ni pares después de leer: nadie te va a responder, así que trabaja hasta terminar (o hasta que algo lo impida, y entonces explícalo en el informe). AHORRA CONTEXTO: no leas archivos enteros si basta una parte (usa git grep -n y lee por rangos); no vuelques salidas largas: redirige tsc, vitest, build y Playwright a un archivo en data/cache y mira solo los fallos y las últimas 30 líneas; no repitas una ejecución larga sin haber cambiado algo. Al final, resume en cinco líneas como máximo." </dev/null 2>&1 | tee -a "$repo/data/cache/codex-actividad.log"
 git add -A && { git diff --cached --quiet || git commit -qm "Codex, encargo $name${paso:+, apartado $paso}"; }
 git log --oneline -1
+# vigilancia: una llamada que no cambia código ni pruebas es un fallo (salvo la auditoría, que solo lee)
+if [ "$name" != "011-auditoria" ]; then
+  n=$(git diff --name-only HEAD~1 HEAD -- src tests scripts supabase public 2>/dev/null | grep -v "^scripts/equipo/codex.sh" | wc -l)
+  if [ "$n" -eq 0 ]; then echo "$(date +%H:%M) $name${paso:+ apartado $paso}: terminó SIN cambiar código ni pruebas" > "$repo/data/cache/ALERTA-$name${paso:+-$paso}.txt"; echo "ALERTA: llamada vacía"; exit 3; fi
+fi
