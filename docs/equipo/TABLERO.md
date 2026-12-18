@@ -91,3 +91,4 @@ Cada ronda: fecha, quiÃ©n, quÃ© se ha probado, resultado y fallos encontrado
 - 2026-12-18 · Codex · Encargo 015, apartado B bloqueado: el documento no lo define. Tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y screen correctos; critters falla por puerto fijo. Detalle en el [informe](encargos/015-mas-especies.md).
 
 - 2026-12-18 · Codex · Encargo 015, apartado D bloqueado: no está definido. Tipos y 258 unitarias correctos; sync 11/11, backend 51/51 y build correctos. Cards y screen pasan contra servidor existente en 4291; critters falla por puerto fijo. Detalle en el [informe](encargos/015-mas-especies.md).
+- 2026-12-18 · Codex · Encargo 015 apartado A medido y hoja revisada; tipos, 258 unitarias, sync 11/11, backend 51/51, cards y screen correctos. Pendientes B, C y D. Detalle y tabla en el [informe](encargos/015-mas-especies.md).

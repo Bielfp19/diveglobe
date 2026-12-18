@@ -87,3 +87,105 @@ _Lo rellena quien hace el encargo al acabar._
 - Ejecutados: npx tsc -b correcto; npx vitest run: 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con --testTimeout=90000 --hookTimeout=300000. Build sin nube en data/cache/codex-solo correcto.
 - Navegador: 4291 ya estaba ocupado, por lo que no se pudo iniciar un servidor propio; cards y screen dieron TODO BIEN en escritorio y móvil contra el servidor existente, cuya copia no se pudo identificar. Critters falló en ambos: tests/browser/critters.mjs:5 usa el puerto fijo 4178 y devuelve ERR_CONNECTION_REFUSED; no se generó ni revisó la hoja. Registros en data/cache/codex-015d-*.log.
 - Pendientes: definir y realizar D; siguen pendientes los criterios generales del encargo, incluidos dibujos, cobertura y hoja visual.
+### Apartado A de Codex (2026-12-18)
+
+- Medición reproducible con `node scripts/equipo/cobertura-critters.mjs`; usa las reglas reales y distingue la elección por regla de la alternativa de grupo. La tabla completa también queda en `data/cache/codex-critters/cobertura.md`. La elección genérica es una medida de selección, no una garantía de que un dibujo sea exclusivo.
+- `critters.mjs` respeta `URL` y genera `data/cache/codex-critters/hoja.png`; hoja examinada: se ven todas las formas actuales y ejemplos, sin recortes evidentes. No se han alterado dibujos.
+- Ejecutado: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con los tiempos solicitados. Build sin nube correcto, JS principal 1.929,58 kB (585,89 kB gzip).
+- Navegador en servidor Vite de desarrollo propio, puerto 4291: critters generó la hoja; cards y screen TODO BIEN en escritorio y móvil. Primer intento de las seis pruebas agotó el tiempo mientras Vite optimizaba dependencias y coincidía con el build; tras terminar la optimización se repitieron correctamente las pruebas indicadas. Registros `data/cache/codex-015a-*.log`.
+- Pendiente en B, C y D: dibujos nuevos, comparación de cobertura y tamaño, pruebas de determinismo y cierre. Sin commits ni publicación; el lanzador hace el commit.
+# Cobertura de dibujos
+
+Total: 24112. Por regla específica: 6477; alternativa genérica de grupo: 17635.
+
+La alternativa genérica es la selección por GROUP cuando ninguna regla válida coincide; no implica que el dibujo sea exclusivo de ese grupo.
+
+## Dibujos
+
+| Dibujo | Especies |
+|---|---:|
+| snail | 6279 |
+| crab | 1949 |
+| oval | 1479 |
+| wrasse | 1336 |
+| dorid | 1280 |
+| goby | 1251 |
+| banded | 1199 |
+| sponge | 920 |
+| star | 755 |
+| feather | 699 |
+| anthias | 566 |
+| jelly | 552 |
+| clam | 485 |
+| tunicate | 437 |
+| shrimp | 396 |
+| fan | 334 |
+| brain | 322 |
+| eel | 266 |
+| grouper | 242 |
+| anemone | 238 |
+| branch | 230 |
+| rock | 225 |
+| aeolid | 211 |
+| disc | 192 |
+| flat | 191 |
+| sting | 186 |
+| cucumber | 158 |
+| shark | 154 |
+| angel | 144 |
+| pipe | 141 |
+| urchin | 138 |
+| parrot | 116 |
+| puffer | 102 |
+| jack | 100 |
+| octopus | 99 |
+| squid | 92 |
+| snake | 89 |
+| horse | 51 |
+| tuna | 51 |
+| frog | 48 |
+| dolphin | 46 |
+| clawed | 45 |
+| zebra | 44 |
+| seal | 35 |
+| lobster | 33 |
+| clown | 30 |
+| box | 25 |
+| penguin | 24 |
+| torpedo | 23 |
+| barracuda | 22 |
+| eagle | 21 |
+| lion | 19 |
+| whale | 12 |
+| manta | 10 |
+| turtle | 7 |
+| hammer | 5 |
+| mola | 3 |
+| dragon | 2 |
+| hump | 1 |
+| orca | 1 |
+| whaleshark | 1 |
+
+## Grupos con selección genérica
+
+| Grupo | Especies |
+|---|---:|
+| mollusc | 6279 |
+| fish | 2862 |
+| crab | 1949 |
+| slug | 1280 |
+| sponge | 920 |
+| star | 755 |
+| coral | 735 |
+| worm | 699 |
+| jelly | 552 |
+| other | 511 |
+| tunicate | 437 |
+| ray | 186 |
+| shark | 154 |
+| octopus | 99 |
+| snake | 89 |
+| seahorse | 51 |
+| mammal | 46 |
+| bird | 24 |
+| turtle | 7 |
