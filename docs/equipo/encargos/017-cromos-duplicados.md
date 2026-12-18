@@ -3,7 +3,7 @@
 - **Origen:** la dueña (fila 19 del documento de errores)
 - **Para:** Codex
 - **Rama:** `codex/017-cromos-duplicados`
-- **Estado:** en curso (apartado 2 bloqueado)
+- **Estado:** en curso (apartado 2 realizado; quedan otras llamadas)
 
 ## Qué hay que conseguir
 Con el detector de animales (y en el álbum) aparecen **dos cromos que son prácticamente la misma especie** (incluso con la misma traducción), a veces con distinta rareza. No puede haber cromos duplicados.
@@ -31,6 +31,13 @@ Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté 
 ---
 
 ## Informe de Codex
+### Apartado 2: unificaci?n (2026-12-18)
+
+- Aplicada la decisi?n de Claude: componentes por mismo g?nero y nombre mostrado en cualquiera de los tres idiomas, rareza m?xima, clave can?nica estable y nombre cient?fico para coincidencias entre g?neros. El diario, las fotos, los regalos y los avisos conservan su verificaci?n; se combinan avisos dando prioridad a `v`. Las leyendas y sobres evitan repetir claves.
+- Son **225 grupos**, enumerados en `data/cache/cromos-duplicados.md` (archivo ignorado). La prueba nueva cubre las variantes, los g?neros distintos, la rareza, el diario, el regalo y los avisos.
+- Pruebas ejecutadas: `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 28 archivos y 259 pruebas correctas; sync 11/11 y backend 51/51 aisladas con `--testTimeout=90000 --hookTimeout=300000`; build sin nube correcto; `cards.mjs` y `films.mjs` TODO BIEN en 4292, con preview propio (4291 ocupado). La primera ejecuci?n unitaria detect? un fallo de conexi?n de la clave y se corrigi? antes de repetir.
+- Sin commits, staging ni publicaci?n. Quedan las dem?s llamadas del encargo y la revisi?n de la lista por la due?a.
+
 ### Apartado 2: comprobaci?n y bloqueo (2026-12-18)
 
 - El diagn?stico entregado no contiene equivalencias taxon?micas verificadas ni una regla aplicable: sus coincidencias son candidatos y agrupan incluso especies distintas. Sin esa entrada no es posible aplicar la unificaci?n pedida sin adivinar ni garantizar la conservaci?n de cromos. No se ha modificado la aplicaci?n ni migrado claves; faltan la regla contrastada, la implementaci?n, la lista de grupos y las pruebas espec?ficas de diario, verificaciones y regalos. Claude debe resolver o proporcionar las equivalencias verificadas.

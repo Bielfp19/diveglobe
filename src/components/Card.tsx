@@ -1,3 +1,4 @@
+import { ambiguousCard } from '../lib/cardGroups'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react'
 import { Check, Clapperboard, MapPin, RotateCw, X } from 'lucide-react'
 import { factsOf, size, tipsAbout, weight, wikiOf, type Facts, type Wiki } from '../lib/about'
@@ -53,7 +54,7 @@ export function Face({ sp, n = 0, big, plain, raw }: { sp: Species; n?: number; 
     {raw && <span className="rawtag">{t('rawTag')}</span>}
     <span className="ph">{src && !bad ? <Photo key={src} src={src} eager={!!big} onBad={() => setBad(true)} /> : <Sketch sp={sp} />}</span>
     {rarity(sp) === 4 && <i className="foil" aria-hidden="true" />}
-    <span className="nm"><span className="rk">{t(RARE[rarity(sp)])}</span><b style={{ '--l': Math.max(...name.split(/[\s-]/).map(w => w.length)) } as CSSProperties}>{name}</b>{big && c && <em>{sp.sci}</em>}</span>
+    <span className="nm"><span className="rk">{t(RARE[rarity(sp)])}</span><b style={{ '--l': Math.max(...name.split(/[\s-]/).map(w => w.length)) } as CSSProperties}>{name}</b>{(big || ambiguousCard(sp, lang)) && c && <em>{sp.sci}</em>}</span>
     {n > 1 && <span className="xn">×{n}</span>}
   </span>
 }
