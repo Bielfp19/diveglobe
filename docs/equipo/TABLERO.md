@@ -6,6 +6,7 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
+| Etiquetas de aÃ±o en Cifras | Codex | `codex/012-anos-en-el-eje` | [012](encargos/012-anos-en-el-eje.md) | `src/lib/yearLabels.ts`, pruebas | 2026-12-18 |
 
 ## Para probar
 

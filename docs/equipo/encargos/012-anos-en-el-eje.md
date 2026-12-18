@@ -3,7 +3,7 @@
 - **Origen:** la dueña (fila 14)
 - **Para:** Codex
 - **Rama:** `codex/012-anos-en-el-eje`
-- **Estado:** pendiente
+- **Estado:** hecho
 
 ## Qué hay que conseguir
 En las gráficas con tiempo en el eje X del diario (revisa `src/components/Stats.tsx`, `src/lib/numbers.ts` y `LogPanel.tsx`; es la de «Xifres»/Cifras por meses o años) hay que ver **los años**, sin saturar: **2 o 3 etiquetas** (al principio, en medio y al final) y solo si hay años distintos; si todo cae en un año, una sola o ninguna extra. Nada se solapa (ya se arregló un solape en el encargo 006: no lo rompas).
