@@ -30,6 +30,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 ## Resultados de prueba
 
+- 2026-12-18 ? Codex ? 016 apartado 15 parcial: tipos, 258 unitarias, sync 11/11 y backend 51/51 correctos; screen escritorio y m?vil TODO BIEN. `new` sin resultado y `photoflow` inexistente. Detalle y pendientes en el [informe](encargos/016-fotos-y-videos.md).
+
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
 
 - 2026-12-18 · Codex · Encargo 016 parcial: tipos y 258 unitarias correctos; sync 11/11, backend 51/51; screen escritorio y móvil TODO BIEN. Pendientes en el [informe](encargos/016-fotos-y-videos.md).

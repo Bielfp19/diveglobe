@@ -342,6 +342,7 @@ const T = {
   addHandP: ['Una sola, ara mateix: on, quan, fins a on i què has vist.', 'Una sola, ahora mismo: dónde, cuándo, hasta dónde y qué viste.', 'Just one, right now: where, when, how deep and what you saw.'],
   oopsT: ['Això no s’ha pogut llegir', 'Esto no se ha podido leer', 'That could not be read'],
   oopsP: ['Ha de ser l’arxiu que exporta l’ordinador de busseig o la seva app (FIT, UDDF, XML de Mares, Subsurface, CSV o ZIP). Si el diari és en una app, prova amb una gravació de pantalla.', 'Tiene que ser el archivo que exporta el ordenador de buceo o su app (FIT, UDDF, XML de Mares, Subsurface, CSV o ZIP). Si tu diario está en una app, prueba con una grabación de pantalla.', 'It needs to be the file your dive computer or its app exports (FIT, UDDF, Mares XML, Subsurface, CSV or ZIP). If your log lives in an app, try a screen recording.'],
+  photoZone: ['De la zona', 'De la zona', 'From the area'], photoDistance: ['A {m} m de les teves fotos', 'A {m} m de tus fotos', '{m} m from your photos'], photoNoSites: ['Cap punt proposat. Busca un punt manualment.', 'No hay puntos propuestos. Busca un punto manualmente.', 'No suggested sites. Search for a site manually.'],
   impNearL: ['Els punts que et proposem', 'Los puntos que te proponemos', 'Sites we suggest'],
   impNoNearL: ['No en coneixem cap a prop: busca’l', 'No conocemos ninguno cerca: búscalo', 'We know none nearby: search for it'],
   impSeekB: ['No hi és? Busca’l pel nom', '¿No está? Búscalo por el nombre', 'Not there? Search by name'],

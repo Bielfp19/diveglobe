@@ -53,3 +53,10 @@ _Lo rellena quien hace el encargo al acabar._
 - **Pruebas:** `tsc -b` correcto; `vitest run` 27 archivos y 258 pruebas correctas; `sync` 11/11 y `backend` 51/51 por separado con los tiempos solicitados. Build sin nube correcto. `screen` en escritorio y móvil: TODO BIEN. `new` escritorio y móvil: interrumpidas sin resultado final tras quedarse en la comprobación de persistencia.
 - **Pendiente:** criterios 15, 16 y 18; mensaje de no coincidencia, revisión de zona horaria, fixtures GPS, `photoflow.mjs`, capturas y revisión visual. No se ha completado el encargo y no debe integrarse como terminado.
 - **Dudas para Claude:** revisar el alcance de desactivar la corrección automática del reloj y la representación de la hora local antes de cerrar el criterio 17.
+
+### Apartado 15: avance de Codex (2026-12-18)
+
+- **Hecho:** propuestas cercanas con el radio existente de 1,5 km, o puntos de la zona geogr?fica m?s peque?a que contiene el GPS, ordenados por distancia y limitados a cinco. Cada propuesta indica distancia o zona en ca/es/en; sin propuestas se ofrece la b?squeda manual existente.
+- **Pruebas reales:** `npx.cmd tsc -b` correcto; `vitest run` 27 archivos y 258 pruebas correctas; `sync` 11/11 y `backend` 51/51 por separado con los tiempos solicitados. Build sin nube correcto. `screen` escritorio y m?vil: TODO BIEN, en el puerto 4292 porque 4291 estaba ocupado. `new` escritorio y m?vil se interrumpieron sin resultado final. Se intent? ejecutar `photoflow.mjs`: MODULE_NOT_FOUND, a?n no existe. No hay capturas revisadas.
+- **Pendiente:** probar el flujo de fotos con GPS y fixtures en escritorio y m?vil y los tres idiomas; crear `photoflow.mjs`; verificar los casos sin punto o zona y el comportamiento cuando se propone una inmersi?n existente. La petici?n de punto nuevo corresponde al apartado 16 y a?n no est? disponible en este flujo. No se marca el apartado 15 ni el encargo como terminados.
+- **Commits:** ninguno; los har? el lanzador.
