@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 const offline = { handlerDidError: async ({ request }: { request: Request }) => caches.match(request, { ignoreVary: true }) }
 /** El modelo que reconoce animales no está en git: lo genera scripts/ia/build.py. Si falta, la web sale sin esa función. */
 const eye = existsSync('public/ia/index.json') ? readFileSync('public/ia/index.json', 'utf8') : 'null'
+const webVersion = JSON.parse(readFileSync('package.json', 'utf8')).version
 /** Política de contenido, solo en lo publicado (el servidor de desarrollo mete scripts en línea). Ningún script que no sea nuestro,
  *  ni en línea ni de otra web: lo que se colara en un nombre o un enlace no se ejecutaría. Imágenes, vídeos y datos sí vienen de fuera. */
 // el servidor de juguete de las pruebas va por http
@@ -21,7 +22,7 @@ const ocr = {
 }
 const csp = { name: 'csp', apply: 'build' as const, transformIndexHtml: (html: string) => html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`) }
 export default defineConfig({
-  define: { __EYE__: eye }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
+  define: { __EYE__: eye, 'import.meta.env.VITE_WEB_VERSION': JSON.stringify(webVersion) }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] },
   base: '/diveglobe/',
   plugins: [react(), csp, ocr, VitePWA({
     registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-192.png'],

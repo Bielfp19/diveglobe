@@ -19,7 +19,7 @@ function poster(f: Blob): Promise<Blob> {
     v.onerror = () => end(() => ko(new Error('video'))); v.src = u
   })
 }
-const shrink = async (b: Blob, max: number, q: number) => { const i = await createImageBitmap(b, { imageOrientation: 'from-image' }); try { return await toJpeg(scaled(i, i.width, i.height, max), q) } finally { i.close() } }
+export const shrink = async (b: Blob, max: number, q: number) => { const i = await createImageBitmap(b, { imageOrientation: 'from-image' }); try { return await toJpeg(scaled(i, i.width, i.height, max), q) } finally { i.close() } }
 export const thumbOf = (b: Blob) => shrink(b, 720, .8)
 /** Copia ligera para la nube: 1.600 px, unos 250 kB. Del vídeo solo viaja la portada. */
 export async function light(m: Media, full?: Blob) { const src = full ?? m.thumb; if (!src) return undefined; for (const [max, q] of [[1600, .78], [1280, .7], [900, .6]]) { const b = await shrink(src, max, q); if (b.size < 780000) return b } return m.thumb }

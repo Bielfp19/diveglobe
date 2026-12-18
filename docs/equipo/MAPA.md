@@ -29,6 +29,7 @@ Dónde está cada cosa, para no tener que explorar. Si mueves o creas un módulo
 - Cromos: `Card.tsx`, `Album.tsx`, `MyReef.tsx`, `src/lib/cards.ts`, `critters.ts`, `about.ts`.
 - Amigos y combates: `Friends.tsx`, `Duel.tsx`, `src/lib/friends.ts`, `pals.ts`, `duel.ts`. Regalos: `Gift*.tsx`, `Present.tsx`, `src/lib/gift.ts`.
 - Cuenta y nube: `src/account.ts`, `Account.tsx`, `src/lib/cloud.ts`, `sync.ts`, `db.ts` (IndexedDB), `points.ts`, `wanted.ts`, `Reviews.tsx`. Base de datos: `supabase/migrations/`.
+- Comentarios: `Feedback.tsx`, `src/lib/feedback.ts`, RPC `feedback_send` y revisión con `scripts/equipo/feedback.mjs` ([flujo](COMENTARIOS.md)).
 - Guía de bienvenida: `Guide.tsx`. Barra de abajo del móvil: `Dock.tsx`.
 
 ## Pruebas y datos

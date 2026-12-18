@@ -14,6 +14,7 @@ Lo programado que espera una ronda de pruebas de Codex.
 
 | Commit | Qué cambia | Qué probar |
 |---|---|---|
+| Pendiente del lanzador | Encargo 014: formulario de comentarios con capturas y revisión local. | Tras integrar, comprobar la migración y el recorrido contra Supabase en la copia privada cuando la dueña lo autorice. Resultados locales en el [informe](encargos/014-comentarios.md). |
 | Pendiente del lanzador | Encargo 013: apartado Avanzado en el diario, importación y sincronización propia. | Tras integrar, contrastar con exportaciones reales de varios ordenadores y probar la migración en la copia privada cuando la dueña lo autorice. La batería local consta en el [informe](encargos/013-avanzado.md). |
 | Pendiente del lanzador | Encargo 010: el regalo explica DiveGlobe en ca/es/en y se conserva al restaurar una sesión. | Al integrar, comprobar el enlace directo y el botón final con y sin sesión. La ronda de Codex y las capturas constan en el [informe](encargos/010-regalo-explica.md). |
 | Pendiente del lanzador | Encargo 009: corrige el agrupado de medallones a 42°, evita que los nombres ocultos tapen bolitas vecinas y centra la foto del regalo. | Revisar fotos horizontales, verticales y panorámicas en escritorio y móvil; comprobar la ×. |
@@ -28,6 +29,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 ## Resultados de prueba
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
+
+- 2026-12-18 · Codex · Encargo 014. Tipos y compilación correctos, 260/260 unitarias, `sync` 11/11 y `backend` 51/51. `feedback`, `gate` y `cloud` terminaron en `TODO BIEN` en escritorio y móvil. El script descargó dos JPEG de un envío y guardó su clasificación contra el servidor de juguete. Detalle en el [informe](encargos/014-comentarios.md).
 
 - 2026-12-18 · Codex · Encargo 013. Tipos y build correctos, 254/254 unitarias, `sync` 11/11 y `backend` 49/49. `advanced`, `new` y `screen` terminaron en `TODO BIEN` en escritorio y móvil con la nube de juguete. Datos y pendientes en el [informe](encargos/013-avanzado.md).
 
@@ -46,13 +49,14 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 
 | Tarea | Para | Encargo |
 |---|---|---|
-| Dibujos de especies (11), comentarios con IA (12) | Claude, con plan aprobado | — |
+| Dibujos de especies (11) | Claude, con plan aprobado | — |
 | Contrastar datos avanzados con exportaciones reales, en especial variantes propietarias | Claude | [013](encargos/013-avanzado.md) |
 
 ## Hecho
 
 | Fecha | Commit | Qué |
 |---|---|---|
+| 2026-12-18 | Pendiente del lanzador | Encargo 014: comentarios con capturas en ca/es/en y revisión local. Migración pendiente en Supabase. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 013: campos avanzados plegables, seis formatos de importación, sincronización y pruebas. Migración pendiente en Supabase. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 010: explicación del regalo, recuento de inmersiones y prueba de navegador en ca/es/en con y sin sesión. |
 | 2026-12-18 | Pendiente del lanzador | Encargo 009: Mercator correcto al agrupar bolitas, etiquetas ocultas sin clics y foto del regalo centrada. En «Para probar» queda la revisión visual. |

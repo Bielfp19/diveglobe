@@ -9,6 +9,7 @@ import { findPlaces, type Place } from '../lib/places'
 import { useNarrow } from '../lib/narrow'
 import type { Site } from '../types'
 import type { Lang } from '../i18n'
+import { FeedbackButton } from './Feedback'
 
 export function TopBar() {
   const s = useStore(), t = useT(), box = useRef<HTMLDivElement>(null), news = useDuelBadge(), asks = useAskBadge(), narrow = useNarrow()
@@ -80,6 +81,7 @@ export function TopBar() {
       {s.net !== 'off' && !narrow && <button className={`duelbtn ${s.panel === 'duels' ? 'on' : ''}`} onClick={() => toggle('duels')} aria-label={news ? `${t('duelT')}: ${t('duelYours')} (${news})` : t('duelT')} title={t('duelT')}><Swords /><span>{t('duelT')}</span>{news > 0 && <i className="ping" aria-hidden="true">{news}</i>}</button>}
       {s.net === 'out' && <button className={`inbtn ${s.panel === 'account' ? 'on' : ''}`} onClick={() => toggle('account')} aria-label={t('signInGo')} title={t('acctT')}><LogIn /><span>{t('signInGo')}</span></button>}
       {!narrow && <button className={`mylog ${MINE.includes(s.panel) ? 'on' : ''}`} onClick={() => toggle('log')} aria-label={t('logbook')}><BookOpen /><span>{t('logbook')}</span>{s.net !== 'out' && s.dives.length > 0 && <i>{s.dives.length}</i>}{s.net !== 'out' && asks > 0 && <i className="ping" aria-label={`${asks} ${t('asksN')}`}>{asks}</i>}</button>}
+      {!narrow && s.acct && <FeedbackButton top />}
       <button className={s.panel === 'about' ? 'on' : ''} onClick={() => toggle('about')} aria-label={t('about')} title={t('about')}><Info /></button>
       <select value={s.lang} onChange={e => s.setLang(e.target.value as Lang)} aria-label="Idioma / Language"><option value="ca">CA</option><option value="es">ES</option><option value="en">EN</option></select>
     </div>
