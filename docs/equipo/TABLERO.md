@@ -80,3 +80,5 @@ Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (p
 | 2026-12-17 | `d16e9ad` | Globo despejado en el móvil: barra de cinco destinos |
 | 2026-12-17 | `7c6227c` | Barra inferior, Explorar, guía de cinco paradas, entrar con regalo, opiniones |
 | 2026-12-17 | `da38a9f` | Puntos que suenan igual unidos, Colombia completa, peticiones de punto |
+
+- 2026-12-18 · Codex · 016 apartado 16 parcial: tipos, 258 unitarias, sync 11/11 y backend 51/51 correctos; screen escritorio y móvil TODO BIEN. Falta validar el recorrido y completar los casos sin GPS o con inmersión existente; detalles en el [informe](encargos/016-fotos-y-videos.md).
