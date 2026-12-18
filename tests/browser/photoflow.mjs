@@ -1,0 +1,22 @@
+﻿import { launch } from './launch.mjs'
+import { readFileSync, mkdirSync } from 'node:fs'
+import { transformWithOxc } from 'vite'
+const { code } = await transformWithOxc(readFileSync(new URL('../fixtures.ts', import.meta.url), 'utf8'), 'fixtures.ts', { lang: 'ts' })
+const fx = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+const b = await launch(), mobile = process.env.MOBILE === '1', dir = 'data/cache/codex-fotos'
+mkdirSync(dir, { recursive: true })
+const p = await b.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 820 } })
+try {
+  await p.goto(process.env.URL || 'http://localhost:4291/diveglobe/')
+  await p.locator('.count').waitFor({ timeout: 120000 })
+  const jpg = Uint8Array.from(await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 100; c.height = 100; return [...new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer())] }))
+  await p.locator('.mylog >> visible=true').click()
+  await p.locator('.log .addm > .btn').click()
+  await p.locator('.log .addm-menu input[type=file]').setInputFiles({ name: 'gps.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(fx.exifJpeg('2026:07:04 10:05:00', 0.1, 0.1, jpg)) })
+  await p.locator('.review2 section').first().waitFor({ timeout: 60000 })
+  await p.locator('.sitepick input').waitFor()
+  await p.screenshot({ path: `${dir}/sin-puntos-${mobile ? 'movil' : 'escritorio'}.png` })
+  if (!await p.locator('.sitepick .note').count()) throw new Error('Falta aviso de ausencia de puntos')
+  console.log('TODO BIEN: GPS sin puntos y búsqueda manual visible')
+} finally { await b.close() }
+
