@@ -33,6 +33,13 @@ Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté 
 ## Informe de Codex
 _Lo rellena quien hace el encargo al acabar._
 
+### Apartado 2: bloqueo y pruebas (2026-12-18)
+
+- No se ha modificado la aplicación ni unificado ningún grupo: el apartado 1 no ha establecido equivalencias taxonómicas verificadas. Un nombre común compartido no basta, como muestran las dos especies de bacalao del diagnóstico; fusionarlas perdería información. Tampoco se ha elegido una rareza sin conocer los grupos.
+- La migración debe incluir las claves de notificaciones `cardsTold` de `src/store.ts`, conservando `v` frente a `u` cuando confluyan claves, además de verificar diario, fotos y regalos; `proof` y `collect` recalculan claves desde nombres. Quedan pendientes implementación y pruebas específicas del apartado 2. El apartado 3 corresponde a otra llamada.
+- Pruebas sobre el código actual: `npx.cmd tsc -b` correcto; `npx.cmd vitest run`: 27 archivos y 258 pruebas correctas; suites aisladas con `--testTimeout=90000 --hookTimeout=300000`: sync 11/11 y backend 51/51. Build sin nube correcto. `cards.mjs` y `films.mjs`: TODO BIEN, contra el preview recién arrancado de `data/cache/codex-solo` en 4292; 4291 estaba ocupado. Estas pruebas no validan una unificación que aún no existe.
+- Sin commits, `git add` ni publicación. Pendiente completar el diagnóstico taxonómico para poder aplicar el apartado 2 sin adivinar.
+
 ### Diagnóstico parcial del apartado 1 (2026-12-18)
 
 - **Commits:** ninguno; el lanzador los hará. No se han modificado datos ni código de la aplicación.
