@@ -66,3 +66,10 @@ _Lo rellena quien hace el encargo al acabar._
 - Ejecutados: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51 con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube correcto en `data/cache/codex-solo`.
 - En el puerto 4291, `cards` y `screen` terminaron en TODO BIEN en escritorio y móvil. `critters` falló en ambas ejecuciones: `tests/browser/critters.mjs:5` usa el puerto fijo 4178 y no respeta `URL`; no se generó ni revisó la hoja. Los registros están en `data/cache/codex-015-*.log`.
 - Pendiente: concretar el apartado A y realizarlo; siguen pendientes la cobertura, los dibujos, las pruebas de selección, la hoja y la comparación de tamaño solicitados en el encargo completo. No se ha publicado.
+
+### Comprobación de Codex: apartado B (2026-12-18)
+
+- El documento no contiene ni define un apartado B. La instrucción limita el trabajo a ese apartado y reserva los demás para otras llamadas; no se puede determinar qué cambios corresponden, por lo que no se ha modificado código. Pendiente incorporar o identificar el alcance de B. El encargo completo sigue en curso; sin commits ni publicación, el lanzador hace el commit.
+- Ejecutados en esta llamada: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51, ambas con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube en `data/cache/codex-solo` correcto.
+- En 4291, `cards` y `screen` dieron TODO BIEN en escritorio y móvil. `critters` falló en ambos: `tests/browser/critters.mjs:5` usa el puerto fijo 4178 y devuelve `ERR_CONNECTION_REFUSED`; no se generó ni revisó la hoja. Registros en `data/cache/codex-015b-*.log`.
+- Pendiente el alcance B y el resto de criterios del encargo, incluidos dibujos, cobertura y hoja visual. No se afirma que estén hechos.
