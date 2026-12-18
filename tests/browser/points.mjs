@@ -11,7 +11,7 @@ const open = async () => { const ctx = await b.newContext(opt); await ctx.addIni
 const shot = (n, q) => q.screenshot({ path: `${dir}/${pre}-${n}.png` })
 const tag = Date.now().toString(36)
 const enter = async (p, who) => {
-  await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+  await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', `${who} ${tag}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(5000)
 }
 // la misma llamada que hace la web, con la sesión de esa persona

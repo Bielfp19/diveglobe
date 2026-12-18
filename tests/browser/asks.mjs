@@ -11,6 +11,7 @@ const open = async (who, l) => {
   const p = await ctx.newPage(); p.on('pageerror', e => { bad++; console.log('PAGEERR', who, e.message.slice(0, 300)) })
   await p.goto(url); await p.locator('.count').waitFor({ timeout: 120000 }); await p.locator('.acts .inbtn').click(); await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', who); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(3000)
+  await p.locator('.stepd[open]').waitFor({ timeout: 60000 }).catch(() => {}) // la guía de la cuenta nueva sale tras sincronizar: sin espera fija
   for (let i = 0; i < 4; i++) {
     const out = p.locator('.stepd[open] .out, .coach .link').first()
     if (await out.count()) { await out.click(); await p.waitForTimeout(250) }
