@@ -15,14 +15,12 @@ describe('qué inmersión es', () => {
     expect(suggest('2026-01-06T08:26:20', '2026-01-06T08:53:20', undefined, day)).toMatchObject({ dive: { id: 'a' }, why: 'time' })
     expect(suggest('2026-01-06T10:50:30', '2026-01-06T11:19:30', undefined, day)).toMatchObject({ dive: { id: 'b' }, why: 'time' })
   })
-  it('desde la ficha de un punto: la de ese punto ese día, aunque la hora no case', () => {
-    expect(suggest('2026-01-06T15:00:00', undefined, 'jackson', day)).toMatchObject({ dive: { id: 'b' }, why: 'site' })
-  })
-  it('la única del día, sin hora apuntada', () => {
-    expect(suggest('2026-01-10T09:51:00', undefined, undefined, [dive('r', '2026-01-10', 'ras')])).toMatchObject({ dive: { id: 'r' }, why: 'day' })
-  })
-  it('varias ese día y ninguna casa: la más cercana en hora', () => {
-    expect(suggest('2026-01-06T12:40:00', undefined, undefined, day)).toMatchObject({ dive: { id: 'b' }, why: 'close' })
+  it('solo propone intervalos que se solapan, incluido el borde', () => {
+    expect(suggest('2026-01-06T09:00:00', undefined, undefined, day).dive?.id).toBe('a')
+    expect(suggest('2026-01-06T15:00:00', undefined, 'jackson', day)).toEqual({ why: 'new' })
+    expect(suggest('2026-01-06T12:40:00', undefined, undefined, day)).toEqual({ why: 'new' })
+    expect(suggest('2026-01-10', undefined, undefined, day)).toEqual({ why: 'new' })
+    expect(suggest('2026-01-10T11:30:00', undefined, undefined, [dive('r', '2026-01-10T10:00', 'ras')]).dive?.id).toBe('r')
   })
   it('sin inmersión ese día, o sin fecha: se propone crearla', () => {
     expect(suggest('2026-02-01T10:00:00', undefined, 'canyon', day)).toEqual({ why: 'new' })

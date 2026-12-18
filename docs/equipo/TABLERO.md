@@ -6,6 +6,8 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
+| Fotos y v?deos (016) | Codex | `codex/016-fotos-y-videos` | [016](encargos/016-fotos-y-videos.md) | flujo de fotos, pruebas | 2026-12-18 |
+| M?s especies (015), sin terminar | Codex | `codex/015-mas-especies` | [015](encargos/015-mas-especies.md) | `src/lib/critters.ts`, pruebas | 2026-12-18 |
 | Etiquetas de aÃ±o en Cifras | Codex | `codex/012-anos-en-el-eje` | [012](encargos/012-anos-en-el-eje.md) | `src/lib/yearLabels.ts`, pruebas | 2026-12-18 |
 
 ## Para probar
@@ -29,6 +31,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 ## Resultados de prueba
 
 Cada ronda: fecha, quién, qué se ha probado, resultado y fallos encontrados (pasos para reproducirlos).
+
+- 2026-12-18 · Codex · Encargo 016 parcial: tipos y 258 unitarias correctos; sync 11/11, backend 51/51; screen escritorio y móvil TODO BIEN. Pendientes en el [informe](encargos/016-fotos-y-videos.md).
 
 - 2026-12-18 · Codex · Encargo 014. Tipos y compilación correctos, 260/260 unitarias, `sync` 11/11 y `backend` 51/51. `feedback`, `gate` y `cloud` terminaron en `TODO BIEN` en escritorio y móvil. El script descargó dos JPEG de un envío y guardó su clasificación contra el servidor de juguete. Detalle en el [informe](encargos/014-comentarios.md).
 

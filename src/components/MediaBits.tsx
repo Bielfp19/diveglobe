@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Camera, Link2, MapPin, Play, Smartphone, Trash2, X } from 'lucide-react'
 import { placeLine, useStore, useT } from '../store'
 import { isPhoto, isVideo, readMeta, type Meta } from '../lib/mediaMeta'
-import { clockShift, nearest, placeAll, sessions, shifted, suggest, tripSites, type Why } from '../lib/placeMedia'
+import { nearest, placeAll, sessions, suggest, tripSites, type Why } from '../lib/placeMedia'
 import { linkMeta, linkPreview, linksOn, readShare, storeLink, type Item, type Shared } from '../lib/remote'
 import { CloudError } from '../lib/cloud'
 import { storeFile, thumbUrl } from '../lib/media'
@@ -90,8 +90,7 @@ export function MediaReview() {
       for (let i = 0; i < entries.length; i += 4) await Promise.all(entries.slice(i, i + 4).map(async (e, j) => { ms[i + j] = 'f' in e ? await readMeta(e.f) : await linkMeta(e.s, e.it); if (ok) setRead(++n) }))
       if (!ok) return
       const st = useStore.getState(), all = [...st.custom, ...st.sites], fixed = inc.diveId ? st.dives.find(d => d.id === inc.diveId) : undefined
-      // la cámara con la hora de casa: se corrige si así casan más archivos con las inmersiones apuntadas
-      const h = fixed ? 0 : clockShift(ms, st.dives); if (h) ms = ms.map(m => m.taken ? { ...m, taken: shifted(m.taken, h) } : m); setShift(h)
+      setShift(0)
       const dur = (i: number) => { const e = entries[i]; return 'it' in e ? e.it.dur ?? 0 : 0 }
       let list: Group[]
       if (fixed) list = [{ key: 'set', idx: entries.map((_, i) => i), day: fixed.date.slice(0, 10), siteId: fixed.siteId, diveId: fixed.id, make: false, skip: false, why: 'set', gps: false }]

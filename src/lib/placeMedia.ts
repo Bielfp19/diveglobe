@@ -57,16 +57,11 @@ export function clockShift(metas: Meta[], dives: Dive[]): number {
 export type Why = 'time' | 'site' | 'day' | 'close' | 'new'
 /** La inmersión que mejor casa con un rato de archivos (`from`–`to`, hora de cámara ya corregida) y un punto probable. */
 export function suggest(from: string | undefined, to: string | undefined, siteId: string | undefined, dives: Dive[]): { dive?: Dive; why: Why } {
-  if (!from) return { why: 'new' }
-  const day = dives.filter(d => d.date.slice(0, 10) === from.slice(0, 10)), mid = (ms(from) + ms(to ?? from)) / 2
-  const gap = (d: Dive) => d.date.length > 10 ? Math.abs(ms(d.date) + (d.duration ?? 50) * 3e4 - mid) : 9e15, near = (l: Dive[]) => [...l].sort((a, b) => gap(a) - gap(b))[0]
-  const inside = day.filter(d => d.date.length > 10 && [from, to ?? from].some(t => ms(t) >= ms(d.date) - 12e5 && ms(t) <= ms(d.date) + ((d.duration ?? 60) + 20) * 6e4))
-  if (inside.length) return { dive: near(inside), why: 'time' }
-  const here = siteId ? day.filter(d => d.siteId === siteId) : []
-  if (here.length) return { dive: near(here), why: 'site' }
-  if (day.length === 1) return { dive: day[0], why: 'day' }
-  if (day.length > 1 && day.some(d => d.date.length > 10)) return { dive: near(day), why: 'close' }
-  return { why: 'new' }
+  if (!from || from.length <= 10) return { why: 'new' }
+  const start = ms(from), end = ms(to && to.length > 10 ? to : from)
+  const matches = dives.filter(d => d.date.length > 10 && ms(d.date) <= end && ms(d.date) + (d.duration ?? 90) * 6e4 >= start)
+  matches.sort((a, b) => Math.abs(ms(a.date) - start) - Math.abs(ms(b.date) - start))
+  return matches.length ? { dive: matches[0], why: 'time' } : { why: 'new' }
 }
 
 /** Ratos de un mismo día: un hueco de más de una hora es otra inmersión (el intervalo en superficie). Devuelve un número por archivo (0 si no tiene hora). */

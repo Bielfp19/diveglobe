@@ -3,7 +3,7 @@
 - **Origen:** la dueña (fila 11)
 - **Para:** Codex
 - **Rama:** `codex/015-mas-especies`
-- **Estado:** pendiente
+- **Estado:** en curso
 
 ## Qué hay que conseguir
 Hoy los animales de los cromos y «Escull» (el arrecife) se dibujan con código en `src/lib/critters.ts` (canvas, contorno de neopreno `INK`, colores planos, cada uno mira a la derecha, ~100 unidades). Hay poca variedad. Hay que **añadir muchos más dibujos con el mismo estilo** (no se copian de ningún sitio: se crean, así no hay problemas de licencia).
@@ -43,3 +43,12 @@ _Lo rellena quien hace el encargo al acabar._
 - **Fallos encontrados (no arreglados):**
 - **Mejoras propuestas:**
 - **Dudas para Claude o la dueña:**
+
+
+### Avance de Codex (2026-12-18)
+
+- Rama `codex/015-mas-especies`; sin commits, los realiza el lanzador.
+- Revisados el encargo y `critters.ts`: ya existen numerosas formas de los ejemplos (manta, raya ?guila, tibur?n martillo, caballito, pulpo, medusa y otras). No se han a?adido dibujos ni medido la cobertura; el encargo queda sin terminar.
+- Pruebas ejecutadas sobre el c?digo existente: `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 27 archivos y 260 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51 con `--testTimeout=90000 --hookTimeout=300000`. `npm.cmd run build` termin? correctamente; paquete principal 1.930,39 kB (586,17 kB gzip), referencia anterior a cualquier cambio.
+- Pendiente: tabla y recuentos de cobertura, 20 formas nuevas y pruebas de selecci?n, comparaci?n de tama?o, hoja de contacto y revisi?n visual, build de navegador y pruebas `critters`, `cards` y `screen` en escritorio y m?vil. No se han ejecutado estas pruebas de navegador.
+- Duda para Claude: concretar c?mo conciliar la mejora de cobertura de especies que usan dibujos gen?ricos con la conservaci?n del aspecto de las especies ya dibujadas. No se han modificado sus dibujos.
