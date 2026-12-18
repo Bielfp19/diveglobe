@@ -15,9 +15,11 @@ elif ! git -C "$tree" rev-parse --verify -q "$branch" >/dev/null; then git -C "$
 mkdir -p "$repo/data/cache"
 # marca de «Codex trabajando» (otros procesos esperan a que no haya ninguna)
 lock="$repo/data/cache/codex-activo-$name"; echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
+# el encargo y sus aclaraciones vienen de la rama de Claude: la rama de Codex puede ser anterior y no tenerlos
+for f in "${enc%.md}.aclara.md" "$enc"; do [ -f "$repo/$f" ] && { [ "$f" = "$enc" ] && [ -f "$tree/$f" ] && continue; mkdir -p "$tree/$(dirname "$f")"; cp "$repo/$f" "$tree/$f"; }; done
 cd "$tree"
 # Codex no puede escribir en .git desde su entorno protegido: los commits los hace este script cuando termina
-paso="${3:-}"; que="Haz el encargo $enc"; [ -n "$paso" ] && que="Haz SOLO el apartado $paso del encargo $enc (los demás van en otras llamadas)"
+paso="${3:-}"; que="Haz el encargo $enc (si existe ${enc%.md}.aclara.md, léelo también: manda sobre el encargo)"; [ -n "$paso" ] && que="Haz SOLO el apartado $paso del encargo $enc; los apartados se definen en ${enc%.md}.aclara.md, léelo primero (los demás van en otras llamadas)"
 modelo="${4:-${CODEX_MODEL:-gpt-6-luna}}"; esf="${2:-medium}"
 # decisión posterior de Claude: data/cache/modelo-<encargo> con «modelo esfuerzo» sustituye a lo pedido (sirve si el script ya está en marcha)
 if [ -f "$repo/data/cache/modelo-$name" ]; then read -r modelo esf < "$repo/data/cache/modelo-$name"; fi
