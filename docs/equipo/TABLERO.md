@@ -3,7 +3,7 @@
 Lo que se estÃ¡ haciendo, lo que toca probar y lo que viene. Lo mantienen Claude y Codex (ver `AGENTS.md`). Fechas en AAAA-MM-DD. Lo mÃ¡s nuevo, arriba.
 
 ## En curso
-| Cromos duplicados (017), apartado 2 bloqueado | Codex | `codex/017-cromos-duplicados` | [017](encargos/017-cromos-duplicados.md) | sinónimos sin verificar; quedan apartados 1, 2 y 3 | 2026-12-18 |
+| Cromos duplicados (017), diagn?stico pendiente de revisi?n taxon?mica | Codex | `codex/017-cromos-duplicados` | [017](encargos/017-cromos-duplicados.md) | sinónimos sin verificar; quedan apartados 1, 2 y 3 | 2026-12-18 |
 
 
 | Tarea | QuiÃ©n | Rama | Encargo | Archivos | Desde |
@@ -31,6 +31,8 @@ Lo programado que espera una ronda de pruebas de Codex.
 | `54bf91e` | Franja de filtros activos bajo el buscador, cada uno con su Ã—. Aviso en la revisiÃ³n de importaciÃ³n cuando un FIT no trae la hora del lugar. | Combinaciones de filtros en mÃ³vil y ordenador (que la franja no tape nada, que cada Ã— quite solo el suyo). Un FIT real sin `local_timestamp`: aviso arriba y en la fila, y que la marca no se guarde en la inmersiÃ³n. |
 
 ## Resultados de prueba
+
+- 2026-12-18 ? Codex ? 017: tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y films correctos; diagn?stico y l?mites en [017](encargos/017-cromos-duplicados.md).
 
 - 2026-12-18 · Codex · 017 apartado 2 bloqueado por falta de equivalencias verificadas; tipos, 258 unitarias, sync 11/11, backend 51/51, build, cards y films correctos sobre código sin cambios. Detalle en [017](encargos/017-cromos-duplicados.md).
 

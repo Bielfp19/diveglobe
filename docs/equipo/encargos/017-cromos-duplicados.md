@@ -31,6 +31,12 @@ Publicar, aplicar migraciones, tocar `main`, `overpass-api.de`. Lo que no esté 
 ---
 
 ## Informe de Codex
+### Apartado 1: detector reproducible (2026-12-18)
+
+- Se a?adi? `scripts/data/cromos-duplicados.cjs`, que genera `data/cache/cromos-duplicados.md`: 24.112 registros, 508 grupos por campo, 940 por nombre mostrado con respaldos y 45 por base cient?fica; no encontr? marcadores `sp.`, `cf.` o `aff.` con punto. Cada lista identifica especies, IDs y rarezas; son candidatos, no equivalencias demostradas. Propone confirmar identidad taxon?mica antes de unificar y no fusionar especies distintas por nombre com?n. La b?squeda no identifica sinonimias entre g?neros: queda pendiente contrastar una fuente taxon?mica y revisar los candidatos; no se puede afirmar exhaustividad ni decidir fusiones autom?ticamente.
+- Pruebas ejecutadas: `npx.cmd tsc -b` correcto; `npx.cmd vitest run` 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 aisladas con ambos tiempos ampliados. Build sin nube correcto; `cards.mjs` y `films.mjs` terminaron en TODO BIEN contra el preview propio de `codex-solo` en 4292, pues 4291 estaba ocupado. No validan unificaci?n ni migraci?n, reservadas al apartado 2.
+- Sin commits ni publicaci?n. Pendiente completar la revisi?n taxon?mica y el apartado 2; no se han modificado cromos ni datos de usuario.
+
 _Lo rellena quien hace el encargo al acabar._
 
 ### Apartado 2: bloqueo y pruebas (2026-12-18)
