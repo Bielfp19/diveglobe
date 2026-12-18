@@ -28,7 +28,7 @@ await p.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('diveg
 await p.reload(); await p.locator('.count').waitFor()
 const api = process.env.API
 if (api) { // entrar con la cuenta de prueba, como en points.mjs
-  await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(700); await p.locator('.log .google >> nth=0').click(); await p.getByText('Entrada de prueba').waitFor()
+  await p.locator('.acts .inbtn').click(); await p.locator('.account .google').click(); await p.getByText('Entrada de prueba').waitFor()
   const u = new URL(p.url()); u.searchParams.set('as', `Pau ${Date.now().toString(36)}`); await p.goto(u.href); await p.waitForURL(/diveglobe/); await p.locator('.count').waitFor(); await p.waitForTimeout(4000)
 }
 await p.locator('.mylog >> visible=true').click(); await p.waitForTimeout(500)

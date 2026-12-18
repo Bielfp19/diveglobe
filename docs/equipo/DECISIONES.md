@@ -17,6 +17,7 @@ Lo que ya está decidido y no se vuelve a plantear sin que lo pida la dueña del
 - 2026-12-17 · En la ficha de un punto público no se muestra de qué fuente es ni sus recuentos: nada que no aporte a quien bucea.
 - 2026-12-17 · La sección de espacio en la nube solo se enseña al 80 % del tope o cuando algo ya no cabe.
 - 2026-12-18 (la dueña, encargo 010) · Al abrir un regalo, después de la carta y antes de aceptarlo se explica qué incluye DiveGlobe y cómo se comparte. El apartado de inmersiones regaladas solo aparece cuando el regalo trae alguna.
+- 2026-12-18 (la dueña y Codex, encargo 013) · El diario guarda los datos avanzados propios en unidades métricas en `extra.adv`, plegados al abrir el formulario y la ficha. Las mezclas y las presiones se guardan por separado si la exportación no identifica su relación. `adv` tiene un límite propio de 64 KiB para admitir varias botellas, ordenadores y paradas.
 
 - 2026-12-17 (la dueña): de momento, **todo el código lo programa Codex**. Claude diseña, escribe los encargos, revisa e integra.
 - 2026-12-18 (la dueña): aprobado el plan de las filas 6, 13, 12 y 11 del documento de errores. La dueña comprará la suscripción de Codex el 2026-12-19; hasta entonces solo se le encarga lo que puede hacer gpt-6-luna.
