@@ -59,3 +59,10 @@ _Lo rellena quien hace el encargo al acabar._
 - Código actual: tsc correcto; Vitest 27 archivos y 258 pruebas correctas; sync 11/11 y backend 51/51 por separado con los tiempos solicitados. Build sin nube correcto: paquete principal 1.929,58 kB (585,89 kB gzip).
 - Cards y screen: TODO BIEN en escritorio y móvil en 4291. Critters falló en ambas ejecuciones: el script ignora URL y usa el puerto fijo 4178 (ERR_CONNECTION_REFUSED); no se generó ni revisó la hoja. Hay que adaptar la prueba al puerto de Codex.
 - Sin commits ni publicación; el lanzador hace el commit.
+
+### Comprobación de Codex: apartado A (2026-12-18)
+
+- El encargo disponible no contiene ningún apartado A ni define su alcance. Para respetar la petición de trabajar solo ese apartado, no se han modificado dibujos ni pruebas; queda pendiente que se incorpore o identifique el texto del apartado A. El encargo completo permanece en curso. Sin commits: los realiza el lanzador.
+- Ejecutados: `npx tsc -b` correcto; `npx vitest run` 27 archivos y 258 pruebas correctas; `sync` aislada 11/11 y `backend` aislada 51/51 con `--testTimeout=90000 --hookTimeout=300000`. Build sin nube correcto en `data/cache/codex-solo`.
+- En el puerto 4291, `cards` y `screen` terminaron en TODO BIEN en escritorio y móvil. `critters` falló en ambas ejecuciones: `tests/browser/critters.mjs:5` usa el puerto fijo 4178 y no respeta `URL`; no se generó ni revisó la hoja. Los registros están en `data/cache/codex-015-*.log`.
+- Pendiente: concretar el apartado A y realizarlo; siguen pendientes la cobertura, los dibujos, las pruebas de selección, la hoja y la comparación de tamaño solicitados en el encargo completo. No se ha publicado.
