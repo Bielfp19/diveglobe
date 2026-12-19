@@ -3,6 +3,8 @@ import { getBlob } from './db'
 import { hasOriginal, photoBlob, videoInput, viewUrl } from './remote'
 import { paintReel, type Frame, type Look, type Reel, type Shot, type Source } from './reel'
 
+declare global { interface Window { __diveReelBench?: ((event: Record<string, unknown>) => void) & { painted?: boolean; clearStudies?: () => void } } }
+
 const lib = () => import('mediabunny')
 const N = 32
 /** Nitidez, luz y huella de una imagen reducida a 32×32. */
@@ -16,18 +18,20 @@ export const tiny = () => { const c = document.createElement('canvas'); c.width 
 export const look = (c: CanvasRenderingContext2D, src: CanvasImageSource, t: number, prev?: Look) => { c.drawImage(src, 0, 0, N, N); return measure(c.getImageData(0, 0, N, N).data, t, prev) }
 
 const seen = new Map<string, Promise<Source | null>>()
+if (typeof window !== 'undefined' && window.__diveReelBench) window.__diveReelBench.clearStudies = () => seen.clear()
 /** Mira un archivo una sola vez. Un vídeo que este navegador no sabe abrir entra con su portada; sin portada, no entra. */
 export const study = (m: Media) => { let p = seen.get(m.id); if (!p) seen.set(m.id, p = inspect(m).catch(() => null)); return p }
 async function inspect(m: Media): Promise<Source | null> {
   const c = tiny(), file = m.kind === 'photo' && hasOriginal(m) ? await photoBlob(m, true).catch(() => undefined) : undefined
   if (m.kind === 'video' && hasOriginal(m)) try {
-    const { CanvasSink } = await lib(), input = (await videoInput(m, true))!, v = await input.getPrimaryVideoTrack()
+    const { CanvasSink } = await lib(), readStart = performance.now(), input = (await videoInput(m, true))!, readMs = performance.now() - readStart, v = await input.getPrimaryVideoTrack()
     if (v && await v.canDecode()) {
-      const len = await input.computeDuration(), n = Math.min(24, Math.max(5, Math.round(len / 2.5))), sink = new CanvasSink(v, { width: 96, height: 96, fit: 'fill', poolSize: 1 }), looks: Look[] = []
+      const len = await input.computeDuration(), n = Math.min(24, Math.max(5, Math.round(len / 2.5))), sink = new CanvasSink(v, { width: 96, height: 96, fit: 'fill', poolSize: 1 }), looks: Look[] = [], sampleStart = performance.now()
       for await (const f of sink.canvasesAtTimestamps(Array.from({ length: n }, (_, i) => len * (i + .5) / n))) if (f) looks.push(look(c, f.canvas, f.timestamp, looks.at(-1)))
+      const sampleMs = performance.now() - sampleStart
       // entre muestras pasan segundos: lo que cuenta es cuánto se aparta del ritmo del propio vídeo
       const mid = looks.map(l => l.move).sort((a, b) => a - b)[looks.length >> 1] ?? 0; for (const l of looks) l.move = Math.max(0, l.move - mid)
-      const w = await v.getDisplayWidth(), h = await v.getDisplayHeight(); input.dispose(); if (looks.length) return { m, len, looks, w, h, moving: true }
+      const w = await v.getDisplayWidth(), h = await v.getDisplayHeight(); input.dispose(); if (looks.length) { window.__diveReelBench?.({ type: 'analysis-detail', id: m.id, origin: m.full ? 'indexeddb' : 'remote', readMs, sampleMs, samples: looks.length, bytes: m.size }); return { m, len, looks, w, h, moving: true } }
     } else input.dispose()
   } catch (e) { console.warn('reel', m.name, e) }
   const still = m.kind === 'photo' ? file ?? m.thumb : m.thumb; if (!still) return null

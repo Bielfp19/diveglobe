@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "generator": "tests/browser/reel-bench.mjs",
+  "seed": 2501919,
+  "encoding": "Chromium MediaRecorder; WebM and codec are recorded from the browser that generated each file",
+  "cases": [
+    { "id": "empty", "media": 0, "orientation": [], "profile": "measured", "time": "valid", "expected": ["open", "ready-empty"] },
+    { "id": "one", "media": 1, "orientation": ["wide"], "profile": "measured", "time": "valid", "expected": ["analysis", "first-paint", "audio-ready"] },
+    { "id": "small", "media": 4, "orientation": ["wide", "tall"], "profile": "measured", "time": "valid", "expected": ["analysis-per-media", "first-paint", "audio-ready", "export"] },
+    { "id": "large", "media": 16, "orientation": ["wide", "tall"], "profile": "manual", "time": "absent", "expected": ["analysis-per-media", "first-paint", "audio-ready", "export"] },
+    { "id": "degraded", "media": 4, "orientation": ["wide", "tall"], "profile": "mixed", "time": "valid-and-absent", "network": ["150ms-rtt-5Mbit", "offline"], "expected": ["analysis-per-media", "first-paint", "requests", "bytes"] }
+  ],
+  "dimensions": ["orientation", "profile measured/manual/mixed", "dive media time valid/absent"],
+  "files": [
+    { "id": "wide", "sha256": "4874f9362df4c859bbf2a73d1c8ed6eb6e7baf08234ce2b50ec230610e4591d5", "durationSeconds": 2.4986, "bytes": 99491, "codec": "video/webm;codecs=vp9", "width": 854, "height": 480, "origin": "synthetic-browser-canvas", "profile": "measured", "time": "valid", "seed": 2501919, "expectedMarks": ["orientation:wide", "profile:measured", "time:valid"] },
+    { "id": "tall", "sha256": "40b9e86f1613d11d3126a8f29d8dfabc52142b83b6d69f1aba8b99ed840e0e19", "durationSeconds": 2.8326, "bytes": 93225, "codec": "video/webm;codecs=vp9", "width": 480, "height": 854, "origin": "synthetic-browser-canvas", "profile": "manual", "time": "absent", "seed": 2501919, "expectedMarks": ["orientation:tall", "profile:manual", "time:absent"] }
+  ],
+  "measurements": ["analysis ms and samples per medium", "cold/warm click-to-ready", "first canvas paint User Timing", "decoded video frame requestVideoFrameCallback", "audio ready ms", "total analysis", "export start/end/cancel", "requests and transferred bytes"]
+}
