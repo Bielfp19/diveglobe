@@ -12,6 +12,8 @@ import { Hand } from './Gear'
 import { gather, type Cut } from '../lib/cuts'
 import type { Dive } from '../types'
 
+declare global { interface Window { __diveReelBench?: ((event: Record<string, unknown>) => void) & { painted?: boolean; clearStudies?: () => void } } }
+
 /** Lo que cuenta la peli: sale del diario, sin escribir nada. */
 function useStory(dives: Dive[], cut?: Cut): Story {
   const s = useStore(), t = useT(), { ready, find } = useSpecies()
@@ -35,7 +37,7 @@ export function ReelPoster({ dives }: { dives: Dive[] }) {
     void (async () => { await fonts(); const r = plan(pics.map((m): Source => ({ m, len: 0, looks: [], w: 1, h: 1, moving: false })), story), x = r.scenes.find(a => a.kind === 'shot'); if (!x || x.kind !== 'shot') return; await still.load({ ...x.m, full: false }); const c = ref.current?.getContext('2d'); if (ok && c) paintReel(c, 960, 600, r, x.t0 + 1.5, a => still.get(a.m)) })()
     return () => { ok = false; still.close() }
   }, [key, story])
-  return key ? <button className="poster" onClick={() => s.set({ reel: { dives: dives.map(d => d.id) } })}><canvas ref={ref} width={960} height={600} aria-hidden="true" /><span><Play fill="currentColor" />{t('reelPlay')}</span></button> : null
+  return key ? <button className="poster" onClick={() => { window.__diveReelBench?.({ type: 'click', at: performance.now() }); s.set({ reel: { dives: dives.map(d => d.id) } }) }}><canvas ref={ref} width={960} height={600} aria-hidden="true" /><span><Play fill="currentColor" />{t('reelPlay')}</span></button> : null
 }
 
 export function Reel({ of }: { of: Cut }) {
@@ -43,24 +45,24 @@ export function Reel({ of }: { of: Cut }) {
   const [src, setSrc] = useState<Source[] | null>(null), [n, setN] = useState(0), [cut, setCut] = useState(0), [shape, setShape] = useState<keyof typeof SIZE>(innerHeight > innerWidth ? 'tall' : 'wide'), [tune, setTune] = useState(true), [play, setPlay] = useState(false), [over, setOver] = useState(false)
   const [save, setSave] = useState<number | null>(null), [out, setOut] = useState<Film | null>(null), [bad, setBad] = useState(false), stop = useRef<AbortController | null>(null), song = useRef<Promise<AudioBuffer> | null>(null), at = useRef(0), live = useRef({ play: false, tune: true })
   const { ready } = useSpecies(), reel = useMemo<R | null>(() => src?.length ? plan(src, story, cut) : null, [src, story, cut]); live.current = { play, tune }
-  useEffect(() => { dlg.current?.showModal(); dlg.current?.focus(); return () => stop.current?.abort() }, [])
-  useEffect(() => { let ok = true; void (async () => { const l: Source[] = []; for (const m of pics) { const x = await study(m); if (!ok) return; if (x) l.push(x); setN(v => v + 1) } await fonts(); if (ok) setSrc(l) })(); return () => { ok = false } }, [])
+  useEffect(() => { dlg.current?.showModal(); dlg.current?.focus(); if (window.__diveReelBench) window.__diveReelBench.painted = false; window.__diveReelBench?.({ type: 'open', at: performance.now(), media: pics.length }); return () => stop.current?.abort() }, [])
+  useEffect(() => { let ok = true; void (async () => { const l: Source[] = []; for (const m of pics) { const mark = `reel-analysis-${m.id}`; performance.mark(`${mark}-start`); const x = await study(m); performance.mark(`${mark}-end`); performance.measure(`reel-analysis-${m.kind}`, `${mark}-start`, `${mark}-end`); const done = l.length + 1; window.__diveReelBench?.({ type: 'analysis', id: m.id, kind: m.kind, ms: performance.getEntriesByName(`reel-analysis-${m.kind}`).at(-1)?.duration ?? 0, samples: x?.looks.length ?? 0 }); if (!ok) return; if (x) l.push(x); setN(v => v + 1); window.__diveReelBench?.({ type: 'progress', done, total: pics.length, visible: true }) } await fonts(); if (ok) { window.__diveReelBench?.({ type: 'ready', at: performance.now(), sources: l.length }); setSrc(l) } })(); return () => { ok = false } }, [])
   // reloj, imagen y música van juntos; la música se vuelve a colocar al pausar o saltar
   useEffect(() => {
-    if (!reel || !ready) return; const c = cv.current!.getContext('2d', { alpha: false })!, p = new Player(reel), ac = new AudioContext(), vol = ac.createGain(); vol.connect(ac.destination); let raf = 0, last = 0, node: AudioBufferSourceNode | null = null, buf: AudioBuffer | null = null, ok = true; at.current = 0; setOver(false); setOut(null); setBad(false)
-    const mine = song.current = score(reel); mine.then(b => { buf = b }, e => console.warn('music', e)); const quiet = () => { try { node?.stop() } catch { /* ya parada */ } node = null }
+    if (!reel || !ready) return; const c = cv.current!.getContext('2d', { alpha: false })!, p = new Player(reel), ac = new AudioContext(), vol = ac.createGain(); vol.connect(ac.destination); let raf = 0, last = 0, node: AudioBufferSourceNode | null = null, buf: AudioBuffer | null = null, ok = true; const observed = new WeakSet<HTMLVideoElement>(); at.current = 0; setOver(false); setOut(null); setBad(false)
+    const audioStart = performance.now(), mine = song.current = score(reel); mine.then(b => { buf = b; window.__diveReelBench?.({ type: 'audio-ready', ms: performance.now() - audioStart }) }, e => console.warn('music', e)); const quiet = () => { try { node?.stop() } catch { /* ya parada */ } node = null }
     const tick = (now: number) => {
       if (!ok) return; const dt = last ? Math.min(.1, (now - last) / 1e3) : 0, w = live.current; last = now; if (w.play) at.current = Math.min(reel.len, at.current + dt)
       if (w.play && buf && !node && at.current < reel.len - .1) { node = ac.createBufferSource(); node.buffer = buf; node.connect(vol); node.start(0, at.current); void ac.resume() } if (!w.play && node) quiet(); vol.gain.value = w.tune ? 1 : 0
       if (w.play && at.current >= reel.len) { quiet(); setPlay(false); setOver(true) }
-      p.sync(at.current, w.play); const e = cv.current!; paintReel(c, e.width, e.height, reel, Math.min(at.current, reel.len - .4), (a, b) => p.frame(a, b)); bar.current?.style.setProperty('--p', `${at.current / reel.len * 100}%`); raf = requestAnimationFrame(tick)
+      p.sync(at.current, w.play); const e = cv.current!; paintReel(c, e.width, e.height, reel, Math.min(at.current, reel.len - .4), (a, b) => { const f = p.frame(a, b); if (f?.src instanceof HTMLVideoElement && 'requestVideoFrameCallback' in f.src && !observed.has(f.src)) { observed.add(f.src); f.src.requestVideoFrameCallback(() => { performance.mark('reel-video-frame-decoded'); window.__diveReelBench?.({ type: 'video-frame', at: performance.now() }) }) } return f }); if (window.__diveReelBench && !window.__diveReelBench.painted) { performance.mark('reel-canvas-first-paint'); window.__diveReelBench({ type: 'paint', at: performance.now(), scene: reel.scenes[0]?.kind }); window.__diveReelBench.painted = true } bar.current?.style.setProperty('--p', `${at.current / reel.len * 100}%`); raf = requestAnimationFrame(tick)
     }
     const jump = (e: Event) => { at.current = (e as CustomEvent<number>).detail * reel.len; quiet(); setOver(false) }; addEventListener('reel-jump', jump)
     void Promise.all([p.ready(reel.scenes[1]?.t0 ?? 0), Promise.race([mine.catch(() => {}), new Promise(f => setTimeout(f, 3000))])]).then(() => { if (ok) { setPlay(true); raf = requestAnimationFrame(tick) } })
     return () => { ok = false; cancelAnimationFrame(raf); removeEventListener('reel-jump', jump); quiet(); p.close(); void ac.close() }
   }, [reel, ready])
   const jump = (k: number) => dispatchEvent(new CustomEvent('reel-jump', { detail: k })), toggle = () => { if (over) { jump(0); setPlay(true) } else setPlay(!play) }, change = (f: () => void) => { stop.current?.abort(); setSave(null); setOut(null); setBad(false); f() }
-  const make = async () => { if (!reel) return; setPlay(false); setBad(false); setSave(0); const a = stop.current = new AbortController(), awake = await navigator.wakeLock?.request('screen').catch(() => null); try { const f = await film(reel, shape, tune ? await song.current : null, setSave, a.signal); if (!a.signal.aborted) setOut(f) } catch (e) { if ((e as Error).name !== 'AbortError') { console.warn('film', e); setBad(true) } } void awake?.release(); if (stop.current === a) setSave(null) }
+  const make = async () => { if (!reel) return; const exportStart = performance.now(); window.__diveReelBench?.({ type: 'export-start', at: exportStart }); setPlay(false); setBad(false); setSave(0); const a = stop.current = new AbortController(), awake = await navigator.wakeLock?.request('screen').catch(() => null); try { const f = await film(reel, shape, tune ? await song.current : null, setSave, a.signal); if (!a.signal.aborted) { window.__diveReelBench?.({ type: 'export-end', ms: performance.now() - exportStart, bytes: f.blob.size, mime: f.blob.type }); setOut(f) } } catch (e) { window.__diveReelBench?.({ type: (e as Error).name === 'AbortError' ? 'export-cancel' : 'export-error', ms: performance.now() - exportStart }); if ((e as Error).name !== 'AbortError') { console.warn('film', e); setBad(true) } } void awake?.release(); if (stop.current === a) setSave(null) }
   const file = out && new File([out.blob], `${story.title.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'diveglobe'}.${out.ext}`, { type: out.blob.type.split(';')[0] }), canShare = !!file && !!navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches
   const keep = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file!); a.download = file!.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) }
   const [W, H] = SIZE[shape], wait = !src || (!!reel && !ready)
