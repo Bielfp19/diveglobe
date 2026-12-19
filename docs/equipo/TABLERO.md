@@ -7,7 +7,6 @@ Lo que se está haciendo, lo que toca probar y lo que viene. Lo mantienen Claude
 | Tarea | Quién | Rama | Encargo | Archivos | Desde |
 |---|---|---|---|---|---|
 | Auditoría profunda del código (solo lectura; informe fuera de git), desde las 00:00 | Codex (sol alto) | `codex/011-auditoria` (worktree `../DiveGlobe-codex2`) | [011](encargos/011-auditoria.md) | ninguno | 2026-12-18 |
-| Línea base y corpus de la película (plan 023, apartado A) | Codex (luna alto) | `codex/025-linea-base-pelicula` (worktree `../DiveGlobe-codex`) | [025](encargos/025-linea-base-pelicula.md) | `tests/browser/` (nuevo banco), `scripts/equipo/` | 2026-12-19 |
 | Terminar las pendientes en cadena, una tras otra (comparten puertos de prueba): 019, 021, 018, 020 y 024, en `codex/0NN-…` con worktrees `../DiveGlobe-cp-NNN`. `data/cache/cadena-pendientes.sh` | Codex (luna/terra/sol) | `codex/019…` a `codex/024…` | [019](encargos/019-companeros-detalle-inmersion.md), [021](encargos/021-solicitar-animal-ausente.md), [018](encargos/018-movil-botones.md), [020](encargos/020-precarga-detector-videos.md), [024](encargos/024-pelicula-estado-reproduccion.md) | `nube` ya unido en cada rama | 2026-12-19 |
 
 ## Para probar
@@ -58,6 +57,7 @@ Lo anterior está en [archivo/resultados-2026-12.md](archivo/resultados-2026-12.
 | Fecha | Commit | Qué |
 |---|---|---|
 | 2026-12-19 | `nube` | Plan 023 (película) aprobado por la dueña. Su apartado A entra como encargo 025. Los apartados B a H esperan a 025. |
+| 2026-12-19 | `8162979` (unido a `nube`) | Encargo 025: línea base de la película (plan 023, apartado A). Medianas en escritorio, 10 pares por caso: pequeño 1.030 ms frío y 17 ms caliente de clic a listo; grande 9.825 ms y 22 ms. Sonda opcional en `Reel` sin cambio visible. Falta medir red real y la variante sin miniatura. |
 | 2026-12-19 | `e4aa967` | Publicado en `main` (avance limpio desde `11aa904`, 121 commits de `nube`). Tests: `tsc -b`, 260 unitarias y compilación pasan; no se ha corrido el navegador. Migraciones: `supabase migration list --remote` muestra todas las de `nube` ya aplicadas en producción (incluidas 005 y 007, que el tablero decía pendientes). |
 | 2026-12-18 | `nube` | Panel de los agentes (`scripts/equipo/panel/`): hilos de Codex en directo, cola, límites, procesos, tareas, encargos y documentos. |
 | 2026-12-18 | `nube` | Encargos 015, 016, 017 y 018 unidos y en la copia privada. |
